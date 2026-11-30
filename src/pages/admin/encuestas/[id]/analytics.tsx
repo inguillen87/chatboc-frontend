@@ -1444,7 +1444,7 @@ export default function SurveyAnalyticsPage() {
           className="mx-auto w-fit rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-950 dark:text-amber-100"
           title="Las respuestas son de participantes simulados. No son personas reales y no se mezclan con datos reales."
         >
-          Demostración · 100 participantes simulados, separados de los datos reales
+          Demostración · participantes simulados, separados de los datos reales
         </div>
       ) : null}
       <SurveyAnalyticsSections value={section} onChange={setSection} />
