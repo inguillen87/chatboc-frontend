@@ -711,9 +711,13 @@ type ChannelBreakdownItem = { canal: string; respuestas: number };
 const extractChannelItem = (value: unknown, fallbackCanal?: string | null): ChannelBreakdownItem | null => {
   if (!value && !fallbackCanal) return null;
   const container = isRecord(value) ? value : {};
-  const canal = toNonEmptyString(container.canal ?? fallbackCanal);
+  const canal = toNonEmptyString(container.canal ?? container.label ?? fallbackCanal);
+  // The server sends {canal, conteo, label, value}; older payloads use respuestas/total/count or a bare number.
   const respuestas =
-    toFiniteNumber(container.respuestas ?? container.total ?? container.count ?? value) ?? undefined;
+    toFiniteNumber(
+      container.respuestas ?? container.conteo ?? container.total ?? container.count ?? container.value
+        ?? (isRecord(value) ? undefined : value),
+    ) ?? undefined;
   if (!canal || respuestas === undefined) return null;
   return { canal, respuestas };
 };

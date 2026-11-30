@@ -230,6 +230,16 @@ describe('SurveyAnalytics territory command center', () => {
     },
   );
 
+  it('lists channels in the shape the server sends ({canal, conteo, label, value})', () => {
+    const summary = { ...summaryFixture(), canales: [
+      { canal: 'web', conteo: 59, label: 'web', value: 59 },
+      { canal: 'whatsapp', conteo: 33, label: 'whatsapp', value: 33 },
+    ] } as unknown as SurveySummary;
+    render(<SurveyAnalytics summary={summary} onExport={vi.fn().mockResolvedValue(undefined)} />);
+    expect(screen.queryByText('Sin datos de canales todavía.')).not.toBeInTheDocument();
+    expect(screen.getAllByText('59').length).toBeGreaterThan(0);
+  });
+
   it('recognizes a legacy checkbox without a canonical question type', () => {
     const summary = eligibleMultipleSummaryFixture();
     summary.preguntas[0].tipo = undefined;
