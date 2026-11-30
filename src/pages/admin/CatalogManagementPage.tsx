@@ -38,6 +38,7 @@ import CatalogQualityCommandCenter from '@/components/admin/CatalogQualityComman
 import CatalogUploadWizard from '@/components/admin/catalog/CatalogUploadWizard';
 import CatalogTemplatesDialog from '@/components/admin/catalog/CatalogTemplatesDialog';
 import PaymentLinksDialog from '@/components/admin/catalog/PaymentLinksDialog';
+import WhatsAppStoreSetupDialog from '@/components/admin/catalog/WhatsAppStoreSetupDialog';
 import ProductImageManager from '@/components/admin/catalog/ProductImageManager';
 import {
   getProductGalleryUrls,
@@ -558,6 +559,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
           </Dialog>
           <CatalogTemplatesDialog tenantSlug={effectiveTenantSlug || ''} onApplied={() => void loadProducts()} />
           <PaymentLinksDialog tenantSlug={effectiveTenantSlug || ''} />
+          <WhatsAppStoreSetupDialog tenantSlug={effectiveTenantSlug || ''} />
           {effectiveTenantSlug ? (
             <Button variant="outline" asChild>
               <Link to={`/t/${encodeURIComponent(effectiveTenantSlug)}/admin/vouchers`}>
