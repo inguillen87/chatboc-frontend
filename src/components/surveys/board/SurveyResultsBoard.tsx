@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minimize2, Pause, Play } from 'lucide-react';
+import { FileDown, Loader2, Maximize2, Minimize2, Pause, Play } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -10,6 +10,7 @@ import type { apiFetch } from '@/utils/api';
 import type { SurveyHeatmapPoint, SurveyTimeseriesPoint } from '@/types/encuestas';
 import { cn } from '@/lib/utils';
 import { SurveyHeatmapPro } from './SurveyHeatmapPro';
+import { buildZones } from './zones';
 
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
 
@@ -223,6 +224,20 @@ export function SurveyResultsBoard({
     const timer = window.setInterval(() => void tick(), 3000);
     return () => { stopped = true; window.clearInterval(timer); };
   }, [live, dataMode, surveyId, queryClient]);
+  const [exporting, setExporting] = useState(false);
+  const exportReport = async () => {
+    if (!data) return;
+    setExporting(true);
+    try {
+      const { downloadSurveyReport } = await import('./surveyReportPdf');
+      const labels = (data.results[0]?.options ?? []).map((o) => o.label ?? 'Opción');
+      await downloadSurveyReport({ title: title ?? 'Encuesta', data, synthetic: dataMode === 'synthetic',
+        organization: data.technical_sheet.lines.find((line) => line.label === 'Realizada por')?.value,
+        zones: buildZones(points, labels) });
+    } finally {
+      setExporting(false);
+    }
+  };
   const boardRef = useRef<HTMLElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
@@ -306,6 +321,11 @@ export function SurveyResultsBoard({
               {live ? 'Pausar votación' : 'Simular votación en vivo'}
             </button>
           ) : null}
+          <button type="button" onClick={() => void exportReport()} disabled={exporting}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/15 disabled:opacity-60">
+            {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
+            Informe PDF
+          </button>
           {typeof document !== 'undefined' && document.fullscreenEnabled ? (
             <button type="button" onClick={toggleFullscreen}
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/15">
