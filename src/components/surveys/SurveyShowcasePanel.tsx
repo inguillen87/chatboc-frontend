@@ -26,7 +26,9 @@ export function SurveyShowcasePanel({ tenantSlug }: { tenantSlug?: string | null
   });
   const create = useMutation({
     mutationFn: (kind: string) => createSurveyShowcase(kind, options),
-    onSuccess: (made) => navigate(`/admin/encuestas/${made.survey_id}/analytics?datos=demo`),
+    onSuccess: (made) => navigate(
+      `/admin/encuestas/${made.survey_id}/analytics?datos=demo${tenantSlug ? `&tenant_slug=${encodeURIComponent(tenantSlug)}` : ''}`,
+    ),
     onSettled: () => setChosen(null),
   });
 
