@@ -26,7 +26,9 @@ describe('VoucherPage', () => {
     render(<VoucherPage />);
     expect(await screen.findByText('K7MQ-4XPZ-2R')).toBeTruthy();
     expect(screen.getByText(/Válido/)).toBeTruthy();
-    expect((screen.getByRole('img') as HTMLImageElement).getAttribute('src')).toBe('/api/public/vouchers/K7MQ4XPZ2R/qr.svg');
+    // The QR is fetched fresh (it is signed for a short window and changes every 30 s).
+    expect((screen.getByRole('img') as HTMLImageElement).getAttribute('src')).toBe('/api/public/vouchers/K7MQ4XPZ2R/qr.svg?v=0');
+    expect(screen.getByText(/una captura no sirve/)).toBeTruthy();
   });
 
   it('says when it was already used, and when the code does not exist', async () => {

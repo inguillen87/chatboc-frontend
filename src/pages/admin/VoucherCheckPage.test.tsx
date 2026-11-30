@@ -51,4 +51,15 @@ describe('VoucherCheckPage', () => {
     fireEvent.submit(screen.getByLabelText('Código del voucher').closest('form') as HTMLFormElement);
     expect(await screen.findByText('Código no válido')).toBeTruthy();
   });
+
+  it('explains a stale screenshot, and sends a scanned link untouched', async () => {
+    apiFetch.mockRejectedValueOnce(new ApiError('conflict', 409, { result: 'expired', voucher: { ...voucher, used_at: null } }));
+    renderPage();
+    const link = 'https://www.chatboc.ar/v/K7MQ4XPZ2R?k=60000000.abcdef012345';
+    fireEvent.change(screen.getByLabelText('Código del voucher'), { target: { value: link } });
+    fireEvent.submit(screen.getByLabelText('Código del voucher').closest('form') as HTMLFormElement);
+    expect(await screen.findByText('Ese QR venció')).toBeTruthy();
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/tenants/ciudad-demo/vouchers/redeem',
+      expect.objectContaining({ body: { code: link } }));
+  });
 });

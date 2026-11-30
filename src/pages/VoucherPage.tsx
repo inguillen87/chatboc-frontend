@@ -13,8 +13,14 @@ type Voucher = {
   points: number | null;
   issued_at: string | null;
   used_at: string | null;
+  live_seconds?: number;
   store: { name: string | null; slug: string | null };
 };
+
+// The QR is signed for a short window: the page refreshes it before it lapses,
+// and checks whether the code was just used, so a screenshot is worth nothing.
+const QR_REFRESH_MS = 25_000;
+const STATUS_POLL_MS = 10_000;
 
 const formatDate = (value: string | null) => {
   if (!value) return null;
@@ -67,6 +73,26 @@ export default function VoucherPage() {
     };
   }, [code, attempt]);
 
+  const [tick, setTick] = useState(0);
+  const isValid = state === 'ready' && voucher?.status === 'valid';
+
+  useEffect(() => {
+    if (!isValid) return undefined;
+    const refresh = setInterval(() => setTick((value) => value + 1), QR_REFRESH_MS);
+    // Used at the counter while open: the page turns to «Ya usado» on its own.
+    const poll = setInterval(() => {
+      apiFetch<Voucher>(`/api/public/vouchers/${encodeURIComponent(code)}`, { skipAuth: true, suppressPanel401Redirect: true })
+        .then((body) => {
+          if (body.status !== 'valid') setVoucher(body);
+        })
+        .catch(() => undefined);
+    }, STATUS_POLL_MS);
+    return () => {
+      clearInterval(refresh);
+      clearInterval(poll);
+    };
+  }, [code, isValid]);
+
   if (state === 'loading') {
     return <main className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando tu código…</main>;
   }
@@ -98,6 +124,7 @@ export default function VoucherPage() {
   const used = voucher.status === 'used';
   const usedAt = formatDate(voucher.used_at);
   const plainCode = voucher.code.replace(/-/g, '');
+  const liveSeconds = voucher.live_seconds ?? 30;
 
   return (
     <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col items-center px-6 py-12 text-center">
@@ -110,13 +137,20 @@ export default function VoucherPage() {
         <p className="mt-1 text-sm text-muted-foreground">{voucher.points.toLocaleString('es-AR')} puntos</p>
       ) : null}
 
-      <div className={`relative mt-8 w-full rounded-2xl border bg-white p-5 ${used ? 'opacity-40' : ''}`}>
-        <img
-          src={`/api/public/vouchers/${encodeURIComponent(plainCode)}/qr.svg`}
-          alt={`Código QR de ${voucher.code}`}
-          className="mx-auto aspect-square w-full max-w-[16rem]"
-        />
-      </div>
+      {used ? null : (
+        <div className="relative mt-8 w-full rounded-2xl border bg-white p-5">
+          <img
+            src={`/api/public/vouchers/${encodeURIComponent(plainCode)}/qr.svg?v=${tick}`}
+            alt={`Código QR de ${voucher.code}`}
+            className="mx-auto aspect-square w-full max-w-[16rem]"
+          />
+          <span
+            className="absolute bottom-2 left-1/2 h-1 -translate-x-1/2 rounded-full bg-emerald-500/70 motion-safe:animate-pulse"
+            style={{ width: '40%' }}
+            aria-hidden="true"
+          />
+        </div>
+      )}
       <p className="mt-5 font-mono text-3xl font-semibold tracking-[0.12em]" aria-label={`Código ${voucher.code.split('').join(' ')}`}>
         {voucher.code}
       </p>
@@ -126,9 +160,15 @@ export default function VoucherPage() {
           <Clock3 className="h-4 w-4" aria-hidden="true" /> Ya usado{usedAt ? ` · ${usedAt}` : ''}
         </p>
       ) : (
-        <p className="mt-6 flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Válido · Mostralo al retirar o al llegar
-        </p>
+        <>
+          <p className="mt-6 flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Válido · Mostralo al retirar o al llegar
+          </p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Sirve una sola vez. El QR cambia cada {liveSeconds} segundos: mostralo desde esta pantalla, una captura no
+            sirve.
+          </p>
+        </>
       )}
     </main>
   );

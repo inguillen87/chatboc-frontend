@@ -7,10 +7,18 @@ import { Input } from '@/components/ui/input';
 import { ApiError, apiFetch } from '@/utils/api';
 import { useTenant } from '@/context/TenantContext';
 
-type VoucherView = { code: string; name: string | null; quantity: number; points: number | null; used_at: string | null };
+type VoucherView = {
+  code: string;
+  name: string | null;
+  quantity: number;
+  points: number | null;
+  used_at: string | null;
+  method?: 'live_qr' | 'typed' | null;
+};
 type Result =
   | { kind: 'redeemed'; voucher: VoucherView }
   | { kind: 'used'; voucher: VoucherView }
+  | { kind: 'expired'; voucher: VoucherView }
   | { kind: 'invalid' }
   | { kind: 'error' };
 
@@ -51,7 +59,8 @@ export default function VoucherCheckPage() {
       setResult({ kind: 'redeemed', voucher: body.voucher });
     } catch (error) {
       const data = error instanceof ApiError ? (error.body as { result?: string; voucher?: VoucherView } | null) : null;
-      if (error instanceof ApiError && error.status === 409 && data?.voucher) setResult({ kind: 'used', voucher: data.voucher });
+      if (error instanceof ApiError && error.status === 409 && data?.voucher)
+        setResult({ kind: data.result === 'expired' ? 'expired' : 'used', voucher: data.voucher });
       else if (error instanceof ApiError && (error.status === 422 || error.status === 404)) setResult({ kind: 'invalid' });
       else setResult({ kind: 'error' });
     } finally {
@@ -115,7 +124,11 @@ export default function VoucherCheckPage() {
         <Input
           ref={input}
           value={code}
-          onChange={(event) => setCode(event.target.value.toUpperCase())}
+          // A scanned link (a USB reader types it) keeps its live signature as is.
+          onChange={(event) => {
+            const value = event.target.value;
+            setCode(/\/v\//i.test(value) ? value : value.toUpperCase());
+          }}
           placeholder="K7MQ-4XPZ-2R"
           aria-label="Código del voucher"
           autoComplete="off"
@@ -154,6 +167,22 @@ export default function VoucherCheckPage() {
               {result.voucher.name}
             </p>
             <p className="mt-1 font-mono text-sm text-muted-foreground">{result.voucher.code}</p>
+            {result.voucher.method === 'typed' ? (
+              <p className="mt-2 text-sm text-muted-foreground">
+                Lo cargaste a mano: pedí ver el código en el teléfono de la persona.
+              </p>
+            ) : null}
+          </div>
+        ) : result?.kind === 'expired' ? (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-5">
+            <p className="flex items-center gap-2 text-lg font-semibold text-amber-700 dark:text-amber-300">
+              <Clock3 className="h-5 w-5" aria-hidden="true" /> Ese QR venció
+            </p>
+            <p className="mt-2">{result.voucher.name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Es una captura vieja o la pantalla no se actualizó. Pedí que abran el código desde el link de WhatsApp y
+              escaneá de nuevo. No se entregó nada.
+            </p>
           </div>
         ) : result?.kind === 'used' ? (
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-5">
