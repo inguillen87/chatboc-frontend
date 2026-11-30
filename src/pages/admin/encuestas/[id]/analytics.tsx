@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Activity, AlertTriangle, CalendarDays, CheckCircle2, Copy, Download, ExternalLink, EyeOff, Gauge, Loader2, MapPin, MessageCircle, RefreshCw, ShieldCheck, Sparkles, Trash2, TrendingUp } from 'lucide-react';
@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { SurveyInferencePanel } from '@/components/surveys/SurveyInferencePanel';
+const SurveyResultsBoard = lazy(() => import('@/components/surveys/board/SurveyResultsBoard'));
 import { SurveyAnalytics } from '@/components/surveys/SurveyAnalytics';
 import { SurveyLiveResultsPanel } from '@/components/surveys/SurveyLiveResultsPanel';
 import { SurveyQrPreview } from '@/components/surveys/SurveyQrPreview';
@@ -1440,6 +1441,18 @@ export default function SurveyAnalyticsPage() {
             No son personas reales y no se mezclan con datos reales.
           </p>
         </div>
+      ) : null}
+      {surveyId && effectiveSurvey ? (
+        <Suspense fallback={<div className="h-[520px] animate-pulse rounded-3xl bg-slate-900/60" />}>
+          <SurveyResultsBoard
+            surveyId={surveyId}
+            title={effectiveSurvey.titulo}
+            requestOptions={surveyRequestOptions}
+            dataMode={demoData ? 'synthetic' : undefined}
+            points={(heatmapPayload?.points ?? heatmap ?? []) as never}
+            timeseries={timeseries ?? []}
+          />
+        </Suspense>
       ) : null}
       {focusCopy ? (
         <Card data-testid="survey-analytics-focus-banner" className="border-primary/25 bg-primary/5">

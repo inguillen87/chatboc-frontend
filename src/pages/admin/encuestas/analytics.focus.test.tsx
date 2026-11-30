@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
 
 // The global setup stubs useParams without an id; these scope regressions need
 // the real route id so a different list item cannot authorize public access.
+vi.mock('@/components/surveys/board/SurveyResultsBoard', () => ({ default: () => null, SurveyResultsBoard: () => null }));
 vi.mock('react-router-dom', async () => vi.importActual('react-router-dom'));
 vi.mock('@/hooks/useSurveyAdmin', () => ({ useSurveyAdmin: mocks.useSurveyAdmin }));
 vi.mock('@/hooks/useSurveyAnalytics', () => ({ useSurveyAnalytics: mocks.useSurveyAnalytics }));
