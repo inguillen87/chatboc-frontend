@@ -1,5 +1,6 @@
 import type { SurveyInference } from '@/api/encuestas';
 import type { Zone } from './zones';
+import { summarize } from './summary';
 
 const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#84cc16'];
 const INK = '#0f172a';
@@ -102,9 +103,17 @@ export async function buildSurveyReport(input: ReportInput) {
     y = keep;
   });
   y += 18;
-  if (first?.leader_is_clear === false) {
-    text('Empate técnico: la diferencia entre las dos primeras opciones está dentro del margen de error.', M, 8.5, '#b45309');
-    y += 4;
+  const reading = summarize(data);
+  if (reading.length) {
+    y += 5;
+    const lines = doc.splitTextToSize(reading.join(' '), width - 8) as string[];
+    doc.setFillColor(239, 246, 255);
+    doc.roundedRect(M, y - 4, width, lines.length * 4.6 + 6, 2, 2, 'F');
+    y += 1;
+    text('Lectura rápida', M + 4, 8.5, '#1d4ed8', 'bold');
+    y += 4.6;
+    lines.forEach((line) => { text(line, M + 4, 9, INK); y += 4.6; });
+    y += 3;
   }
 
   // Results per question.

@@ -11,6 +11,7 @@ import type { SurveyHeatmapPoint, SurveyTimeseriesPoint } from '@/types/encuesta
 import { cn } from '@/lib/utils';
 import { SurveyHeatmapPro } from './SurveyHeatmapPro';
 import { buildZones } from './zones';
+import { summarize } from './summary';
 
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
 
@@ -335,6 +336,14 @@ export function SurveyResultsBoard({
           ) : null}
         </div>
       </header>
+
+      {summarize(data, Math.min(selected, Math.max(questions.length - 1, 0))).length ? (
+        <p className="mb-4 max-w-[90ch] rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-slate-200"
+          data-testid="survey-board-summary">
+          <span className="mr-2 font-semibold text-white">Lectura rápida.</span>
+          {summarize(data, Math.min(selected, Math.max(questions.length - 1, 0))).join(' ')}
+        </p>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Participación" value={<CountUp value={data.sample.responses} format={(n) => num(Math.round(n))} />} detail={`${num(data.sample.used)} en el cálculo`}>

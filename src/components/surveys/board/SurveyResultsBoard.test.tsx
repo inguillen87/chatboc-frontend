@@ -42,6 +42,7 @@ describe('SurveyResultsBoard', () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByText('Va ganando')).toBeInTheDocument();
+    expect(screen.getByTestId('survey-board-summary')).toHaveTextContent('empate técnico');
     expect(screen.getAllByText('Pavimentación').length).toBeGreaterThan(0);
     expect(screen.getByText('9,0 pts')).toBeInTheDocument();
     expect(screen.getByText('Empate técnico: la diferencia entra en el margen')).toBeInTheDocument();
