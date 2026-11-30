@@ -29,6 +29,8 @@ interface SurveyCardProps {
   tenantSlug?: string | null;
   onEdit: () => void;
   onAnalytics: () => void;
+  /** A one-click demonstration: open its board with the simulated participants. */
+  onDemo?: () => void;
   onPublish?: () => void;
   onManageGovernance?: () => void;
   publishing?: boolean;
@@ -103,6 +105,7 @@ export const SurveyCard = ({
   tenantSlug,
   onEdit,
   onAnalytics,
+  onDemo,
   onPublish,
   onManageGovernance,
   publishing,
@@ -267,6 +270,12 @@ export const SurveyCard = ({
       </CardContent>
 
       <CardFooter className="flex flex-wrap gap-2 border-t bg-muted/10 px-4 py-3 sm:px-5">
+        {onDemo ? (
+          <Button size="sm" onClick={onDemo} disabled={busy}
+            className="inline-flex items-center gap-2 bg-emerald-500 text-slate-950 hover:bg-emerald-400">
+            <BarChart3 className="h-4 w-4" aria-hidden="true" /> Ver demostración
+          </Button>
+        ) : null}
         {primaryAction === 'publish' && onPublish ? (
           <Button size="sm" onClick={onPublish} disabled={busy} className="inline-flex items-center gap-2">
             <Send className="h-4 w-4" /> {publishing ? 'Publicando…' : 'Publicar'}

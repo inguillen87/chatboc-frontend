@@ -388,3 +388,13 @@ describe('SurveyCard concurrent operation controls',()=>{
     resolve();await waitFor(()=>expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 });
+
+describe('SurveyCard demonstrations', () => {
+  it('opens the simulated board from the list', () => {
+    const onDemo = vi.fn();
+    const item = { ...survey(lifecycle('draft', {}, 'voting')), titulo: 'Demo · ¿Qué obra querés para tu barrio?', estado: 'borrador' as const };
+    render(<SurveyCard {...baseProps} survey={item} onDemo={onDemo} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver demostración' }));
+    expect(onDemo).toHaveBeenCalledTimes(1);
+  });
+});
