@@ -1441,13 +1441,10 @@ export default function SurveyAnalyticsPage() {
         <div
           role="status"
           data-testid="survey-analytics-demo-banner"
-          className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-950 dark:text-amber-100"
+          className="mx-auto w-fit rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-950 dark:text-amber-100"
+          title="Las respuestas son de participantes simulados. No son personas reales y no se mezclan con datos reales."
         >
-          <p className="font-semibold">Estás viendo una demostración</p>
-          <p>
-            Las respuestas son de participantes simulados, generados para mostrar cómo se ve la plataforma funcionando.
-            No son personas reales y no se mezclan con datos reales.
-          </p>
+          Demostración · 100 participantes simulados, separados de los datos reales
         </div>
       ) : null}
       <SurveyAnalyticsSections value={section} onChange={setSection} />
