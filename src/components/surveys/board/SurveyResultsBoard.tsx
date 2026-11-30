@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { SurveyHeatmapPro } from './SurveyHeatmapPro';
 import { buildZones } from './zones';
 import { summarize } from './summary';
+import { SurveyWavesPanel } from './SurveyWavesPanel';
 
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
 
@@ -172,8 +173,10 @@ export function SurveyResultsBoard({
   points,
   timeseries,
   onRefresh,
+  waveCandidates = [],
 }: {
   onRefresh?: () => void;
+  waveCandidates?: Array<{ id: number; titulo: string }>;
   surveyId: number;
   title?: string;
   requestOptions?: ApiFetchOptions;
@@ -426,6 +429,7 @@ export function SurveyResultsBoard({
           <CrossTab question={question} />
         </div>
       </div>
+      <SurveyWavesPanel surveyId={surveyId} candidates={waveCandidates} requestOptions={requestOptions} dataMode={dataMode} />
     </section>
   );
 }

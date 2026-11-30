@@ -2863,6 +2863,28 @@ export const getSurveyInference = (
   params?: { data_mode?: 'real' | 'synthetic' },
 ): Promise<SurveyInference> => callAdminSurveyEndpoint(`${id}/analytics/inference${buildQueryString(params)}`, options);
 
+export interface SurveyWaves {
+  contract_version: string;
+  certified: boolean;
+  matched_questions: number;
+  current: { id: number; title: string; responses: number };
+  previous: { id: number; title: string; responses: number };
+  questions: Array<{
+    question: string;
+    current_n: number;
+    previous_n: number;
+    options: Array<{ label: string | null; current: number; previous: number; change: number; significant: boolean | null }>;
+  }>;
+}
+
+export const getSurveyWaves = (
+  id: number,
+  previousId: number,
+  options?: ApiFetchOptions,
+  params?: { data_mode?: 'real' | 'synthetic' },
+): Promise<SurveyWaves> =>
+  callAdminSurveyEndpoint(`${id}/analytics/inference/waves${buildQueryString({ con: previousId, ...(params ?? {}) })}`, options);
+
 export interface SurveyShowcaseCatalog {
   available: boolean;
   count: number;

@@ -1458,6 +1458,7 @@ export default function SurveyAnalyticsPage() {
             points={(heatmapPayload?.points ?? heatmap ?? []) as never}
             timeseries={timeseries ?? []}
             onRefresh={refreshAnalytics}
+            waveCandidates={(surveys?.data ?? []).map((item) => ({ id: item.id, titulo: item.titulo }))}
           />
         </Suspense>
       ) : null}
