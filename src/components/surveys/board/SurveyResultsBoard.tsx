@@ -176,11 +176,13 @@ export function SurveyResultsBoard({
     return [...timeseries]
       .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))
       .map((point) => {
-        total += Number(point.respuestas) || 0;
+        // The server sends {fecha, total}; older payloads used respuestas.
+        const count = Number((point as { total?: number }).total ?? point.respuestas) || 0;
+        total += count;
         const date = new Date(point.fecha);
         return {
           fecha: Number.isNaN(date.getTime()) ? point.fecha : date.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' }),
-          diarias: Number(point.respuestas) || 0,
+          diarias: count,
           acumuladas: total,
         };
       });

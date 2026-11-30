@@ -38,7 +38,7 @@ describe('SurveyResultsBoard', () => {
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SurveyResultsBoard surveyId={5} title="Demo" points={[{ lat: -32.9, lng: -68.8, respuestas: 1 }]}
-          timeseries={[{ fecha: '2026-11-28', respuestas: 40 }, { fecha: '2026-11-29', respuestas: 60 }]} dataMode="synthetic" />
+          timeseries={[{ fecha: '2026-11-28', total: 40 }, { fecha: '2026-11-29', total: 60 }] as never} dataMode="synthetic" />
       </QueryClientProvider>,
     );
     expect(await screen.findByText('Va ganando')).toBeInTheDocument();
