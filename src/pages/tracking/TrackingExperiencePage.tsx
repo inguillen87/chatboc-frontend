@@ -573,6 +573,23 @@ const isUsableTrackingPayload = (
   return !tenantSlug || !returnedTenant || returnedTenant === tenantSlug;
 };
 
+const PLAIN_STATUS: Record<string, { claim: string; order: string }> = {
+  nuevo: { claim: "Recibimos tu reclamo. El equipo lo va a revisar. Podés volver a esta página para ver cómo avanza.", order: "Recibimos tu pedido. Podés volver a esta página para ver cómo avanza." },
+  recibido: { claim: "Recibimos tu reclamo. El equipo lo va a revisar. Podés volver a esta página para ver cómo avanza.", order: "Recibimos tu pedido. Podés volver a esta página para ver cómo avanza." },
+  validando: { claim: "Estamos revisando los datos de tu reclamo.", order: "Estamos revisando tu pedido." },
+  pendiente: { claim: "Estamos revisando los datos de tu reclamo.", order: "Estamos revisando tu pedido." },
+  asignado: { claim: "Tu reclamo ya tiene un equipo responsable.", order: "Tu pedido ya tiene una persona responsable." },
+  en_proceso: { claim: "El equipo está trabajando en tu reclamo.", order: "Estamos preparando tu pedido." },
+  resuelto: { claim: "Tu reclamo figura como resuelto. Si no es así, escribinos desde esta página.", order: "Tu pedido está listo." },
+  cerrado: { claim: "Este reclamo está cerrado.", order: "Este pedido está cerrado." },
+};
+
+function plainStatusExplanation(key: string, kind: string): string {
+  const entry = PLAIN_STATUS[String(key || "").toLowerCase()];
+  if (!entry) return "";
+  return kind === "claim" ? entry.claim : entry.order;
+}
+
 export default function TrackingExperiencePage({ kind }: { kind: TrackingKind }) {
   const params = useParams<{ code?: string; nro_ticket?: string; nro_pedido?: string }>();
   const [searchParams] = useSearchParams();
@@ -1022,40 +1039,69 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
           </div>
 
           {visiblePayload ? <div className="border-t border-border/70 p-4 md:px-5">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-3">
-              <div className="col-span-2 border-l-2 border-primary pl-3 md:col-span-1">
-                <p className="text-xs font-semibold text-muted-foreground">Estado actual</p>
-                <p className="mt-1 text-lg font-black capitalize">{status.label}</p>
-                {status.detail ? <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{status.detail}</p> : null}
-              </div>
-              {nextMilestone ? <div className="border-l border-border pl-3">
-                <p className="text-xs font-semibold text-muted-foreground">Próxima etapa</p>
-                <p className="mt-1 text-sm font-bold capitalize">
-                  {nextMilestone.label}
-                </p>
-              </div> : null}
-              <div className="border-l border-border pl-3">
-                <p className="text-xs font-semibold text-muted-foreground">Última actualización</p>
-                <p className="mt-1 text-sm font-bold">{resource.updatedAt || resource.createdAt || "Sin datos"}</p>
-              </div>
+            <div data-testid="tracking-status-hero" className="rounded-xl bg-primary/8 p-4 md:p-5">
+              <p className="text-sm font-semibold text-muted-foreground">Estado actual</p>
+              <p className="mt-1 text-2xl font-black capitalize leading-tight md:text-3xl" aria-live="polite">{status.label}</p>
+              <p className="mt-2 max-w-2xl text-base leading-6 text-foreground/85">
+                {status.detail || plainStatusExplanation(status.key, kind)}
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                <span>Última actualización</span>: <span className="font-semibold text-foreground">{resource.updatedAt || resource.createdAt || "sin datos"}</span>
+                {nextMilestone ? <> · <span>Próxima etapa</span>: <span className="font-semibold capitalize text-foreground">{nextMilestone.label}</span></> : null}
+              </p>
             </div>
 
-            {progress !== null ? <div data-testid="tracking-delivery-rail" className="mt-4">
-              <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>Avance del seguimiento</span>
-                <span className="font-semibold text-foreground">{progress}%</span>
-              </div>
+            {progress !== null ? (
               <div
-                className="h-2 overflow-hidden rounded-full bg-muted"
+                className="sr-only"
                 role="progressbar"
                 aria-label="Avance del seguimiento"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}
+              />
+            ) : null}
+            {milestones.length > 1 ? (
+              <ol
+                data-testid="tracking-delivery-rail"
+                aria-label={`Etapas: paso ${Math.max(currentIndex, 0) + 1} de ${milestones.length}`}
+                className="mt-4 flex gap-1 overflow-x-auto pb-1"
               >
-                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
-              </div>
-            </div> : null}
+                {milestones.map((item, index) => {
+                  const done = index < currentIndex;
+                  const active = index === currentIndex;
+                  return (
+                    <li
+                      key={item.key}
+                      aria-current={active ? "step" : undefined}
+                      className="flex min-w-[6.5rem] flex-1 flex-col items-center gap-1.5 text-center"
+                    >
+                      <span className="flex w-full items-center">
+                        <span className={`h-1 flex-1 rounded-full ${index === 0 ? "opacity-0" : done || active ? "bg-emerald-500" : "bg-border"}`} />
+                        <span
+                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 ${
+                            active
+                              ? "border-primary bg-primary text-primary-foreground shadow-[0_0_0_4px_hsl(var(--primary)/0.18)]"
+                              : done
+                                ? "border-emerald-500 bg-emerald-500 text-white"
+                                : "border-border bg-background text-muted-foreground"
+                          }`}
+                        >
+                          {done ? <CheckCircle2 className="h-5 w-5" aria-hidden /> : <span className="text-sm font-bold">{index + 1}</span>}
+                        </span>
+                        <span className={`h-1 flex-1 rounded-full ${index === milestones.length - 1 ? "opacity-0" : done ? "bg-emerald-500" : "bg-border"}`} />
+                      </span>
+                      <span className={`text-sm capitalize leading-tight ${active ? "font-black text-foreground" : done ? "font-semibold text-foreground/80" : "text-muted-foreground"}`}>
+                        {item.label}
+                        <span className="sr-only">{active ? " (etapa actual)" : done ? " (completada)" : " (pendiente)"}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : progress !== null ? (
+              <p data-testid="tracking-delivery-rail" className="mt-3 text-sm text-muted-foreground">Avance: {progress}%</p>
+            ) : null}
             {kind === "claim" && pin && parseClaimSatisfaction(payload?.satisfaction)
               ? <ClaimSatisfaction state={parseClaimSatisfaction(payload?.satisfaction)!} pin={pin} />
               : null}
@@ -1250,7 +1296,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                         {support.liveAvailable ? <Radio className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
                       </span>
                       <div>
-                        <p className="text-xs font-semibold text-muted-foreground">Mesa de ayuda</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Hablar con el equipo</p>
                         <h2 className="text-lg font-black">{support.label}</h2>
                       </div>
                     </div>
@@ -1260,9 +1306,6 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                     ) : null}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    <span className="inline-flex items-center rounded-full border border-border/70 px-3 py-1 text-xs font-semibold text-muted-foreground">
-                      {support.ticketId && String(support.ticketId) !== code ? 'Referencia interna' : 'Ticket'} #{support.ticketId || code}
-                    </span>
                     <span
                       className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
                         support.liveAvailable
@@ -1270,7 +1313,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                           : "bg-amber-500/12 text-amber-700"
                       }`}
                     >
-                      {support.liveAvailable ? "En vivo" : "Offline"}
+                      {support.liveAvailable ? "Disponible ahora" : "Fuera de horario"}
                     </span>
                   </div>
                 </div>
@@ -1457,47 +1500,6 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
             )}
           </section>
 
-          <section
-            aria-labelledby="tracking-milestones-title"
-            className="rounded-lg border border-border/70 bg-card p-4 shadow-sm md:p-5"
-          >
-            <div className="mb-3 flex items-center gap-2">
-              <Route className="h-4 w-4 text-primary" />
-              <h2 id="tracking-milestones-title" className="font-bold">Hitos</h2>
-            </div>
-            <ol className="grid grid-cols-2 gap-x-3 gap-y-1">
-              {milestones.map((item, index) => {
-                const done = index <= currentIndex;
-                const active = index === currentIndex;
-                return (
-                  <li
-                    key={item.key}
-                    className={`min-w-0 border-l-2 py-2 pl-3 ${
-                      active ? "border-primary" : done ? "border-emerald-500" : "border-border"
-                    }`}
-                  >
-                    <div className="flex items-start gap-2">
-                      <span
-                        className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          active
-                            ? "bg-primary text-primary-foreground"
-                            : done
-                              ? "bg-emerald-500 text-white"
-                              : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock3 className="h-3.5 w-3.5" />}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="break-words text-xs font-semibold capitalize">{item.label}</p>
-                        {active ? <p className="mt-0.5 text-[11px] text-muted-foreground">Actual</p> : null}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
         </div>
 
         <details
