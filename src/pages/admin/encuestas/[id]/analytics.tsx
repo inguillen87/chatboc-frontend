@@ -5,6 +5,7 @@ import { Activity, AlertTriangle, CalendarDays, CheckCircle2, Copy, Download, Ex
 import { motion } from 'framer-motion';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
+import { SurveyInferencePanel } from '@/components/surveys/SurveyInferencePanel';
 import { SurveyAnalytics } from '@/components/surveys/SurveyAnalytics';
 import { SurveyLiveResultsPanel } from '@/components/surveys/SurveyLiveResultsPanel';
 import { SurveyQrPreview } from '@/components/surveys/SurveyQrPreview';
@@ -1860,6 +1861,7 @@ export default function SurveyAnalyticsPage() {
           />
         </CardContent>
       </Card>
+      {surveyId ? <SurveyInferencePanel surveyId={surveyId} requestOptions={surveyRequestOptions} /> : null}
       <Card>
         <CardHeader>
           <CardTitle>Pulso operativo enterprise</CardTitle>

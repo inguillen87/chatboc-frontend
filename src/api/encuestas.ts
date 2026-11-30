@@ -2773,3 +2773,85 @@ export const listSurveyResponses = async (
   );
   return normalizeSurveyResponseList(payload);
 };
+
+export type SurveyInferenceDesign = 'probability' | 'nonprobability' | 'census' | 'unknown';
+
+export interface SurveyInferenceOption {
+  option_id: number;
+  label: string | null;
+  count: number;
+  share: number;
+  low: number | null;
+  high: number | null;
+}
+
+export interface SurveyInferenceQuestion {
+  question_id: number;
+  question: string;
+  type: string;
+  answered: number;
+  effective_n: number;
+  leader_is_clear: boolean | null;
+  options: SurveyInferenceOption[];
+}
+
+export interface SurveyInferenceVariableTarget {
+  field: string;
+  label?: string;
+  targets: Record<string, number>;
+}
+
+export interface SurveyInferenceConfig {
+  universe: number | null;
+  universe_label: string | null;
+  confidence: number;
+  variables: SurveyInferenceVariableTarget[];
+  exclude_flagged: boolean;
+}
+
+export interface SurveyInference {
+  contract_version: string;
+  design: SurveyInferenceDesign;
+  inference_authorized: boolean;
+  sample: {
+    responses: number;
+    used: number;
+    excluded: number;
+    effective_n: number;
+    design_effect: number | null;
+    margin_of_error: number | null;
+    confidence: number;
+  };
+  weighting: {
+    applied: boolean;
+    converged: boolean;
+    trimmed: number;
+    variables: Array<{
+      field: string;
+      missing: number;
+      empty_categories: string[];
+      categories: Array<{ category: string; target: number; sample: number; weighted: number; count: number }>;
+    }>;
+  };
+  quality: {
+    responses: number;
+    flagged: number;
+    flagged_share: number;
+    score: number | null;
+    reasons: Record<string, number>;
+    reason_labels: Record<string, string>;
+  };
+  results: SurveyInferenceQuestion[];
+  technical_sheet: { lines: Array<{ label: string; value: string }>; note: string; margin_of_error: number | null };
+  config: SurveyInferenceConfig;
+}
+
+export const getSurveyInference = (id: number, options?: ApiFetchOptions): Promise<SurveyInference> =>
+  callAdminSurveyEndpoint(`${id}/analytics/inference`, options);
+
+export const saveSurveyInferenceConfig = (
+  id: number,
+  config: SurveyInferenceConfig,
+  options?: ApiFetchOptions,
+): Promise<{ config: SurveyInferenceConfig }> =>
+  callAdminSurveyEndpoint(`${id}/analytics/inference/config`, { method: 'PUT', body: config, ...options });
