@@ -221,7 +221,7 @@ export function SurveyHeatmapPro({
           Este navegador no puede mostrar mapas vectoriales.
         </p>
       ) : null}
-      <div className="absolute bottom-3 right-3 z-10 inline-flex rounded-lg border border-white/15 bg-slate-950/80 p-0.5 backdrop-blur" role="tablist" aria-label="Tipo de mapa">
+      <div className="absolute bottom-9 right-3 z-10 inline-flex rounded-lg border border-white/15 bg-slate-950/80 p-0.5 backdrop-blur" role="tablist" aria-label="Tipo de mapa">
         {(['calor', 'barrios'] as const).map((value) => (
           <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}
             className={cn('rounded-md px-3 py-1 text-xs font-medium transition-colors', mode === value ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white')}>
@@ -272,7 +272,7 @@ export function SurveyHeatmapPro({
         <div className="mt-0.5 flex justify-between"><span>Baja</span><span>Alta</span></div>
       </div>
       </div>
-      <p className="pointer-events-none absolute bottom-12 right-3 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-slate-300">
+      <p className="pointer-events-none absolute bottom-[4.5rem] right-3 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-slate-300">
         {total} respuestas ubicadas{mode === 'calor' ? ' · acercá para ver cada una' : ''}
       </p>
     </div>
