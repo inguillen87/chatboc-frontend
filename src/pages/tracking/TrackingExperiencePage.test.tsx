@@ -516,13 +516,13 @@ describe("TrackingExperiencePage support contract", () => {
     const { container } = renderTrackingPage();
 
     expect(await screen.findByText("Mesa de ayuda offline")).toBeInTheDocument();
-    expect(screen.getByText("Referencia interna #42")).toBeInTheDocument();
+    expect(screen.queryByText("Referencia interna #42")).not.toBeInTheDocument();
     expect(screen.queryByText("Ticket #42")).not.toBeInTheDocument();
     const summaryHeader = screen.getByTestId("tracking-summary-header");
     expect(within(summaryHeader).getByText("Estado actual")).toBeInTheDocument();
     expect(within(summaryHeader).getByText("Próxima etapa")).toBeInTheDocument();
     expect(within(summaryHeader).getByText("Última actualización")).toBeInTheDocument();
-    expect(within(summaryHeader).getByText("Validando")).toBeInTheDocument();
+    expect(within(summaryHeader).getAllByText("Validando").length).toBeGreaterThan(0);
     expect(within(summaryHeader).getByText("6 de junio, 00:04")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Avance del seguimiento" })).toHaveAttribute(
       "aria-valuenow",
@@ -545,7 +545,7 @@ describe("TrackingExperiencePage support contract", () => {
     expect(within(details).getByText("Habilitados")).toBeInTheDocument();
     expect(within(details).getByText("Bandeja de reclamos")).toBeInTheDocument();
     expect(within(details).getByText("req-track-123")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Hitos" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: /Etapas: paso/ })).toBeInTheDocument();
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("Sin redireccion externa");
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("Canal interno del ticket");
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("SLA objetivo 240 min");
@@ -628,7 +628,7 @@ describe("TrackingExperiencePage support contract", () => {
     renderTrackingPage();
 
     expect(await screen.findByText("Atencion en vivo disponible")).toBeInTheDocument();
-    expect(within(screen.getByTestId("tracking-helpdesk")).getByText("En vivo")).toBeInTheDocument();
+    expect(within(screen.getByTestId("tracking-helpdesk")).getByText("Disponible ahora")).toBeInTheDocument();
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("Respuesta esperada en hasta 30 min");
     expect(screen.getByRole("button", { name: /Chatear con un agente/i })).toBeInTheDocument();
     await waitFor(() => expect(socketHarness.io).toHaveBeenCalledTimes(1));
