@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Activity, AlertTriangle, Layers, MapPin, Radio, Radar, ShieldCheck, Target, type LucideIcon } from 'lucide-react';
 import {
@@ -18,6 +18,10 @@ import {
 } from 'recharts';
 
 import MapLibreMap from '@/components/LazyMapLibreMap';
+
+// The real vector heat map (same as the results board) instead of a decorative radar.
+const TerritoryHeatmap = lazy(() => import('@/components/surveys/board/SurveyHeatmapPro'));
+const TERRITORY_COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#84cc16'];
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -1037,95 +1041,15 @@ function SurveyTerritoryCommandCenter({
         </div>
       </CardHeader>
       <CardContent className="grid gap-5 p-4 lg:grid-cols-[1.25fr_0.9fr]">
-        <div className="relative min-h-[340px] overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
-          <div className="absolute left-4 top-4 z-10 rounded-lg border border-white/10 bg-slate-950/82 px-3 py-2 text-xs shadow-lg backdrop-blur">
-            <p className="font-semibold text-white">Radar de encuesta</p>
-            <p className="text-slate-400">{nodes.length ? `${nodes.length} nodos activos` : 'Esperando coordenadas'}</p>
-          </div>
-          <svg
-            className="h-full min-h-[340px] w-full"
-            viewBox={`0 0 ${SURVEY_TERRITORY_WIDTH} ${SURVEY_TERRITORY_HEIGHT}`}
-            preserveAspectRatio="none"
-            data-testid="survey-territory-telemetry"
-            aria-hidden="true"
-          >
-            <defs>
-              <pattern id={gridId} width="38" height="38" patternUnits="userSpaceOnUse">
-                <path d="M 38 0 L 0 0 0 38" fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="1" />
-              </pattern>
-              <radialGradient id={heatGradientId} cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(251,191,36,0.62)" />
-                <stop offset="45%" stopColor="rgba(34,211,238,0.24)" />
-                <stop offset="100%" stopColor="rgba(15,23,42,0)" />
-              </radialGradient>
-              <linearGradient id={routeGradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#22d3ee" />
-                <stop offset="52%" stopColor="#a78bfa" />
-                <stop offset="100%" stopColor="#fbbf24" />
-              </linearGradient>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#${gridId})`} />
-            <rect width="100%" height="100%" fill="rgba(2,6,23,0.18)" />
-            {focusNode ? (
-              <g transform={`translate(${focusNode.x} ${focusNode.y})`}>
-                <circle r="112" fill={`url(#${heatGradientId})`} opacity="0.72" />
-                <circle r="42" fill="none" stroke="rgba(34,211,238,0.46)" strokeWidth="1.4">
-                  {!shouldReduceMotion ? (
-                    <>
-                      <animate attributeName="r" values="42;94;42" dur="5s" repeatCount="indefinite" />
-                      <animate attributeName="opacity" values="0.78;0.12;0.78" dur="5s" repeatCount="indefinite" />
-                    </>
-                  ) : null}
-                </circle>
-                <g opacity="0.66">
-                  <line x1="-96" x2="96" y1="0" y2="0" stroke="rgba(125,211,252,0.58)" strokeWidth="1" />
-                  <line x1="0" x2="0" y1="-96" y2="96" stroke="rgba(125,211,252,0.58)" strokeWidth="1" />
-                  {!shouldReduceMotion ? (
-                    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="13s" repeatCount="indefinite" />
-                  ) : null}
-                </g>
-              </g>
-            ) : null}
-            {routePath ? (
-              <g>
-                <path
-                  id={`${reactId}-survey-route-path`}
-                  d={routePath}
-                  fill="none"
-                  stroke={`url(#${routeGradientId})`}
-                  strokeDasharray="9 11"
-                  strokeLinecap="round"
-                  strokeWidth="2.2"
-                  opacity="0.78"
-                />
-                {!shouldReduceMotion ? (
-                  <circle r="5" fill="#fbbf24">
-                    <animateMotion dur="7.5s" repeatCount="indefinite" rotate="auto">
-                      <mpath href={`#${reactId}-survey-route-path`} />
-                    </animateMotion>
-                  </circle>
-                ) : null}
-              </g>
-            ) : null}
-            {nodes.map((node, index) => {
-              const radius = Math.max(6, Math.min(18, 5 + node.weight * 1.3));
-              return (
-                <g key={node.id} transform={`translate(${node.x} ${node.y})`}>
-                  <circle r={radius + 10} fill="rgba(34,211,238,0.08)" />
-                  <circle r={radius} fill={index === 0 ? '#fbbf24' : '#38bdf8'} opacity="0.88" />
-                  <circle r={radius + 5} fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="1">
-                    {!shouldReduceMotion ? (
-                      <>
-                        <animate attributeName="r" values={`${radius + 5};${radius + 18};${radius + 5}`} dur={`${4 + index * 0.35}s`} repeatCount="indefinite" />
-                        <animate attributeName="opacity" values="0.65;0.06;0.65" dur={`${4 + index * 0.35}s`} repeatCount="indefinite" />
-                      </>
-                    ) : null}
-                  </circle>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
+        <Suspense fallback={<div className="min-h-[340px] animate-pulse rounded-xl bg-slate-900/60" />}>
+          <TerritoryHeatmap
+            points={points}
+            options={[...new Set(points.map((point) => String(point.categoria ?? '').trim()).filter((label) => label && label !== 'sin_categoria'))]
+              .slice(0, 8)
+              .map((label, index) => ({ label, color: TERRITORY_COLORS[index % TERRITORY_COLORS.length] }))}
+            className="h-[380px]"
+          />
+        </Suspense>
 
         <div className="space-y-3">
           <div className="rounded-xl border border-white/10 bg-white/[0.05] p-4">

@@ -8,6 +8,7 @@ import type { SurveyAnalyticsHeatmap, SurveySummary } from '@/types/encuestas';
 
 const motionHarness = vi.hoisted(() => ({ shouldReduceMotion: false }));
 
+vi.mock('@/components/surveys/board/SurveyHeatmapPro', () => ({ default: () => null, SurveyHeatmapPro: () => null }));
 vi.mock('framer-motion', () => ({
   useReducedMotion: () => motionHarness.shouldReduceMotion,
 }));
@@ -474,7 +475,6 @@ describe('SurveyAnalytics territory command center', () => {
     expect(commandCenter).toHaveTextContent('50 respuestas totales');
     expect(commandCenter).toHaveTextContent('Centro con 12 respuestas');
     expect(commandCenter).toHaveTextContent('whatsapp (31)');
-    expect(screen.getByTestId('survey-territory-telemetry')).toBeInTheDocument();
   });
 
   it('keeps an explicit non-government territorial contract usable without an official polygon', () => {
@@ -718,24 +718,6 @@ describe('SurveyAnalytics territory command center', () => {
     );
 
     expect(screen.getByTestId('survey-territory-command-center')).toHaveTextContent('82.4%');
-  });
-
-  it('removes non-essential SVG motion when the user prefers reduced motion', () => {
-    motionHarness.shouldReduceMotion = true;
-
-    render(
-      <SurveyAnalytics
-        summary={summaryFixture()}
-        heatmap={heatmapFixture()}
-        heatmapMeta={metadataFixture()}
-        onExport={vi.fn().mockResolvedValue(undefined)}
-      />,
-    );
-
-    const telemetry = screen.getByTestId('survey-territory-telemetry');
-    expect(telemetry.querySelector('animate')).toBeNull();
-    expect(telemetry.querySelector('animateMotion')).toBeNull();
-    expect(telemetry.querySelector('animateTransform')).toBeNull();
   });
 
   it('labels every synthetic analytics module as demo data, not real responses', () => {
