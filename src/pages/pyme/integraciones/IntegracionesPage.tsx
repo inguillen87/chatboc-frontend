@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useSyncExternalStore, useId } from 'react';
 import { useSearchParams, useParams } from 'react-router-dom';
 import { useTenant } from '@/context/TenantContext';
+import WhatsappMetaClaimsSwitch from '@/components/integrations/WhatsappMetaClaimsSwitch';
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/utils/api';
 import { safeLocalStorage } from '@/utils/safeLocalStorage';
@@ -2129,6 +2130,7 @@ const IntegracionesPage = () => {
                                            <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Meta Cloud API</h3><Badge variant="secondary">{whatsappConnection.environment === 'sandbox' ? 'Entorno de prueba' : 'Configuración registrada'}</Badge></div>
                                            {whatsappConnection.display_phone_number ? <p className="break-all font-mono">{whatsappConnection.display_phone_number}</p> : <p>Número pendiente de confirmar.</p>}
                                             <MetaCredentialStatus configuration_status={whatsappConnection.configuration_status} expires_at={whatsappConnection.expires_at} />
+                                           {isGovernmentOrganization && currentSlug ? <WhatsappMetaClaimsSwitch tenantSlug={currentSlug} /> : null}
                                            <p className="text-sm text-muted-foreground">La prueba usa destinatarios autorizados. Un número de prueba no habilita atención pública ni certifica producción.</p>
                                            {channelContract?.channels?.find(channel => channel.id === 'whatsapp')?.evidence?.map((evidence,index) => <p key={index} className="text-sm text-muted-foreground">{evidence}</p>)}
                                          </div> : whatsappConnection.provider === 'twilio' ? <>
