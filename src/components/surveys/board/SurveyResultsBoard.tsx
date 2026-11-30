@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minimize2 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { Maximize2, Minimize2, Pause, Play } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 
-import { getSurveyInference, type SurveyInference, type SurveyInferenceQuestion } from '@/api/encuestas';
+import { getSurveyInference, pulseSurveyShowcase, type SurveyInference, type SurveyInferenceQuestion } from '@/api/encuestas';
 import type { apiFetch } from '@/utils/api';
 import type { SurveyHeatmapPoint, SurveyTimeseriesPoint } from '@/types/encuestas';
 import { cn } from '@/lib/utils';
@@ -169,7 +169,9 @@ export function SurveyResultsBoard({
   dataMode,
   points,
   timeseries,
+  onRefresh,
 }: {
+  onRefresh?: () => void;
   surveyId: number;
   title?: string;
   requestOptions?: ApiFetchOptions;
@@ -184,6 +186,30 @@ export function SurveyResultsBoard({
     staleTime: 15_000,
   });
   const data = query.data;
+  const queryClient = useQueryClient();
+  // Demo only: simulated votes arrive every few seconds so the board moves during a presentation.
+  const [live, setLive] = useState(false);
+  const [events, setEvents] = useState<Array<{ id: number; added: number }>>([]);
+  useEffect(() => {
+    if (!live || dataMode !== 'synthetic') return undefined;
+    let stopped = false;
+    const startedAt = Date.now();
+    const tick = async () => {
+      if (stopped) return;
+      if (Date.now() - startedAt > 120_000) { setLive(false); return; }
+      try {
+        const made = await pulseSurveyShowcase(surveyId, 1 + Math.floor(Math.random() * 3), requestOptions);
+        setEvents((current) => [{ id: Date.now(), added: made.added }, ...current].slice(0, 4));
+        await queryClient.invalidateQueries({ queryKey: ['survey-inference', surveyId] });
+        onRefresh?.();
+      } catch {
+        setLive(false);
+      }
+    };
+    void tick();
+    const timer = window.setInterval(() => void tick(), 3000);
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [live, dataMode, surveyId, requestOptions, queryClient, onRefresh]);
   const boardRef = useRef<HTMLElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
@@ -259,6 +285,14 @@ export function SurveyResultsBoard({
             ))}
           </div>
         ) : null}
+          {dataMode === 'synthetic' ? (
+            <button type="button" onClick={() => setLive((on) => !on)} aria-pressed={live}
+              className={cn('inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold transition',
+                live ? 'bg-emerald-400 text-slate-950 shadow-[0_0_24px_rgba(52,211,153,.45)]' : 'border border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20')}>
+              {live ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+              {live ? 'Pausar votación' : 'Simular votación en vivo'}
+            </button>
+          ) : null}
           {typeof document !== 'undefined' && document.fullscreenEnabled ? (
             <button type="button" onClick={toggleFullscreen}
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/15">
@@ -292,6 +326,19 @@ export function SurveyResultsBoard({
           detail={data.quality.flagged ? `${data.quality.flagged} respuestas para revisar` : 'Sin alertas'}
           tone={(data.quality.score ?? 1) >= 0.9 ? 'good' : 'warn'} />
       </div>
+
+      {events.length ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2" aria-live="polite">
+          {events.map((event, index) => (
+            <span key={event.id}
+              className={cn('inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-100 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2',
+                index > 0 && 'opacity-60')}>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              +{event.added} {event.added === 1 ? 'voto' : 'votos'} recién llegados
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">

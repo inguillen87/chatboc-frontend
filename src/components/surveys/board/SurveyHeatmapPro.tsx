@@ -40,6 +40,7 @@ export function SurveyHeatmapPro({
   const container = useRef<HTMLDivElement | null>(null);
   const map = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
+  const framed = useRef(false);
   const [failed, setFailed] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const data = useMemo(() => featureCollection(points), [points]);
@@ -117,7 +118,9 @@ export function SurveyHeatmapPro({
     (instance.getSource(SOURCE) as GeoJSONSource | undefined)?.setData(data);
     instance.setPaintProperty('survey-dots', 'circle-color', colorMatch as never);
     const coords = data.features.map((f) => f.geometry.coordinates);
-    if (coords.length) {
+    // Frame the city once; later live updates keep the view the presenter chose.
+    if (coords.length && !framed.current) {
+      framed.current = true;
       const bounds = coords.reduce(
         (acc, [lng, lat]) => acc.extend([lng, lat]),
         new maplibregl.LngLatBounds(coords[0] as [number, number], coords[0] as [number, number]),
