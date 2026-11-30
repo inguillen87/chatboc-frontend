@@ -174,6 +174,10 @@ const normalizeWorkspaceQuery = (value: string) =>
     .trim()
     .toLocaleLowerCase('es-AR');
 
+/** One-click demonstrations (titled «Demo · …» by the server) open their simulated board, not a publish flow. */
+const isShowcaseSurvey = (survey: SurveyAdmin) =>
+  typeof survey.titulo === 'string' && survey.titulo.startsWith('Demo · ') && (survey.estado === 'borrador' || survey.admin_lifecycle?.phase === 'draft');
+
 const getPublicationNotice = (survey: SurveyAdmin) => {
   const isDraft = survey.admin_lifecycle?.phase === 'draft' || (!survey.admin_lifecycle && survey.estado === 'borrador');
   const gate = resolveSurveyPublicationEvidenceGate(survey);
@@ -700,7 +704,10 @@ const AdminSurveysIndex = () => {
               <SurveyCard
                 survey={survey}
                 tenantSlug={tenantSlug}
-                publicationNotice={getPublicationNotice(survey)}
+                publicationNotice={isShowcaseSurvey(survey) ? null : getPublicationNotice(survey)}
+                onDemo={isShowcaseSurvey(survey)
+                  ? () => navigate(`/admin/encuestas/${survey.id}/analytics?datos=demo${tenantSlug ? `&tenant_slug=${encodeURIComponent(tenantSlug)}` : ''}`)
+                  : undefined}
                 onEdit={() => navigate(`/admin/encuestas/${survey.id}`)}
                 onAnalytics={() => navigate(`/admin/encuestas/${survey.id}/analytics${focusMode ? `?focus=${focusMode}` : ''}`)}
                 onPublish={
