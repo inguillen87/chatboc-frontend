@@ -33,7 +33,7 @@ describe('SurveyShowcasePanel', () => {
     mount();
     fireEvent.click(await screen.findByRole('button', { name: 'Crear votación de obra' }));
     await waitFor(() => expect(api.createSurveyShowcase).toHaveBeenCalled());
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/admin/encuestas/9/analytics?datos=demo'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/admin/encuestas/9/analytics?datos=demo&tenant_slug=ciudad-demo'));
     expect(api.createSurveyShowcase.mock.calls[0][0]).toBe('votacion');
   });
 
