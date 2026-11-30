@@ -31,7 +31,11 @@ describe('WhatsAppStoreSetupDialog', () => {
       paused: false, outdated: false, test_url: null });
     open();
     expect(await screen.findByText('Tu número de WhatsApp')).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: /Ir a Integraciones/ })).toHaveLength(2); // WhatsApp and the optional Mercado Pago
+    // Integraciones opens for this organization, on the right tab (never the account's default organization).
+    const links = screen.getAllByRole('link', { name: /Ir a Integraciones/ }).map((link) => link.getAttribute('href'));
+    expect(links).toEqual(['/integracion?tenant=ciudad-demo&channel=whatsapp']);
+    // Mercado Pago is connected right here, with the organization's own credential.
+    expect(screen.getByLabelText(/Access Token de producción/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Publicar tienda' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -47,5 +51,21 @@ describe('WhatsAppStoreSetupDialog', () => {
     expect(await screen.findByRole('link', { name: 'Probar en WhatsApp' })).toBeTruthy();
     expect(apiFetch).toHaveBeenLastCalledWith('/api/admin/tenants/ciudad-demo/whatsapp-store/publish',
       { method: 'POST', body: { confirm: true } });
+  });
+
+  it('connects Mercado Pago and checks it in one step', async () => {
+    const setup = { steps: steps([true, true, false, false]), can_publish: true, published: false,
+      paused: false, outdated: false, test_url: null };
+    apiFetch.mockResolvedValueOnce(setup);
+    open();
+    fireEvent.change(await screen.findByLabelText(/Access Token de producción/), { target: { value: ' APP_USR-123 ' } });
+    apiFetch.mockResolvedValueOnce({ configured: true }).mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce(setup);
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar y probar' }));
+    await screen.findByLabelText(/Access Token de producción/);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/tenants/ciudad-demo/integrations/mercadopago',
+      { method: 'POST', body: { access_token: 'APP_USR-123' } });
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/tenants/ciudad-demo/integrations/mercadopago/test',
+      { method: 'POST', body: {} });
   });
 });

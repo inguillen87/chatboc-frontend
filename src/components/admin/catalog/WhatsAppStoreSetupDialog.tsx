@@ -11,6 +11,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ApiError, apiFetch } from '@/utils/api';
 
 type Step = { key: 'catalog' | 'whatsapp' | 'payments' | 'store'; done: boolean; detail: string; optional?: boolean };
@@ -36,6 +38,77 @@ const ERRORS: Record<string, string> = {
   whatsapp_credential_unavailable: 'La conexión de WhatsApp venció. Volvé a conectarla desde Integraciones.',
   meta_flow_json_rejected: 'WhatsApp rechazó la tienda. Revisá que los nombres no sean demasiado largos.',
 };
+
+/** The organization pastes its own Mercado Pago access token; it is saved and checked right away. */
+function MercadoPagoConnect({ tenantSlug, onConnected }: { tenantSlug: string; onConnected: () => void }) {
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const base = `/api/admin/tenants/${encodeURIComponent(tenantSlug)}/integrations/mercadopago`;
+
+  const connect = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!token.trim()) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      await apiFetch(base, { method: 'POST', body: { access_token: token.trim() } });
+      setToken('');
+      await apiFetch(`${base}/test`, { method: 'POST', body: {} });
+      toast.success('Mercado Pago conectado. Ya podés cobrar en el chat.');
+      onConnected();
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      setProblem(
+        status === 502
+          ? 'Mercado Pago no aceptó esa credencial. Copiá el Access Token de producción completo y probá de nuevo.'
+          : status === 402 || status === 403
+            ? 'Tu plan no incluye cobros online.'
+            : 'No pudimos conectar Mercado Pago. Probá de nuevo.',
+      );
+      onConnected();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={connect} className="mt-2 space-y-2">
+      <Label htmlFor="mp-access-token" className="text-xs">
+        Access Token de producción de tu cuenta de Mercado Pago
+      </Label>
+      <Input
+        id="mp-access-token"
+        type="password"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="APP_USR-…"
+        value={token}
+        onChange={(event) => setToken(event.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">
+        Lo encontrás en Mercado Pago Developers → Tus integraciones → tu aplicación → Credenciales de producción. Los
+        pagos llegan directo a tu cuenta.{' '}
+        <a
+          href="https://www.mercadopago.com.ar/developers/panel/app"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-primary"
+        >
+          Abrir Mercado Pago Developers
+        </a>
+      </p>
+      {problem ? (
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {problem}
+        </p>
+      ) : null}
+      <Button type="submit" size="sm" disabled={busy || !token.trim()}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Conectar y probar'}
+      </Button>
+    </form>
+  );
+}
 
 /** Set up the store on the organization's own WhatsApp, step by step. */
 export default function WhatsAppStoreSetupDialog({ tenantSlug }: { tenantSlug: string }) {
@@ -126,8 +199,14 @@ export default function WhatsAppStoreSetupDialog({ tenantSlug }: { tenantSlug: s
                       {!step.done && step.key === 'catalog' ? (
                         <p className="mt-1 text-xs text-muted-foreground">Usá «Plantillas» o «Importar» en esta página.</p>
                       ) : null}
-                      {!step.done && (step.key === 'whatsapp' || step.key === 'payments') ? (
-                        <Link to="/integracion" className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                      {!step.done && step.key === 'payments' ? (
+                        <MercadoPagoConnect tenantSlug={tenantSlug} onConnected={load} />
+                      ) : null}
+                      {!step.done && step.key === 'whatsapp' ? (
+                        <Link
+                          to={`/integracion?tenant=${encodeURIComponent(tenantSlug)}&channel=whatsapp`}
+                          className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary"
+                        >
                           Ir a Integraciones <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       ) : null}
