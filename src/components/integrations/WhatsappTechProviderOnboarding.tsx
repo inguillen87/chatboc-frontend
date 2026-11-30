@@ -418,6 +418,8 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
   const [error, setError] = useState<string | null>(null);
   const [planLock, setPlanLock] = useState<IntegrationPlanLockPayload | null>(null);
   const phoneNumberInputRef = useRef<HTMLInputElement>(null);
+  const simplePhoneRef = useRef<HTMLInputElement>(null);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const primaryActionButtonRef = useRef<HTMLButtonElement>(null);
   const activeTenantRef = useRef(tenantSlug);
   const tenantGenerationRef = useRef(0);
@@ -964,6 +966,15 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
   };
 
   const openTemplates = () => window.open(templatesPath, "_self");
+  // The three steps a person understands; the technical detail stays folded below.
+  const connected = hasMetaAccount;
+  const ready = connected && (configurationComplete || hasSender);
+  const waitingOnChatboc = !envReady || !liveEnabled || platformActivationPending;
+  const simpleSteps = [
+    { title: "Tu número", done: connected || phoneNumberValid, current: !connected && !phoneNumberValid },
+    { title: "Autorizá con Meta", done: connected, current: !connected && phoneNumberValid },
+    { title: "Listo para usar", done: ready, current: connected && !ready },
+  ];
   const needsPhoneNumber = showPhoneChoice && !phoneNumberValid && (!hasMetaAccount || !hasSender);
   const primaryAction = platformActivationPending || configurationComplete || readinessActions.includes("await_live_test_support")
     ? { label: "Volver a comprobar habilitación", detail: availabilityMessage ?? readinessDetail,
@@ -1060,6 +1071,38 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                       icon: RefreshCw,
                       onClick: () => void load(),
                     };
+  const simpleNow: {
+    title: string;
+    detail: string;
+    askPhone?: boolean;
+    action?: { label: string; onClick: () => void; disabled?: boolean; busy?: boolean };
+  } = ready
+    ? { title: "Tu WhatsApp está conectado", detail: "Ya podés usar la tienda, los flows y los mensajes automáticos con tu número." }
+    : waitingOnChatboc
+      ? {
+          title: "Chatboc está terminando de habilitar tu cuenta",
+          detail: "No tenés que hacer nada por ahora. Cuando esté lista, este botón te deja seguir.",
+          action: { label: "Comprobar de nuevo", onClick: () => void load(), disabled: loading, busy: loading },
+        }
+      : !connected && !phoneNumberValid
+        ? {
+            title: "Escribí el número de WhatsApp de tu organización",
+            detail: "Es el número con el que van a escribirte tus clientes o vecinos.",
+            askPhone: true,
+            action: { label: "Continuar", onClick: () => simplePhoneRef.current?.focus(), disabled: true },
+          }
+        : !connected
+          ? {
+              title: "Autorizá a Chatboc en Meta",
+              detail: "Se abre la ventana oficial de Meta, elegís tu cuenta y confirmás el número. Tarda unos 2 minutos y volvés acá solo.",
+              askPhone: true,
+              action: { label: "Conectar con Meta", onClick: primaryAction.onClick, disabled: primaryAction.disabled, busy: primaryAction.busy },
+            }
+          : {
+              title: "Último paso: activar el número",
+              detail: primaryAction.detail || "Terminamos de registrar tu número para que empiece a responder.",
+              action: { label: primaryAction.label, onClick: primaryAction.onClick, disabled: primaryAction.disabled, busy: primaryAction.busy },
+            };
 
   useEffect(() => {
     if (!normalizedFocusAction || !contract) return;
@@ -1241,6 +1284,63 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
         </div>
       </div>
 
+      {contractVerified ? (
+        <div data-testid="whatsapp-simple-setup" className="mt-5 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.07] to-transparent p-5">
+          <ol className="grid gap-3 sm:grid-cols-3" aria-label="Pasos para conectar WhatsApp">
+            {simpleSteps.map((step, index) => (
+              <li key={step.title} className="flex items-start gap-3">
+                <span
+                  className={cn(
+                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                    step.done ? "bg-emerald-600 text-white" : step.current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                  aria-hidden="true"
+                >
+                  {step.done ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
+                </span>
+                <span>
+                  <span className={cn("block text-sm font-medium", step.current ? "text-foreground" : "text-muted-foreground")}>
+                    {step.title}
+                  </span>
+                  <span className="sr-only">{step.done ? "Listo" : step.current ? "Paso actual" : "Pendiente"}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-xl">
+              <p className="text-base font-semibold text-foreground">{simpleNow.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{simpleNow.detail}</p>
+              {simpleNow.askPhone ? (
+                <div className="mt-3 max-w-xs">
+                  <label htmlFor="whatsapp-simple-number" className="text-xs font-medium text-foreground">
+                    Número de WhatsApp de tu organización
+                  </label>
+                  <Input
+                    ref={simplePhoneRef}
+                    id="whatsapp-simple-number"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="+54 9 11 2345 6789"
+                    value={requestedPhoneNumber}
+                    onChange={(event) => setRequestedPhoneNumber(event.target.value)}
+                    className="mt-1"
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">Con código de país. Tiene que poder recibir un SMS o una llamada.</p>
+                </div>
+              ) : null}
+            </div>
+            {simpleNow.action ? (
+              <Button type="button" size="lg" className="shrink-0" onClick={simpleNow.action.onClick} disabled={simpleNow.action.disabled}>
+                {simpleNow.action.busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {simpleNow.action.label}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {error ? (
         <div role="alert" aria-live="assertive" className="mt-4 rounded-lg border border-destructive/35 bg-destructive/10 p-3 text-sm text-destructive">
           {error}
@@ -1255,7 +1355,15 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
       ) : null}
 
       {contractVerified ? (
-        <div className="mt-4 space-y-4">
+        <details
+          className="group mt-4 rounded-xl border bg-background/40"
+          open={advancedOpen}
+          onToggle={(event) => setAdvancedOpen((event.currentTarget as HTMLDetailsElement).open)}
+        >
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+            Estado técnico y opciones avanzadas
+          </summary>
+        <div className="space-y-4 px-4 pb-4">
           {credentialStorageMessage ? (
             <div role="status" aria-live="polite" data-testid="whatsapp-credential-storage-status" className="rounded-lg border bg-muted/30 p-3 text-sm text-foreground">
               {credentialStorageMessage}
@@ -2034,6 +2142,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
             </div>
           ) : null}
         </div>
+        </details>
       ) : null}
     </section>
   );
