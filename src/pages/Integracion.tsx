@@ -584,19 +584,32 @@ const Integracion = () => {
           <TabsContent value="whatsapp">
             <Card>
               <CardHeader>
-                <CardTitle>Configuración de WhatsApp</CardTitle>
-                <CardDescription>Administrá el número asignado a tu cuenta.</CardDescription>
+                <CardTitle>Tu WhatsApp</CardTitle>
+                <CardDescription>
+                  Conectá el número de tu organización para atender, vender y cobrar por WhatsApp.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <MetaAppReviewApproval />
-
-                {canManageLegacyWhatsappInventory && <Button variant="outline" onClick={() => navigate('/integracion/meta/credenciales')}>
-                  Carga privada de credenciales Meta
-                </Button>}
-
                 <WhatsappTechProviderOnboarding key={scopeKey} tenantSlug={tenantSlug} focusAction={focusAction} />
 
-                <Separator />
+                {config.whatsapp?.has_number ? (
+                  <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-300">
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Número activo: <span className="font-mono">{config.whatsapp.phone_number}</span>
+                  </p>
+                ) : null}
+
+                <MetaAppReviewApproval />
+
+                {canManageLegacyWhatsappInventory ? (
+                <details className="rounded-xl border bg-muted/20">
+                  <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+                    Herramientas internas de Chatboc (solo superadmin)
+                  </summary>
+                  <div className="space-y-6 px-4 pb-4">
+                <Button variant="outline" onClick={() => navigate('/integracion/meta/credenciales')}>
+                  Carga privada de credenciales Meta
+                </Button>
 
                 {config.whatsapp?.has_number ? (
                   <div className="rounded-md border bg-green-50 p-4 dark:bg-green-900/20">
@@ -618,23 +631,14 @@ const Integracion = () => {
                 ) : (
                   <div className="rounded-md border bg-yellow-50 p-4 dark:bg-yellow-900/20">
                     <p className="text-yellow-800 dark:text-yellow-200 mb-4">
-                      Tu organización aún no tiene un número de WhatsApp oficial asignado.
+                      Sin número de la bolsa de Chatboc (Twilio) asignado.
                     </p>
-                    {canManageLegacyWhatsappInventory ? (
-                      <Button onClick={handleAssignWhatsapp}>
-                        Asignar número automáticamente
-                      </Button>
-                    ) : (
-                      <p className="text-sm text-yellow-800 dark:text-yellow-100">
-                        Usá el onboarding oficial de arriba para conectar Meta, registrar el remitente y sincronizar plantillas sin entrar a consola interna.
-                      </p>
-                    )}
+                    <Button onClick={handleAssignWhatsapp}>
+                      Asignar número automáticamente
+                    </Button>
                   </div>
                 )}
 
-                <Separator />
-
-                {canManageLegacyWhatsappInventory ? (
                 <div className="space-y-6">
                   {(demoExperienceSources.twilioTrial || demoExperienceSources.onboardingQuickMenu.length > 0) && (
                     <div className="rounded-lg border p-4 space-y-4">
@@ -845,6 +849,8 @@ const Integracion = () => {
                     </Button>
                   </div>
                 </div>
+                  </div>
+                </details>
                 ) : null}
               </CardContent>
             </Card>

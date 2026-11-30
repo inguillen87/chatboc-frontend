@@ -1141,6 +1141,26 @@ describe("WhatsappTechProviderOnboarding", () => {
     });
   });
 
+  it("leads with three plain steps and one next action; the technical detail stays folded", async () => {
+    mockedTenantService.getWhatsappTechProvider.mockResolvedValue({
+      contract: { ...baseContract, state: { sender_status: "pending" } },
+    });
+
+    render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
+
+    const simple = await screen.findByTestId("whatsapp-simple-setup");
+    expect(simple).toHaveTextContent("Tu número");
+    expect(simple).toHaveTextContent("Autorizá con Meta");
+    expect(simple).toHaveTextContent("Listo para usar");
+    expect(simple).toHaveTextContent("Escribí el número de WhatsApp de tu organización");
+    const number = screen.getByLabelText("Número de WhatsApp de tu organización");
+    fireEvent.change(number, { target: { value: "+54 9 263 412-3456" } });
+    expect(simple).toHaveTextContent("Autorizá a Chatboc en Meta");
+    expect(screen.getByRole("button", { name: "Conectar con Meta" })).toBeEnabled();
+    const details = screen.getByText("Estado técnico y opciones avanzadas").closest("details") as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+  });
+
   it("requires and normalizes an E.164 number before starting Meta signup", async () => {
     mockedTenantService.getWhatsappTechProvider.mockResolvedValue({
       contract: {
