@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -183,6 +184,17 @@ export function SurveyResultsBoard({
     staleTime: 15_000,
   });
   const data = query.data;
+  const boardRef = useRef<HTMLElement | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement === boardRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.();
+    else void boardRef.current?.requestFullscreen?.();
+  };
   const questions = (data?.results ?? []) as Array<SurveyInferenceQuestion & { crosstabs?: Record<string, CrossRow[]> }>;
   const [selected, setSelected] = useState(0);
   const question = questions[Math.min(selected, Math.max(questions.length - 1, 0))];
@@ -222,7 +234,7 @@ export function SurveyResultsBoard({
   if (!data || !question) return null;
 
   return (
-    <section className="rounded-3xl border border-white/10 bg-[radial-gradient(1200px_500px_at_10%_-10%,rgba(59,130,246,.18),transparent),#0a1020] p-4 text-slate-100 shadow-2xl sm:p-6"
+    <section ref={boardRef} className="overflow-y-auto rounded-3xl border border-white/10 bg-[radial-gradient(1200px_500px_at_10%_-10%,rgba(59,130,246,.18),transparent),#0a1020] p-4 text-slate-100 shadow-2xl sm:p-6"
       aria-label="Tablero de resultados" data-testid="survey-results-board">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -235,6 +247,7 @@ export function SurveyResultsBoard({
           </p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">{title ?? 'Tablero de resultados'}</h2>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         {questions.length > 1 ? (
           <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03] p-1" role="tablist" aria-label="Pregunta">
             {questions.map((q, index) => (
@@ -246,6 +259,14 @@ export function SurveyResultsBoard({
             ))}
           </div>
         ) : null}
+          {typeof document !== 'undefined' && document.fullscreenEnabled ? (
+            <button type="button" onClick={toggleFullscreen}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/15">
+              {fullscreen ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />}
+              {fullscreen ? 'Salir de pantalla completa' : 'Presentar'}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
