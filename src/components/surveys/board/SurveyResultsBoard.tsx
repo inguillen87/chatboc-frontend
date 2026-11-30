@@ -190,26 +190,39 @@ export function SurveyResultsBoard({
   // Demo only: simulated votes arrive every few seconds so the board moves during a presentation.
   const [live, setLive] = useState(false);
   const [events, setEvents] = useState<Array<{ id: number; added: number }>>([]);
+  // Parents re-create these on every render: keep the latest in refs so the timer is not restarted.
+  const optionsRef = useRef(requestOptions);
+  const refreshRef = useRef(onRefresh);
+  optionsRef.current = requestOptions;
+  refreshRef.current = onRefresh;
   useEffect(() => {
     if (!live || dataMode !== 'synthetic') return undefined;
     let stopped = false;
+    let busy = false;
+    let failures = 0;
     const startedAt = Date.now();
     const tick = async () => {
-      if (stopped) return;
+      if (stopped || busy) return;
       if (Date.now() - startedAt > 120_000) { setLive(false); return; }
+      busy = true;
       try {
-        const made = await pulseSurveyShowcase(surveyId, 1 + Math.floor(Math.random() * 3), requestOptions);
+        const made = await pulseSurveyShowcase(surveyId, 1 + Math.floor(Math.random() * 3), optionsRef.current);
+        failures = 0;
+        if (stopped) return;
         setEvents((current) => [{ id: Date.now(), added: made.added }, ...current].slice(0, 4));
         await queryClient.invalidateQueries({ queryKey: ['survey-inference', surveyId] });
-        onRefresh?.();
+        try { refreshRef.current?.(); } catch { /* the board keeps going */ }
       } catch {
-        setLive(false);
+        failures += 1;
+        if (failures >= 3) setLive(false);
+      } finally {
+        busy = false;
       }
     };
     void tick();
     const timer = window.setInterval(() => void tick(), 3000);
     return () => { stopped = true; window.clearInterval(timer); };
-  }, [live, dataMode, surveyId, requestOptions, queryClient, onRefresh]);
+  }, [live, dataMode, surveyId, queryClient]);
   const boardRef = useRef<HTMLElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
