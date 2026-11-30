@@ -2130,13 +2130,13 @@ const IntegracionesPage = () => {
                                            <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Meta Cloud API</h3><Badge variant="secondary">{whatsappConnection.environment === 'sandbox' ? 'Entorno de prueba' : 'Configuración registrada'}</Badge></div>
                                            {whatsappConnection.display_phone_number ? <p className="break-all font-mono">{whatsappConnection.display_phone_number}</p> : <p>Número pendiente de confirmar.</p>}
                                             <MetaCredentialStatus configuration_status={whatsappConnection.configuration_status} expires_at={whatsappConnection.expires_at} />
-                                           {isGovernmentOrganization && currentSlug ? <WhatsappMetaClaimsSwitch tenantSlug={currentSlug} /> : null}
                                            <p className="text-sm text-muted-foreground">La prueba usa destinatarios autorizados. Un número de prueba no habilita atención pública ni certifica producción.</p>
                                            {channelContract?.channels?.find(channel => channel.id === 'whatsapp')?.evidence?.map((evidence,index) => <p key={index} className="text-sm text-muted-foreground">{evidence}</p>)}
                                          </div> : whatsappConnection.provider === 'twilio' ? <>
                                            <WhatsappTechProviderOnboarding tenantSlug={currentSlug} focusAction={requestedAction} />
                                            <Separator />{renderWhatsappSandboxPanel()}
                                          </> : <p role="status">WhatsApp no tiene un proveedor verificado para esta organización.</p>}
+                                         {isGovernmentOrganization && currentSlug ? <WhatsappMetaClaimsSwitch tenantSlug={currentSlug} /> : null}
                                          {channelContract ? <Button variant="outline" className="min-h-11" onClick={() => setChannelAttempt(value => value + 1)}>Actualizar estado de WhatsApp</Button> : null}
                                      </div>
                                 ) : MARKETPLACE_CHANNEL_IDS.has(selectedChannel) && currentSlug ? (
