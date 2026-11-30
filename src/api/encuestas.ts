@@ -2880,6 +2880,13 @@ export interface SurveyShowcaseCreated {
 export const getSurveyShowcases = (options?: ApiFetchOptions): Promise<SurveyShowcaseCatalog> =>
   callAdminSurveyEndpoint('demos', options);
 
+export const pulseSurveyShowcase = (
+  id: number,
+  count: number,
+  options?: ApiFetchOptions,
+): Promise<{ survey_id: number; added: number }> =>
+  callAdminSurveyEndpoint(`demos/${id}/pulso`, { method: 'POST', body: { count }, ...options });
+
 export const createSurveyShowcase = (kind: string, options?: ApiFetchOptions): Promise<SurveyShowcaseCreated> =>
   callAdminSurveyEndpoint('demos', { method: 'POST', body: { kind }, ...options });
 

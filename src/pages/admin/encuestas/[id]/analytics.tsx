@@ -1457,6 +1457,7 @@ export default function SurveyAnalyticsPage() {
             dataMode={demoData ? 'synthetic' : undefined}
             points={(heatmapPayload?.points ?? heatmap ?? []) as never}
             timeseries={timeseries ?? []}
+            onRefresh={refreshAnalytics}
           />
         </Suspense>
       ) : null}

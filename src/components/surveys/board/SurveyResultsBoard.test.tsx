@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 
-const api = vi.hoisted(() => ({ getSurveyInference: vi.fn() }));
+const api = vi.hoisted(() => ({ getSurveyInference: vi.fn(), pulseSurveyShowcase: vi.fn() }));
 vi.mock('@/api/encuestas', () => api);
 vi.mock('./SurveyHeatmapPro', () => ({
   SurveyHeatmapPro: ({ points, options }: { points: unknown[]; options: Array<{ label: string }> }) => (
@@ -48,7 +48,13 @@ describe('SurveyResultsBoard', () => {
     expect(screen.getByText('Mapa 1 · Plaza nueva/Pavimentación/Ciclovía')).toBeInTheDocument();
     expect(screen.getByText('44,0%')).toBeInTheDocument();  // What people said, struck through.
     expect(screen.getByText(/muy pocos para leerlos: No binarie \(2\)/)).toBeInTheDocument();
+    api.pulseSurveyShowcase.mockResolvedValue({ survey_id: 5, added: 2 });
+    fireEvent.click(screen.getByRole('button', { name: 'Simular votación en vivo' }));
+    expect(await screen.findByText('+2 votos recién llegados')).toBeInTheDocument();
+    expect(api.pulseSurveyShowcase.mock.calls[0][0]).toBe(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar votación' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Pregunta 2' }));
     expect(screen.getAllByText('¿Otra?').length).toBeGreaterThan(0);
   });
 });
+
