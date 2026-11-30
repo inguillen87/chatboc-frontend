@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { SurveyInferencePanel } from '@/components/surveys/SurveyInferencePanel';
+import { SurveyAnalyticsSections, type AnalyticsSection } from '@/components/surveys/board/SurveyAnalyticsSections';
 const SurveyResultsBoard = lazy(() => import('@/components/surveys/board/SurveyResultsBoard'));
 import { SurveyAnalytics } from '@/components/surveys/SurveyAnalytics';
 import { SurveyLiveResultsPanel } from '@/components/surveys/SurveyLiveResultsPanel';
@@ -542,6 +543,13 @@ export default function SurveyAnalyticsPage() {
   const focusMode = useMemo(() => normalizeSurveyAnalyticsFocus(searchParams.get('focus')), [searchParams]);
   // «?datos=demo»: the simulated participants of a one-click demonstration, never mixed with real ones.
   const demoData = searchParams.get('datos') === 'demo';
+  const [section, setSection] = useState<AnalyticsSection>(() => {
+    const wanted = searchParams.get('seccion');
+    if (wanted === 'rigor' || wanted === 'detalle' || wanted === 'operacion') return wanted;
+    // Links that jump to a block (live, comments, heat map) open the view that holds it.
+    const focus = normalizeSurveyAnalyticsFocus(searchParams.get('focus'));
+    return focus === 'heatmap' ? 'detalle' : focus ? 'operacion' : 'resultados';
+  });
   const focusCopy = focusMode ? SURVEY_ANALYTICS_FOCUS_COPY[focusMode] : null;
   const { survey, surveys, isLoadingSurvey, surveyError } = useSurveyAdmin({ id: surveyId ?? undefined });
   const {
@@ -1442,7 +1450,8 @@ export default function SurveyAnalyticsPage() {
           </p>
         </div>
       ) : null}
-      {surveyId && effectiveSurvey ? (
+      <SurveyAnalyticsSections value={section} onChange={setSection} />
+      {section === 'resultados' && surveyId && effectiveSurvey ? (
         <Suspense fallback={<div className="h-[520px] animate-pulse rounded-3xl bg-slate-900/60" />}>
           <SurveyResultsBoard
             surveyId={surveyId}
@@ -1470,6 +1479,7 @@ export default function SurveyAnalyticsPage() {
           </CardContent>
         </Card>
       ) : null}
+      <div hidden={section !== 'operacion'} className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Difusión y acceso público</CardTitle>
@@ -1676,6 +1686,8 @@ export default function SurveyAnalyticsPage() {
           focused={focusMode === 'comments'}
         />
       ) : null}
+      </div>
+      <div hidden={section !== 'detalle'} className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Filtros demográficos y territoriales</CardTitle>
@@ -1722,6 +1734,8 @@ export default function SurveyAnalyticsPage() {
         </CardContent>
       </Card>
 
+      </div>
+      <div hidden={section !== 'rigor'} className="space-y-6">
       <SurveyResultEvidencePanel
         assessment={resultEvidenceAssessment}
         loading={isLoading || resultEvidenceReleasesQuery.isLoading}
@@ -1743,6 +1757,8 @@ export default function SurveyAnalyticsPage() {
         }}
       />
 
+      </div>
+      <div hidden={section !== 'detalle'} className="space-y-6">
       {executiveSummary ? (
         <Card>
           <CardHeader>
@@ -1851,6 +1867,8 @@ export default function SurveyAnalyticsPage() {
         ) : null}
       </div>
 
+      </div>
+      <div hidden={section !== 'detalle'} className="space-y-6">
       <Card
         id="survey-analytics-visuals-focus"
         data-testid="survey-analytics-visuals-focus"
@@ -1889,6 +1907,8 @@ export default function SurveyAnalyticsPage() {
           />
         </CardContent>
       </Card>
+      </div>
+      <div hidden={section !== 'rigor'} className="space-y-6">
       {surveyId ? (
         <SurveyInferencePanel
           surveyId={surveyId}
@@ -1896,6 +1916,8 @@ export default function SurveyAnalyticsPage() {
           dataMode={demoData ? 'synthetic' : undefined}
         />
       ) : null}
+      </div>
+      <div hidden={section !== 'operacion'} className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Pulso operativo enterprise</CardTitle>
@@ -2248,6 +2270,8 @@ export default function SurveyAnalyticsPage() {
         </Card>
       ) : null}
 
+      </div>
+      <div hidden={section !== 'detalle'} className="space-y-6">
       <SurveyRecentResponses
         responses={responses}
         loading={isLoadingResponses}
@@ -2260,6 +2284,8 @@ export default function SurveyAnalyticsPage() {
         totalResponses={responsesMeta?.total}
         totalResponsesHint={responsesTotalHint}
       />
+      </div>
+      <div hidden={section !== 'rigor'} className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Integridad local y auditoria</CardTitle>
@@ -2283,6 +2309,7 @@ export default function SurveyAnalyticsPage() {
           )}
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
