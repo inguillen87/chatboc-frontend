@@ -75,9 +75,9 @@ export function SurveyHeatmapPro({
         source: SOURCE,
         maxzoom: 16,
         paint: {
-          'heatmap-weight': ['interpolate', ['linear'], ['get', 'weight'], 0, 0, 5, 1],
-          'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 9, 0.8, 15, 2.2],
-          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 14, 13, 26, 16, 40],
+          'heatmap-weight': ['interpolate', ['linear'], ['get', 'weight'], 0, 0, 1, 0.7, 5, 1],
+          'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 9, 1.6, 12, 2.4, 15, 3.4],
+          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 18, 12, 30, 14, 42, 16, 56],
           'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 16, 0.15],
           'heatmap-color': [
             'interpolate', ['linear'], ['heatmap-density'],
@@ -144,7 +144,7 @@ export function SurveyHeatmapPro({
           Este navegador no puede mostrar mapas vectoriales.
         </p>
       ) : null}
-      <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap gap-1.5">
+      <div className="pointer-events-none absolute left-3 right-14 top-3 flex flex-wrap gap-1.5">
         {[{ label: 'Todas', color: '#e2e8f0' }, ...options].map((option) => {
           const value = option.label === 'Todas' ? null : option.label;
           const active = focus === value;
