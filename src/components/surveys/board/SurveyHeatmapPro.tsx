@@ -75,9 +75,9 @@ export function SurveyHeatmapPro({
         source: SOURCE,
         maxzoom: 16,
         paint: {
-          'heatmap-weight': ['interpolate', ['linear'], ['get', 'weight'], 0, 0, 1, 0.7, 5, 1],
-          'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 9, 1.6, 12, 2.4, 15, 3.4],
-          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 18, 12, 30, 14, 42, 16, 56],
+          'heatmap-weight': ['interpolate', ['linear'], ['get', 'weight'], 0, 0, 1, 0.45, 5, 1],
+          'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 9, 0.9, 12, 1.25, 15, 2],
+          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 14, 12, 22, 14, 34, 16, 48],
           'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 16, 0.15],
           'heatmap-color': [
             'interpolate', ['linear'], ['heatmap-density'],
