@@ -20,8 +20,29 @@ const pct = (value: number | null | undefined, digits = 1) =>
 const num = (value: number | null | undefined) =>
   typeof value === 'number' ? value.toLocaleString('es-AR') : '—';
 
+/** Numbers count up once when the board appears (skipped when the person prefers less motion). */
+function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShown(value);
+      return undefined;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 900);
+      setShown(value * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{format(shown)}</>;
+}
+
 function Kpi({ label, value, detail, tone = 'default', children }: {
-  label: string; value: string; detail?: string; tone?: 'default' | 'good' | 'warn'; children?: React.ReactNode;
+  label: string; value: React.ReactNode; detail?: string; tone?: 'default' | 'good' | 'warn'; children?: React.ReactNode;
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -228,7 +249,7 @@ export function SurveyResultsBoard({
       </header>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Participación" value={num(data.sample.responses)} detail={`${num(data.sample.used)} en el cálculo`}>
+        <Kpi label="Participación" value={<CountUp value={data.sample.responses} format={(n) => num(Math.round(n))} />} detail={`${num(data.sample.used)} en el cálculo`}>
           {cumulative.length > 1 ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={cumulative} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
@@ -243,10 +264,10 @@ export function SurveyResultsBoard({
           ) : null}
         </Kpi>
         <Kpi label="Va ganando" value={leader?.label ?? '—'} detail={leader ? `${pct(leader.share)} de las respuestas` : undefined} tone="good" />
-        <Kpi label="Ventaja" value={lead !== null ? `${(lead * 100).toFixed(1).replace('.', ',')} pts` : '—'}
+        <Kpi label="Ventaja" value={lead !== null ? <CountUp value={lead * 100} format={(n) => `${n.toFixed(1).replace('.', ',')} pts`} /> : '—'}
           detail={tie ? 'Empate técnico: la diferencia entra en el margen' : runnerUp ? `sobre ${runnerUp.label}` : undefined}
           tone={tie ? 'warn' : 'default'} />
-        <Kpi label="Calidad de los datos" value={data.quality.score !== null ? pct(data.quality.score, 0) : '—'}
+        <Kpi label="Calidad de los datos" value={data.quality.score !== null ? <CountUp value={data.quality.score} format={(n) => pct(n, 0)} /> : '—'}
           detail={data.quality.flagged ? `${data.quality.flagged} respuestas para revisar` : 'Sin alertas'}
           tone={(data.quality.score ?? 1) >= 0.9 ? 'good' : 'warn'} />
       </div>

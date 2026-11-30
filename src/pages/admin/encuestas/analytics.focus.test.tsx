@@ -501,6 +501,7 @@ describe('SurveyAnalyticsPage operational focus', () => {
       'junin',
     );
 
+    fireEvent.click(screen.getByRole('tab', { name: /Operación/ }));
     const operationLinks = within(operationsCard).getAllByRole('link', { name: /Abrir/i });
     expect(operationLinks.some((link) => link.getAttribute('href')?.includes('focus=heatmap'))).toBe(true);
     expect(operationLinks.some((link) => link.getAttribute('href')?.includes('focus=moderation'))).toBe(true);
@@ -651,6 +652,7 @@ describe('SurveyAnalyticsPage operational focus', () => {
     });
     expect(screen.getByText('Respuestas de prueba').parentElement).toHaveTextContent('<5');
     expect(screen.getByText(/No revisa qué respondió cada persona ni cómo se distribuyeron las respuestas/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Rigor y ficha/ }));
     expect(screen.getByRole('button', { name: /Descargar recibo de cierre/i })).toBeEnabled();
     expect(mocks.adminListSurveyGovernanceReleases).toHaveBeenCalledWith(3, { tenantSlug: 'junin' });
   });
