@@ -2781,6 +2781,8 @@ export interface SurveyInferenceOption {
   label: string | null;
   count: number;
   share: number;
+  /** What people answered, before correcting by population. */
+  raw_share?: number;
   low: number | null;
   high: number | null;
 }
@@ -2809,8 +2811,17 @@ export interface SurveyInferenceConfig {
   exclude_flagged: boolean;
 }
 
+export interface SurveyInferenceComposition {
+  category: string;
+  key: string;
+  count: number;
+  share: number;
+}
+
 export interface SurveyInference {
   contract_version: string;
+  /** Who answered, by sex (genero), age (rango_etario) and neighbourhood (barrio). */
+  composition?: Record<string, SurveyInferenceComposition[]>;
   design: SurveyInferenceDesign;
   inference_authorized: boolean;
   sample: {
@@ -2846,8 +2857,31 @@ export interface SurveyInference {
   config: SurveyInferenceConfig;
 }
 
-export const getSurveyInference = (id: number, options?: ApiFetchOptions): Promise<SurveyInference> =>
-  callAdminSurveyEndpoint(`${id}/analytics/inference`, options);
+export const getSurveyInference = (
+  id: number,
+  options?: ApiFetchOptions,
+  params?: { data_mode?: 'real' | 'synthetic' },
+): Promise<SurveyInference> => callAdminSurveyEndpoint(`${id}/analytics/inference${buildQueryString(params)}`, options);
+
+export interface SurveyShowcaseCatalog {
+  available: boolean;
+  count: number;
+  kinds: Array<{ kind: string; label: string; summary: string }>;
+}
+
+export interface SurveyShowcaseCreated {
+  survey_id: number;
+  kind: string;
+  title: string;
+  responses: number;
+  data_mode: 'synthetic';
+}
+
+export const getSurveyShowcases = (options?: ApiFetchOptions): Promise<SurveyShowcaseCatalog> =>
+  callAdminSurveyEndpoint('demos', options);
+
+export const createSurveyShowcase = (kind: string, options?: ApiFetchOptions): Promise<SurveyShowcaseCreated> =>
+  callAdminSurveyEndpoint('demos', { method: 'POST', body: { kind }, ...options });
 
 export const saveSurveyInferenceConfig = (
   id: number,

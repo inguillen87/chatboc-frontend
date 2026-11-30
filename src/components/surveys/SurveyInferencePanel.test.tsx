@@ -27,6 +27,8 @@ const payload = (design: string, moe: number | null) => ({
                         { option_id: 11, label: 'Calles', count: 38, share: 0.488, low: null, high: null }] }],
   technical_sheet: { lines: [{ label: 'Margen de error', value: 'No corresponde: la muestra no es probabilística' }],
                      note: 'Los resultados describen a quienes respondieron.', margin_of_error: moe },
+  composition: { genero: [{ category: 'Mujeres', key: 'femenino', count: 62, share: 0.62 },
+                          { category: 'Varones', key: 'masculino', count: 33, share: 0.33 }] },
   config: { universe: null, universe_label: null, confidence: 0.95, exclude_flagged: false,
             variables: [{ field: 'genero', targets: { Mujer: 52, Varón: 48 } }] },
 });
@@ -51,6 +53,8 @@ describe('SurveyInferencePanel', () => {
     expect(screen.queryByText(/margen con/)).not.toBeInTheDocument();
     expect(screen.getByText('No corresponde: la muestra no es probabilística')).toBeInTheDocument();
     expect(screen.getByText('respondió 70 % · población 52 %')).toBeInTheDocument();
+    expect(screen.getByText('Resultado corregido por población')).toBeInTheDocument();
+    expect(screen.getByText('Mujeres 62 %')).toBeInTheDocument();
     expect(screen.getByText('Misma posición en todas las preguntas cerradas')).toBeInTheDocument();
   });
 
@@ -66,7 +70,7 @@ describe('SurveyInferencePanel', () => {
     api.getSurveyInference.mockResolvedValue(payload('nonprobability', null));
     api.saveSurveyInferenceConfig.mockResolvedValue({ config: {} });
     mount();
-    fireEvent.click(await screen.findByRole('button', { name: 'Ajustar ponderación' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Corregir por población' }))[0]);
     fireEvent.change(screen.getByLabelText('Cuántas son (opcional)'), { target: { value: '40.000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar y recalcular' }));
     await waitFor(() => expect(api.saveSurveyInferenceConfig).toHaveBeenCalled());
@@ -80,5 +84,19 @@ describe('SurveyInferencePanel', () => {
                   { field: 'barrio', rows: [{ category: 'Centro', share: '10' }, { category: '', share: '' }] }] });
     expect(config).toEqual({ universe: null, universe_label: null, confidence: 0.99, exclude_flagged: true,
       variables: [{ field: 'rango_etario', targets: { '16-29': 30.5, '30+': 69.5 } }] });
+  });
+});
+
+describe('SurveyInferencePanel without correction yet', () => {
+  it('explains in plain words who answered and offers to correct with those groups', async () => {
+    const base = payload('nonprobability', null);
+    api.getSurveyInference.mockResolvedValue({ ...base, weighting: { ...base.weighting, applied: false, variables: [] },
+      config: { ...base.config, variables: [] } });
+    mount();
+    expect(await screen.findByText('¿Las respuestas representan a tu población?')).toBeInTheDocument();
+    expect(screen.getByText(/62 % de quienes respondieron son mujeres/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Corregir por población' })[1]);
+    const categories = screen.getAllByLabelText('Categoría') as HTMLInputElement[];
+    expect(categories.map((input) => input.value)).toEqual(['Mujeres', 'Varones']);
   });
 });
