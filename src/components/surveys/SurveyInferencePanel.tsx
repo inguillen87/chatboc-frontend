@@ -96,6 +96,7 @@ export const draftToConfig = (draft: Draft): SurveyInferenceConfig => ({
 function OptionBar({
   label,
   share,
+  rawShare,
   low,
   high,
   leader,
@@ -103,6 +104,7 @@ function OptionBar({
 }: {
   label: string;
   share: number;
+  rawShare?: number | null;
   low: number | null;
   high: number | null;
   leader: boolean;
@@ -121,6 +123,11 @@ function OptionBar({
         {label}
       </span>
       <span className="text-right text-sm font-semibold tabular-nums text-foreground">
+        {typeof rawShare === 'number' && Math.abs(rawShare - share) >= 0.001 ? (
+          <span className="mr-2 font-normal text-muted-foreground line-through decoration-muted-foreground/50">
+            {pct(rawShare)}
+          </span>
+        ) : null}
         {pct(share)}
         {hasInterval ? (
           <span className="ml-2 font-normal text-muted-foreground">
@@ -150,7 +157,7 @@ function OptionBar({
 
 const PALETTE = ['#1d4ed8', '#0f766e', '#b45309', '#7c3aed', '#be123c', '#4d7c0f'];
 
-function QuestionResult({ question }: { question: SurveyInferenceQuestion }) {
+function QuestionResult({ question, weighted }: { question: SurveyInferenceQuestion; weighted: boolean }) {
   const ordered = [...question.options].sort((a, b) => b.share - a.share);
   const leaderId = ordered[0]?.option_id;
   return (
@@ -169,6 +176,7 @@ function QuestionResult({ question }: { question: SurveyInferenceQuestion }) {
             key={option.option_id}
             label={option.label ?? 'Opción'}
             share={option.share}
+            rawShare={weighted ? option.raw_share : null}
             low={option.low}
             high={option.high}
             leader={option.option_id === leaderId && option.share > 0}
@@ -184,19 +192,91 @@ function QuestionResult({ question }: { question: SurveyInferenceQuestion }) {
   );
 }
 
+const COMPOSITION_TITLES: Record<string, string> = { genero: 'Por sexo', rango_etario: 'Por edad', barrio: 'Por barrio' };
+
+/** Plain words: what correcting by population is, with who actually answered this survey. */
+function WhyCorrect({
+  data,
+  canConfigure,
+  onCorrect,
+}: {
+  data: SurveyInference;
+  canConfigure: boolean;
+  onCorrect: () => void;
+}) {
+  const groups = Object.entries(data.composition ?? {}).filter(([field]) => field !== 'barrio').slice(0, 2);
+  const women = data.composition?.genero?.find((item) => item.key === 'femenino');
+  return (
+    <section className="space-y-4 rounded-xl border border-border/70 p-4" aria-label="Quiénes respondieron" data-testid="inference-why">
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold">
+          {data.weighting.applied ? 'Resultado corregido por población' : '¿Las respuestas representan a tu población?'}
+        </h3>
+        <p className="max-w-[72ch] text-sm text-muted-foreground">
+          {data.weighting.applied
+            ? 'Cada grupo cuenta según lo que pesa en tu población, no según cuántos respondieron. El porcentaje tachado es lo que dijeron las respuestas; el de al lado, el resultado corregido.'
+            : 'En una consulta abierta responde quien quiere, y algunos grupos participan más que otros. '
+              + (women && women.share >= 0.55
+                ? `Acá ${pct(women.share, 0)} de quienes respondieron son mujeres: sin corregir, el resultado refleja sobre todo su opinión. `
+                : '')
+              + 'Corregir por población hace que cada grupo cuente lo que pesa en la realidad, como hacen las consultoras.'}
+        </p>
+      </div>
+      {groups.length ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {groups.map(([field, items]) => (
+            <div key={field} className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">{COMPOSITION_TITLES[field] ?? field}, quiénes respondieron</p>
+              <div className="flex h-3 overflow-hidden rounded-full bg-muted" role="img"
+                aria-label={items.map((item) => `${item.category} ${pct(item.share, 0)}`).join(', ')}>
+                {items.map((item, index) => (
+                  <div key={item.key} style={{ width: `${item.share * 100}%`, backgroundColor: PALETTE[index % PALETTE.length] }} />
+                ))}
+              </div>
+              <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                {items.map((item, index) => (
+                  <li key={item.key} className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: PALETTE[index % PALETTE.length] }} />
+                    {item.category} {pct(item.share, 0)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {!data.weighting.applied && canConfigure ? (
+        <Button size="sm" onClick={onCorrect}>Corregir por población</Button>
+      ) : null}
+    </section>
+  );
+}
+
 function WeightingConfig({
   surveyId,
   config,
+  composition,
   requestOptions,
   onClose,
 }: {
   surveyId: number;
   config: SurveyInferenceConfig;
+  composition?: SurveyInference['composition'];
   requestOptions?: ApiFetchOptions;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<Draft>(() => toDraft(config));
+  const [draft, setDraft] = useState<Draft>(() => {
+    const initial = toDraft(config);
+    // First time: offer sex with the categories people actually answered, so only the % is missing.
+    if (!initial.variables.length && composition?.genero?.length) {
+      initial.variables = [{
+        field: 'genero',
+        rows: composition.genero.filter((item) => item.key !== 'no_binario').map((item) => ({ category: item.category, share: '' })),
+      }];
+    }
+    return initial;
+  });
   const mutation = useMutation({
     mutationFn: () => saveSurveyInferenceConfig(surveyId, draftToConfig(draft), requestOptions),
     onSuccess: async () => {
@@ -263,10 +343,10 @@ function WeightingConfig({
 
       <div className="space-y-3">
         <div>
-          <p className="text-sm font-medium">Corregir según la población real</p>
+          <p className="text-sm font-medium">¿Cómo es tu población en realidad?</p>
           <p className="text-xs text-muted-foreground">
-            Cargá cómo se reparte la población (por ejemplo, el censo). Si respondieron más mujeres que las que hay,
-            el resultado se corrige solo. Podés usar porcentajes o cantidades.
+            Al lado de cada grupo escribí qué porcentaje de tu población representa (lo sacás del censo o de un
+            padrón). Ejemplo: Mujeres 52, Varones 48. Con eso, cada grupo pasa a pesar lo que pesa en tu ciudad.
           </p>
         </div>
         {draft.variables.map((variable, index) => {
@@ -301,9 +381,9 @@ function WeightingConfig({
                     }
                   />
                   <Input
-                    aria-label="Peso en la población"
+                    aria-label="Porcentaje en la población"
                     inputMode="decimal"
-                    placeholder="52"
+                    placeholder="% real"
                     value={row.share}
                     onChange={(event) =>
                       update(index, (current) => ({
@@ -340,7 +420,12 @@ function WeightingConfig({
                     ...draft,
                     variables: [
                       ...draft.variables,
-                      { field: field.value, rows: [{ category: '', share: '' }, { category: '', share: '' }] },
+                      {
+                        field: field.value,
+                        rows: composition?.[field.value]?.length
+                          ? composition[field.value].map((item) => ({ category: item.category, share: '' }))
+                          : [{ category: '', share: '' }, { category: '', share: '' }],
+                      },
                     ],
                   })
                 }
@@ -386,16 +471,18 @@ export function SurveyInferencePanel({
   surveyId,
   requestOptions,
   canConfigure = true,
+  dataMode,
 }: {
   surveyId: number;
   requestOptions?: ApiFetchOptions;
   canConfigure?: boolean;
+  dataMode?: 'real' | 'synthetic';
 }) {
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const query = useQuery<SurveyInference>({
-    queryKey: ['survey-inference', surveyId, requestOptions?.tenantSlug ?? null],
-    queryFn: () => getSurveyInference(surveyId, requestOptions),
+    queryKey: ['survey-inference', surveyId, requestOptions?.tenantSlug ?? null, dataMode ?? 'real'],
+    queryFn: () => getSurveyInference(surveyId, requestOptions, dataMode ? { data_mode: dataMode } : undefined),
     refetchInterval: editing ? false : LIVE_REFRESH_MS,
     refetchIntervalInBackground: false,
     staleTime: 15_000,
@@ -435,7 +522,7 @@ export function SurveyInferencePanel({
             ) : null}
             {canConfigure && data && !editing ? (
               <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-                Ajustar ponderación
+                Corregir por población
               </Button>
             ) : null}
           </div>
@@ -494,10 +581,15 @@ export function SurveyInferencePanel({
               ))}
             </dl>
 
+            {!editing && data.sample.used > 0 ? (
+              <WhyCorrect data={data} canConfigure={canConfigure} onCorrect={() => setEditing(true)} />
+            ) : null}
+
             {editing && canConfigure ? (
               <WeightingConfig
                 surveyId={surveyId}
                 config={data.config}
+                composition={data.composition}
                 requestOptions={requestOptions}
                 onClose={() => setEditing(false)}
               />
@@ -506,7 +598,7 @@ export function SurveyInferencePanel({
             {data.results.length ? (
               <section className="grid gap-4 lg:grid-cols-2" aria-label="Resultados por pregunta">
                 {data.results.map((question) => (
-                  <QuestionResult key={question.question_id} question={question} />
+                  <QuestionResult key={question.question_id} question={question} weighted={data.weighting.applied} />
                 ))}
               </section>
             ) : (

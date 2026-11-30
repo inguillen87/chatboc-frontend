@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useSurveyAdmin', () => ({ useSurveyAdmin: mocks.useSurveyAdmin }));
 vi.mock('@/components/ui/use-toast', () => ({ toast: mocks.toast }));
+vi.mock('@/components/surveys/SurveyShowcasePanel', () => ({ SurveyShowcasePanel: () => null }));
 
 import AdminSurveysIndex, {
   buildOperationalSurveyOverview,

@@ -539,6 +539,8 @@ export default function SurveyAnalyticsPage() {
   );
   const surveyId = useMemo(() => (params.id ? Number(params.id) : null), [params.id]);
   const focusMode = useMemo(() => normalizeSurveyAnalyticsFocus(searchParams.get('focus')), [searchParams]);
+  // «?datos=demo»: the simulated participants of a one-click demonstration, never mixed with real ones.
+  const demoData = searchParams.get('datos') === 'demo';
   const focusCopy = focusMode ? SURVEY_ANALYTICS_FOCUS_COPY[focusMode] : null;
   const { survey, surveys, isLoadingSurvey, surveyError } = useSurveyAdmin({ id: surveyId ?? undefined });
   const {
@@ -558,7 +560,7 @@ export default function SurveyAnalyticsPage() {
     error: analyticsError,
     refresh: refreshAnalytics,
     isRefreshing: isRefreshingAnalytics,
-  } = useSurveyAnalytics(surveyId ?? undefined, {}, {
+  } = useSurveyAnalytics(surveyId ?? undefined, demoData ? { data_mode: 'synthetic' } : {}, {
     fallbackSurvey: survey ?? null,
     fallbackCount: 100,
     tenantSlug: tenantScopeSlug,
@@ -1426,6 +1428,19 @@ export default function SurveyAnalyticsPage() {
 
   return (
     <div className="space-y-6">
+      {demoData ? (
+        <div
+          role="status"
+          data-testid="survey-analytics-demo-banner"
+          className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-950 dark:text-amber-100"
+        >
+          <p className="font-semibold">Estás viendo una demostración</p>
+          <p>
+            Las respuestas son de participantes simulados, generados para mostrar cómo se ve la plataforma funcionando.
+            No son personas reales y no se mezclan con datos reales.
+          </p>
+        </div>
+      ) : null}
       {focusCopy ? (
         <Card data-testid="survey-analytics-focus-banner" className="border-primary/25 bg-primary/5">
           <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1861,7 +1876,13 @@ export default function SurveyAnalyticsPage() {
           />
         </CardContent>
       </Card>
-      {surveyId ? <SurveyInferencePanel surveyId={surveyId} requestOptions={surveyRequestOptions} /> : null}
+      {surveyId ? (
+        <SurveyInferencePanel
+          surveyId={surveyId}
+          requestOptions={surveyRequestOptions}
+          dataMode={demoData ? 'synthetic' : undefined}
+        />
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>Pulso operativo enterprise</CardTitle>

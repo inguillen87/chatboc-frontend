@@ -1505,6 +1505,8 @@ export interface SurveyAnalyticsFilters {
   ciudad?: string;
   barrio?: string;
   bbox?: string | [number, number, number, number] | null;
+  /** «synthetic» shows a demonstration's simulated participants instead of real ones. */
+  data_mode?: 'real' | 'synthetic';
 }
 
 export interface SurveyResponseAnswer {

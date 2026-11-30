@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 
 import { SurveyCard } from '@/components/surveys/SurveyCard';
+import { SurveyShowcasePanel } from '@/components/surveys/SurveyShowcasePanel';
 import { SurveyOperationsOverview } from '@/components/surveys/SurveyOperationsOverview';
 import { SurveyRelocationPanel } from '@/components/surveys/SurveyRelocationPanel';
 import { SurveyRestorePanel } from '@/components/surveys/SurveyRestorePanel';
@@ -466,6 +467,8 @@ const AdminSurveysIndex = () => {
           <Plus className="h-4 w-4" aria-hidden="true" /> Nueva encuesta
         </Button>
       </header>
+
+      <SurveyShowcasePanel tenantSlug={tenantSlug} />
 
       {surveys && tenantSlug && !isLoadingList && !listError ? (
         <SurveyOperationsOverview
