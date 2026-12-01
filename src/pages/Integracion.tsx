@@ -52,6 +52,7 @@ import MenuBuilder from "@/components/tenant/MenuBuilder";
 import IntegracionesPage from "@/pages/pyme/integraciones/IntegracionesPage"; // Import new professional integrations page
 import { extractDemoExperienceSources, type DemoExperienceSources } from "@/utils/demoExperienceBlueprint";
 import WhatsappMetaClaimsSwitch from '@/components/integrations/WhatsappMetaClaimsSwitch';
+import EmbedGuide from '@/components/integrations/EmbedGuide';
 import PublicVoiceSettingsCard from '@/components/integrations/PublicVoiceSettingsCard';
 import RewardsBenefitsPanel from '@/components/integrations/RewardsBenefitsPanel';
 import WhatsappTechProviderOnboarding from "@/components/integrations/WhatsappTechProviderOnboarding";
@@ -893,10 +894,13 @@ const Integracion = () => {
                  </CardContent>
               </Card>
 
+              <EmbedGuide tenantSlug={config.tenant.slug}
+                siteOrigin={new URL((import.meta.env.VITE_PUBLIC_SITE_URL || "https://www.chatboc.ar")).origin} />
+
               <Card>
                 <CardHeader>
-                    <CardTitle>Código de integración</CardTitle>
-                    <CardDescription>Copiá y pegá este código en tu sitio web.</CardDescription>
+                    <CardTitle>1. Burbuja de chat (script)</CardTitle>
+                    <CardDescription>Copiá y pegá este código en tu sitio web. Aparece como un botón en la esquina.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
@@ -919,7 +923,7 @@ const Integracion = () => {
 
               <Card>
                 <CardHeader>
-                    <CardTitle>Insertar el asistente en una página de tu sitio</CardTitle>
+                    <CardTitle>2. Insertar el asistente en una página de tu sitio</CardTitle>
                     <CardDescription>
                       El asistente completo, con temas, fuentes y accesibilidad, dentro de una página de tu web, sin la cabecera de Chatboc.
                       Se adapta al ancho y crece en alto solo. Mostrá la información que tengas publicada.
