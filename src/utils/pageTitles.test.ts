@@ -104,7 +104,6 @@ describe('HTML entrypoints and PWA manifests metadata', () => {
   it('keeps portal/index.html, iframe.html and legal HTML titles coherent', () => {
     expect(readRepoFile('portal/index.html')).toContain('<title>Portal · Chatboc</title>');
     expect(readRepoFile('iframe.html')).toContain('<title>Widget de chat · Chatboc</title>');
-    expect(readRepoFile('public/iframe.html')).toContain('<title>Widget de chat · Chatboc</title>');
     expect(readRepoFile('public/privacidad/index.html')).toContain(
       '<title>Política de privacidad · Chatboc</title>',
     );

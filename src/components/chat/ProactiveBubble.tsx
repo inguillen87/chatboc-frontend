@@ -64,6 +64,7 @@ const ProactiveBubble: React.FC<ProactiveBubbleProps> = ({
       aria-live="polite"
     >
       <div
+        data-chatboc-clip="bubble"
         className="relative flex items-start rounded-lg bg-primary text-primary-foreground shadow-lg font-semibold"
         style={{
             boxShadow: 'var(--shadow)',

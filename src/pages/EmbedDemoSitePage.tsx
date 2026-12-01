@@ -1,7 +1,50 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { CalendarClock, FileText, Megaphone, MessageCircle, Moon, Search, Sun, Wallet } from 'lucide-react';
 import { EMBED_HEIGHT_MESSAGE } from './EmbeddedAssistantPage';
+import './embedDemoSite.css';
 
 export const DEMO_PATH = /^\/iframe\/ejemplo\/([a-z0-9][a-z0-9-]{0,79})\/?$/;
+
+type Theme = 'light' | 'dark';
+const THEME_KEY = 'chatboc-demo-site-theme';
+
+function initialTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // storage blocked: follow the system
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+const QUICK_ACCESS = [
+  { icon: CalendarClock, title: 'Turnos', text: 'Pedí, cambiá o cancelá un turno.' },
+  { icon: FileText, title: 'Trámites', text: 'Requisitos, formularios y dónde hacerlos.' },
+  { icon: Megaphone, title: 'Reclamos', text: 'Contanos un problema en tu barrio.' },
+  { icon: Wallet, title: 'Pagos', text: 'Tasas, vencimientos y medios de pago.' },
+];
+
+/** The floating chat bubble, exactly as a site adds it: one script with the organization's name. */
+function mountBubble(origin: string, tenantSlug: string, theme: Theme) {
+  document.getElementById('chatboc-widget-root')?.remove();
+  document.querySelectorAll('script[data-demo-bubble]').forEach((node) => node.remove());
+  const script = document.createElement('script');
+  // Daily version in the address: the example always shows today's script.
+  script.src = `${origin}/widget.js?v=${new Date().toISOString().slice(0, 10)}`;
+  script.async = true;
+  script.dataset.tenant = tenantSlug;
+  script.dataset.tenantSlug = tenantSlug;
+  script.dataset.theme = theme;
+  script.dataset.demoBubble = 'true';
+  document.body.appendChild(script);
+  return script;
+}
+
+function openBubble(origin: string) {
+  const frame = document.getElementById('chatboc-widget-root')?.shadowRoot?.querySelector('iframe');
+  frame?.contentWindow?.postMessage({ type: 'OPEN_CHAT' }, origin);
+}
 
 /**
  * Generic example website (clearly labeled, no organization branding) showing
@@ -11,8 +54,25 @@ export const DEMO_PATH = /^\/iframe\/ejemplo\/([a-z0-9][a-z0-9-]{0,79})\/?$/;
 export default function EmbedDemoSitePage({ tenantSlug }: { tenantSlug: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const origin = window.location.origin;
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [query, setQuery] = useState('');
+
   useEffect(() => {
-    document.documentElement.classList.remove('dark');
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // ignore
+    }
+    const script = mountBubble(origin, tenantSlug, theme);
+    return () => {
+      script.remove();
+      document.getElementById('chatboc-widget-root')?.remove();
+    };
+  }, [origin, tenantSlug, theme]);
+
+  useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; height?: number } | null;
       if (event.origin === origin && data?.type === EMBED_HEIGHT_MESSAGE && typeof data.height === 'number' && frame.current) {
@@ -20,40 +80,107 @@ export default function EmbedDemoSitePage({ tenantSlug }: { tenantSlug: string }
       }
     };
     window.addEventListener('message', onMessage);
-    // The real chat bubble, exactly as a site adds it: one script with the organization's name.
-    const script = document.createElement('script');
-    // Daily version in the address: the example always shows today's script.
-    script.src = `${origin}/widget.js?v=${new Date().toISOString().slice(0, 10)}`;
-    script.async = true;
-    script.dataset.tenant = tenantSlug;
-    script.dataset.tenantSlug = tenantSlug;
-    document.body.appendChild(script);
-    return () => { window.removeEventListener('message', onMessage); script.remove(); };
+    return () => window.removeEventListener('message', onMessage);
   }, [origin]);
+
+  const toggleTheme = useCallback(() => setTheme((current) => (current === 'dark' ? 'light' : 'dark')), []);
+
+  const onSearch = (event: FormEvent) => {
+    event.preventDefault();
+    openBubble(origin);
+  };
+
+  const embedSrc = `${origin}/iframe/asistente/${tenantSlug}?tema=${theme === 'dark' ? 'oscuro' : 'claro'}`;
+
   return (
-    <div style={{ background: '#f4f6f8', color: '#1f2933', minHeight: '100vh', fontFamily: 'system-ui, sans-serif' }}>
-      <div role="note" style={{ background: '#fff4d6', color: '#5c4400', padding: '8px 16px', fontSize: 14, textAlign: 'center' }}>
+    <div className="demo-site" data-theme={theme}>
+      <div role="note" className="demo-note">
         Sitio de ejemplo para mostrar cómo se integra el asistente. No es un sitio oficial.
       </div>
-      <header style={{ background: '#24333f', color: '#fff', padding: '18px 24px' }}>
-        <div style={{ maxWidth: 1080, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <strong style={{ fontSize: 20 }}>Portal de ejemplo</strong>
-          <nav aria-label="Secciones de ejemplo" style={{ display: 'flex', gap: 20, fontSize: 15, opacity: 0.9 }}>
-            <span>Inicio</span><span>Trámites</span><span aria-current="page" style={{ textDecoration: 'underline' }}>Atención ciudadana</span><span>Noticias</span>
+
+      <header className="demo-header">
+        <div className="demo-wrap demo-header-row">
+          <span className="demo-brand">
+            <span className="demo-mark" aria-hidden="true" />
+            Portal de ejemplo
+          </span>
+          <nav aria-label="Secciones de ejemplo" className="demo-nav">
+            <span>Inicio</span>
+            <span>Trámites</span>
+            <span aria-current="page">Atención ciudadana</span>
+            <span>Noticias</span>
           </nav>
+          <button
+            type="button"
+            className="demo-theme"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Usar modo claro' : 'Usar modo oscuro'}
+            title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+          >
+            {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </button>
         </div>
       </header>
-      <main style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 16px 120px' }}>
-        <h1 style={{ fontSize: 30, margin: '0 0 8px' }}>Atención ciudadana</h1>
-        <p style={{ fontSize: 17, lineHeight: 1.6, maxWidth: 680, margin: '0 0 24px' }}>
-          Así se ve el asistente <b>insertado dentro de una página</b> del sitio. Abajo a la derecha está además
-          la <b>burbuja de chat</b> (widget), que puede aparecer en todas las páginas.
-        </p>
-        <section aria-label="Asistente insertado" style={{ background: '#fff', borderRadius: 16, boxShadow: '0 1px 3px rgba(0,0,0,.08)', overflow: 'hidden' }}>
-          <iframe ref={frame} src={`${origin}/iframe/asistente/${tenantSlug}?tema=claro`} title="Asistente insertado"
-            style={{ width: '100%', minHeight: 720, border: 0, display: 'block' }} allow="microphone; clipboard-write" />
+
+      <main>
+        <section className="demo-hero">
+          <div className="demo-wrap">
+            <h1>Atención ciudadana</h1>
+            <p className="demo-lead">
+              Consultas, trámites y reclamos en un solo lugar. Preguntá como le preguntarías a una persona:
+              el asistente te orienta con información oficial y sus fuentes.
+            </p>
+            <form className="demo-search" onSubmit={onSearch} role="search">
+              <Search aria-hidden="true" />
+              <label htmlFor="demo-search-input" className="demo-sr">¿Qué necesitás?</label>
+              <input
+                id="demo-search-input"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Ej.: ¿cómo saco el certificado de discapacidad?"
+                autoComplete="off"
+              />
+              <button type="submit">
+                <MessageCircle aria-hidden="true" />
+                Preguntar
+              </button>
+            </form>
+            <p className="demo-hint">Se abre el asistente abajo a la derecha: escribí o dictá tu consulta ahí.</p>
+
+            <ul className="demo-tiles" aria-label="Accesos frecuentes">
+              {QUICK_ACCESS.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <button type="button" onClick={() => openBubble(origin)}>
+                    <span className="demo-tile-icon"><Icon aria-hidden="true" /></span>
+                    <span className="demo-tile-title">{title}</span>
+                    <span className="demo-tile-text">{text}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="demo-wrap demo-embed" aria-labelledby="demo-embed-title">
+          <div className="demo-embed-head">
+            <h2 id="demo-embed-title">Información y orientación</h2>
+            <p>
+              Este bloque es el asistente <b>insertado dentro de una página</b>. La burbuja de abajo a la derecha es el
+              mismo asistente como <b>widget</b>, disponible en todas las páginas.
+            </p>
+          </div>
+          <div className="demo-embed-card">
+            <iframe ref={frame} key={embedSrc} src={embedSrc} title="Asistente insertado" allow="microphone; clipboard-write" />
+          </div>
         </section>
       </main>
+
+      <footer className="demo-footer">
+        <div className="demo-wrap">
+          <span>Portal de ejemplo · Sitio de demostración</span>
+          <span>Asistente integrado con Chatboc</span>
+        </div>
+      </footer>
     </div>
   );
 }
