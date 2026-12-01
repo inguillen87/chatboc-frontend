@@ -14,6 +14,8 @@ export type OwnerVoiceOptions = {
   durationSeconds?: number;
   /** The person started/stopped talking (server VAD). Optional, for avatar feedback. */
   listening?: (listening: boolean) => void;
+  /** Answers a model function call (public voice knowledge search). Returns the JSON text to hand back. */
+  tool?: (name: string, args: string, sessionId: string) => Promise<string>;
 };
 
 export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
@@ -83,6 +85,22 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
     if (event.type === 'input_audio_buffer.speech_stopped') options.listening?.(false);
     if (event.type === 'output_audio_buffer.started') options.speaking(true);
     if (['output_audio_buffer.stopped', 'output_audio_buffer.cleared', 'response.done'].includes(event.type)) options.speaking(false);
+    if (event.type === 'response.function_call_arguments.done' && options.tool && sessionId) {
+      const callId = event.call_id, name = event.name, args = event.arguments;
+      if (typeof callId === 'string' && callId.length <= 200 && typeof name === 'string' && name.length <= 64
+          && typeof args === 'string' && args.length <= 2000) {
+        const id = sessionId;
+        void Promise.resolve().then(() => options.tool!(name, args, id))
+          .catch(() => JSON.stringify({ resultados: [], nota: 'La búsqueda no está disponible ahora.' }))
+          .then(output => {
+            if (closed || channel?.readyState !== 'open') return;
+            channel.send(JSON.stringify({ type: 'conversation.item.create',
+              item: { type: 'function_call_output', call_id: callId, output: output.slice(0, 12_000) } }));
+            channel.send(JSON.stringify({ type: 'response.create' }));
+          });
+      }
+      return;
+    }
     if (event.type === 'error') { void fail(); return; }
     const user = event.type === 'conversation.item.input_audio_transcription.completed';
     const delta = event.type === 'response.output_audio_transcript.delta';
