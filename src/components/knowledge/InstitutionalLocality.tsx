@@ -61,8 +61,8 @@ export function InstitutionalLocality({localities,value,disabled=false,onChange}
   };
   if(localities.length<2)return null;
   if(value)return <p className="institutional-locality institutional-locality--chosen">
-    <MapPin size={18} aria-hidden="true"/><span>Consultás desde <strong>{value}</strong>.</span>
-    <button type="button" disabled={disabled} onClick={()=>onChange(null)}>Cambiar ciudad</button>
+    <MapPin size={18} aria-hidden="true"/><span>Consultando desde: <strong>{value}</strong></span>
+    <button type="button" disabled={disabled} aria-label={`Cambiar ciudad (ahora ${value})`} onClick={()=>onChange(null)}>Cambiar</button>
   </p>;
   return <section className="institutional-locality" aria-labelledby={headingId}>
     <h4 id={headingId}>¿Desde qué ciudad consultás?</h4>

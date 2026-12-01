@@ -31,7 +31,7 @@ describe('TenantAccessibilityBar', () => {
 
   it('persists enlarged text and high contrast when the bar is mounted again', () => {
     const first = renderAccessibilityBar();
-    const largeText = screen.getByRole('button', { name: 'Texto ampliado' });
+    const largeText = screen.getByRole('button', { name: 'Letra grande' });
     const highContrast = screen.getByRole('button', { name: 'Alto contraste' });
 
     expect(largeText).toHaveAttribute('aria-pressed', 'false');
@@ -49,7 +49,7 @@ describe('TenantAccessibilityBar', () => {
     first.unmount();
     renderAccessibilityBar();
 
-    expect(screen.getByRole('button', { name: 'Texto ampliado' }))
+    expect(screen.getByRole('button', { name: 'Letra grande' }))
       .toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Alto contraste' }))
       .toHaveAttribute('aria-pressed', 'true');

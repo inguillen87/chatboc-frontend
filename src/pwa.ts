@@ -105,6 +105,29 @@ export const notifyPwaRefreshRendererReady = () => {
   replayPendingRefreshToast?.();
 };
 
+export const isSilentPublicSurface = () => {
+  if (typeof window === 'undefined') return false;
+  const pathname = window.location.pathname || '/';
+  if (PANEL_RUNTIME_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+  // Organization pages people visit (inicio, temas, reclamos, seguimiento).
+  return isPublicTenantEntry(pathname) || pathname.startsWith('/t/') || pathname.startsWith('/tracking/');
+};
+
+let silentRefreshArmed = false;
+export const deferSilentPublicRefresh = (apply: () => void) => {
+  if (typeof document === 'undefined' || silentRefreshArmed) return;
+  silentRefreshArmed = true;
+  const tryApply = () => {
+    if (document.visibilityState === 'hidden' || !refreshHasWork(true)) {
+      document.removeEventListener('visibilitychange', tryApply);
+      window.clearInterval(timer);
+      apply();
+    }
+  };
+  const timer = window.setInterval(tryApply, 60_000);
+  document.addEventListener('visibilitychange', tryApply);
+};
+
 export const shouldAutoApplyPublicRefresh = () => {
   if (typeof window === 'undefined') return false;
 
@@ -296,6 +319,12 @@ const registerPwaWorker = () => {
           .then((mandatoryUpgrade) => {
             if (mandatoryUpgrade || shouldAutoApplyPublicRefresh()) {
               updateSW(true);
+              return;
+            }
+            if (isSilentPublicSurface()) {
+              // People on public pages never see an update notice: apply it when
+              // they leave the tab or have nothing in progress.
+              deferSilentPublicRefresh(() => updateSW(true));
               return;
             }
 
