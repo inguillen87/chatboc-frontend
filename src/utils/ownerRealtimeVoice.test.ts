@@ -178,15 +178,20 @@ describe('owner voice browser transport (offline)', () => {
   });
   it('answers a function call with the tool output and asks the model to continue', async () => {
     const tool = vi.fn().mockResolvedValue('{"resultados":[{"titulo":"DNI"}]}');
-    const { transport } = fixture({ tool }); await transport.start();
+    const { transport, options } = fixture({ tool }); await transport.start();
     channel.readyState = 'open'; channel.send = vi.fn();
-    channel.onmessage({ data: JSON.stringify({ type: 'response.function_call_arguments.done', call_id: 'call_1',
-      name: 'buscar_informacion', arguments: '{"consulta":"dni"}' }) });
+    const done = { type: 'response.done', response: { output: [{ type: 'function_call', call_id: 'call_1',
+      name: 'buscar_informacion', arguments: '{"consulta":"dni"}' }] } };
+    channel.onmessage({ data: JSON.stringify(done) });
+    channel.onmessage({ data: JSON.stringify(done) });
+    channel.onmessage({ data: JSON.stringify({ type: 'error', error: { code: 'conversation_already_has_active_response' } }) });
     await vi.waitFor(() => expect(channel.send).toHaveBeenCalledTimes(2));
     expect(tool).toHaveBeenCalledWith('buscar_informacion', '{"consulta":"dni"}', answer.session_id);
     expect(JSON.parse(channel.send.mock.calls[0][0])).toEqual({ type: 'conversation.item.create',
       item: { type: 'function_call_output', call_id: 'call_1', output: '{"resultados":[{"titulo":"DNI"}]}' } });
     expect(JSON.parse(channel.send.mock.calls[1][0])).toEqual({ type: 'response.create' });
+    expect(tool).toHaveBeenCalledOnce();
+    expect(options.state).not.toHaveBeenCalledWith('error');
     await transport.close();
   });
 });

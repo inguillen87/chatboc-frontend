@@ -18,6 +18,8 @@ export type OwnerVoiceOptions = {
   tool?: (name: string, args: string, sessionId: string) => Promise<string>;
 };
 
+const RECOVERABLE = new Set(['conversation_already_has_active_response', 'response_cancel_not_active']);
+
 export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
   let peer: RTCPeerConnection | null = null;
   let stream: MediaStream | null = null;
@@ -30,6 +32,7 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
   let duration: ReturnType<typeof setTimeout> | undefined;
   let connectionDeadline: ReturnType<typeof setTimeout> | undefined;
   const captions = new Map<string, VoiceCaption>();
+  const answered = new Set<string>();
 
   const stopOnce = async () => {
     if (!sessionId) return !exchangeIssued;
@@ -85,21 +88,38 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
     if (event.type === 'input_audio_buffer.speech_stopped') options.listening?.(false);
     if (event.type === 'output_audio_buffer.started') options.speaking(true);
     if (['output_audio_buffer.stopped', 'output_audio_buffer.cleared', 'response.done'].includes(event.type)) options.speaking(false);
-    if (event.type === 'response.function_call_arguments.done' && options.tool && sessionId) {
-      const callId = event.call_id, name = event.name, args = event.arguments;
-      if (typeof callId === 'string' && callId.length <= 200 && typeof name === 'string' && name.length <= 64
-          && typeof args === 'string' && args.length <= 2000) {
+    if (event.type === 'response.done' && options.tool && sessionId) {
+      // The finished response lists every function call with its name, id and
+      // arguments. Answering here also avoids starting a new response while the
+      // previous one is still active.
+      const output = (event.response as { output?: unknown } | undefined)?.output;
+      const calls = (Array.isArray(output) ? output : []).filter((item): item is { call_id: string; name: string; arguments: string } => {
+        const value = item as Record<string, unknown>;
+        return value?.type === 'function_call' && typeof value.call_id === 'string' && value.call_id.length <= 200
+          && typeof value.name === 'string' && value.name.length <= 64
+          && typeof value.arguments === 'string' && value.arguments.length <= 2000 && !answered.has(value.call_id);
+      }).slice(0, 3);
+      if (calls.length) {
+        calls.forEach(call => answered.add(call.call_id));
         const id = sessionId;
-        void Promise.resolve().then(() => options.tool!(name, args, id))
+        void Promise.all(calls.map(call => Promise.resolve().then(() => options.tool!(call.name, call.arguments, id))
           .catch(() => JSON.stringify({ resultados: [], nota: 'La búsqueda no está disponible ahora.' }))
-          .then(output => {
+          .then(text => ({ call, text }))))
+          .then(results => {
             if (closed || channel?.readyState !== 'open') return;
-            channel.send(JSON.stringify({ type: 'conversation.item.create',
-              item: { type: 'function_call_output', call_id: callId, output: output.slice(0, 12_000) } }));
+            for (const { call, text } of results) {
+              channel.send(JSON.stringify({ type: 'conversation.item.create',
+                item: { type: 'function_call_output', call_id: call.call_id, output: text.slice(0, 12_000) } }));
+            }
             channel.send(JSON.stringify({ type: 'response.create' }));
           });
       }
-      return;
+    }
+    if (event.type === 'error') {
+      // A rejected client event (for example a response requested while another
+      // is active) is recoverable; only other provider errors end the call.
+      const code = (event.error as { code?: unknown } | undefined)?.code;
+      if (typeof code === 'string' && RECOVERABLE.has(code)) return;
     }
     if (event.type === 'error') { void fail(); return; }
     const user = event.type === 'conversation.item.input_audio_transcription.completed';
