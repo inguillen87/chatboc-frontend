@@ -52,6 +52,7 @@ import MenuBuilder from "@/components/tenant/MenuBuilder";
 import IntegracionesPage from "@/pages/pyme/integraciones/IntegracionesPage"; // Import new professional integrations page
 import { extractDemoExperienceSources, type DemoExperienceSources } from "@/utils/demoExperienceBlueprint";
 import WhatsappMetaClaimsSwitch from '@/components/integrations/WhatsappMetaClaimsSwitch';
+import RewardsBenefitsPanel from '@/components/integrations/RewardsBenefitsPanel';
 import WhatsappTechProviderOnboarding from "@/components/integrations/WhatsappTechProviderOnboarding";
 import ChatCustomizer from '@/components/admin/ChatCustomizer';
 import { useTenant } from '@/context/TenantContext';
@@ -595,6 +596,9 @@ const Integracion = () => {
 
                 {tenantSlug && config?.tenant?.slug === tenantSlug && config.tenant.tipo === 'municipio' ? (
                   <WhatsappMetaClaimsSwitch key={`claims-${scopeKey}`} tenantSlug={tenantSlug} />
+                ) : null}
+                {tenantSlug && config?.tenant?.slug === tenantSlug ? (
+                  <RewardsBenefitsPanel key={`rewards-${scopeKey}`} tenantSlug={tenantSlug} />
                 ) : null}
 
                 {config.whatsapp?.has_number ? (
