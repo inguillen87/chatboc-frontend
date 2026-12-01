@@ -1,3 +1,4 @@
+import { useTenantWebAppManifest } from '@/hooks/useTenantWebAppManifest';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -92,6 +93,15 @@ const TenantShellContent = ({ children, compactHeader = false, titleSection }: T
   useEffect(() => {
     ensureBrandStylesheet(brandIdentity?.typography?.stylesheetUrl);
   }, [brandIdentity?.typography?.stylesheetUrl]);
+  // Installing from the organization's page installs the organization's app.
+  const appIdentity = useMemo(() => (resolvedTenant && resolvedTenantSlug ? {
+    slug: resolvedTenantSlug,
+    name: resolvedTenant.nombre || resolvedTenantSlug,
+    logoUrl: brandMark || resolvedTenant.logo_url || null,
+    themeColor: brandIdentity?.palette?.[0] ?? null,
+    startPath: hostBinding ? '/' : `/t/${encodeURIComponent(resolvedTenantSlug)}`,
+  } : null), [resolvedTenant, resolvedTenantSlug, brandMark, brandIdentity?.palette, hostBinding]);
+  useTenantWebAppManifest(appIdentity);
   const normalizedCurrentSlug = currentSlug?.trim().toLowerCase() || null;
   const retryScope = useMemo(() => ({}), [
     location.pathname, location.search, normalizedCurrentSlug, widgetToken, hostBinding?.tenant.id, hostBinding?.tenant.slug,
