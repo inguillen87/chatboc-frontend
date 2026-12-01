@@ -1,3 +1,4 @@
+import PublicNightVoice from '@/components/knowledge/PublicNightVoice';
 import { useCallback, useId, useMemo, useState, type ElementType, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -168,6 +169,8 @@ const TenantPublicLanding = () => {
             onPublicKnowledgeState={handleKnowledgeState}
           />
         ) : null}
+        {/* After hours only: the server decides whether voice is offered and sends its copy. */}
+        {knowledgeState === 'published' ? <PublicNightVoice tenantSlug={slug} /> : null}
 
         {services.availability.news ? (
           <PublishedSection title={services.newsNavigation!.label} target={newsTarget}>
