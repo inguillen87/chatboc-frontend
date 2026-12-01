@@ -500,7 +500,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
             {index===0&&mode==='public'&&!busy&&!error&&!showSources&&workspace.audio_reading&&workspace.revision?
               <div id={servicesLayout?TENANT_READ_ALOUD_TARGET_ID:undefined}><InstitutionalResponseAudio scope={{tenant:workspace.tenant,revision:workspace.revision,nodeIds:nodes.map(node=>node.id)}} copy={workspace.audio_reading} fallbackText={nodes.map(node=>`${node.title}. ${node.text}`).join('\n\n')}/></div>:null}
-            <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text}/></div>
+            <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text} summary={mode==='public'&&Boolean(knowledge)&&node.id!==knowledge?.start}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
             {mode==='public'&&workspace.easy_read&&workspace.revision&&knowledge&&node.id!==knowledge.start?
               <InstitutionalEasyRead scope={{tenant:workspace.tenant,revision:workspace.revision,nodeId:node.id}} copy={workspace.easy_read}

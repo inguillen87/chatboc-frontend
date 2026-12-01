@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Eye, Type, Volume2 } from 'lucide-react';
+import { Eye, PauseCircle, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
 
 import {
   ACCESSIBILITY_EVENT,
@@ -30,6 +30,40 @@ type TenantAccessibilityValue = {
 
 export const TENANT_READ_ALOUD_TARGET_ID = 'tenant-read-aloud-control';
 
+/** Extra reading aids, remembered on this device: comfortable spacing (WCAG 1.4.12,
+ * helpful with dyslexia), a reading guide that follows the pointer/focus, and no motion. */
+type ReadingAid = 'spacing' | 'ruler' | 'still';
+const AID_CLASS: Record<ReadingAid, string> = { spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still' };
+const aidKey = (aid: ReadingAid) => `chatboc.a11y.${aid}`;
+const readAid = (aid: ReadingAid) => {
+  try { return window.localStorage.getItem(aidKey(aid)) === '1'; } catch { return false; }
+};
+
+function useReadingAid(aid: ReadingAid) {
+  const [on, setOn] = useState(() => (typeof window === 'undefined' ? false : readAid(aid)));
+  useEffect(() => {
+    document.documentElement.classList.toggle(AID_CLASS[aid], on);
+    try { window.localStorage.setItem(aidKey(aid), on ? '1' : '0'); } catch { /* private mode */ }
+  }, [aid, on]);
+  return [on, setOn] as const;
+}
+
+function ReadingRuler() {
+  const [y, setY] = useState<number | null>(null);
+  useEffect(() => {
+    const move = (event: PointerEvent) => setY(event.clientY);
+    const focus = (event: FocusEvent) => {
+      const rect = (event.target as HTMLElement | null)?.getBoundingClientRect?.();
+      if (rect) setY(rect.top + rect.height / 2);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('focusin', focus);
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('focusin', focus); };
+  }, []);
+  if (y === null) return null;
+  return <div aria-hidden="true" className="a11y-reading-ruler" style={{ top: Math.max(0, y - 24) }} />;
+}
+
 const TenantAccessibilityContext = createContext<TenantAccessibilityValue | null>(null);
 
 export function TenantAccessibilityProvider({ children }: { children: ReactNode }) {
@@ -51,6 +85,21 @@ export function TenantAccessibilityProvider({ children }: { children: ReactNode 
 }
 
 export const useTenantAccessibility = () => useContext(TenantAccessibilityContext);
+
+const AID_BUTTON_CLASS = 'inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[641px]:w-auto';
+
+function AidButton({ aid, icon: Icon, label }: { aid: ReadingAid; icon: typeof Eye; label: string }) {
+  const [on, setOn] = useReadingAid(aid);
+  return (
+    <>
+      <button type="button" className={AID_BUTTON_CLASS} aria-pressed={on} onClick={() => setOn(!on)}>
+        <Icon className="h-5 w-5" aria-hidden="true" />
+        {label}
+      </button>
+      {aid === 'ruler' && on ? <ReadingRuler /> : null}
+    </>
+  );
+}
 
 export function TenantAccessibilityBar({ className }: { className?: string }) {
   const tenantAccessibility = useTenantAccessibility();
@@ -114,6 +163,9 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
           <Eye className="h-5 w-5" aria-hidden="true" />
           Alto contraste
         </button>
+        <AidButton aid="spacing" icon={Rows3} label="Espaciado cómodo" />
+        <AidButton aid="ruler" icon={Ruler} label="Guía de lectura" />
+        <AidButton aid="still" icon={PauseCircle} label="Sin animaciones" />
         {tenantAccessibility.readAloudAvailable ? (
           <button
             type="button"

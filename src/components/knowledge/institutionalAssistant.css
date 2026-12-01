@@ -322,3 +322,5 @@
 .institutional-answer-footer__meta a{text-decoration:underline;text-underline-offset:3px;color:hsl(var(--foreground));}
 .institutional-assistant button.institutional-answer-footer__human{justify-content:flex-start;width:fit-content;border:1px solid hsl(var(--border));background:hsl(var(--muted));font-weight:600;}
 .institutional-response-audio__speed-menu summary{min-height:var(--institutional-target-size,44px);display:inline-flex;align-items:center;cursor:pointer;font-size:var(--institutional-detail-size,1rem);}
+.institutional-assistant button.institutional-text__more{margin-top:4px;padding-left:0;font-weight:650;text-decoration:underline;text-underline-offset:3px;}
+@media print{.institutional-assistant__prose [hidden]{display:block!important;}.institutional-text__more{display:none!important;}}
