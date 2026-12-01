@@ -3250,8 +3250,10 @@ function ChatWidgetInner({
           ? { ...resolved, position: "fixed", minHeight: 0, zIndex: 999999 }
           : resolved;
       }
-      const width = isOpen ? `min(100%, ${finalOpenWidth})` : launcherSize;
-      const height = isOpen ? finalOpenHeight : launcherHeight;
+      // Open: fill the frame. The host page script decides the frame size with the
+      // real viewport; sizes computed in here can be stale (the frame was the bubble).
+      const width = isOpen ? "100%" : launcherSize;
+      const height = isOpen ? "100dvh" : launcherHeight;
       return {
         position: "relative",
         width,
