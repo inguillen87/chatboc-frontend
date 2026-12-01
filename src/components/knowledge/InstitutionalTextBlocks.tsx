@@ -60,15 +60,35 @@ export function linkInstitutionalContacts(text:string):React.ReactNode[] {
 
 /** Both institutional surfaces retain backend copy and render it as safe text. */
 export {readInstitutionalLargeText,rememberInstitutionalLargeText} from '@/components/chat/AccessibilityToggle';
-export function InstitutionalTextBlocks({text}:{text:string}) {
-  return <>{textBlocks(text).map((block,index)=>{
+/**
+ * Summary first: long answers show their first block and a «Ver más» control
+ * that reveals the rest in place (no page change, focus stays on the control).
+ */
+export function InstitutionalTextBlocks({text,summary=false}:{text:string;summary?:boolean}) {
+  const blocks=textBlocks(text);
+  const [expanded,setExpanded]=React.useState(false);
+  const restId=useId();
+  const collapsible=summary&&blocks.length>2&&text.length>420;
+  const render=(list:TextBlock[],offset=0)=>list.map((block,i)=>renderBlock(block,i+offset));
+  if(!collapsible)return <>{render(blocks)}</>;
+  return <>
+    {render(blocks.slice(0,1))}
+    <div id={restId} hidden={!expanded}>{render(blocks.slice(1),1)}</div>
+    <button type="button" className="institutional-text__more" aria-expanded={expanded} aria-controls={restId}
+      onClick={()=>setExpanded(value=>!value)}>{expanded?'Ver menos':'Ver más'}<ChevronRight size={16} aria-hidden="true"
+      style={{transform:expanded?'rotate(-90deg)':'rotate(90deg)'}}/></button>
+  </>;
+}
+
+function renderBlock(block:TextBlock,index:number) {
+  {
     if(block.kind==='paragraph')return <p key={index}>{linkInstitutionalContacts(block.text)}</p>;
     const items=block.items.map((item,itemIndex)=><li key={itemIndex}
       {...('number' in item?{value:item.number}:{})} className="whitespace-pre-line break-words">{linkInstitutionalContacts(item.text)}</li>);
     return block.kind==='ordered'
       ?<ol key={index} start={block.items[0].number} className="mb-[15px] list-decimal space-y-2 pl-6">{items}</ol>
       :<ul key={index} className="mb-[15px] list-disc space-y-2 pl-6">{items}</ul>;
-  })}</>;
+  }
 }
 
 /**

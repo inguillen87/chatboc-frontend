@@ -3109,3 +3109,10 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* Reading aids from the organization's accessibility bar. */
+html.a11y-spacing body { line-height: 1.8 !important; letter-spacing: .12em; word-spacing: .16em; }
+html.a11y-spacing body p { margin-bottom: 2em; }
+html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.a11y-reading-ruler { position: fixed; left: 0; right: 0; height: 48px; pointer-events: none; z-index: 60;
+  background: hsl(var(--primary) / .08); border-top: 2px solid hsl(var(--primary) / .55); border-bottom: 2px solid hsl(var(--primary) / .55); }
