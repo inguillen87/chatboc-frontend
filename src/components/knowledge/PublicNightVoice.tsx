@@ -32,6 +32,7 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
   const [captions, setCaptions] = useState<VoiceCaption[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [muted, setMuted] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
@@ -68,7 +69,7 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
   const start = async () => {
     if (!capability.enabled || !consent || active || !audio.current) return;
     const current = ++generation.current;
-    setCaptions([]); setMuted(false); setSpeaking(false); setListening(false); setBlocked(false); setState('connecting');
+    setCaptions([]); setMuted(false); setSpeaking(false); setListening(false); setSearching(false); setBlocked(false); setState('connecting');
     let fresh: Capability;
     try {
       fresh = await apiFetch<Capability>(`${base}/capabilities`, options(tenantSlug));
@@ -85,9 +86,19 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
       exchange: sdp => apiFetch<VoiceAnswer>(`${base}/sessions`, { ...options(tenantSlug), method: 'POST',
         body: { sdp, revision: fresh.revision, consent: true } }),
       stop: id => apiFetch(`${base}/sessions/${encodeURIComponent(id)}/stop`, { ...options(tenantSlug), method: 'POST', body: {} }),
-      state: guard(setState), captions: guard(setCaptions), speaking: guard(setSpeaking), listening: guard(setListening),
+      state: guard(setState), captions: guard(setCaptions),
+      speaking: guard((value: boolean) => { setSpeaking(value); if (value) setSearching(false); }), listening: guard(setListening),
       playbackBlocked: () => { if (current === generation.current) setBlocked(true); },
       tool: async (name, args, sessionId) => {
+        if (current === generation.current) {
+          setSearching(true);
+          // Until the assistant starts talking with the answer (or 15 s at most).
+          window.setTimeout(() => { if (current === generation.current) setSearching(false); }, 15_000);
+        }
+        return search(name, args, sessionId);
+      },
+    });
+    const search = async (name: string, args: string, sessionId: string) => {
         if (name !== 'buscar_informacion') return JSON.stringify({ resultados: [], nota: 'Función desconocida.' });
         let consulta = '';
         try { consulta = String((JSON.parse(args) as { consulta?: unknown }).consulta ?? '').slice(0, 200); } catch { /* invalid */ }
@@ -96,16 +107,17 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
           `${base}/sessions/${encodeURIComponent(sessionId)}/search`,
           { ...options(tenantSlug), method: 'POST', body: { consulta } });
         return JSON.stringify({ resultados: found?.resultados ?? [], nota: found?.nota ?? '' });
-      },
-    });
+    };
     transport.current = instance;
     void instance.start();
   };
   const stop = async () => { const instance = transport.current; transport.current = null; if (instance) await instance.close(); setConsent(false); };
 
-  const mood: AvatarMood = state === 'connecting' ? 'connecting' : state === 'ended' ? 'ended'
+  const thinking = searching && !speaking;
+  const mood: AvatarMood = state === 'connecting' || (state === 'live' && thinking) ? 'connecting' : state === 'ended' ? 'ended'
     : state === 'live' ? (speaking ? 'speaking' : listening ? 'listening' : 'idle') : 'idle';
-  const status = state === 'live' ? (speaking ? ui.speaking : listening ? ui.listening : ui.live) : ui[state];
+  const status = state === 'live'
+    ? (speaking ? ui.speaking : thinking ? (ui.searching ?? ui.connecting) : listening ? ui.listening : ui.live) : ui[state];
   const last = captions[captions.length - 1];
 
   return (
@@ -128,7 +140,7 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
 
       {last ? <div role="log" aria-live="polite" aria-label={ui.captions} tabIndex={0}
         className="mx-4 mb-3 max-h-40 overflow-auto rounded-2xl bg-muted p-3 text-lg leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        {(active ? [last] : captions).map(line => <p key={line.id} className="mb-1 whitespace-pre-wrap break-words">
+        {(active ? captions.slice(-2) : captions).map(line => <p key={line.id} className="mb-1 whitespace-pre-wrap break-words">
           <strong>{ui[line.speaker]}: </strong>{line.text}</p>)}
       </div> : null}
 
