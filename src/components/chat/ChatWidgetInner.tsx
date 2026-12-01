@@ -17,7 +17,6 @@ import { useUser } from "@/hooks/useUser";
 import { apiFetch, getErrorMessage } from "@/utils/api";
 import ChatPanel from "./ChatPanel";
 import BrandBotAvatar, { type RenderBrandAvatar } from "./BrandBotAvatar";
-import { brandMeshBackground } from "./headerBrandPalette";
 import { brandAccentVariables, brandFontStack, ensureBrandStylesheet, readPublicBrandIdentity } from "@/utils/publicBrandIdentity";
 import ReadingRuler from "./ReadingRuler";
 import {
@@ -743,7 +742,8 @@ function ChatWidgetInner({
   const DEFAULT_WIDGET_UX = {
     preset: 'premium',
     motionLevel: 'balanced',
-    glassmorphism: true,
+    // Solid by default: a translucent panel over someone else's page is hard to read.
+    glassmorphism: false,
     logoRing: true,
     gradientStart: '#0f172a',
     gradientEnd: '#007aff',
@@ -3298,8 +3298,10 @@ function ChatWidgetInner({
   const headerBrandColors = useMemo(() => (
     isPublicPlatformSurface
       ? null
-      : { start: accentColor || widgetUx.gradientStart, end: primaryColor || widgetUx.gradientEnd }
-  ), [isPublicPlatformSurface, accentColor, primaryColor, widgetUx.gradientStart, widgetUx.gradientEnd]);
+      // One brand color with a subtle deeper tone of the same hue (a white «end»
+      // asks for that tone). The accent is a text color, never the header start.
+      : { start: primaryColor || widgetUx.gradientStart, end: "#ffffff" }
+  ), [isPublicPlatformSurface, primaryColor, widgetUx.gradientStart]);
 
   // Published organization identity: mascot, header mesh and typography.
   // Without it (or on the platform surface) the widget keeps the Chatboc look.
@@ -3308,8 +3310,10 @@ function ChatWidgetInner({
     [entityInfo?.brand_identity, isPublicPlatformSurface],
   );
   const brandHeaderBackground = useMemo(
-    () => (brandIdentity && !a11yPrefs.highContrast ? brandMeshBackground(brandIdentity.gradientStops) : null),
-    [brandIdentity, a11yPrefs.highContrast],
+    // A multicolor mesh from the logo turns muddy behind white text: the header
+    // keeps the single brand color. The mascot still carries the logo palette.
+    () => null as string | null,
+    [],
   );
   const usesBrandBot = brandIdentity?.avatarStyle === "brand_bot";
   const renderBrandAvatar = useCallback<RenderBrandAvatar>(
@@ -3583,10 +3587,11 @@ function ChatWidgetInner({
                   borderRadius: isMobileView
                     ? "0"
                     : (borderRadius !== undefined ? `${borderRadius}px` : "16px"),
-                  background: chatBackground || (widgetUx.glassmorphism
+                  // Embedded on another site the panel is always solid and legible.
+                  background: chatBackground || (widgetUx.glassmorphism && mode !== "iframe"
                     ? presetVisualProfile.panelGradient
                     : "hsl(var(--card))"),
-                  backdropFilter: widgetUx.glassmorphism ? 'blur(10px) saturate(120%)' : undefined,
+                  backdropFilter: widgetUx.glassmorphism && mode !== "iframe" ? 'blur(10px) saturate(120%)' : undefined,
               }}
               {...panelAnimation}
             >

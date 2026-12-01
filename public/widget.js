@@ -119,6 +119,8 @@
     welcomeTitle: normalizeColor(ds.welcomeTitle, ""),
     welcomeSubtitle: normalizeColor(ds.welcomeSubtitle, ""),
     borderRadius: normalizeColor(ds.borderRadius, ""),
+    // The organization's site decides the look, not the visitor's OS preference.
+    theme: ds.theme === "dark" ? "dark" : "light",
   };
 
   const qs = new URLSearchParams({
@@ -144,6 +146,7 @@
     welcomeTitle: cfg.welcomeTitle,
     welcomeSubtitle: cfg.welcomeSubtitle,
     borderRadius: cfg.borderRadius,
+    theme: cfg.theme,
   });
 
   if (cfg.tenantSlug) {

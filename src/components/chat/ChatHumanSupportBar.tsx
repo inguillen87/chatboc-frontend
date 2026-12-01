@@ -43,7 +43,7 @@ const ChatHumanSupportBar: React.FC<ChatHumanSupportBarProps> = ({
     <section
       aria-label="Opciones de atención humana"
       className={cn(
-        "shrink-0 border-b border-border/60 bg-background/[.94] px-2.5 py-1 shadow-[0_1px_0_hsl(var(--border)/0.35)] sm:px-4 sm:py-1.5",
+        "shrink-0 border-b border-border/60 bg-card px-3 py-1.5 sm:px-4",
         className,
       )}
     >
@@ -78,7 +78,7 @@ const ChatHumanSupportBar: React.FC<ChatHumanSupportBarProps> = ({
               type="button"
               onClick={onLiveChat}
               aria-label={primaryLabel}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/25 bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="max-w-[9.5rem] truncate whitespace-nowrap leading-none sm:max-w-none">

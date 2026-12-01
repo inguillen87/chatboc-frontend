@@ -3,7 +3,11 @@
   <head>
     <script>
       try {
-        if (
+        // Embedded on a site: follow the theme the site asked for (widget.js sends it).
+        var requestedTheme = new URLSearchParams(window.location.search).get('theme');
+        if (requestedTheme === 'dark' || requestedTheme === 'light') {
+          if (requestedTheme === 'dark') document.documentElement.classList.add('dark');
+        } else if (
           localStorage.theme === 'dark' ||
           (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
         ) {
