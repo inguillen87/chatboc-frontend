@@ -171,7 +171,9 @@
   iframe.title = "Chatboc Widget";
   iframe.src = iframeSrc;
   iframe.style.cssText =
-    "width: 100%; height: 100%; border: none; background: transparent;";
+    // color-scheme: normal matches the chat page, so a host page that declares
+    // dark color-scheme never makes the browser paint an opaque frame backdrop.
+    "width: 100%; height: 100%; border: none; background: transparent; color-scheme: normal;";
   iframe.allow = "microphone; geolocation; clipboard-write; camera";
   // Allow popups to fully open outside of the sandbox so links like WhatsApp URLs work
   iframe.sandbox = [
