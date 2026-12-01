@@ -18,6 +18,7 @@ describe('embed guide', () => {
     render(<EmbedDemoSitePage tenantSlug="tierra-del-fuego" />);
     expect(screen.getByText(/No es un sitio oficial/)).toBeInTheDocument();
     expect(screen.getByTitle('Asistente insertado')).toHaveAttribute('src', expect.stringContaining('/iframe/asistente/tierra-del-fuego'));
-    expect(screen.getByTitle('Chat (widget)')).toHaveAttribute('src', expect.stringContaining('/iframe?tenant=tierra-del-fuego'));
+    const script = document.querySelector('script[src$="/widget.js"]') as HTMLScriptElement;
+    expect(script.dataset.tenant).toBe('tierra-del-fuego');
   });
 });

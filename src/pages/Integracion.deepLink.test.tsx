@@ -141,7 +141,7 @@ describe("Integracion deep links", () => {
     renderPage('/integracion?channel=widget');
     expect(await screen.findByText(message)).toHaveAttribute('role', 'alert');
     expect(screen.getByRole('button', { name: /copiar script/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /copiar iframe/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /copiar versión corta/i })).toBeDisabled();
     expect(mockedTenantService.getPublicWidgetConfig).not.toHaveBeenCalled();
   });
 
@@ -159,7 +159,7 @@ describe("Integracion deep links", () => {
     mockedTenantService.getPublicWidgetConfig.mockRejectedValueOnce(new Error('test'));
     renderPage('/integracion?channel=widget');
     expect(await screen.findByText('approved-test-snippet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /copiar iframe/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /copiar versión corta/i })).toBeEnabled();
   });
 
   it('keeps a newer denial after an earlier public presentation finishes', async () => {

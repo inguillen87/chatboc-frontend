@@ -404,13 +404,19 @@ const Integracion = () => {
           const title = `Asistente de ${config.tenant.nombre || tenant}`.replace(/"/g, "&quot;");
           return `<iframe id="chatboc-asistente" src="${origin}/iframe/asistente/${tenant}" title="${title}" style="width:100%;min-height:720px;border:0" loading="lazy" allow="microphone; clipboard-write"></iframe>\n<script>addEventListener("message",function(e){if(e.origin==="${origin}"&&e.data&&e.data.type==="chatboc:embed-height"){document.getElementById("chatboc-asistente").style.height=e.data.height+"px";}});</script>`;
       }
+      if (type === "iframe") {
+          if (!currentEmbed?.snippet) return "";
+          const site = new URL(import.meta.env.VITE_PUBLIC_SITE_URL || "https://www.chatboc.ar").origin;
+          return `<script src="${site}/widget.js" async data-tenant="${tenant}"></script>`;
+      }
       if (!currentEmbed?.snippet) return "";
 
       if (type === "script") {
           return currentEmbed.snippet;
       } else {
-          const base = (import.meta.env.VITE_WIDGET_API_BASE || "https://chatboc.ar").replace(/\/+$/, "");
-          return `<iframe src="${base}/iframe?tenant=${tenant}" style="border:none; position:fixed; bottom:20px; right:20px; z-index:9999; width:400px; height:600px;"></iframe>`;
+          // Short script: the widget loads the saved appearance and public credentials by organization.
+          const site = new URL(import.meta.env.VITE_PUBLIC_SITE_URL || "https://www.chatboc.ar").origin;
+          return `<script src="${site}/widget.js" async data-tenant="${tenant}"></script>`;
       }
   };
 
@@ -911,12 +917,13 @@ const Integracion = () => {
                         {copiado === "script" ? <Check className="mr-2 h-4 w-4"/> : <Copy className="mr-2 h-4 w-4"/>}
                         Copiar script (recomendado)
                     </Button>
-                    <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto mt-4">
+                    <p className="text-sm font-medium mt-4">Versión corta (una sola línea, toma la configuración guardada):</p>
+                    <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
                         {generateEmbedCode("iframe")}
                     </div>
                     <Button variant="outline" className="w-full" disabled={!currentEmbed?.snippet} onClick={() => copiarCodigo("iframe")}>
                         {copiado === "iframe" ? <Check className="mr-2 h-4 w-4"/> : <Copy className="mr-2 h-4 w-4"/>}
-                        Copiar iframe
+                        Copiar versión corta
                     </Button>
                 </CardContent>
               </Card>
