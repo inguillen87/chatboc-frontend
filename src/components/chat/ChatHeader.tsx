@@ -310,7 +310,7 @@ const ChatHeader: React.FC<Props> = ({
                 aria-label="Opciones del chat"
                 title="Perfil, carrito y sonido"
               >
-                <MoreHorizontal className="h-5 w-5" />
+                <MoreHorizontal aria-hidden="true" className="h-5 w-5" />
               </button>
             </DropdownMenuTrigger>
             {/* The menu portal must sit above the floating widget (z-index 999999). */}
