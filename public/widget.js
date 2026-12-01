@@ -111,7 +111,8 @@
     left: normalizeLength(ds.left || ds.sideOffset, "20px"),
     right: normalizeLength(ds.right, "20px"),
     zIndex: normalizeZIndex(ds.zIndex, 100000),
-    primaryColor: normalizeColor(ds.primaryColor, "#007aff"),
+    // Empty unless the site sets it: the organization's saved colors apply.
+    primaryColor: normalizeColor(ds.primaryColor, ""),
     accentColor: normalizeColor(ds.accentColor, ""),
     logoUrl: normalizeColor(ds.logoUrl, ""),
     headerLogoUrl: normalizeColor(ds.headerLogoUrl || ds.logoUrl, ""),
@@ -148,6 +149,9 @@
     borderRadius: cfg.borderRadius,
     theme: cfg.theme,
   });
+  // Only send what the site actually set; empty values must not override the
+  // organization's saved appearance.
+  [...qs.keys()].forEach((key) => { if (qs.get(key) === "") qs.delete(key); });
 
   if (cfg.tenantSlug) {
     qs.set("tenantSlug", cfg.tenantSlug);
@@ -225,10 +229,9 @@
         host.style.height = Math.max(360, window.innerHeight - bottomOffset - 12) + "px";
         return;
       }
-      const requestedWidth = px(dims && dims.width);
-      const width = !isNaN(requestedWidth) && requestedWidth >= 280 ? requestedWidth : px(cfg.width) || 460;
-      const requestedHeight = px(dims && dims.height);
-      const height = !isNaN(requestedHeight) && requestedHeight >= 360 ? requestedHeight : px(cfg.height) || 680;
+      // Desktop: the configured size (data-width / data-height), bounded to the page.
+      const width = px(cfg.width) || 460;
+      const height = px(cfg.height) || 680;
       host.style.width = Math.min(width, window.innerWidth - sideOffset - 16) + "px";
       host.style.height = Math.min(height, window.innerHeight - bottomOffset - 16) + "px";
       return;

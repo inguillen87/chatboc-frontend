@@ -22,7 +22,8 @@ export default function EmbedDemoSitePage({ tenantSlug }: { tenantSlug: string }
     window.addEventListener('message', onMessage);
     // The real chat bubble, exactly as a site adds it: one script with the organization's name.
     const script = document.createElement('script');
-    script.src = `${origin}/widget.js`;
+    // Daily version in the address: the example always shows today's script.
+    script.src = `${origin}/widget.js?v=${new Date().toISOString().slice(0, 10)}`;
     script.async = true;
     script.dataset.tenant = tenantSlug;
     script.dataset.tenantSlug = tenantSlug;
