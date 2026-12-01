@@ -198,7 +198,6 @@
       border: none;
       background: transparent;
       overflow: visible;
-      transition: width 0.3s ease, height 0.3s ease;
     }
   `;
 
@@ -207,6 +206,41 @@
 
   let lastDims = { width: cfg.closedWidth, height: cfg.closedHeight };
   let lastOpen = false;
+  let lastShapes = null;
+
+  // Closed: clip the frame to the avatar and greeting shapes the chat measured
+  // (offsets from the bottom-right corner). Nothing around them can ever show,
+  // whatever paints the frame backdrop on the visitor's browser (forced dark
+  // mode, an extension). The soft shadow is drawn here, outside the frame.
+  function num(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN;
+  }
+
+  function shapePath(shape, width, height) {
+    const w = num(shape.w);
+    const h = num(shape.h);
+    const x = num(width - num(shape.right) - w);
+    const y = num(height - num(shape.bottom) - h);
+    if ([w, h, x, y].some(isNaN) || w <= 0 || h <= 0) return "";
+    if (shape.k === "tri") return `M${x} ${y}L${num(x + w)} ${num(y + h / 2)}L${x} ${num(y + h)}Z`;
+    const r = Math.max(0, Math.min(num(shape.r) || 0, w / 2, h / 2));
+    const x2 = num(x + w);
+    const y2 = num(y + h);
+    return `M${num(x + r)} ${y}H${num(x2 - r)}A${r} ${r} 0 0 1 ${x2} ${num(y + r)}V${num(y2 - r)}A${r} ${r} 0 0 1 ${num(x2 - r)} ${y2}H${num(x + r)}A${r} ${r} 0 0 1 ${x} ${num(y2 - r)}V${num(y + r)}A${r} ${r} 0 0 1 ${num(x + r)} ${y}Z`;
+  }
+
+  function applyClip(isOpen) {
+    const host = shadow.host;
+    const shapes = Array.isArray(lastShapes) ? lastShapes.slice(0, 6) : [];
+    const width = parseFloat(host.style.width);
+    const height = parseFloat(host.style.height);
+    const path = isOpen || isNaN(width) || isNaN(height)
+      ? ""
+      : shapes.map((shape) => shapePath(shape || {}, width, height)).filter(Boolean).join("");
+    iframe.style.clipPath = path ? `path('${path}')` : "";
+    host.style.filter = path ? "drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22))" : "";
+  }
 
   // Sizes are decided here, with the real page viewport. Inside the frame the
   // chat only sees the frame (the small bubble while closed), so its own
@@ -250,9 +284,14 @@
     if (event.data.type === "chatboc-state-change") {
       lastDims = event.data.dimensions || lastDims;
       lastOpen = event.data.isOpen === true;
+      lastShapes = lastOpen ? null : event.data.shapes || null;
       applyDims(lastDims, lastOpen);
+      applyClip(lastOpen);
     }
   });
 
-  window.addEventListener("resize", () => applyDims(lastDims, lastOpen));
+  window.addEventListener("resize", () => {
+    applyDims(lastDims, lastOpen);
+    applyClip(lastOpen);
+  });
 })();

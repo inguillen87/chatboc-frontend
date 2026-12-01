@@ -449,6 +449,53 @@ const ProactiveBubble = React.lazy(() => import("./ProactiveBubble"));
 // covering the page.
 const IFRAME_LAUNCHER_FRAME = 88;
 const IFRAME_LAUNCHER_SIZE = 60;
+
+// Shapes the host page clips the closed frame to (offsets from the frame's
+// bottom-right corner, which is where the launcher is anchored). Whatever paints
+// the frame backdrop (a forced dark mode, an extension), only the avatar and the
+// greeting stay visible: never a box around them.
+export type LauncherClipShape = { k: "rr" | "tri"; right: number; bottom: number; w: number; h: number; r?: number };
+
+export function measureLauncherClipShapes(doc: Document = document): LauncherClipShape[] {
+  const view = doc.defaultView;
+  if (!view) return [];
+  const width = doc.documentElement.clientWidth || view.innerWidth;
+  const height = view.innerHeight;
+  // Layout position (ignores the float and entrance transforms).
+  const layoutRect = (el: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    let node: HTMLElement | null = el;
+    while (node) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  };
+  const round = (value: number) => Math.round(value * 10) / 10;
+  const shapes: LauncherClipShape[] = [];
+  const launcher = doc.querySelector<HTMLElement>(".chatboc-agent-launcher");
+  if (launcher && launcher.offsetWidth > 0) {
+    const r = layoutRect(launcher);
+    // Room for the 3px float.
+    shapes.push({ k: "rr", right: width - (r.x + r.w) - 1, bottom: height - (r.y + r.h) - 4, w: r.w + 2, h: r.h + 8, r: r.w / 2 + 1 });
+  }
+  const bubble = doc.querySelector<HTMLElement>('[data-chatboc-clip="bubble"]');
+  if (bubble && bubble.offsetWidth > 0) {
+    const r = layoutRect(bubble);
+    shapes.push({ k: "rr", right: width - (r.x + r.w) - 1, bottom: height - (r.y + r.h) - 1, w: r.w + 2, h: r.h + 2, r: 9 });
+    shapes.push({ k: "tri", right: width - (r.x + r.w) - 16, bottom: height - (r.y + r.h / 2) - 11, w: 18, h: 22 });
+  }
+  return shapes.map((shape) => ({
+    ...shape,
+    right: round(shape.right),
+    bottom: round(shape.bottom),
+    w: round(shape.w),
+    h: round(shape.h),
+    ...(shape.r !== undefined ? { r: round(shape.r) } : {}),
+  }));
+}
 const IFRAME_GREETING_FRAME = { width: 420, height: 200 };
 // A published institutional reader embedded in the page announces itself on
 // <html> (InstitutionalAssistant sets the attribute and dispatches the event).
@@ -2565,7 +2612,13 @@ function ChatWidgetInner({
             : { width: `${IFRAME_LAUNCHER_FRAME}px`, height: `${IFRAME_LAUNCHER_FRAME}px` };
 
         window.parent.postMessage(
-          { type: "chatboc-state-change", widgetId, dimensions: dims, isOpen: open },
+          {
+            type: "chatboc-state-change",
+            widgetId,
+            dimensions: dims,
+            isOpen: open,
+            ...(open ? {} : { shapes: measureLauncherClipShapes() }),
+          },
           "*"
         );
       }
@@ -2582,6 +2635,14 @@ function ChatWidgetInner({
   useEffect(() => {
     sendStateMessageToParent(isOpen);
   }, [isOpen, sendStateMessageToParent]);
+
+  // The greeting mounts lazily and slides in: report the closed shapes again once
+  // it has settled, so the host page clips to what is really on screen.
+  useEffect(() => {
+    if (mode !== "iframe" || isOpen || typeof window === "undefined" || window.parent === window) return;
+    const timers = [90, 450, 1200].map((ms) => window.setTimeout(() => sendStateMessageToParent(false), ms));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [mode, isOpen, showProactiveBubble, sendStateMessageToParent]);
 
   useEffect(() => {
     if (isOpen) {
