@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const BASE = process.env.LAB_URL ?? 'http://127.0.0.1:5199/lab/voice-lab.html';
 const OUT = process.env.LAB_OUT ?? '/home/claude/lab/shots';
-const ui = { title: 'Hablá con el asistente por voz', teaser: 'Ahora no hay personas atendiendo. Podés conversar por voz con el asistente virtual.',
+const ui = { open: 'Probar por voz', title: '¿Preferís conversar? Probá el asistente por voz', teaser: 'Fuera del horario de atención podés hablar con el asistente virtual, con subtítulos.',
   description: 'Es una inteligencia artificial: responde solo con la información publicada por el organismo, con subtítulos en pantalla. No reemplaza a una persona ni a una emergencia.',
   consent: 'Acepto activar el micrófono y que mi voz se procese con OpenAI solo durante esta conversación. No voy a decir datos personales, médicos ni sensibles.',
   start: 'Empezar a hablar', stop: 'Terminar', mute: 'Silenciar micrófono', unmute: 'Activar micrófono', text: 'Seguir por texto',
@@ -43,6 +43,8 @@ for (const [name, viewport] of [['celular', { width: 390, height: 844 }], ['escr
   await page.goto(BASE);
   const shot = async step => page.screenshot({ path: `${OUT}/${name}-${step}.png`, fullPage: true });
   await page.getByRole('heading', { name: ui.title }).waitFor();
+  await shot('0-plegado');
+  await page.getByRole('button', { name: ui.open }).click();
   await shot('1-oferta');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: ui.start }).click();

@@ -12,7 +12,7 @@ const apiFetch = vi.fn();
 vi.mock('@/utils/api', () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
 import PublicNightVoice from './PublicNightVoice';
 
-const ui = { title: 'Hablá con el asistente por voz', teaser: 'Fuera de horario', description: 'IA', consent: 'Acepto',
+const ui = { open: 'Probar por voz', title: 'Hablá con el asistente por voz', teaser: 'Fuera de horario', description: 'IA', consent: 'Acepto',
   start: 'Empezar a hablar', stop: 'Terminar', mute: 'Silenciar', unmute: 'Activar', idle: 'Listo', connecting: 'Conectando…',
   live: 'Te escucho', listening: 'Te escucho…', speaking: 'Respondiendo…', ended: 'Terminada', error: 'Error', pending: 'Pendiente',
   captions: 'Subtítulos', you: 'Vos', assistant: 'Asistente', time_left: 'Tiempo restante', limit_notice: '3 min',
@@ -52,6 +52,7 @@ afterEach(() => { vi.unstubAllGlobals(); apiFetch.mockReset(); });
 describe('voice lab: full after-hours conversation with a simulated model', () => {
   it('greets, searches the published knowledge when asked, answers with it and hangs up cleanly', async () => {
     render(<PublicNightVoice tenantSlug="tdf" />);
+    await userEvent.click(await screen.findByRole('button', { name: /Probar por voz/ }));
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Acepto' }));
     await userEvent.click(screen.getByRole('button', { name: /Empezar a hablar/ }));
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(expect.stringMatching(/\/sessions$/), expect.anything()));
@@ -88,6 +89,8 @@ describe('voice lab: full after-hours conversation with a simulated model', () =
 
     // A recoverable provider complaint does not end the call.
     emit({ type: 'error', error: { code: 'conversation_already_has_active_response' } });
+    // Any other provider warning is reported, never ends the call (the connection decides).
+    emit({ type: 'error', error: { code: 'invalid_value', message: 'whatever' } });
     expect(screen.getByRole('button', { name: /Terminar/ })).toBeInTheDocument();
 
     // 5. The model answers from the search result.
@@ -97,7 +100,7 @@ describe('voice lab: full after-hours conversation with a simulated model', () =
 
     // 6. Hang up: the server stop is called once.
     await userEvent.click(screen.getByRole('button', { name: /Terminar/ }));
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(expect.stringMatching(/\/stop$/), expect.anything()));
+    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(expect.stringMatching(/\/stop$/), expect.objectContaining({ body: { reason: 'user' } })));
     expect(await screen.findByText('Terminada')).toBeInTheDocument();
   });
 });

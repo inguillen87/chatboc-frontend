@@ -160,9 +160,6 @@ const TenantPublicLanding = () => {
       <div className="grid min-w-0 gap-10">
         {/* Frequent actions sit right next to the search, not below the answers. */}
         <DirectAccessList items={directAccesses} />
-        {/* After hours only, right under the quick accesses: the server decides
-            whether voice is offered and sends its copy. */}
-        {knowledgeState !== 'unavailable' ? <PublicNightVoice tenantSlug={slug} /> : null}
         {knowledgeState !== 'unavailable' ? (
           <InstitutionalAssistant
             tenantSlug={slug}
@@ -172,6 +169,9 @@ const TenantPublicLanding = () => {
             onPublicKnowledgeState={handleKnowledgeState}
           />
         ) : null}
+        {/* After hours only, as one more discreet option below the assistant (search,
+            menus, dictation). The server decides whether it is offered and sends its copy. */}
+        {knowledgeState !== 'unavailable' ? <PublicNightVoice tenantSlug={slug} /> : null}
 
         {services.availability.news ? (
           <PublishedSection title={services.newsNavigation!.label} target={newsTarget}>

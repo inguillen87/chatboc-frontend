@@ -6,7 +6,7 @@ const apiFetch = vi.fn();
 vi.mock('@/utils/api', () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
 import PublicNightVoice from './PublicNightVoice';
 
-const ui = { title: 'Voz TITLE', teaser: 'Voz TEASER', description: 'DESC', consent: 'CONSENT', start: 'START',
+const ui = { open: 'Probar por voz', title: 'Voz TITLE', teaser: 'Voz TEASER', description: 'DESC', consent: 'CONSENT', start: 'START',
   idle: 'IDLE', disabled: 'DISABLED', busy: 'BUSY', limit_notice: 'LIMIT', avatar_notice: 'AVATAR' };
 const capability = (extra: Record<string, unknown>) => ({ contract_version: 'public.realtime_voice.v1',
   tenant: { slug: 'tdf' }, ui, enabled: false, ...extra });
@@ -35,6 +35,8 @@ describe('PublicNightVoice', () => {
     render(<PublicNightVoice tenantSlug="tdf" />);
     expect(await screen.findByRole('heading', { name: 'Voz TITLE' })).toBeInTheDocument();
     expect(screen.getByText('Voz TEASER')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Probar por voz/ }));
     const start = screen.getByRole('button', { name: /START/ });
     expect(start).toBeDisabled();
     await userEvent.click(screen.getByRole('checkbox', { name: 'CONSENT' }));

@@ -4,7 +4,8 @@ export type VoiceCaption = { id: string; speaker: 'you' | 'assistant'; text: str
 export type VoiceAnswer = { session_id: string; sdp: string; limits: { client_duration_seconds: number } };
 export type OwnerVoiceOptions = {
   exchange: (sdp: string) => Promise<VoiceAnswer>;
-  stop: (id: string) => Promise<{ provider_close_accepted: boolean }>;
+  /** reason: technical code of why the call ended (never conversation content). */
+  stop: (id: string, reason?: string) => Promise<{ provider_close_accepted: boolean }>;
   audio: HTMLAudioElement;
   state: (state: OwnerVoiceState) => void;
   captions: (captions: VoiceCaption[]) => void;
@@ -14,6 +15,8 @@ export type OwnerVoiceOptions = {
   durationSeconds?: number;
   /** The person started/stopped talking (server VAD). Optional, for avatar feedback. */
   listening?: (listening: boolean) => void;
+  /** Public voice: provider error events are reported, not fatal; the connection state decides. */
+  tolerateProviderErrors?: boolean;
   /** Answers a model function call (public voice knowledge search). Returns the JSON text to hand back. */
   tool?: (name: string, args: string, sessionId: string) => Promise<string>;
 };
@@ -33,6 +36,9 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
   let connectionDeadline: ReturnType<typeof setTimeout> | undefined;
   const captions = new Map<string, VoiceCaption>();
   const answered = new Set<string>();
+  let endReason = 'user';
+  let lastProviderError = '';
+  const ending = (reason: string) => { if (endReason === 'user') endReason = reason; };
 
   const stopOnce = async () => {
     if (!sessionId) return !exchangeIssued;
@@ -40,7 +46,7 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
       const id = sessionId;
       // Memoize before dispatch so a rejection (including a synchronous one)
       // remains one attempt and never reopens local media.
-      stopAttempt = Promise.resolve().then(() => options.stop(id))
+      stopAttempt = Promise.resolve().then(() => options.stop(id, endReason))
         .then(result => result?.provider_close_accepted === true, () => false);
     }
     return stopAttempt;
@@ -121,7 +127,12 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
       const code = (event.error as { code?: unknown } | undefined)?.code;
       if (typeof code === 'string' && RECOVERABLE.has(code)) return;
     }
-    if (event.type === 'error') { void fail(); return; }
+    if (event.type === 'error') {
+      const code = (event.error as { code?: unknown } | undefined)?.code;
+      const label = typeof code === 'string' && /^[a-z0-9_.-]{1,60}$/.test(code) ? code : 'unknown';
+      if (options.tolerateProviderErrors) { lastProviderError = label; return; }
+      ending('provider_error:' + label); void fail(); return;
+    }
     const user = event.type === 'conversation.item.input_audio_transcription.completed';
     const delta = event.type === 'response.output_audio_transcript.delta';
     const done = event.type === 'response.output_audio_transcript.done';
@@ -154,7 +165,7 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
         };
         peer.onconnectionstatechange = () => {
           if (closed) return;
-          if (peer?.connectionState === 'failed' || peer?.connectionState === 'closed') void fail();
+          if (peer?.connectionState === 'failed' || peer?.connectionState === 'closed') { ending(`peer_${peer.connectionState}${lastProviderError ? ':' + lastProviderError : ''}`); void fail(); }
           else ready();
         };
         channel = peer.createDataChannel('oai-events');
@@ -175,11 +186,12 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
             || answer.limits.client_duration_seconds !== (options.durationSeconds ?? 120)) throw new Error('invalid_contract');
         await peer!.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
         if (closed) return;
-        connectionDeadline = setTimeout(() => { void fail(); }, 15_000);
+        connectionDeadline = setTimeout(() => { ending('connect_timeout'); void fail(); }, 15_000);
         // UX duration only. The server contract explicitly denies a billing guarantee.
-        duration = setTimeout(() => { void close(); }, (options.durationSeconds ?? 120) * 1000);
+        duration = setTimeout(() => { ending('time_limit'); void close(); }, (options.durationSeconds ?? 120) * 1000);
         ready();
       } catch {
+        ending('start_failed');
         if (!closed) await fail();
       }
     },
