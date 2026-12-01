@@ -87,6 +87,16 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
       stop: id => apiFetch(`${base}/sessions/${encodeURIComponent(id)}/stop`, { ...options(tenantSlug), method: 'POST', body: {} }),
       state: guard(setState), captions: guard(setCaptions), speaking: guard(setSpeaking), listening: guard(setListening),
       playbackBlocked: () => { if (current === generation.current) setBlocked(true); },
+      tool: async (name, args, sessionId) => {
+        if (name !== 'buscar_informacion') return JSON.stringify({ resultados: [], nota: 'Función desconocida.' });
+        let consulta = '';
+        try { consulta = String((JSON.parse(args) as { consulta?: unknown }).consulta ?? '').slice(0, 200); } catch { /* invalid */ }
+        if (!consulta.trim()) return JSON.stringify({ resultados: [], nota: 'Consulta vacía.' });
+        const found = await apiFetch<{ resultados: unknown[]; nota?: string }>(
+          `${base}/sessions/${encodeURIComponent(sessionId)}/search`,
+          { ...options(tenantSlug), method: 'POST', body: { consulta } });
+        return JSON.stringify({ resultados: found?.resultados ?? [], nota: found?.nota ?? '' });
+      },
     });
     transport.current = instance;
     void instance.start();

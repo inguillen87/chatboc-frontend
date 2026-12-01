@@ -176,4 +176,17 @@ describe('owner voice browser transport (offline)', () => {
     expect(track.stop).toHaveBeenCalledOnce(); expect(options.stop).toHaveBeenCalledOnce();
     expect(options.exchange).toHaveBeenCalledOnce();
   });
+  it('answers a function call with the tool output and asks the model to continue', async () => {
+    const tool = vi.fn().mockResolvedValue('{"resultados":[{"titulo":"DNI"}]}');
+    const { transport } = fixture({ tool }); await transport.start();
+    channel.readyState = 'open'; channel.send = vi.fn();
+    channel.onmessage({ data: JSON.stringify({ type: 'response.function_call_arguments.done', call_id: 'call_1',
+      name: 'buscar_informacion', arguments: '{"consulta":"dni"}' }) });
+    await vi.waitFor(() => expect(channel.send).toHaveBeenCalledTimes(2));
+    expect(tool).toHaveBeenCalledWith('buscar_informacion', '{"consulta":"dni"}', answer.session_id);
+    expect(JSON.parse(channel.send.mock.calls[0][0])).toEqual({ type: 'conversation.item.create',
+      item: { type: 'function_call_output', call_id: 'call_1', output: '{"resultados":[{"titulo":"DNI"}]}' } });
+    expect(JSON.parse(channel.send.mock.calls[1][0])).toEqual({ type: 'response.create' });
+    await transport.close();
+  });
 });
