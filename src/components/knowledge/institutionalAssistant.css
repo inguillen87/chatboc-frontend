@@ -316,3 +316,9 @@
 .institutional-assistant__feedback-thanks:empty { display:none; }
 @media print{.institutional-assistant__feedback{display:none;}}
 .institutional-assistant__metrics-feedback { margin-top:1.25rem; padding-top:1rem; border-top:1px solid hsl(var(--border)); }
+.institutional-answer-footer{margin-top:20px;padding-top:14px;border-top:1px solid hsl(var(--border));display:grid;gap:12px;}
+.institutional-answer-footer__meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:var(--institutional-detail-size);color:hsl(var(--muted-foreground));}
+.institutional-answer-footer__meta img{border-radius:6px;object-fit:contain;}
+.institutional-answer-footer__meta a{text-decoration:underline;text-underline-offset:3px;color:hsl(var(--foreground));}
+.institutional-assistant button.institutional-answer-footer__human{justify-content:flex-start;width:fit-content;border:1px solid hsl(var(--border));background:hsl(var(--muted));font-weight:600;}
+.institutional-response-audio__speed-menu summary{min-height:var(--institutional-target-size,44px);display:inline-flex;align-items:center;cursor:pointer;font-size:var(--institutional-detail-size,1rem);}

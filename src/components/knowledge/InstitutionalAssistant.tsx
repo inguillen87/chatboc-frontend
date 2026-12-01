@@ -32,6 +32,23 @@ function InstitutionalIdentityMark({logo,name}:{logo:string|null;name:string}) {
 const BATTERY_UI_KEYS=['test_battery','test_battery_description','test_battery_input','test_battery_limit','test_battery_run','test_battery_stop',
   'test_battery_summary','test_battery_question','test_battery_result','test_battery_topic','test_battery_answered','test_battery_uncovered',
   'test_battery_sources','test_battery_failed','test_battery_pending'] as const;
+function AnswerFooter({node,logo,organization,mode,contactTopic,onContact,disabled}:{node:KnowledgeNode;logo:string|null;organization:string;
+  mode:'admin'|'public';contactTopic:{id:string;label:string}|null;onContact:(id:string,origin:HTMLElement)=>void;disabled:boolean}){
+  const dates=node.sources.map(source=>source.modified_at).filter((value):value is string=>typeof value==='string'&&!Number.isNaN(Date.parse(value)));
+  const updated=dates.length?new Date(Math.max(...dates.map(value=>Date.parse(value)))):null;
+  const official=node.sources.find(source=>knowledgeSourceExternalUrl(source,mode));
+  return <footer className="institutional-answer-footer">
+    <p className="institutional-answer-footer__meta">
+      {logo?<img src={logo} alt="" width={24} height={24}/>:null}
+      <span>{organization}</span>
+      {updated?<span>· Actualizado el {updated.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})}</span>:null}
+      {official?<span>· Fuente: <a href={knowledgeSourceExternalUrl(official,mode)!} target="_blank" rel="noopener noreferrer">{official.title}</a></span>:null}
+    </p>
+    {contactTopic?<button type="button" className="institutional-answer-footer__human" disabled={disabled}
+      onClick={event=>onContact(contactTopic.id,event.currentTarget)}>¿Preferís hablar con una persona? {contactTopic.label}</button>:null}
+  </footer>;
+}
+
 function expandAcronyms(text:string,acronyms:{acronym:string;expansion:string}[]):string{
   let result=text;
   for(const {acronym,expansion} of acronyms){
@@ -481,6 +498,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             return <article key={node.id} data-node-id={node.id} className="institutional-assistant__answer">
             <h3 ref={index===0&&!error?element=>{heading.current=element;}:undefined} tabIndex={-1}>{node.title}</h3>
             {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
+            {index===0&&mode==='public'&&!busy&&!error&&!showSources&&workspace.audio_reading&&workspace.revision?
+              <div id={servicesLayout?TENANT_READ_ALOUD_TARGET_ID:undefined}><InstitutionalResponseAudio scope={{tenant:workspace.tenant,revision:workspace.revision,nodeIds:nodes.map(node=>node.id)}} copy={workspace.audio_reading} fallbackText={nodes.map(node=>`${node.title}. ${node.text}`).join('\n\n')}/></div>:null}
             <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
             {mode==='public'&&workspace.easy_read&&workspace.revision&&knowledge&&node.id!==knowledge.start?
@@ -507,9 +526,11 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
                {source.excerpts?.map((quote,i)=><blockquote key={i}><p>{quote.text}</p><cite>{source.title}{source.pagination!=='logical_snapshot'?` · ${quote.page??source.pages?.join(', ')}`:''}</cite></blockquote>)}</div>)}</details>
             {mode==='public'&&workspace.revision&&knowledge&&node.id!==knowledge.start&&node.sources.length>0&&!busy?
               <InstitutionalAnswerFeedback workspace={workspace} nodeId={node.id}/>:null}
+            {mode==='public'&&knowledge&&node.id!==knowledge.start?
+              <AnswerFooter node={node} logo={publicLogo} organization={workspace.tenant.name} mode={mode}
+                contactTopic={knowledge.topics.find(topic=>/contacto|atenci[oó]n|hablar/i.test(topic.label)&&topic.id!==node.id)??null}
+                onContact={(id,origin)=>navigate(id,undefined,origin)} disabled={busy||Boolean(pending)}/>:null}
           </article>;})}
-          {mode==='public'&&!busy&&!error&&!showSources&&workspace.audio_reading&&workspace.revision&&nodes.length>0?
-            <div id={servicesLayout?TENANT_READ_ALOUD_TARGET_ID:undefined}><InstitutionalResponseAudio scope={{tenant:workspace.tenant,revision:workspace.revision,nodeIds:nodes.map(node=>node.id)}} copy={workspace.audio_reading} fallbackText={nodes.map(node=>`${node.title}. ${node.text}`).join('\n\n')}/></div>:null}
           {!initialMenu?choices:null}
           {nodes.length>0?<footer className="institutional-assistant__print-footer" aria-hidden="true">
             <p className="institutional-assistant__print-date">Fecha de impresión: <time ref={printTimeRef} dateTime={printDate.toISOString()}>{formatInstitutionalPrintDate(printDate)}</time></p>
