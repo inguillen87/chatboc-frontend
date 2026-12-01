@@ -10,24 +10,18 @@
 .institutional-chat-message h3 { margin:.5rem 0 1rem; font-size:1.15em; font-weight:650; line-height:1.5; }
 .institutional-chat-message p { white-space:pre-line; margin-block:0 1rem; }
 .institutional-chat-message button,.institutional-chat-message a,.institutional-chat-message summary { min-height:48px; font:inherit; line-height:1.5; }
-.institutional-chat-message button { display:inline-flex; align-items:center; gap:.65rem; min-width:48px; max-width:100%; border:1px solid hsl(var(--muted-foreground)); border-radius:.75rem; padding:.65rem .85rem; text-align:left; white-space:normal; color:inherit; background:hsl(var(--background)); }
-.institutional-chat-message button:hover { background:hsl(var(--muted)); }
+.institutional-chat-message button { display:inline-flex; align-items:center; gap:.65rem; min-width:48px; max-width:100%; border:1px solid hsl(var(--border)); border-radius:.875rem; padding:.7rem .95rem; text-align:left; white-space:normal; color:inherit; background:hsl(var(--card)); box-shadow:0 1px 2px rgb(15 23 42/.04); transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease; }
+.institutional-chat-message button:hover { border-color:hsl(var(--primary)/.55); background:hsl(var(--primary)/.04); box-shadow:0 2px 8px -4px rgb(15 23 42/.18); }
 .institutional-chat-message :focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:3px; }
-.institutional-chat-message__text-size { margin-bottom:.5rem; }
+.institutional-chat-message__text-size { display:flex; width:fit-content; margin:0 0 .5rem auto; min-height:44px!important; padding:.35rem .8rem!important; border-radius:999px!important; font-size:.875rem!important; font-weight:600; color:hsl(var(--muted-foreground))!important; box-shadow:none!important; }
 .institutional-chat-message__choices { display:grid; grid-template-columns:minmax(0,1fr); gap:.65rem; margin-top:1rem; }
 .institutional-chat-message--initial-menu .institutional-chat-message__choices { margin-block:.25rem 1rem; }
 .institutional-chat-message__choices button { width:100%; min-width:0; }
 .institutional-chat-message__choices button:disabled { opacity:.6; cursor:default; }
 .institutional-chat-message__choices button [aria-hidden] { flex-shrink:0; }
-.institutional-chat-message__choices button span:last-child { min-width:0; overflow-wrap:anywhere; }
+.institutional-chat-message__choices button span:last-child { min-width:0; overflow-wrap:anywhere; font-weight:550; }
 .institutional-chat-message .institutional-choices__status { margin-top:1rem; margin-bottom:0; color:hsl(var(--muted-foreground)); }
 .institutional-chat-message__choices :is([data-choice-more],[data-choice-previous]) { justify-content:center; background:hsl(var(--muted)/.35); }
-/* Published brand identity: a palette stripe on each option. Decorative only; the text keeps its own contrast. */
-[data-brand-identity="published"] .institutional-chat-message__choices button:not([data-choice-more]):not([data-choice-previous]) { position:relative; overflow:hidden; padding-left:1.15rem; }
-[data-brand-identity="published"] .institutional-chat-message__choices button:not([data-choice-more]):not([data-choice-previous])::before { content:""; position:absolute; inset-block:0; left:0; width:4px; background:var(--brand-accent-1,transparent); pointer-events:none; }
-[data-brand-identity="published"] .institutional-chat-message__choices button:not([data-choice-more]):not([data-choice-previous]):nth-child(4n+2)::before { background:var(--brand-accent-2,transparent); }
-[data-brand-identity="published"] .institutional-chat-message__choices button:not([data-choice-more]):not([data-choice-previous]):nth-child(4n+3)::before { background:var(--brand-accent-3,transparent); }
-[data-brand-identity="published"] .institutional-chat-message__choices button:not([data-choice-more]):not([data-choice-previous]):nth-child(4n+4)::before { background:var(--brand-accent-4,transparent); }
 .institutional-chat-message__links { display:grid; gap:.5rem; margin-block:1rem; }
 .institutional-chat-message a { display:flex; align-items:center; text-decoration:underline; text-underline-offset:.2em; }
 .institutional-chat-message__sources { margin-top:1rem; border-top:1px solid hsl(var(--border)); }
