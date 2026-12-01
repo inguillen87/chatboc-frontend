@@ -10,6 +10,10 @@ export type OwnerVoiceOptions = {
   captions: (captions: VoiceCaption[]) => void;
   speaking: (speaking: boolean) => void;
   playbackBlocked: () => void;
+  /** Contracted call length; the owner trial is 120 s, the public night trial 180 s. */
+  durationSeconds?: number;
+  /** The person started/stopped talking (server VAD). Optional, for avatar feedback. */
+  listening?: (listening: boolean) => void;
 };
 
 export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
@@ -75,6 +79,8 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
   };
   const caption = (event: Record<string, unknown>) => {
     if (closed || typeof event.type !== 'string') return;
+    if (event.type === 'input_audio_buffer.speech_started') options.listening?.(true);
+    if (event.type === 'input_audio_buffer.speech_stopped') options.listening?.(false);
     if (event.type === 'output_audio_buffer.started') options.speaking(true);
     if (['output_audio_buffer.stopped', 'output_audio_buffer.cleared', 'response.done'].includes(event.type)) options.speaking(false);
     if (event.type === 'error') { void fail(); return; }
@@ -128,12 +134,12 @@ export function createOwnerVoiceTransport(options: OwnerVoiceOptions) {
         sessionId = answer.session_id;
         if (closed) { const stopped = await stopOnce(); options.state(stopped ? 'ended' : 'pending'); return; }
         if (!/^[a-f0-9]{32}$/.test(sessionId) || answer.sdp.length > 48 * 1024
-            || answer.limits.client_duration_seconds !== 120) throw new Error('invalid_contract');
+            || answer.limits.client_duration_seconds !== (options.durationSeconds ?? 120)) throw new Error('invalid_contract');
         await peer!.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
         if (closed) return;
         connectionDeadline = setTimeout(() => { void fail(); }, 15_000);
         // UX duration only. The server contract explicitly denies a billing guarantee.
-        duration = setTimeout(() => { void close(); }, 120_000);
+        duration = setTimeout(() => { void close(); }, (options.durationSeconds ?? 120) * 1000);
         ready();
       } catch {
         if (!closed) await fail();

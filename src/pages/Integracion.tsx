@@ -52,6 +52,7 @@ import MenuBuilder from "@/components/tenant/MenuBuilder";
 import IntegracionesPage from "@/pages/pyme/integraciones/IntegracionesPage"; // Import new professional integrations page
 import { extractDemoExperienceSources, type DemoExperienceSources } from "@/utils/demoExperienceBlueprint";
 import WhatsappMetaClaimsSwitch from '@/components/integrations/WhatsappMetaClaimsSwitch';
+import PublicVoiceSettingsCard from '@/components/integrations/PublicVoiceSettingsCard';
 import RewardsBenefitsPanel from '@/components/integrations/RewardsBenefitsPanel';
 import WhatsappTechProviderOnboarding from "@/components/integrations/WhatsappTechProviderOnboarding";
 import ChatCustomizer from '@/components/admin/ChatCustomizer';
@@ -599,6 +600,9 @@ const Integracion = () => {
                 ) : null}
                 {tenantSlug && config?.tenant?.slug === tenantSlug ? (
                   <RewardsBenefitsPanel key={`rewards-${scopeKey}`} tenantSlug={tenantSlug} />
+                ) : null}
+                {tenantSlug && config?.tenant?.slug === tenantSlug ? (
+                  <PublicVoiceSettingsCard key={`voice-${scopeKey}`} tenantSlug={tenantSlug} />
                 ) : null}
 
                 {config.whatsapp?.has_number ? (
