@@ -199,36 +199,54 @@
   shadow.appendChild(iframe);
 
   let lastDims = { width: cfg.closedWidth, height: cfg.closedHeight };
+  let lastOpen = false;
 
-  function applyDims(dims) {
+  // Sizes are decided here, with the real page viewport. Inside the frame the
+  // chat only sees the frame (the small bubble while closed), so its own
+  // "open" size can be tiny or a phone size like 100dvh. Open: configured size
+  // bounded to the page, or almost full screen on a phone. Closed: launcher size.
+  function px(value) {
+    const parsed = parseInt(value, 10);
+    return /^\s*\d+(\.\d+)?\s*(px)?\s*$/.test(String(value)) && !isNaN(parsed) ? parsed : NaN;
+  }
+
+  function applyDims(dims, isOpen) {
     const host = shadow.host;
-    const desiredWidth = parseInt(dims.width, 10);
-    const sideOffset = parseInt(cfg.position === "left" ? cfg.left : cfg.right, 10);
-    const maxWidth = window.innerWidth - (isNaN(sideOffset) ? 20 : sideOffset);
-    host.style.width =
-      !isNaN(desiredWidth)
-        ? Math.min(desiredWidth, maxWidth) + "px"
-        : normalizeLength(dims.width, cfg.closedWidth);
-
-    const desiredHeight = parseInt(dims.height, 10);
-    const bottomOffset = parseInt(cfg.bottom, 10);
-    const maxHeight = window.innerHeight - (isNaN(bottomOffset) ? 20 : bottomOffset);
-    host.style.height =
-      !isNaN(desiredHeight)
-        ? Math.min(desiredHeight, maxHeight) + "px"
-        : normalizeLength(dims.height, cfg.closedHeight);
+    const side = parseInt(cfg.position === "left" ? cfg.left : cfg.right, 10);
+    const sideOffset = isNaN(side) ? 20 : side;
+    const bottom = parseInt(cfg.bottom, 10);
+    const bottomOffset = isNaN(bottom) ? 20 : bottom;
+    if (isOpen) {
+      if (window.innerWidth < 640) {
+        host.style.width = Math.max(280, window.innerWidth - 2 * Math.min(sideOffset, 12)) + "px";
+        host.style.height = Math.max(360, window.innerHeight - bottomOffset - 12) + "px";
+        return;
+      }
+      const requestedWidth = px(dims && dims.width);
+      const width = !isNaN(requestedWidth) && requestedWidth >= 280 ? requestedWidth : px(cfg.width) || 460;
+      const requestedHeight = px(dims && dims.height);
+      const height = !isNaN(requestedHeight) && requestedHeight >= 360 ? requestedHeight : px(cfg.height) || 680;
+      host.style.width = Math.min(width, window.innerWidth - sideOffset - 16) + "px";
+      host.style.height = Math.min(height, window.innerHeight - bottomOffset - 16) + "px";
+      return;
+    }
+    const closedWidth = px(dims && dims.width);
+    const closedHeight = px(dims && dims.height);
+    host.style.width = !isNaN(closedWidth) ? Math.min(closedWidth, window.innerWidth - sideOffset) + "px" : cfg.closedWidth;
+    host.style.height = !isNaN(closedHeight) ? Math.min(closedHeight, window.innerHeight - bottomOffset) + "px" : cfg.closedHeight;
   }
 
   window.addEventListener("message", (event) => {
-    if (event.source !== iframe.contentWindow || event.data.widgetId !== iframeId) {
+    if (event.source !== iframe.contentWindow || !event.data || event.data.widgetId !== iframeId) {
       return;
     }
 
     if (event.data.type === "chatboc-state-change") {
-      lastDims = event.data.dimensions;
-      applyDims(lastDims);
+      lastDims = event.data.dimensions || lastDims;
+      lastOpen = event.data.isOpen === true;
+      applyDims(lastDims, lastOpen);
     }
   });
 
-  window.addEventListener("resize", () => applyDims(lastDims));
+  window.addEventListener("resize", () => applyDims(lastDims, lastOpen));
 })();
