@@ -4079,14 +4079,14 @@ const ChatPanelContent = (props: ChatPanelProps) => {
   const actionTrayToggle = shouldShowActionTrayToggle ? (
     <button
       type="button"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background text-muted-foreground shadow-sm transition hover:border-primary/35 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:h-10 sm:w-10"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background text-muted-foreground shadow-sm transition hover:border-primary/35 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       onClick={() => setIsActionTrayOpen((open) => !open)}
       aria-expanded={isActionTrayOpen}
       aria-controls={isActionTrayOpen ? actionTrayId : undefined}
       aria-label={isActionTrayOpen ? "Ocultar acciones" : "Ver acciones"}
       title={isActionTrayOpen ? "Ocultar acciones" : "Ver acciones"}
     >
-      <MoreHorizontal className="h-4 w-4 sm:h-5 sm:w-5" />
+      <MoreHorizontal aria-hidden="true" className="h-5 w-5" />
     </button>
   ) : null;
 
@@ -4099,7 +4099,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
     !activeTicketId && realtimeVoiceEnabled && channelMode === "chat" && connectRealtimeVoiceTransport ? (
       <button
         type="button"
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         onClick={() => void beginRealtimeSession("voice")}
         aria-label={voiceCallLabel}
         title={voiceCallLabel}
@@ -4868,7 +4868,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
       <div className="chatboc-chat-footer sticky bottom-0 z-10 w-full min-w-0 shrink-0 border-t bg-card/95 px-2 py-1 pb-[max(env(safe-area-inset-bottom),0.45rem)] backdrop-blur-sm sm:px-2.5 sm:py-1.5">
         <ScrollToBottomButton
           target={chatContainerRef.current}
-          className="bottom-full right-3 mb-2 h-9 w-9 rounded-full shadow-md"
+          className="bottom-full right-3 mb-2 h-11 w-11 rounded-full shadow-md"
         />
         {smartHint && (
           <div className="absolute bottom-full left-0 w-full px-4 pb-2 z-10">
