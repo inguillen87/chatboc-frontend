@@ -104,10 +104,13 @@ function ResponseAudio({scope,copy,fallbackText}:Props) {
       </button>
       {(state==='loading'||url.current||(deviceVoice&&(state==='playing'||state==='paused')))?<button ref={stopControl} type="button" onClick={()=>stop(true)}>{copy.stop}</button>:null}
     </div>
-    {speedLabel?<div className="institutional-response-audio__speed" role="group" aria-label={speedLabel}>
-      <span aria-hidden="true">{speedLabel}</span>
-      {READING_RATES.map(value=><button key={value} type="button" aria-pressed={rate===value} onClick={()=>chooseRate(value)}>{rateLabel(value)}</button>)}
-    </div>:null}
+    {/* Speed lives in a small menu so «Escuchar» stays the only visible action. */}
+    {speedLabel?<details className="institutional-response-audio__speed-menu">
+      <summary>{speedLabel}: {rateLabel(rate)}</summary>
+      <div className="institutional-response-audio__speed" role="group" aria-label={speedLabel}>
+        {READING_RATES.map(value=><button key={value} type="button" aria-pressed={rate===value} onClick={()=>chooseRate(value)}>{rateLabel(value)}</button>)}
+      </div>
+    </details>:null}
     <audio ref={player} preload="none" onEnded={()=>{if(active.current)setState('ready');}} onError={()=>{if(active.current){release();fail();}}} />
     {state==='loading'?<p role="status">{copy.loading}</p>:null}
     {state==='error'?<p role="alert">{copy.error}</p>:null}

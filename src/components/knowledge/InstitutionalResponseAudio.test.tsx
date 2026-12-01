@@ -56,7 +56,7 @@ describe('institutional voice controls',()=>{
     expect(screen.getByRole('button',{name:'0,75×'})).toHaveAttribute('aria-pressed','true');
     expect(mounted.container.querySelector('audio')!.playbackRate).toBe(0.75);
     expect(window.localStorage.getItem('chatboc.institutional-reading-rate')).toBe('0.75');
-    expect(group).toBeVisible();mounted.unmount();
+    expect(group).toBeInTheDocument();mounted.unmount();
     render(<InstitutionalResponseAudio scope={scope} copy={{...copy,speed:'Velocidad de lectura'}}/>);
     expect(screen.getByRole('button',{name:'0,75×'})).toHaveAttribute('aria-pressed','true');
     window.localStorage.removeItem('chatboc.institutional-reading-rate');
