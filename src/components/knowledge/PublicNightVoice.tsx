@@ -36,6 +36,7 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
   const [muted, setMuted] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const transport = useRef<ReturnType<typeof createOwnerVoiceTransport> | null>(null);
   const generation = useRef(0);
@@ -85,7 +86,8 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
       durationSeconds: fresh.limits?.client_duration_seconds ?? 180,
       exchange: sdp => apiFetch<VoiceAnswer>(`${base}/sessions`, { ...options(tenantSlug), method: 'POST',
         body: { sdp, revision: fresh.revision, consent: true } }),
-      stop: id => apiFetch(`${base}/sessions/${encodeURIComponent(id)}/stop`, { ...options(tenantSlug), method: 'POST', body: {} }),
+      tolerateProviderErrors: true,
+      stop: (id, reason) => apiFetch(`${base}/sessions/${encodeURIComponent(id)}/stop`, { ...options(tenantSlug), method: 'POST', body: reason ? { reason } : {} }),
       state: guard(setState), captions: guard(setCaptions),
       speaking: guard((value: boolean) => { setSpeaking(value); if (value) setSearching(false); }), listening: guard(setListening),
       playbackBlocked: () => { if (current === generation.current) setBlocked(true); },
@@ -114,6 +116,24 @@ export default function PublicNightVoice({ tenantSlug }: { tenantSlug: string })
   const stop = async () => { const instance = transport.current; transport.current = null; if (instance) await instance.close(); setConsent(false); };
 
   const thinking = searching && !speaking;
+  // Discreet by default: one line the person can open. Never pushes itself on the page.
+  if (!open && !active && state !== 'ended' && state !== 'pending' && state !== 'error') {
+    return (
+      <section aria-labelledby="public-voice-title" className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-card-foreground sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <VoiceAvatar mood="idle" size={44} still />
+        <div className="min-w-0 flex-1">
+          <h2 id="public-voice-title" className="text-base font-semibold leading-snug">{ui.title}</h2>
+          <p className="text-sm text-muted-foreground">{capability.enabled ? ui.teaser : (capability.reason_code === 'browser_voice_public_busy' ? ui.busy : ui.disabled)}</p>
+        </div>
+        </div>
+        {capability.enabled ? <button type="button" aria-expanded={false} onClick={() => setOpen(true)}
+          className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full sm:w-auto border border-border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring">
+          <Mic aria-hidden="true" className="h-4 w-4" />{ui.open ?? ui.start}</button> : null}
+      </section>
+    );
+  }
+
   const mood: AvatarMood = state === 'connecting' || (state === 'live' && thinking) ? 'connecting' : state === 'ended' ? 'ended'
     : state === 'live' ? (speaking ? 'speaking' : listening ? 'listening' : 'idle') : 'idle';
   const status = state === 'live'
