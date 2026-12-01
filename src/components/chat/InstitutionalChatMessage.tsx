@@ -84,7 +84,7 @@ const CanonicalInstitutionalChatMessage=React.forwardRef<HTMLDivElement,{answer:
       requestFocus.current={answer,scope,target:action.target,origin,owned:focused===origin||focused===document.body,fromBody:focused===document.body,retiring:false,moved:false,session:captureChatbocSessionRevision()};
       stopInstitutionalReading();onButtonClick({text:action.label,action:actionId,action_id:actionId,source:'button'});
      }}>
-     <span className="inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums">{action.code}</span>
+     {/* The number is for typing it (as in WhatsApp); on the web it is read, not shown. */}<span className="sr-only">{action.code}</span>
      {' '}{label.emoji?<><span aria-hidden="true">{label.emoji}</span>{' '}</>:null}<span>{label.words}</span>
     </button>;
    }}/>;
