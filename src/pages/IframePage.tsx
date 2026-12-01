@@ -204,33 +204,23 @@ const getIframeDimensions = (params: IframeWidgetParams) => (
     : { width: params.closedWidth, height: params.closedHeight }
 );
 
+// The shell always fills the frame. The host page script (widget.js) sizes the
+// frame with the real viewport, open or closed; a shell fixed to the closed size
+// kept the opened conversation 72px wide inside a large frame.
 const getIframeShellStyle = (
-  params: IframeWidgetParams,
-  isNarrowViewport: boolean,
-): React.CSSProperties => {
-  const dimensions = getIframeDimensions(params);
-  const width = params.defaultOpen
-    ? isNarrowViewport
-      ? "100%"
-      : `min(100%, 100dvw, ${dimensions.width})`
-    : dimensions.width;
-  const height = params.defaultOpen
-    ? isNarrowViewport
-      ? "100dvh"
-      : `min(100dvh, ${dimensions.height})`
-    : dimensions.height;
-  return {
-    width,
-    height,
-    minWidth: 0,
-    minHeight: params.defaultOpen ? 0 : height,
-    maxWidth: "min(100%, 100dvw)",
-    maxHeight: "100dvh",
-    overflow: "hidden",
-    display: "flex",
-    background: "transparent",
-  };
-};
+  _params: IframeWidgetParams,
+  _isNarrowViewport: boolean,
+): React.CSSProperties => ({
+  width: "100%",
+  height: "100dvh",
+  minWidth: 0,
+  minHeight: 0,
+  maxWidth: "100%",
+  maxHeight: "100dvh",
+  overflow: "hidden",
+  display: "flex",
+  background: "transparent",
+});
 
 const postIframeState = (params: IframeWidgetParams) => {
   if (typeof window === 'undefined' || window.parent === window) return;
