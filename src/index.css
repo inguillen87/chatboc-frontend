@@ -3116,3 +3116,11 @@ html.a11y-spacing body p { margin-bottom: 2em; }
 html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .a11y-reading-ruler { position: fixed; left: 0; right: 0; height: 48px; pointer-events: none; z-index: 60;
   background: hsl(var(--primary) / .08); border-top: 2px solid hsl(var(--primary) / .55); border-bottom: 2px solid hsl(var(--primary) / .55); }
+
+/* Embedded launcher: a calm, alive avatar (gentle float and a breathing online dot). */
+@keyframes chatboc-launcher-float { 0%, 82%, 100% { transform: translateY(0); } 88% { transform: translateY(-3px); } 94% { transform: translateY(0); } }
+@keyframes chatboc-online-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgb(16 185 129 / .45); } 50% { box-shadow: 0 0 0 4px rgb(16 185 129 / 0); } }
+.chatboc-launcher-alive { animation: chatboc-launcher-float 5s ease-in-out infinite; }
+.chatboc-launcher-alive .chatboc-launcher-online { animation: chatboc-online-breathe 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .chatboc-launcher-alive, .chatboc-launcher-alive .chatboc-launcher-online { animation: none !important; } }
+html.a11y-still .chatboc-launcher-alive, html.a11y-still .chatboc-launcher-online { animation: none !important; }

@@ -443,6 +443,13 @@ const ChatUserLoginPanel = React.lazy(() => import("./ChatUserLoginPanel"));
 const ChatUserPanel = React.lazy(() => import("./ChatUserPanel"));
 const EntityInfoPanel = React.lazy(() => import("./EntityInfoPanel"));
 const ProactiveBubble = React.lazy(() => import("./ProactiveBubble"));
+// Embedded (iframe) launcher: a 60px round avatar in an 88px frame, so its soft
+// shadow is never clipped into a square. While the greeting shows, the frame
+// widens so the bubble fits beside the avatar; then it shrinks back and stops
+// covering the page.
+const IFRAME_LAUNCHER_FRAME = 88;
+const IFRAME_LAUNCHER_SIZE = 60;
+const IFRAME_GREETING_FRAME = { width: 420, height: 200 };
 // A published institutional reader embedded in the page announces itself on
 // <html> (InstitutionalAssistant sets the attribute and dispatches the event).
 const EMBEDDED_INSTITUTIONAL_READER_EVENT = 'chatboc:embedded-institutional-reader';
@@ -2553,7 +2560,9 @@ function ChatWidgetInner({
       if (mode === "iframe" && typeof window !== "undefined" && window.parent !== window && widgetId) {
         const dims = open
           ? { width: finalOpenWidth, height: finalOpenHeight }
-          : { width: launcherSize, height: launcherHeight };
+          : showProactiveBubble
+            ? { width: `${IFRAME_GREETING_FRAME.width}px`, height: `${IFRAME_GREETING_FRAME.height}px` }
+            : { width: `${IFRAME_LAUNCHER_FRAME}px`, height: `${IFRAME_LAUNCHER_FRAME}px` };
 
         window.parent.postMessage(
           { type: "chatboc-state-change", widgetId, dimensions: dims, isOpen: open },
@@ -2561,7 +2570,7 @@ function ChatWidgetInner({
         );
       }
     },
-    [mode, widgetId, finalOpenWidth, finalOpenHeight, launcherSize, launcherHeight]
+    [mode, widgetId, finalOpenWidth, finalOpenHeight, showProactiveBubble]
   );
 
   useEffect(() => {
@@ -3252,14 +3261,28 @@ function ChatWidgetInner({
       }
       // Open: fill the frame. The host page script decides the frame size with the
       // real viewport; sizes computed in here can be stale (the frame was the bubble).
-      const width = isOpen ? "100%" : launcherSize;
-      const height = isOpen ? "100dvh" : launcherHeight;
+      if (!isOpen) {
+        return {
+          position: "relative",
+          width: "100%",
+          height: "100dvh",
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "flex-end",
+          padding: `${(IFRAME_LAUNCHER_FRAME - IFRAME_LAUNCHER_SIZE) / 2}px`,
+          boxSizing: "border-box",
+          overflow: "visible",
+          background: "transparent",
+        };
+      }
+      const width = "100%";
+      const height = "100dvh";
       return {
         position: "relative",
         width,
         height,
         minWidth: 0,
-        minHeight: isOpen ? 0 : height,
+        minHeight: 0,
         maxWidth: "min(100%, 100dvw)",
         maxHeight: "100dvh",
         overflow: "hidden",
@@ -3781,6 +3804,7 @@ function ChatWidgetInner({
             <motion.div
               key="chatboc-panel-closed"
               className="relative w-full h-full"
+              style={mode === "iframe" ? { width: IFRAME_LAUNCHER_SIZE, height: IFRAME_LAUNCHER_SIZE, flex: "none" } : undefined}
             >
               <Suspense fallback={null}>
                   <ProactiveBubble
@@ -3814,13 +3838,16 @@ function ChatWidgetInner({
                 key="chatboc-toggle-btn"
                 className={cn(
                   commonButtonStyles,
-                  "chatboc-agent-launcher group relative w-full h-full overflow-hidden border border-white/35"
+                  "chatboc-agent-launcher group relative w-full h-full overflow-hidden border border-white/35",
+                  mode === "iframe" && !reduceMotion && "chatboc-launcher-alive",
                 )}
                 style={{
                   borderRadius: "50%",
-                  boxShadow: isDarkMode
-                    ? "0 18px 42px rgba(2, 6, 23, 0.62), 0 0 0 1px rgba(125,176,255,0.24)"
-                    : "0 16px 34px rgba(15, 43, 110, 0.26), 0 0 0 1px rgba(255,255,255,0.76)",
+                  boxShadow: mode === "iframe"
+                    ? "0 6px 16px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(255,255,255,0.9)"
+                    : isDarkMode
+                      ? "0 18px 42px rgba(2, 6, 23, 0.62), 0 0 0 1px rgba(125,176,255,0.24)"
+                      : "0 16px 34px rgba(15, 43, 110, 0.26), 0 0 0 1px rgba(255,255,255,0.76)",
                 }}
                 {...buttonAnimation}
                 whileHover={{ scale: 1 }}
@@ -3861,7 +3888,10 @@ function ChatWidgetInner({
                     )
                   }
                 />}
-                {!isMobileView && !isOpen && !isHeaderIdentityLoading ? (
+                {mode === "iframe" ? (
+                  <span aria-hidden="true" className="chatboc-launcher-online pointer-events-none absolute bottom-[6%] right-[6%] h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
+                ) : null}
+                {mode !== "iframe" && !isMobileView && !isOpen && !isHeaderIdentityLoading ? (
                   <span className="pointer-events-none absolute -top-10 right-0 whitespace-nowrap rounded-lg border border-border/70 bg-background/95 px-3 py-1.5 text-[11px] font-semibold text-foreground opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
                     {headerTitle || brandFallbackTitle} · Asistente digital
                   </span>
