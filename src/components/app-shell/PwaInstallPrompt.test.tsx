@@ -27,7 +27,7 @@ describe('PwaInstallPrompt landmarks', () => {
       window.dispatchEvent(new Event('beforeinstallprompt'));
     });
 
-    expect(screen.getByRole('complementary', { name: 'Instalar Chatboc' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Instalar Chatboc en tu celular' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Instalar' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
@@ -38,15 +38,15 @@ describe('PwaInstallPrompt landmarks', () => {
     await act(async () => {
       window.dispatchEvent(new Event('beforeinstallprompt'));
     });
-    expect(screen.getByRole('complementary', { name: 'Instalar Chatboc' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Instalar Chatboc en tu celular' })).toBeInTheDocument();
 
     act(() => setMobileNavigationOpen(true));
-    expect(screen.queryByRole('complementary', { name: 'Instalar Chatboc' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: 'Instalar Chatboc en tu celular' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Instalar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cerrar aviso de instalación' })).not.toBeInTheDocument();
 
     act(() => setMobileNavigationOpen(false));
-    expect(screen.getByRole('complementary', { name: 'Instalar Chatboc' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Instalar Chatboc en tu celular' })).toBeInTheDocument();
   });
 
   it('does not cover the guided demo presentation surface', async () => {
@@ -56,6 +56,6 @@ describe('PwaInstallPrompt landmarks', () => {
       window.dispatchEvent(new Event('beforeinstallprompt'));
     });
 
-    expect(screen.queryByRole('complementary', { name: 'Instalar Chatboc' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: 'Instalar Chatboc en tu celular' })).not.toBeInTheDocument();
   });
 });
