@@ -92,7 +92,7 @@ const Integracion = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(requestedTab);
-  const [copiado, setCopiado] = useState<"iframe" | "script" | null>(null);
+  const [copiado, setCopiado] = useState<"iframe" | "script" | "page" | null>(null);
   const [embed, setEmbed] = useState<{
     scope: string; snippet: string; message: string; demo: DemoExperienceSources;
   } | null>(null);
@@ -393,9 +393,17 @@ const Integracion = () => {
   const demoActivationsUsed = demoExperienceSources.activationState?.activations_used || 0;
   const demoActivationLimitReached = typeof demoMaxActivations === "number" && demoActivationsUsed >= demoMaxActivations;
 
-  const generateEmbedCode = (type: "script" | "iframe") => {
-      if (!config || !currentEmbed?.snippet) return "";
+  const generateEmbedCode = (type: "script" | "iframe" | "page") => {
+      if (!config) return "";
       const tenant = config.tenant.slug;
+      if (type === "page") {
+          // The published assistant inside a page of the organization's own site.
+          const site = (import.meta.env.VITE_PUBLIC_SITE_URL || "https://www.chatboc.ar").replace(/\/+$/, "");
+          const origin = new URL(site).origin;
+          const title = `Asistente de ${config.tenant.nombre || tenant}`.replace(/"/g, "&quot;");
+          return `<iframe id="chatboc-asistente" src="${origin}/iframe/asistente/${tenant}" title="${title}" style="width:100%;min-height:720px;border:0" loading="lazy" allow="microphone; clipboard-write"></iframe>\n<script>addEventListener("message",function(e){if(e.origin==="${origin}"&&e.data&&e.data.type==="chatboc:embed-height"){document.getElementById("chatboc-asistente").style.height=e.data.height+"px";}});</script>`;
+      }
+      if (!currentEmbed?.snippet) return "";
 
       if (type === "script") {
           return currentEmbed.snippet;
@@ -405,7 +413,7 @@ const Integracion = () => {
       }
   };
 
-  const copiarCodigo = async (type: "script" | "iframe") => {
+  const copiarCodigo = async (type: "script" | "iframe" | "page") => {
       const text = generateEmbedCode(type);
       if (!text) return;
       try {
@@ -906,6 +914,28 @@ const Integracion = () => {
                         {copiado === "iframe" ? <Check className="mr-2 h-4 w-4"/> : <Copy className="mr-2 h-4 w-4"/>}
                         Copiar iframe
                     </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                    <CardTitle>Insertar el asistente en una página de tu sitio</CardTitle>
+                    <CardDescription>
+                      El asistente completo, con temas, fuentes y accesibilidad, dentro de una página de tu web, sin la cabecera de Chatboc.
+                      Se adapta al ancho y crece en alto solo. Mostrá la información que tengas publicada.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto whitespace-pre-wrap break-all">
+                        {generateEmbedCode("page")}
+                    </div>
+                    <Button className="w-full" onClick={() => copiarCodigo("page")}>
+                        {copiado === "page" ? <Check className="mr-2 h-4 w-4"/> : <Copy className="mr-2 h-4 w-4"/>}
+                        Copiar código para insertar en una página
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                      Para verlo en modo claro u oscuro fijo, agregá <code>?tema=claro</code> o <code>?tema=oscuro</code> al final de la dirección.
+                    </p>
                 </CardContent>
               </Card>
             </div>
