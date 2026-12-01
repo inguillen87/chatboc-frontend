@@ -7,11 +7,11 @@ import tailwindcss from 'tailwindcss';
 import ChatHumanSupportBar from "./ChatHumanSupportBar";
 
 describe("ChatHumanSupportBar", () => {
-  it('emits the support background opacity as real Tailwind CSS',async()=>{
+  it('uses a solid, legible background (real Tailwind CSS)',async()=>{
     const view=render(<ChatHumanSupportBar onLiveChat={vi.fn()}/>);
-    const result=await postcss([tailwindcss({content:[{raw:view.container.innerHTML,extension:'html'}],theme:{extend:{colors:{background:'hsl(var(--background))'}}}})])
+    const result=await postcss([tailwindcss({content:[{raw:view.container.innerHTML,extension:'html'}],theme:{extend:{colors:{card:'hsl(var(--card))'}}}})])
       .process('@tailwind utilities;',{from:undefined});
-    expect(result.css).toContain('background-color: hsl(var(--background) / .94)');
+    expect(result.css).toContain('background-color: hsl(var(--card))');
   });
   it("keeps the human handoff visible with a truthful availability state", () => {
     const onLiveChat = vi.fn();
@@ -58,7 +58,8 @@ describe("ChatHumanSupportBar", () => {
     expect(screen.getByRole("region", { name: "Opciones de atención humana" })).toHaveClass("shrink-0");
     expect(screen.getByText("Podés dejar un mensaje")).toBeVisible();
     const primary = screen.getByRole("button", { name: "Dejar mensaje" });
-    expect(primary).toHaveClass("bg-primary", "min-h-11");
+    // A calm secondary action: it never competes with the brand header.
+    expect(primary).toHaveClass("bg-card", "border", "min-h-11");
     expect(screen.getByRole("button", { name: "WhatsApp" })).toHaveClass("bg-card");
     fireEvent.click(primary);
     expect(onLiveChat).toHaveBeenCalledOnce();
