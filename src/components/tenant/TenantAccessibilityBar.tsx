@@ -103,7 +103,7 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
           onClick={() => tenantAccessibility.setLargeText(!tenantAccessibility.largeText)}
         >
           <Type className="h-5 w-5" aria-hidden="true" />
-          Texto ampliado
+          Letra grande
         </button>
         <button
           type="button"

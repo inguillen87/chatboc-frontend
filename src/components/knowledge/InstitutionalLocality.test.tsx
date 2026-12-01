@@ -18,7 +18,7 @@ describe('InstitutionalLocality',()=>{
     const onChange=vi.fn();
     render(<InstitutionalLocality localities={places} value="Tolhuin" onChange={onChange}/>);
     expect(screen.getByText('Tolhuin')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:'Cambiar ciudad'}));
+    fireEvent.click(screen.getByRole('button',{name:/Cambiar ciudad/}));
     expect(onChange).toHaveBeenCalledWith(null);
   });
   it('renders nothing when the organization published no places',()=>{

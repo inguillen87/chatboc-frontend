@@ -898,7 +898,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
             }}
             aria-label="Quitar adjunto"
           >
-            <X className="w-4 h-4" />
+            <X aria-hidden="true" className="w-4 h-4" />
           </Button>
         </div>
       )}
@@ -993,7 +993,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               onClick={handleShareLocation}
               disabled={disabled || isTyping || isLocating || isRecording || !!attachmentPreview}
               className={`
-                flex h-9 w-9 items-center justify-center sm:h-10 sm:w-10
+                flex h-11 w-11 items-center justify-center
                 rounded-full p-2 sm:p-3
                 shadow-md transition-all duration-150
                 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
@@ -1005,7 +1005,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               title={locationLabel}
               type="button"
             >
-              {isLocating ? <div className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin sm:h-5 sm:w-5" /> : <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />}
+              {isLocating ? <div className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin sm:h-5 sm:w-5" /> : <MapPin aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />}
             </button>
             ) : null}
             {showAudioAction ? (
@@ -1033,7 +1033,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               }}
               disabled={disabled || Boolean(currentRecordingDraft) || (!isRecording&&!isStarting&&(isTyping || isLocating || !!attachmentPreview))}
               className={`
-                flex h-9 w-9 items-center justify-center sm:h-10 sm:w-10
+                flex h-11 w-11 items-center justify-center
                 rounded-full p-2 sm:p-3
                 shadow-md transition-all duration-150
                 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
@@ -1046,7 +1046,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               title={isStarting ? "Cancelar grabación" : isRecording ? "Detener grabación" : audioLabel}
               type="button"
             >
-              {isRecording ? <MicOff className="h-4 w-4 sm:h-5 sm:w-5" /> : <Mic className="h-4 w-4 sm:h-5 sm:w-5" />}
+              {isRecording ? <MicOff aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" /> : <Mic aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />}
             </button>
             ) : null}
             {showEmojiAction ? (
@@ -1054,7 +1054,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               onClick={() => setShowEmojis((v) => !v)}
               disabled={disabled || isTyping || isLocating || !!attachmentPreview}
               className={`
-                flex h-9 w-9 items-center justify-center sm:h-10 sm:w-10
+                flex h-11 w-11 items-center justify-center
                 rounded-full p-2 sm:p-3
                 shadow-md transition-all duration-150
                 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
@@ -1065,14 +1065,14 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               aria-label="Mostrar emojis"
               type="button"
             >
-              <Smile className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Smile aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
             ) : null}
           </div>
           <button
             className={`
               ml-auto flex-shrink-0
-              flex h-10 w-10 items-center justify-center sm:h-11 sm:w-11
+              flex h-11 w-11 items-center justify-center
               rounded-full p-2.5 sm:p-3.5
               shadow-md transition-all duration-150
               focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
@@ -1087,7 +1087,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
             aria-label="Enviar mensaje"
             type="button"
           >
-            {input.trim() || attachmentPreview ? <ArrowUp className="h-4 w-4 sm:h-5 sm:w-5" /> : <Send className="h-4 w-4 sm:h-5 sm:w-5" />}
+            {input.trim() || attachmentPreview ? <ArrowUp aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" /> : <Send aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />}
           </button>
         </div>
         {(input.trim() || attachmentPreview || currentGuidedFieldLabel) ? (

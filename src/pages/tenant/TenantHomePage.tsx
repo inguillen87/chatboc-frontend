@@ -47,21 +47,20 @@ const DirectAccessList = ({ items }: { items: DirectAccess[] }) => {
   if (!items.length) return null;
   return (
     <section aria-labelledby={headingId} className="max-w-3xl">
-      <h2 id={headingId} className="text-2xl font-semibold tracking-tight">Accesos directos</h2>
-      <ul className="mt-4 divide-y divide-border border-y border-border">
+      <h2 id={headingId} className="sr-only">Accesos directos</h2>
+      <ul className="flex flex-wrap gap-2">
         {items.map(({ label, to, icon: Icon }) => (
           <li key={`${label}:${to}`}>
             <Link
               to={to}
-              className="group flex min-h-14 w-full items-center gap-3 px-1 py-3 font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-base font-semibold text-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <Icon
                 className="h-5 w-5 shrink-0 text-primary"
                 style={{ color: 'var(--brand-accent-1, hsl(var(--primary)))' }}
                 aria-hidden="true"
               />
-              <span className="min-w-0 flex-1">{label}</span>
-              <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0">{label}</span>
             </Link>
           </li>
         ))}
@@ -158,6 +157,8 @@ const TenantPublicLanding = () => {
   return (
     <TenantShell compactHeader titleSection="Inicio">
       <div className="grid min-w-0 gap-10">
+        {/* Frequent actions sit right next to the search, not below the answers. */}
+        <DirectAccessList items={directAccesses} />
         {knowledgeState !== 'unavailable' ? (
           <InstitutionalAssistant
             tenantSlug={slug}
@@ -167,8 +168,6 @@ const TenantPublicLanding = () => {
             onPublicKnowledgeState={handleKnowledgeState}
           />
         ) : null}
-
-        <DirectAccessList items={directAccesses} />
 
         {services.availability.news ? (
           <PublishedSection title={services.newsNavigation!.label} target={newsTarget}>

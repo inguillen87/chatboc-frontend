@@ -132,7 +132,8 @@ const Layout = () => {
       </main>
       {!isFooterlessWorkspace ? (
         <>
-          <ScrollToTopButton showLabel={isTenantPublicPortal} />
+          {/* The organization's pages keep the content clear: no floating tab. */}
+          {!isTenantPublicPortal ? <ScrollToTopButton /> : null}
           <Footer />
         </>
       ) : null}

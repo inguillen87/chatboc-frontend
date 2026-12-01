@@ -1,5 +1,6 @@
 // src/App.tsx
 
+import { isTenantShellManagedPath } from '@/utils/pageTitles';
 import React from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -479,7 +480,10 @@ function AppRoutes() {
   const ocultarWidgetGlobalEnApp = rutasSinWidget.some(
     (ruta) =>
       location.pathname === ruta || location.pathname.startsWith(ruta + "/")
-  ) || isIntegrationRoute || isGuardedPrivateRoute;
+  ) || isIntegrationRoute || isGuardedPrivateRoute
+    // The organization's own pages already show the assistant inline; the floating
+    // launcher stays for when the assistant is embedded in other sites.
+    || isTenantShellManagedPath(location.pathname);
 
   // Evita que el widget global quede montado en rutas de integración
   React.useEffect(() => {

@@ -32,6 +32,15 @@ function InstitutionalIdentityMark({logo,name}:{logo:string|null;name:string}) {
 const BATTERY_UI_KEYS=['test_battery','test_battery_description','test_battery_input','test_battery_limit','test_battery_run','test_battery_stop',
   'test_battery_summary','test_battery_question','test_battery_result','test_battery_topic','test_battery_answered','test_battery_uncovered',
   'test_battery_sources','test_battery_failed','test_battery_pending'] as const;
+function expandAcronyms(text:string,acronyms:{acronym:string;expansion:string}[]):string{
+  let result=text;
+  for(const {acronym,expansion} of acronyms){
+    if(result.includes(`(${acronym})`))continue;
+    result=result.replace(new RegExp(`(^|[^A-Za-zÁÉÍÓÚÑáéíóúñ])${acronym}(?![A-Za-zÁÉÍÓÚÑáéíóúñ])`),`$1${expansion.trim()} (${acronym})`);
+  }
+  return result;
+}
+
 export default function InstitutionalAssistant(props:Props) {
   if(!props.tenantSlug||(props.mode!=='public'&&!props.sessionKey))return null;
   return <AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/>;
@@ -46,6 +55,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
   const [topic,setTopic]=useState<KnowledgeNode[]>([]);
   const [lastUi,setLastUi]=useState<Record<string,string>|null>(null);
   const [presentation,setPresentation]=useState<InstitutionalPresentationMode>('answer');
+  const [emptyHint,setEmptyHint]=useState(false);
   const [question,setQuestion]=useState(''),[asked,setAsked]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(false);
   const [errorStatus,setErrorStatus]=useState<number|null>(null);
   const [failedAnswer,setFailedAnswer]=useState<{id:string;text?:string;revision:string|null;tenantId:number}|null>(null);
@@ -376,6 +386,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     disabled={Boolean(pending)||showSources} className="institutional-assistant__choices"
     renderChoice={action=>{
       const label=institutionalChoiceLabel(action.label);
+      // People read full names first; the acronym stays in parentheses.
+      const words=mode==='public'?expandAcronyms(label.words,nodes.flatMap(node=>readKnowledgeAcronyms(node.acronyms))):label.words;
       let renderedChoice:HTMLButtonElement|null=null;
       return <button type="button" key={`${action.target}:${action.label}`} disabled={Boolean(pending)} ref={element=>{
         const request=requestFocus.current;
@@ -384,8 +396,9 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
         renderedChoice=element;
       }} onClick={event=>navigate(action.target,undefined,event.currentTarget)}>
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums">{action.code}</span>
-          {' '}{label.emoji?<><span aria-hidden="true" className="institutional-assistant__pictogram shrink-0">{label.emoji}</span>{' '}</>:null}<span>{label.words}</span>{mentionsLocality(label.words,locality)?<span className="institutional-assistant__your-place">Tu ciudad</span>:null}
+          {/* Public cards hide the shortcut number visually (still typed in the chat). */}
+          <span className={mode==='public'?'sr-only':'inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums'}>{action.code}</span>{' '}
+          {label.emoji?<><span aria-hidden="true" className="institutional-assistant__pictogram shrink-0">{label.emoji}</span>{' '}</>:null}<span>{words}</span>{mentionsLocality(label.words,locality)?<span className="institutional-assistant__your-place">Tu ciudad</span>:null}
         </span><ChevronRight size={16} aria-hidden="true"/>
       </button>;
     }}/>:null;
@@ -396,9 +409,11 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     const origin=(submitter instanceof HTMLElement&&document.activeElement===submitter)?submitter
       :document.activeElement===input?input:submitter instanceof HTMLElement?submitter:null;
     if(question.trim())void navigate(current,question.trim(),origin);
+    else{setEmptyHint(true);input?.focus();}
   }}>
     <label htmlFor={`knowledge-question-${questionId}`}>{ui.question}</label><div><Search size={19} aria-hidden="true"/><textarea ref={composerInput} id={`knowledge-question-${questionId}`} rows={2} autoComplete="off" maxLength={1800} value={question}
-      onChange={event=>{setQuestion(event.target.value);if(failedAnswer){setFailedAnswer(null);setError(false);}}} placeholder={ui.placeholder} disabled={busy||Boolean(pending)}
+      aria-describedby={emptyHint?`knowledge-question-hint-${questionId}`:undefined}
+      onChange={event=>{setQuestion(event.target.value);setEmptyHint(false);if(failedAnswer){setFailedAnswer(null);setError(false);}}} placeholder={ui.placeholder} disabled={busy||Boolean(pending)}
       onKeyDown={event=>{
         if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.nativeEvent.keyCode!==229){
           event.preventDefault();if(question.trim())void navigate(current,question.trim(),event.currentTarget);
@@ -406,7 +421,9 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       }}/>
 
     {mode==='public'?<DictationControl disabled={busy||Boolean(pending)} onText={text=>{setQuestion(previous=>`${previous.trim()?`${previous.trim()} `:''}${text}`.slice(0,1800));composerInput.current?.focus();}}/>:null}
-    <button type="submit" className="institutional-assistant__primary" disabled={busy||!question.trim()||error||Boolean(pending)} aria-label={ui.send}><ArrowUp size={21} aria-hidden="true"/>{servicesLayout?<span>{ui.send}</span>:null}</button></div></form>:null;
+    {/* Always looks active: with nothing written it explains what to do instead of looking disabled. */}
+    <button type="submit" className="institutional-assistant__primary" disabled={busy||error||Boolean(pending)} aria-label={ui.send}><ArrowUp size={21} aria-hidden="true"/>{servicesLayout?<span>{ui.send}</span>:null}</button></div>
+    {emptyHint?<p id={`knowledge-question-hint-${questionId}`} role="status" className="mt-2 text-base">Escribí tu consulta (o tocá Dictar) y después Consultar.</p>:null}</form>:null;
   return <section ref={assistantRoot} className={`institutional-assistant${mode==='public'?' institutional-assistant--public':''}${servicesLayout?' institutional-assistant--services':''}${large?' institutional-assistant--large':''}${initialMenu?' institutional-assistant--initial-menu':''}`} data-testid="institutional-assistant" data-institutional-presentation={presentation} aria-label={ui.heading}>
     <header className="institutional-assistant__header">
       <div className="institutional-assistant__identity"><InstitutionalIdentityMark key={`${workspace.tenant.id}:${headerLogo??''}`} logo={headerLogo} name={workspace.tenant.name}/>
@@ -424,8 +441,9 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       </aside>:null}
       <div className="institutional-assistant__conversation">
         <div className="institutional-assistant__topline"><button type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>knowledge&&navigate(knowledge.start,undefined,event.currentTarget,mode==='public'?'initial-menu':'answer')}><ArrowLeft size={15} aria-hidden="true"/>{ui.home}</button><span>{ui.evidence}</span></div>
-        {servicesLayout&&initialMenu?composer:null}
+        {/* The city comes first: answers depend on it, so it is chosen before asking. */}
         {mode==='public'&&initialMenu&&!busy?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
+        {servicesLayout&&initialMenu?composer:null}
         {mode==='public'&&knowledge&&current!==knowledge.start&&context.length>0?<details key={current} className="institutional-assistant__topic-index"><summary>{ui.topics}</summary>{topicNavigation}</details>:null}
         <div ref={reading} className="institutional-assistant__reading" aria-label={ui.answer} role="region" tabIndex={0} aria-busy={busy}>
           {asked?<div className="institutional-assistant__question"><MessageSquare size={16} aria-hidden="true"/><p>{asked}</p></div>:null}
