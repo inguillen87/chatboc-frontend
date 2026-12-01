@@ -110,7 +110,9 @@ export const isSilentPublicSurface = () => {
   const pathname = window.location.pathname || '/';
   if (PANEL_RUNTIME_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
   // Organization pages people visit (inicio, temas, reclamos, seguimiento).
-  return isPublicTenantEntry(pathname) || pathname.startsWith('/t/') || pathname.startsWith('/tracking/');
+  // Embedded surfaces inside other websites never show update notices either.
+  return isPublicTenantEntry(pathname) || pathname.startsWith('/t/') || pathname.startsWith('/tracking/')
+    || pathname === '/iframe' || pathname.startsWith('/iframe/') || pathname === '/iframe.html';
 };
 
 let silentRefreshArmed = false;

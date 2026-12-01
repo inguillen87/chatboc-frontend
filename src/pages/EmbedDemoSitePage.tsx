@@ -20,7 +20,14 @@ export default function EmbedDemoSitePage({ tenantSlug }: { tenantSlug: string }
       }
     };
     window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
+    // The real chat bubble, exactly as a site adds it: one script with the organization's name.
+    const script = document.createElement('script');
+    script.src = `${origin}/widget.js`;
+    script.async = true;
+    script.dataset.tenant = tenantSlug;
+    script.dataset.tenantSlug = tenantSlug;
+    document.body.appendChild(script);
+    return () => { window.removeEventListener('message', onMessage); script.remove(); };
   }, [origin]);
   return (
     <div style={{ background: '#f4f6f8', color: '#1f2933', minHeight: '100vh', fontFamily: 'system-ui, sans-serif' }}>
@@ -46,9 +53,6 @@ export default function EmbedDemoSitePage({ tenantSlug }: { tenantSlug: string }
             style={{ width: '100%', minHeight: 720, border: 0, display: 'block' }} allow="microphone; clipboard-write" />
         </section>
       </main>
-      <iframe src={`${origin}/iframe?tenant=${tenantSlug}`} title="Chat (widget)"
-        style={{ border: 'none', position: 'fixed', bottom: 20, right: 20, zIndex: 9999, width: 400, height: 600, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 40px)' }}
-        allow="microphone; geolocation; clipboard-write" />
     </div>
   );
 }
