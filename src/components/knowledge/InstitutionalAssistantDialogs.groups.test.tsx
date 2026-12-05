@@ -1,0 +1,41 @@
+import React from 'react';
+import {cleanup,render,screen,within} from '@testing-library/react';
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {workspace,source} from '../../../tests/fixtures/institutional-assistant.synthetic';
+import type {KnowledgeSource} from './institutionalAssistantContract';
+vi.mock('@/utils/api',()=>({apiFetch:vi.fn()}));
+import {KnowledgeSourceDialog} from './InstitutionalAssistantDialogs';
+
+afterEach(cleanup);
+
+const make=(id:string,title:string,extra:Partial<KnowledgeSource>={}):KnowledgeSource=>({...source,id,title,sha256:id.padEnd(64,'0').slice(0,64),...extra});
+
+describe('«Documentos y fuentes» for the public (screen-reader review, TDF)',()=>{
+  const sources=[
+    make('plan','Plan de implementación (proyecto)',{source_authority:'project'}),
+    make('notes','Mensajes recibidos',{source_authority:'user_supplied_note'}),
+    make('law','Ley provincial',{source_authority:'official_norm'}),
+    make('guide','Guía de requisitos',{source_authority:'operational_document',review_status:'reviewed'}),
+  ];
+  const model=()=>{const value=workspace({visibility:'public',can_edit:false});value.knowledge!.sources=sources;return value;};
+
+  it('shows short groups with headings and leaves internal working material out',()=>{
+    render(<KnowledgeSourceDialog workspace={model()} open mode="public" onOpenChange={()=>{}} restoreFocus={()=>{}}/>);
+    expect(screen.getByRole('heading',{level:3,name:'Normas'})).toBeInTheDocument();
+    expect(screen.getByRole('heading',{level:3,name:'Información de referencia'})).toBeInTheDocument();
+    expect(within(screen.getByRole('region',{name:'Normas'})).getByRole('heading',{level:4,name:'Ley provincial'})).toBeInTheDocument();
+    expect(screen.queryByText('Plan de implementación (proyecto)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Mensajes recibidos')).not.toBeInTheDocument();
+  });
+
+  it('still shows an internal source when an answer points at it',()=>{
+    render(<KnowledgeSourceDialog workspace={model()} open mode="public" highlightedSourceId="plan" onOpenChange={()=>{}} restoreFocus={()=>{}}/>);
+    expect(screen.getByRole('heading',{level:4,name:'Plan de implementación (proyecto)'})).toBeInTheDocument();
+  });
+
+  it('keeps the full list in the console',()=>{
+    render(<KnowledgeSourceDialog workspace={model()} open onOpenChange={()=>{}} restoreFocus={()=>{}}/>);
+    expect(screen.getByRole('heading',{level:3,name:'Plan de implementación (proyecto)'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading',{name:'Normas'})).not.toBeInTheDocument();
+  });
+});

@@ -1,8 +1,9 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import {BookOpen,FileText,X} from 'lucide-react';
 import {Dialog,DialogClose,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
-import {knowledgeSourceExternalUrl,knowledgeSourceOriginalAllowed,type KnowledgeWorkspace} from './institutionalAssistantContract';
+import {knowledgeSourceExternalUrl,knowledgeSourceOriginalAllowed,type KnowledgeWorkspace,type KnowledgeSource} from './institutionalAssistantContract';
 import {KnowledgeSourceMetadata} from './InstitutionalAssistantSourceMetadata';
+import {isHandoutSource} from './InstitutionalDocumentDownload';
 import {readKnowledgeSource,knowledgeSourceReadMessage,subscribeKnowledgeSourceAuthority,type KnowledgeSourceDocument} from './institutionalAssistantSource';
 import {subscribeChatbocSessionRevision} from '@/utils/chatbocSessionRevision';
 export interface KnowledgeReview {operation:'import'|'publish'|'retire';bundle?:unknown;filename?:string}
@@ -73,11 +74,12 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
     <DialogClose asChild><button type="button" aria-label={ui.close}><X size={20} aria-hidden="true"/></button></DialogClose>
    </header>
    <div className="institutional-assistant-dialog__documents" role="region" aria-label={ui.sources} tabIndex={0}>
-    {workspace.knowledge?.sources.map(source=><article key={source.id} data-cited-source={source.id===highlightedSourceId?'':undefined}>
+    {(()=>{
+     const renderSource=(source:KnowledgeSource,Title:'h3'|'h4')=><article key={source.id} data-cited-source={source.id===highlightedSourceId?'':undefined}>
      <FileText size={21} aria-hidden="true"/>
-     <div><h3 tabIndex={source.id===highlightedSourceId?-1:undefined} ref={element=>{
+     <div><Title tabIndex={source.id===highlightedSourceId?-1:undefined} ref={element=>{
       if(element)highlightedTitles.current.set(source.id,element);else highlightedTitles.current.delete(source.id);
-     }}>{source.title}</h3>
+     }}>{source.title}</Title>
       <KnowledgeSourceMetadata source={source} mode={mode}/>
       {knowledgeSourceExternalUrl(source,mode)?<a href={knowledgeSourceExternalUrl(source,mode)!} target="_blank" rel="noopener noreferrer">Referencia externa: {source.title}</a>:null}
       {source.delivery&&knowledgeSourceOriginalAllowed(source,mode)?<button type="button" className="mt-3 w-full sm:w-auto" disabled={pending!==null} onClick={event=>void consult(source.id,event.currentTarget)}>
@@ -96,7 +98,26 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
         :null}
       </section>:null}
      </div>
-    </article>)}
+    </article>;
+     const sources=workspace.knowledge?.sources??[];
+     if(mode!=='public')return sources.map(source=>renderSource(source,'h3'));
+     // Public: a few simple groups instead of one long list (screen-reader review, TDF).
+     // Internal working material (a project plan, notes of messages received) is not
+     // information for people; it stays only when an answer points at it.
+     const internal=(source:KnowledgeSource)=>source.source_authority==='project'||source.source_authority==='user_supplied_note';
+     const shown=sources.filter(source=>!internal(source)||source.id===highlightedSourceId);
+     const groups:[string,KnowledgeSource[]][]=[
+      [typeof ui.sources_download==='string'&&ui.sources_download.trim()?ui.sources_download:'Para descargar',shown.filter(isHandoutSource)],
+      [typeof ui.sources_norms==='string'&&ui.sources_norms.trim()?ui.sources_norms:'Normas',shown.filter(source=>!isHandoutSource(source)&&source.source_authority==='official_norm')],
+      [typeof ui.sources_reference==='string'&&ui.sources_reference.trim()?ui.sources_reference:'Información de referencia',
+       shown.filter(source=>!isHandoutSource(source)&&source.source_authority!=='official_norm')
+        .sort((a,b)=>Number(a.review_status!=='reviewed')-Number(b.review_status!=='reviewed'))],
+     ];
+     return groups.filter(([,items])=>items.length>0).map(([label,items])=><section key={label} className="institutional-assistant-dialog__group" aria-label={label}>
+      <h3 className="institutional-assistant-dialog__group-title">{label}</h3>
+      {items.map(source=>renderSource(source,'h4'))}
+     </section>);
+    })()}
    </div>
    <footer className="institutional-assistant-dialog__footer">
     <span><BookOpen size={16} aria-hidden="true"/>{ui.evidence}</span>
