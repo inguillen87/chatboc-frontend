@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, Copy, ExternalLink, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { CheckCircle2, Copy, ExternalLink, Eye, EyeOff, Loader2, Download } from 'lucide-react';
 
 import { DictationControl } from '@/components/knowledge/DictationControl';
 import { TenantShell } from '@/components/tenant/TenantShell';
@@ -143,10 +143,46 @@ const ClaimReceipt = ({
       await navigator.clipboard.writeText(
         `Código: ${receipt.claim.code}\nPIN: ${receipt.access.pin}`,
       );
-      if (isCurrent()) setCopyMessage('Código y PIN copiados.');
+      if (isCurrent()) announce('Código y PIN copiados.');
     } catch {
-      if (isCurrent()) setCopyMessage('No pudimos copiarlo. Guardá el código y el PIN manualmente.');
+      if (isCurrent()) announce('No pudimos copiarlo. Descargá el comprobante o anotá el código y el PIN.');
     }
+  };
+
+  // A live region must exist before its text changes, or screen readers (NVDA)
+  // don't read it (screen-reader review, TDF). Clear first so a repeat is read too.
+  const announce = (message: string) => {
+    setCopyMessage('');
+    window.setTimeout(() => {
+      if (mountedRef.current) setCopyMessage(message);
+    }, 60);
+  };
+
+  // A receipt to keep, like a bank ticket: plain text, readable by any screen reader.
+  const downloadReceipt = () => {
+    const trackingUrl = trackingAction ? new URL(trackingAction.href, window.location.origin).toString() : '';
+    const issued = new Date().toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' });
+    const lines = [
+      `Comprobante de reclamo o pedido — ${tenantName}`,
+      '',
+      `Número o referencia: ${receipt.claim.code}`,
+      `PIN de acceso: ${receipt.access.pin}`,
+      `Fecha: ${issued}`,
+      trackingUrl ? `Seguimiento: ${trackingUrl}` : '',
+      '',
+      'Guardá este comprobante. Con el número y el PIN consultás los avances de forma segura.',
+      'No compartas el PIN con otras personas.',
+    ].filter((line, index, all) => line || (index > 0 && all[index - 1]));
+    const blob = new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `comprobante-${receipt.claim.code.replace(/[^\w-]+/g, '-')}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    announce('Comprobante descargado.');
   };
 
   return (
@@ -209,6 +245,10 @@ const ClaimReceipt = ({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={downloadReceipt}>
+          <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+          Descargar comprobante
+        </Button>
         <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={() => void copyReceipt()}>
           <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
           Copiar código y PIN
@@ -221,6 +261,7 @@ const ClaimReceipt = ({
             referrerPolicy="no-referrer"
           >
             {trackingAction.label}
+            <span className="sr-only"> (se abre en una pestaña nueva)</span>
             <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
           </a>
         </Button> : null}
@@ -229,11 +270,9 @@ const ClaimReceipt = ({
         </Button>
       </div>
 
-      {copyMessage ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {copyMessage}
-        </p>
-      ) : null}
+      <p className="text-sm text-muted-foreground" role="status" aria-live="polite" aria-atomic="true">
+        {copyMessage}
+      </p>
     </div>
   );
 };
