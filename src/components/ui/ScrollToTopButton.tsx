@@ -22,6 +22,16 @@ const ScrollToTopButton = ({ showLabel = false }: { showLabel?: boolean }) => {
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    // Scrolling alone leaves a screen reader where it was: move focus to the top too
+    // (screen-reader review, TDF).
+    const target =
+      document.getElementById("main-content") ??
+      document.querySelector<HTMLElement>("main") ??
+      document.querySelector<HTMLElement>("h1");
+    if (target) {
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
   };
 
   return (

@@ -1401,6 +1401,26 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                     void handleSendSupportMessage();
                   }}
                 >
+                  {kind === "claim" && support.endpoint && !requiresPinForSupport ? (
+                    <div className="mb-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11"
+                        aria-describedby="tracking-cancel-help"
+                        disabled={supportSending}
+                        onClick={() => {
+                          setSupportMessage("Quiero cancelar este reclamo. Por favor, denlo de baja.");
+                          supportComposerRef.current?.focus();
+                        }}
+                      >
+                        Pedir que se cancele este reclamo
+                      </Button>
+                      <p id="tracking-cancel-help" className="mt-1 text-xs text-muted-foreground">
+                        Al tocarlo se escribe el pedido en el mensaje de abajo. Revisalo y envialo: el equipo lo da de baja y te avisa acá.
+                      </p>
+                    </div>
+                  ) : null}
                   <label htmlFor="tracking-support-message" className="block text-sm font-semibold">
                     Mensaje para la mesa de ayuda
                   </label>
@@ -1612,9 +1632,21 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
         </> : null}
 
         <div className="mt-4 flex justify-center">
-          <Button variant="outline" onClick={() => window.history.back()}>
-            <ArrowRight className="rotate-180" />
-            Volver
+          {/* Tracking opens in its own tab from the receipt: with no history,
+              «Volver» goes to the organization's portal (screen-reader review, TDF). */}
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (window.history.length > 1) {
+                window.history.back();
+                return;
+              }
+              const portalSlug = resource.tenantSlug;
+              window.location.assign(portalSlug ? `/t/${encodeURIComponent(portalSlug)}` : "/");
+            }}
+          >
+            <ArrowRight className="rotate-180" aria-hidden="true" />
+            {resource.tenantSlug && resource.tenantName ? `Volver al portal de ${resource.tenantName}` : "Volver"}
           </Button>
         </div>
       </section>

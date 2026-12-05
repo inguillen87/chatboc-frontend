@@ -225,11 +225,37 @@ describe('TenantTicketFormPage claim receipt', () => {
     });
     expect(heading).toHaveFocus();
     expect(screen.getByTestId('claim-code')).toHaveTextContent('T-123');
-    expect(screen.getByRole('link', { name: 'Consultar el seguimiento' })).toHaveAttribute(
+    // The link says it opens a new tab (screen-reader review, TDF).
+    expect(screen.getByRole('link', { name: 'Consultar el seguimiento (se abre en una pestaña nueva)' })).toHaveAttribute(
       'href',
       receipt.tracking.path,
     );
     expect(screen.getByRole('button', { name: 'Crear otro reclamo' })).toBeEnabled();
+    // The status region exists before anything is copied, so NVDA reads the notice.
+    const status = screen.getAllByRole('status').find((element) => element.getAttribute('aria-live') === 'polite' && element.textContent === '');
+    expect(status).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Descargar comprobante' })).toBeEnabled();
+  });
+
+  it('downloads a plain-text receipt with the code and PIN', async () => {
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:receipt');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    mocks.submitTenantTicket.mockResolvedValueOnce(receipt);
+    renderPage();
+    fillClaim();
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar reclamo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Descargar comprobante' }));
+    expect(click).toHaveBeenCalledTimes(1);
+    const blob = createObjectURL.mock.calls[0][0];
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(blob);
+    });
+    expect(text).toContain(`Número o referencia: ${receipt.claim.code}`);
+    expect(text).toContain('PIN de acceso:');
+    expect(await screen.findByText('Comprobante descargado.')).toBeInTheDocument();
   });
 
   it('dictates into the description with webkitSpeechRecognition without submitting', () => {
