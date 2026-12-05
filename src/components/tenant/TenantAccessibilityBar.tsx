@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Accessibility, BookOpenText, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
+import { Accessibility, BookOpenText, Check, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
 
 import {
   ACCESSIBILITY_EVENT,
@@ -106,13 +106,13 @@ export function TenantAccessibilityProvider({ children }: { children: ReactNode 
 
 export const useTenantAccessibility = () => useContext(TenantAccessibilityContext);
 
-const AID_BUTTON_CLASS = 'inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+const AID_BUTTON_CLASS = 'inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-pressed:border-2 aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:font-bold';
 
 function AidButton({ state, icon: Icon, label }: { state: ReturnType<typeof useReadingAid>; icon: typeof Eye; label: string }) {
   const [on, setOn] = state;
   return (
     <button type="button" className={AID_BUTTON_CLASS} aria-pressed={on} onClick={() => setOn(!on)}>
-      <Icon className="h-5 w-5" aria-hidden="true" />
+      {on ? <Check className="h-5 w-5" aria-hidden="true" /> : <Icon className="h-5 w-5" aria-hidden="true" />}
       {label}
     </button>
   );
@@ -238,12 +238,12 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
           <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2">
             <button type="button" className={AID_BUTTON_CLASS} aria-pressed={tenantAccessibility.largeText}
               onClick={() => tenantAccessibility.setLargeText(!tenantAccessibility.largeText)}>
-              <Type className="h-5 w-5" aria-hidden="true" />
+              {tenantAccessibility.largeText ? <Check className="h-5 w-5" aria-hidden="true" /> : <Type className="h-5 w-5" aria-hidden="true" />}
               Letra grande
             </button>
             <button type="button" className={AID_BUTTON_CLASS} aria-pressed={preferences.highContrast}
               onClick={() => setHighContrast(!preferences.highContrast)}>
-              <Eye className="h-5 w-5" aria-hidden="true" />
+              {preferences.highContrast ? <Check className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
               Alto contraste
             </button>
             <AidButton state={aids.legible} icon={BookOpenText} label="Letra clara" />
