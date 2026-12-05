@@ -95,8 +95,20 @@ export function HighlightedReading({ getRoot, label = 'Leer resaltando', stopLab
 
   const start = () => {
     const root = getRoot();
+    if (!root || !registry()) return;
+    // A summarized answer is read whole: open «Ver más» first, then read.
+    const more = root.querySelector<HTMLButtonElement>('.institutional-text__more[aria-expanded="false"]');
+    if (more) {
+      more.click();
+      window.setTimeout(() => read(root), 0);
+      return;
+    }
+    read(root);
+  };
+
+  const read = (root: Element) => {
     const highlights = registry();
-    if (!root || !highlights) return;
+    if (!highlights) return;
     const { text, pieces } = collectText(root);
     if (!text.trim()) return;
     const HighlightClass = (globalThis as unknown as { Highlight: new (...ranges: Range[]) => unknown }).Highlight;

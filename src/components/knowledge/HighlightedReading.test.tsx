@@ -44,4 +44,17 @@ describe('«Leer resaltando»', () => {
     render(<HighlightedReading getRoot={() => null} />);
     expect(screen.queryByRole('button', { name: 'Leer resaltando' })).not.toBeInTheDocument();
   });
+
+  it('opens a summarized answer («Ver más») and reads it whole', async () => {
+    const Summary = () => {
+      const [open, setOpen] = React.useState(false);
+      return <div id="answer"><p>Primero pedí turno.</p>
+        <button type="button" className="institutional-text__more" aria-expanded={open} onClick={() => setOpen(true)}>Ver más</button>
+        <p hidden={!open}>Después llevá el DNI.</p></div>;
+    };
+    render(<><Summary /><HighlightedReading getRoot={() => document.getElementById('answer')} /></>);
+    fireEvent.click(screen.getByRole('button', { name: 'Leer resaltando' }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); });
+    expect(spoken!.text).toContain('Después llevá el DNI.');
+  });
 });
