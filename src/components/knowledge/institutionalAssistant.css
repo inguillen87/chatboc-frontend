@@ -331,3 +331,7 @@
 .institutional-assistant__ask-again:hover { border-color:hsl(var(--primary)); }
 .institutional-assistant__ask-again:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
 @media print { .institutional-assistant__ask-again { display:none!important; } }
+/* «Documentos y fuentes» in public: short groups with a heading each. */
+.institutional-assistant-dialog__group { display:grid; gap:12px; }
+.institutional-assistant-dialog__group + .institutional-assistant-dialog__group { margin-top:18px; }
+.institutional-assistant-dialog__group-title { font-size:1.05em; font-weight:700; margin:4px 0 0; }
