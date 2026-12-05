@@ -19,30 +19,30 @@ beforeEach(()=>{mocks.fetch.mockReset();mocks.fetch.mockResolvedValue(publicWork
 afterEach(cleanup);
 
 describe('one public institutional menu with the validated organization mark',()=>{
-  it('shows the six supplied codes once and keeps the administrative index separate',async()=>{
+  it('shows the six supplied choices once, named by label only, and keeps the administrative index separate',async()=>{
     render(view());const reader=await screen.findByTestId('institutional-assistant');
     const choices=reader.querySelector('[data-choice-options]')!;
     expect(within(choices as HTMLElement).getAllByRole('button')).toHaveLength(6);
     for(const action of publicWorkspace().knowledge!.initial.actions){
-      expect(screen.getAllByRole('button',{name:`${action.code} ${action.label}`})).toHaveLength(1);
-      expect(screen.queryByRole('button',{name:action.label,exact:true})).not.toBeInTheDocument();
+      expect(screen.getAllByRole('button',{name:action.label,exact:true})).toHaveLength(1);
+      expect(screen.queryByRole('button',{name:`${action.code} ${action.label}`})).not.toBeInTheDocument();
     }
     expect(reader.querySelector('aside')).toBeNull();expect(reader.querySelector('nav')).toBeNull();
     expect(reader.querySelector('details.institutional-assistant__topic-index')).toBeNull();
   });
 
   it('keeps canonical submenu actions, a collapsed topic index and keyboard result focus',async()=>{
-    const value=publicWorkspace();render(view());await screen.findByRole('button',{name:'1 Tema publicado 1'});
+    const value=publicWorkspace();render(view());await screen.findByRole('button',{name:'Tema publicado 1'});
     const result=node('topic-1');result.actions=[{code:'0',label:'Volver al inicio',target:'start'}];
     mocks.fetch.mockResolvedValueOnce({...reply('topic-1',value),nodes:[result]});
-    fireEvent.click(screen.getByRole('button',{name:'1 Tema publicado 1'}));
+    fireEvent.click(screen.getByRole('button',{name:'Tema publicado 1'}));
     const heading=await screen.findByRole('heading',{name:result.title});
     await vi.waitFor(()=>expect(heading).toHaveFocus());
     const index=screen.getByText(value.ui.topics).closest('details')!;
     expect(index).not.toHaveAttribute('open');expect(index.querySelectorAll('nav button')).toHaveLength(6);
     fireEvent.click(index.querySelector('summary')!);expect(index).toHaveAttribute('open');
     mocks.fetch.mockResolvedValueOnce(reply('start',value));
-    fireEvent.click(screen.getByRole('button',{name:'0 Volver al inicio'}));
+    fireEvent.click(screen.getByRole('button',{name:'Volver al inicio'}));
     await screen.findByRole('heading',{name:node().title});
     expect(screen.queryByText(value.ui.topics)).not.toBeInTheDocument();
     expect(mocks.fetch.mock.calls.map(call=>call[0])).toEqual([

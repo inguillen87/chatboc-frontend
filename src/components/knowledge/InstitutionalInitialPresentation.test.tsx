@@ -110,7 +110,7 @@ describe('citizen topic-first workspace',()=>{
   it('uses published bootstrap choices first and restores ordinary answer reading after selection',async()=>{
     const value=published();mocks.fetch.mockResolvedValueOnce(value);
     render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
-    const first=await screen.findByRole('button',{name:'1 Tema canónico 1'});
+    const first=await screen.findByRole('button',{name:'Tema canónico 1'});
     const assistant=screen.getByTestId('institutional-assistant');
     expect(assistant).toHaveAttribute('data-institutional-presentation','initial-menu');
     before(first,assistant.querySelector('.institutional-assistant__prose')!);
@@ -127,11 +127,11 @@ describe('citizen topic-first workspace',()=>{
   it('restores initial layout only for explicit Home with matching canonical start',async()=>{
     const value=published();mocks.fetch.mockResolvedValueOnce(value);
     render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
-    const first=await screen.findByRole('button',{name:'1 Tema canónico 1'});
+    const first=await screen.findByRole('button',{name:'Tema canónico 1'});
     mocks.fetch.mockResolvedValueOnce(reply('topic-1',value));fireEvent.click(first);await screen.findByRole('heading',{name:'Requisitos de la consulta'});
     mocks.fetch.mockResolvedValueOnce({...reply('start',value),nodes:[value.knowledge!.initial],text:value.knowledge!.initial.text});
     fireEvent.click(screen.getByRole('button',{name:value.ui.home}));
-    await screen.findByRole('button',{name:'1 Tema canónico 1'});
+    await screen.findByRole('button',{name:'Tema canónico 1'});
     expect(screen.getByTestId('institutional-assistant')).toHaveAttribute('data-institutional-presentation','initial-menu');
     expect(mocks.fetch.mock.calls.map(([,options])=>options.method)).toEqual(['GET','GET','GET']);
   });
@@ -143,19 +143,19 @@ describe('citizen topic-first workspace',()=>{
     fireEvent.change(input,{target:{value:'Consulta abierta de prueba'}});fireEvent.submit(input.closest('form')!);
     await waitFor(()=>expect(screen.getByTestId('institutional-assistant')).toHaveAttribute('data-institutional-presentation','answer'));
     expect(screen.getByText('Consulta abierta de prueba')).toBeInTheDocument();
-    expect(screen.getAllByRole('button',{name:'1 Tema canónico 1'})).toHaveLength(1);
+    expect(screen.getAllByRole('button',{name:'Tema canónico 1'})).toHaveLength(1);
   });
   it('restores the initial layout for a typed menu command answered without selection',async()=>{
     const value=published();mocks.fetch.mockResolvedValueOnce(value);
     render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
-    const first=await screen.findByRole('button',{name:'1 Tema canónico 1'});
+    const first=await screen.findByRole('button',{name:'Tema canónico 1'});
     mocks.fetch.mockResolvedValueOnce(reply('topic-1',value));fireEvent.click(first);await screen.findByRole('heading',{name:'Requisitos de la consulta'});
     const input=screen.getByLabelText(value.ui.question);
     mocks.fetch.mockResolvedValueOnce({...reply('start',value),nodes:[value.knowledge!.initial],text:value.knowledge!.initial.text,selection_performed:false});
     fireEvent.change(input,{target:{value:'volver al menú inicial'}});fireEvent.submit(input.closest('form')!);
     await waitFor(()=>expect(screen.getByTestId('institutional-assistant')).toHaveAttribute('data-institutional-presentation','initial-menu'));
     const assistant=screen.getByTestId('institutional-assistant');
-    before(screen.getByRole('button',{name:'1 Tema canónico 1'}),assistant.querySelector('.institutional-assistant__prose')!);
+    before(screen.getByRole('button',{name:'Tema canónico 1'}),assistant.querySelector('.institutional-assistant__prose')!);
     // Navigation is not a question: the command is not echoed back as one.
     expect(screen.queryByText('volver al menú inicial')).not.toBeInTheDocument();
     expect(mocks.fetch.mock.calls.at(-1)![1]).toMatchObject({method:'POST',body:{revision:value.revision,node_id:'topic-1',question:'volver al menú inicial'}});

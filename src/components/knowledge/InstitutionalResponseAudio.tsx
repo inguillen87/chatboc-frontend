@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {spokenText} from '@/utils/spokenLexicon';
 import {readInstitutionalAudio,type InstitutionalAudioReading,type InstitutionalAudioScope} from './institutionalAssistantAudio';
 import './institutionalResponseAudio.css';
 
@@ -61,7 +62,7 @@ function ResponseAudio({scope,copy,fallbackText}:Props) {
   // not answer, the same published text is read by the browser's own voice.
   const speakWithDevice=(seq:number):boolean=>{
     const synth=typeof window!=='undefined'?window.speechSynthesis:undefined;
-    const text=(fallbackText??'').replace(/[•*_]/g,' ').replace(/[ \t]{2,}/g,' ').replace(/\s+\n/g,'\n').trim().slice(0,MAX_DEVICE_CHARS);
+    const text=spokenText(fallbackText??'').replace(/[•*_]/g,' ').replace(/[ \t]{2,}/g,' ').replace(/\s+\n/g,'\n').trim().slice(0,MAX_DEVICE_CHARS);
     if(!synth||!text||typeof SpeechSynthesisUtterance==='undefined')return false;
     try{
       synth.cancel();

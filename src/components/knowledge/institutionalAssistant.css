@@ -324,3 +324,10 @@
 .institutional-response-audio__speed-menu summary{min-height:var(--institutional-target-size,44px);display:inline-flex;align-items:center;cursor:pointer;font-size:var(--institutional-detail-size,1rem);}
 .institutional-assistant button.institutional-text__more{margin-top:4px;padding-left:0;font-weight:650;text-decoration:underline;text-underline-offset:3px;}
 @media print{.institutional-assistant__prose [hidden]{display:block!important;}.institutional-text__more{display:none!important;}}
+
+/* Public: the query box comes first; documents follow it (screen-reader review, TDF). */
+.institutional-assistant--public .institutional-assistant__conversation > .institutional-assistant__utilities { padding:4px 23px 10px; justify-content:flex-start; }
+.institutional-assistant__ask-again { display:inline-flex; align-items:center; gap:8px; margin:18px 0 4px; min-height:var(--institutional-target-size); padding:8px 16px; border-radius:999px; border:1px solid hsl(var(--border)); background:hsl(var(--background)); font-weight:600; font-size:var(--institutional-control-size); }
+.institutional-assistant__ask-again:hover { border-color:hsl(var(--primary)); }
+.institutional-assistant__ask-again:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+@media print { .institutional-assistant__ask-again { display:none!important; } }

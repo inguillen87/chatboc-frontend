@@ -39,13 +39,13 @@ describe('decorative symbols in canonical choice labels',()=>{
 });
 
 describe('public reader semantics',()=>{
-  it('names choices with a word boundary and hides decorative icons',async()=>{
+  it('names public choices by their label only (the number does nothing on the page) and hides decorative icons',async()=>{
     const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
     render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
     const assistant=await screen.findByTestId('institutional-assistant');
     const choice=assistant.querySelector('.institutional-assistant__choices button')!;
     const action=value.knowledge!.initial.actions[0];
-    expect(choice.textContent).toBe(`${action.code} ${action.label}`);
+    expect(choice.textContent).toBe(action.label);
     for(const icon of assistant.querySelectorAll('svg'))expect(icon).toHaveAttribute('aria-hidden','true');
   });
 });
@@ -94,5 +94,29 @@ describe('scroll to top control',()=>{
     fireEvent.click(visible);
     expect(scroll).toHaveBeenCalledWith({top:0,behavior:'auto'});
     act(()=>{Object.defineProperty(window,'scrollY',{configurable:true,value:0});});
+  });
+});
+
+describe('screen-reader order in the public portal (TDF review)',()=>{
+  it('puts the query box before the answers and comes back to it after an answer',async()=>{
+    const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
+    render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
+    const assistant=await screen.findByTestId('institutional-assistant');
+    const box=screen.getByRole('textbox');
+    const reading=assistant.querySelector('.institutional-assistant__reading')!;
+    // Linear reading order: the box comes before the answer region and before «Documentos y fuentes».
+    expect(box.compareDocumentPosition(reading)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const sources=assistant.querySelector('.institutional-assistant__utilities')!;
+    expect(box.compareDocumentPosition(sources)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    transport.fetch.mockResolvedValueOnce(reply('requirements',value));
+    fireEvent.click(screen.getByRole('button',{name:value.knowledge!.initial.actions[0].label}));
+    const again=await screen.findByRole('button',{name:'Hacer otra consulta'});
+    // The answer text is read before the listen controls.
+    const article=assistant.querySelector('article')!;
+    const prose=article.querySelector('.institutional-assistant__prose')!;
+    for(const control of article.querySelectorAll('.institutional-response-audio'))
+      expect(prose.compareDocumentPosition(control)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(again);
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 });
