@@ -120,3 +120,20 @@ describe('screen-reader order in the public portal (TDF review)',()=>{
     expect(screen.getByRole('textbox')).toHaveFocus();
   });
 });
+
+describe('keyboard result after asking from the box (TDF review)',()=>{
+  it('moves focus to the answer even when the browser drops the box focus while it is disabled',async()=>{
+    const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
+    render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
+    await screen.findByTestId('institutional-assistant');
+    const box=screen.getByRole('textbox') as HTMLTextAreaElement;
+    box.focus();fireEvent.change(box,{target:{value:'¿Qué requisitos hay?'}});
+    let resolve:(v:unknown)=>void=()=>{};
+    transport.fetch.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));
+    fireEvent.keyDown(box,{key:'Enter'});
+    // Chromium blurs the disabled box later, when it is enabled again in the same frame.
+    await act(async()=>{resolve(reply('requirements',value));});
+    act(()=>{box.blur();});
+    await waitFor(()=>expect(screen.getByRole('heading',{level:3,name:/Requisitos|requisitos/})).toHaveFocus());
+  });
+});

@@ -276,6 +276,11 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       // it. Record that exact transition; BODY alone never establishes ownership.
       if(request.owned&&!request.moved&&(event.relatedTarget===null||event.relatedTarget===document.body)){
         if(request.origin.matches(':disabled')){request.disabledBlur=true;return;}
+        // The public query box stays in place while the answer loads; Chromium may
+        // drop its focus after re-enabling it. Losing focus to nothing is not the
+        // person moving elsewhere (screen-reader review, TDF).
+        // Leaving it on purpose needs a key or the pointer, which are tracked as moving.
+        if(mode==='public'&&request.origin===composerInput.current){request.disabledBlur=true;return;}
         // React cleared this exact focused choice ref before Chromium blurs
         // its still-connected outgoing control during the busy render.
         if(request.choiceRetiring&&document.activeElement===document.body)return;
