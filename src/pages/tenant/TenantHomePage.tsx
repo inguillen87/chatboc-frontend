@@ -158,8 +158,6 @@ const TenantPublicLanding = () => {
   return (
     <TenantShell compactHeader titleSection="Inicio">
       <div className="grid min-w-0 gap-10">
-        {/* Frequent actions sit right next to the search, not below the answers. */}
-        <DirectAccessList items={directAccesses} />
         {knowledgeState !== 'unavailable' ? (
           <InstitutionalAssistant
             tenantSlug={slug}
@@ -172,6 +170,9 @@ const TenantPublicLanding = () => {
         {/* After hours only, as one more discreet option below the assistant (search,
             menus, dictation). The server decides whether it is offered and sends its copy. */}
         {knowledgeState !== 'unavailable' ? <PublicNightVoice tenantSlug={slug} /> : null}
+        {/* Asking comes first (screen-reader review, TDF): frequent actions such as a
+            new claim follow the assistant instead of preceding it. */}
+        <DirectAccessList items={directAccesses} />
 
         {services.availability.news ? (
           <PublishedSection title={services.newsNavigation!.label} target={newsTarget}>

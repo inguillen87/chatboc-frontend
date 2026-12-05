@@ -13,7 +13,7 @@ afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe('owned choice retirement before native blur',()=>{
  it.each(['owned','tab','wheel','pointer'] as const)('preserves %s intent when the busy render removes the exact focused choice',async intent=>{
   render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
-  const origin=await screen.findByRole('button',{name:'1 Consultar requisitos'}),pending=deferred();
+  const origin=await screen.findByRole('button',{name:'Consultar requisitos'}),pending=deferred();
   mocks.fetch.mockReturnValueOnce(pending.promise);
   // Model Chromium's connected/enabled blur at DOM removal. The actual portal
   // regression is independently measured by the controlled browser fixture.

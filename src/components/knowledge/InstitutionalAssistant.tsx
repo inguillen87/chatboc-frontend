@@ -414,7 +414,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       }} onClick={event=>navigate(action.target,undefined,event.currentTarget)}>
         <span className="flex min-w-0 flex-1 items-center gap-2">
           {/* Public cards hide the shortcut number visually (still typed in the chat). */}
-          <span className={mode==='public'?'sr-only':'inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums'}>{action.code}</span>{' '}
+          {mode==='public'?null:<><span className="inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums">{action.code}</span>{' '}</>}
           {label.emoji?<><span aria-hidden="true" className="institutional-assistant__pictogram shrink-0">{label.emoji}</span>{' '}</>:null}<span>{words}</span>{mentionsLocality(label.words,locality)?<span className="institutional-assistant__your-place">Tu ciudad</span>:null}
         </span><ChevronRight size={16} aria-hidden="true"/>
       </button>;
@@ -441,12 +441,13 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {/* Always looks active: with nothing written it explains what to do instead of looking disabled. */}
     <button type="submit" className="institutional-assistant__primary" disabled={busy||error||Boolean(pending)} aria-label={ui.send}><ArrowUp size={21} aria-hidden="true"/>{servicesLayout?<span>{ui.send}</span>:null}</button></div>
     {emptyHint?<p id={`knowledge-question-hint-${questionId}`} role="status" className="mt-2 text-base">Escribí tu consulta (o tocá Dictar) y después Consultar.</p>:null}</form>:null;
+  const utilities=<div className="institutional-assistant__utilities">{!servicesLayout?<button type="button" aria-label={ui.large_text} aria-pressed={large} onClick={()=>{rememberInstitutionalLargeText(!large);setLocalLarge(!large);}}><Type size={19} aria-hidden="true"/><span>{ui.large_text}</span></button>:null}
+        <button ref={sourcesTrigger} type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(null);changeSources(true);}} aria-label={ui.sources} aria-haspopup="dialog" aria-expanded={showSources}><BookOpen size={17} aria-hidden="true"/><span>{ui.sources}</span></button></div>;
   return <section ref={assistantRoot} className={`institutional-assistant${mode==='public'?' institutional-assistant--public':''}${servicesLayout?' institutional-assistant--services':''}${large?' institutional-assistant--large':''}${initialMenu?' institutional-assistant--initial-menu':''}`} data-testid="institutional-assistant" data-institutional-presentation={presentation} aria-label={ui.heading}>
     <header className="institutional-assistant__header">
       <div className="institutional-assistant__identity"><InstitutionalIdentityMark key={`${workspace.tenant.id}:${headerLogo??''}`} logo={headerLogo} name={workspace.tenant.name}/>
         <div><p>{workspace.tenant.name}</p><h2 ref={pageHeading} tabIndex={-1}>{ui.heading}</h2></div></div>
-      <div className="institutional-assistant__utilities">{!servicesLayout?<button type="button" aria-label={ui.large_text} aria-pressed={large} onClick={()=>{rememberInstitutionalLargeText(!large);setLocalLarge(!large);}}><Type size={19} aria-hidden="true"/><span>{ui.large_text}</span></button>:null}
-        <button ref={sourcesTrigger} type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(null);changeSources(true);}} aria-label={ui.sources} aria-haspopup="dialog" aria-expanded={showSources}><BookOpen size={17} aria-hidden="true"/><span>{ui.sources}</span></button></div>
+      {mode!=='public'?utilities:null}
     </header>
     <div className="institutional-assistant__body">
       {mode==='admin'?<aside className="institutional-assistant__sidebar"><p className="institutional-assistant__eyebrow">{ui.topics}</p>
@@ -457,10 +458,12 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           {knowledge?<button type="button" disabled={busy||error||Boolean(pending)} onClick={event=>openReview({operation:workspace.visibility==='public'?'retire':'publish'},event.currentTarget)}>{workspace.visibility==='public'?ui.retire:ui.publish}</button>:null}</div>:null}
       </aside>:null}
       <div className="institutional-assistant__conversation">
+        {mode==='public'?composer:null}
+        {mode==='public'?utilities:null}
         <div className="institutional-assistant__topline"><button type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>knowledge&&navigate(knowledge.start,undefined,event.currentTarget,mode==='public'?'initial-menu':'answer')}><ArrowLeft size={15} aria-hidden="true"/>{ui.home}</button><span>{ui.evidence}</span></div>
         {/* The city comes first: answers depend on it, so it is chosen before asking. */}
         {mode==='public'&&initialMenu&&!busy?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
-        {servicesLayout&&initialMenu?composer:null}
+        {mode!=='public'&&servicesLayout&&initialMenu?composer:null}
         {mode==='public'&&knowledge&&current!==knowledge.start&&context.length>0?<details key={current} className="institutional-assistant__topic-index"><summary>{ui.topics}</summary>{topicNavigation}</details>:null}
         <div ref={reading} className="institutional-assistant__reading" aria-label={ui.answer} role="region" tabIndex={0} aria-busy={busy}>
           {asked?<div className="institutional-assistant__question"><MessageSquare size={16} aria-hidden="true"/><p>{asked}</p></div>:null}
@@ -498,10 +501,10 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             return <article key={node.id} data-node-id={node.id} className="institutional-assistant__answer">
             <h3 ref={index===0&&!error?element=>{heading.current=element;}:undefined} tabIndex={-1}>{node.title}</h3>
             {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
-            {index===0&&mode==='public'&&!busy&&!error&&!showSources&&workspace.audio_reading&&workspace.revision?
-              <div id={servicesLayout?TENANT_READ_ALOUD_TARGET_ID:undefined}><InstitutionalResponseAudio scope={{tenant:workspace.tenant,revision:workspace.revision,nodeIds:nodes.map(node=>node.id)}} copy={workspace.audio_reading} fallbackText={nodes.map(node=>`${node.title}. ${node.text}`).join('\n\n')}/></div>:null}
             <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text} summary={mode==='public'&&Boolean(knowledge)&&node.id!==knowledge?.start}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
+            {index===0&&mode==='public'&&!busy&&!error&&!showSources&&workspace.audio_reading&&workspace.revision?
+              <div id={servicesLayout?TENANT_READ_ALOUD_TARGET_ID:undefined}><InstitutionalResponseAudio scope={{tenant:workspace.tenant,revision:workspace.revision,nodeIds:nodes.map(node=>node.id)}} copy={workspace.audio_reading} fallbackText={nodes.map(node=>`${node.title}. ${node.text}`).join('\n\n')}/></div>:null}
             {mode==='public'&&workspace.easy_read&&workspace.revision&&knowledge&&node.id!==knowledge.start?
               <InstitutionalEasyRead scope={{tenant:workspace.tenant,revision:workspace.revision,nodeId:node.id}} copy={workspace.easy_read}
                 autoOpenToken={easyReadRequest?.nodeId===node.id?easyReadRequest.token:null}/>:null}
@@ -532,12 +535,14 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
                 onContact={(id,origin)=>navigate(id,undefined,origin)} disabled={busy||Boolean(pending)}/>:null}
           </article>;})}
           {!initialMenu?choices:null}
+          {mode==='public'&&!initialMenu&&!busy&&nodes.length>0?<button type="button" className="institutional-assistant__ask-again" onClick={focusComposer}>
+            <Search size={17} aria-hidden="true"/><span>{typeof ui.ask_again==='string'&&ui.ask_again.trim()?ui.ask_again:'Hacer otra consulta'}</span></button>:null}
           {nodes.length>0?<footer className="institutional-assistant__print-footer" aria-hidden="true">
             <p className="institutional-assistant__print-date">Fecha de impresión: <time ref={printTimeRef} dateTime={printDate.toISOString()}>{formatInstitutionalPrintDate(printDate)}</time></p>
             <p className="institutional-assistant__print-disclaimer">{shareLabels.disclaimer}</p>
           </footer>:null}
         </div>
-        {!servicesLayout||!initialMenu?composer:null}
+        {mode!=='public'&&(!servicesLayout||!initialMenu)?composer:null}
       </div>
     </div>
     {mode==='admin'&&BATTERY_UI_KEYS.every(key=>typeof ui[key]==='string'&&ui[key].trim())?<KnowledgeTestBatteryPanel workspace={workspace}/>:null}

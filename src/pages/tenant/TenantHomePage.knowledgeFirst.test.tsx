@@ -135,7 +135,7 @@ describe('published institutional assistant in the public services home', () => 
     const input = await screen.findByLabelText('Escribí tu consulta');
     const reader = screen.getByTestId('institutional-assistant');
     fireEvent.change(input, { target: { value: 'Borrador explícito del visitante sintético' } });
-    const topic = screen.getByRole('button', { name: '1 Consultar requisitos' });
+    const topic = screen.getByRole('button', { name: 'Consultar requisitos' });
     topic.focus();
     fireEvent.click(topic);
     const result = await screen.findByRole('heading', { name: node('requirements').title });
@@ -153,7 +153,7 @@ describe('published institutional assistant in the public services home', () => 
     const input = await screen.findByLabelText('Escribí tu consulta');
     const reader = screen.getByTestId('institutional-assistant');
     expect(reader).toHaveClass('institutional-assistant--services');
-    const firstTopic = screen.getByRole('button', { name: '1 Consultar requisitos' });
+    const firstTopic = screen.getByRole('button', { name: 'Consultar requisitos' });
     expect(input.compareDocumentPosition(firstTopic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.change(input, { target: { value: '¿Qué documentos necesito?' } });

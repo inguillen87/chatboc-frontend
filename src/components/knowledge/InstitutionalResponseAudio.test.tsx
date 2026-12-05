@@ -26,7 +26,7 @@ describe('institutional voice controls',()=>{
     render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);await screen.findByRole('button',{name:copy.listen});
     const input=screen.getByLabelText(w.ui.question);fireEvent.change(input,{target:{value:'Consulta que estoy preparando'}});expect(mocks.read).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button',{name:copy.listen}));await screen.findByRole('button',{name:copy.pause});
-    mocks.fetch.mockResolvedValueOnce(reply('requirements',w));fireEvent.click(screen.getByRole('button',{name:'1 Consultar requisitos'}));
+    mocks.fetch.mockResolvedValueOnce(reply('requirements',w));fireEvent.click(screen.getByRole('button',{name:'Consultar requisitos'}));
     await screen.findByRole('heading',{name:'Requisitos de la consulta'});expect(revoke).toHaveBeenCalledWith('blob:synthetic-audio');expect(input).toHaveValue('Consulta que estoy preparando');expect(screen.getByRole('button',{name:copy.listen})).toBeEnabled();
   });
   it('does not fetch or autoplay on rendering and supports explicit listening, pausing, resuming and stopping',async()=>{

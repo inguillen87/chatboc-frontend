@@ -115,7 +115,7 @@ describe('source evidence and inclusive navigation',()=>{
   const value=workspace({visibility:'public',can_edit:false});
   value.knowledge!.initial.actions=[{code:'5',label:'🚗 Oblea del auto',target:'requirements'},{code:'9',label:'🏠 Volver al menú',target:'start'}];
   mocks.fetch.mockResolvedValueOnce(value);render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
-  const car=await screen.findByRole('button',{name:'5 Oblea del auto'}),home=screen.getByRole('button',{name:'9 Volver al menú'});
+  const car=await screen.findByRole('button',{name:'Oblea del auto'}),home=screen.getByRole('button',{name:'Volver al menú'});
   expect(car).toBeVisible();expect(home).toBeVisible();expect(car).not.toHaveAttribute('aria-label');
   expect(car.querySelector('[aria-hidden=true]')).toHaveTextContent('🚗');
   mocks.fetch.mockResolvedValueOnce(reply('requirements',value));fireEvent.click(car);
