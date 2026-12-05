@@ -109,7 +109,7 @@ function ResponseAudio({scope,copy,fallbackText}:Props) {
     {speedLabel?<details className="institutional-response-audio__speed-menu">
       <summary>{speedLabel}: {rateLabel(rate)}</summary>
       <div className="institutional-response-audio__speed" role="group" aria-label={speedLabel}>
-        {READING_RATES.map(value=><button key={value} type="button" aria-pressed={rate===value} onClick={()=>chooseRate(value)}>{rateLabel(value)}</button>)}
+        {READING_RATES.map(value=><button key={value} type="button" aria-pressed={rate===value} aria-label={`Velocidad ${String(value).replace('.',',')}`} onClick={()=>chooseRate(value)}>{rateLabel(value)}</button>)}
       </div>
     </details>:null}
     <audio ref={player} preload="none" onEnded={()=>{if(active.current)setState('ready');}} onError={()=>{if(active.current){release();fail();}}} />

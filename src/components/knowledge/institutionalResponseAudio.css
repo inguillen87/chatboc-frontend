@@ -93,3 +93,5 @@
 .institutional-chat-message__uncovered:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:3px; }
 @media(max-width:560px) { .institutional-no-answer__actions { grid-template-columns:minmax(0,1fr); } }
 @media(prefers-reduced-motion:reduce) { .institutional-no-answer,.institutional-no-answer * { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+/* Inactive speeds keep body-text contrast in every mode (they measured 4.0:1 in high contrast). */
+.institutional-assistant .institutional-response-audio__speed button:not([aria-pressed="true"]) { color:hsl(var(--foreground)); }
