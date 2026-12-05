@@ -1,7 +1,7 @@
 import React from 'react';
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {workspace} from '../../../tests/fixtures/institutional-assistant.synthetic';
+import {workspace,reply} from '../../../tests/fixtures/institutional-assistant.synthetic';
 const transport=vi.hoisted(()=>({fetch:vi.fn()}));
 vi.mock('@/utils/api',()=>({apiFetch:(...args:unknown[])=>transport.fetch(...args)}));
 import InstitutionalAssistant from '@/components/knowledge/InstitutionalAssistant';
@@ -42,5 +42,34 @@ describe('dictating a question',()=>{
     render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
     await screen.findByLabelText('Escribí tu consulta');
     expect(screen.queryByRole('button',{name:'Dictar'})).toBeNull();
+  });
+
+  it('does a spoken command instead of writing it (reduced mobility)',async()=>{
+    vi.stubGlobal('SpeechRecognition',FakeRecognition);
+    const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
+    render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
+    const field=await screen.findByLabelText('Escribí tu consulta');
+    const first=value.knowledge!.initial.actions[0];
+    transport.fetch.mockResolvedValueOnce(reply('requirements',value));
+    fireEvent.click(screen.getByRole('button',{name:'Dictar'}));
+    act(()=>{FakeRecognition.last?.onresult?.({results:[[{transcript:`opción ${first.code}`}]]});FakeRecognition.last?.onend?.();});
+    expect(field).toHaveValue('');
+    expect(await screen.findByRole('button',{name:'Hacer otra consulta'})).toBeInTheDocument();
+    expect(JSON.stringify(transport.fetch.mock.calls.at(-1))).toContain(first.target);
+  });
+  it('sends the question by itself after dictating when «Enviar al dictar» is on',async()=>{
+    vi.stubGlobal('SpeechRecognition',FakeRecognition);
+    window.localStorage.setItem('chatboc.a11y.autosend','1');
+    try{
+      const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
+      render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
+      await screen.findByLabelText('Escribí tu consulta');
+      const calls=transport.fetch.mock.calls.length;
+      transport.fetch.mockResolvedValueOnce(reply('requirements',value));
+      fireEvent.click(screen.getByRole('button',{name:'Dictar'}));
+      act(()=>{FakeRecognition.last?.onresult?.({results:[[{transcript:'¿qué requisitos hay para el trámite?'}]]});FakeRecognition.last?.onend?.();});
+      await act(async()=>{await new Promise(resolve=>setTimeout(resolve,10));});
+      expect(transport.fetch.mock.calls.length).toBe(calls+1);
+    }finally{window.localStorage.removeItem('chatboc.a11y.autosend');}
   });
 });
