@@ -1,3 +1,4 @@
+import {HighlightedReading} from './HighlightedReading';
 import React,{useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,BookOpen,ChevronRight,FileText,Loader2,MessageSquare,Plus,Printer,Search,Share2,Type} from 'lucide-react';
 import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,isKnowledgeSourceNavigation,readKnowledgeAcronyms,type KnowledgeWorkspace,type KnowledgeNode,type KnowledgeSourceNavigationAnswer} from './institutionalAssistantContract';
@@ -519,6 +520,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
                   onClick={()=>openInstitutionalWhatsAppShare(whatsappUrl)}>
                   <Share2 size={17} aria-hidden="true"/><span>{shareLabels.whatsapp}</span>
                 </button>
+                <HighlightedReading getRoot={()=>document.querySelector(`[data-node-id="${CSS.escape(node.id)}"] .institutional-assistant__prose`)}/>
                 <button type="button" className="institutional-answer-actions__button" data-action="print-answer"
                   onClick={()=>printNode(node.id)}>
                   <Printer size={17} aria-hidden="true"/><span>{shareLabels.print}</span>

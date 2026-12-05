@@ -335,3 +335,8 @@
 .institutional-assistant-dialog__group { display:grid; gap:12px; }
 .institutional-assistant-dialog__group + .institutional-assistant-dialog__group { margin-top:18px; }
 .institutional-assistant-dialog__group-title { font-size:1.05em; font-weight:700; margin:4px 0 0; }
+/* «Leer resaltando»: the word being read and its sentence (CSS Custom Highlight API). */
+::highlight(chatboc-reading-sentence) { background-color: hsl(48 100% 88%); color: inherit; }
+::highlight(chatboc-reading-word) { background-color: hsl(45 100% 60%); color: #111; }
+html.dark ::highlight(chatboc-reading-sentence) { background-color: hsl(48 60% 22%); }
+html.dark ::highlight(chatboc-reading-word) { background-color: hsl(45 100% 55%); color: #111; }
