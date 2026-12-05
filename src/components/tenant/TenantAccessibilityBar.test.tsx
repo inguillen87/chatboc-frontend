@@ -31,6 +31,8 @@ describe('TenantAccessibilityBar', () => {
 
   it('persists enlarged text and high contrast when the bar is mounted again', () => {
     const first = renderAccessibilityBar();
+    // One control before the content; the aids open on demand and stay open on this device.
+    fireEvent.click(screen.getByRole('button', { name: /^Accesibilidad/ }));
     const largeText = screen.getByRole('button', { name: 'Letra grande' });
     const highContrast = screen.getByRole('button', { name: 'Alto contraste' });
 

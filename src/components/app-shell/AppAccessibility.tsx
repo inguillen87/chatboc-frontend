@@ -24,6 +24,11 @@ import { TENANT_ROUTE_PREFIXES } from '@/utils/tenantPaths';
 const DOCK_HIDDEN_SEGMENTS = new Set(["iframe", "integracion"]);
 const PUBLIC_TICKET_SEGMENTS = new Set(["chat", "ticket"]);
 
+/** Organization home (/t/<slug>) and the embedded assistant: pages that open with the query box. */
+export function hasAssistantQuery(pathname: string) {
+  return /^\/t\/[^/]+\/?$/i.test(pathname) || /^\/iframe\/asistente\/[^/]+\/?$/i.test(pathname);
+}
+
 function isPortalRoute(pathname: string) {
   const segments = pathname
     .toLowerCase()
@@ -215,6 +220,22 @@ export function AppAccessibility() {
       <a className="chatboc-skip-link" href="#main-content">
         Saltar al contenido principal
       </a>
+      {/* Where people come to ask, the box is one keystroke away (screen-reader review, TDF). */}
+      {hasAssistantQuery(location.pathname) ? (
+        <a
+          className="chatboc-skip-link chatboc-skip-link--second"
+          href="#consulta"
+          onClick={(event) => {
+            const box = document.querySelector<HTMLTextAreaElement>('.institutional-assistant__composer textarea');
+            if (!box) return;
+            event.preventDefault();
+            box.scrollIntoView?.({ block: 'center' });
+            box.focus();
+          }}
+        >
+          Ir a la consulta
+        </a>
+      ) : null}
       {!hideDock && !tenantPortalHasVisibleBar ? (
         <div
           className={`chatboc-a11y-dock${
