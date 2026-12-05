@@ -527,7 +527,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             {node.links.length>0?<div className="institutional-assistant__links">{node.links.map(link=><a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<ChevronRight size={15} aria-hidden="true"/></a>)}</div>:null}
             {mode==='public'&&workspace?node.sources.filter(isHandoutSource).map(source=>
               <InstitutionalDocumentDownload key={source.id} workspace={workspace} source={source} mode={mode} disabled={busy||Boolean(pending)}/>):null}
-            <details className="institutional-assistant__citations"><summary><FileText size={15} aria-hidden="true"/>{ui.source_details}</summary>
+            <details className="institutional-assistant__citations" data-a11y-secondary=""><summary><FileText size={15} aria-hidden="true"/>{ui.source_details}</summary>
               {node.sources.map(source=><div key={source.id}><p>{source.title} {source.pagination!=='logical_snapshot'?<span>· {source.pages?.join(', ')}</span>:null}{knowledgeSourceExternalUrl(source,mode)?<a href={knowledgeSourceExternalUrl(source,mode)!} target="_blank" rel="noopener noreferrer">{source.title}</a>:null}</p>
                <KnowledgeSourceMetadata source={source} compact mode={mode}/>
                <button type="button" disabled={busy||Boolean(pending)} onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(source.id);changeSources(true);}} aria-haspopup="dialog">Ver fuente<span className="sr-only">: {source.title}</span></button>

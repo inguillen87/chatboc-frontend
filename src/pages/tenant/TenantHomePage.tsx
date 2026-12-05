@@ -81,7 +81,7 @@ const PublishedSection = ({
 }) => {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="max-w-3xl border-t border-border pt-7">
+    <section aria-labelledby={headingId} className="max-w-3xl border-t border-border pt-7" data-a11y-secondary="">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id={headingId} className="text-2xl font-semibold tracking-tight">{title}</h2>
         {target ? (
@@ -169,7 +169,7 @@ const TenantPublicLanding = () => {
         ) : null}
         {/* After hours only, as one more discreet option below the assistant (search,
             menus, dictation). The server decides whether it is offered and sends its copy. */}
-        {knowledgeState !== 'unavailable' ? <PublicNightVoice tenantSlug={slug} /> : null}
+        {knowledgeState !== 'unavailable' ? <div data-a11y-secondary=""><PublicNightVoice tenantSlug={slug} /></div> : null}
         {/* Asking comes first (screen-reader review, TDF): frequent actions such as a
             new claim follow the assistant instead of preceding it. */}
         <DirectAccessList items={directAccesses} />

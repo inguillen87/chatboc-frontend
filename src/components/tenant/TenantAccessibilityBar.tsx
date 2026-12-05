@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Eye, PauseCircle, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
+import { Accessibility, BookOpenText, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
 
 import {
   ACCESSIBILITY_EVENT,
@@ -31,21 +31,41 @@ type TenantAccessibilityValue = {
 export const TENANT_READ_ALOUD_TARGET_ID = 'tenant-read-aloud-control';
 
 /** Extra reading aids, remembered on this device: comfortable spacing (WCAG 1.4.12,
- * helpful with dyslexia), a reading guide that follows the pointer/focus, and no motion. */
-type ReadingAid = 'spacing' | 'ruler' | 'still';
-const AID_CLASS: Record<ReadingAid, string> = { spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still' };
+ * helpful with dyslexia), a reading guide that follows the pointer/focus, no motion,
+ * a high-legibility typeface (Atkinson Hyperlegible Next, made by the Braille
+ * Institute for low vision; OFL, served from this site) and a focus mode that hides
+ * secondary content (attention: ADHD). */
+type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus';
+const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus'];
+const AID_CLASS: Record<ReadingAid, string> = {
+  spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still', legible: 'a11y-legible', focus: 'a11y-focus',
+};
+const AID_EVENT = 'chatboc:a11y-aid';
 const aidKey = (aid: ReadingAid) => `chatboc.a11y.${aid}`;
 const readAid = (aid: ReadingAid) => {
   try { return window.localStorage.getItem(aidKey(aid)) === '1'; } catch { return false; }
+};
+const writeAid = (aid: ReadingAid, on: boolean) => {
+  document.documentElement.classList.toggle(AID_CLASS[aid], on);
+  try { window.localStorage.setItem(aidKey(aid), on ? '1' : '0'); } catch { /* private mode */ }
+  window.dispatchEvent(new CustomEvent(AID_EVENT, { detail: { aid, on } }));
 };
 
 function useReadingAid(aid: ReadingAid) {
   const [on, setOn] = useState(() => (typeof window === 'undefined' ? false : readAid(aid)));
   useEffect(() => {
     document.documentElement.classList.toggle(AID_CLASS[aid], on);
-    try { window.localStorage.setItem(aidKey(aid), on ? '1' : '0'); } catch { /* private mode */ }
   }, [aid, on]);
-  return [on, setOn] as const;
+  useEffect(() => {
+    const sync = (event: Event) => {
+      const detail = (event as CustomEvent<{ aid: ReadingAid; on: boolean }>).detail;
+      if (detail?.aid === aid) setOn(detail.on);
+    };
+    window.addEventListener(AID_EVENT, sync);
+    return () => window.removeEventListener(AID_EVENT, sync);
+  }, [aid]);
+  const set = useCallback((value: boolean) => { setOn(value); writeAid(aid, value); }, [aid]);
+  return [on, set] as const;
 }
 
 function ReadingRuler() {
@@ -86,24 +106,43 @@ export function TenantAccessibilityProvider({ children }: { children: ReactNode 
 
 export const useTenantAccessibility = () => useContext(TenantAccessibilityContext);
 
-const AID_BUTTON_CLASS = 'inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[641px]:w-auto';
+const AID_BUTTON_CLASS = 'inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
-function AidButton({ aid, icon: Icon, label }: { aid: ReadingAid; icon: typeof Eye; label: string }) {
-  const [on, setOn] = useReadingAid(aid);
+function AidButton({ state, icon: Icon, label }: { state: ReturnType<typeof useReadingAid>; icon: typeof Eye; label: string }) {
+  const [on, setOn] = state;
   return (
-    <>
-      <button type="button" className={AID_BUTTON_CLASS} aria-pressed={on} onClick={() => setOn(!on)}>
-        <Icon className="h-5 w-5" aria-hidden="true" />
-        {label}
-      </button>
-      {aid === 'ruler' && on ? <ReadingRuler /> : null}
-    </>
+    <button type="button" className={AID_BUTTON_CLASS} aria-pressed={on} onClick={() => setOn(!on)}>
+      <Icon className="h-5 w-5" aria-hidden="true" />
+      {label}
+    </button>
   );
 }
+
+type Profile = { id: string; label: string; hint: string; largeText?: boolean; highContrast?: boolean; aids: ReadingAid[] };
+/** Quick starting points; each one only turns aids on, and every aid can still be changed. */
+const PROFILES: Profile[] = [
+  { id: 'low-vision', label: 'Baja visión', hint: 'Letra grande, alto contraste y letra clara', largeText: true, highContrast: true, aids: ['legible'] },
+  { id: 'screen-reader', label: 'Lector de pantalla', hint: 'Sin animaciones ni contenido secundario', aids: ['still', 'focus'] },
+  { id: 'dyslexia', label: 'Dislexia', hint: 'Letra clara, espaciado y guía de lectura', aids: ['legible', 'spacing', 'ruler'] },
+  { id: 'attention', label: 'Concentración (TDAH)', hint: 'Solo lo importante y sin animaciones', aids: ['focus', 'still'] },
+  { id: 'motor', label: 'Movilidad reducida', hint: 'Botones y letra más grandes, sin animaciones', largeText: true, aids: ['still'] },
+];
+const PANEL_KEY = 'chatboc.a11y.panel';
 
 export function TenantAccessibilityBar({ className }: { className?: string }) {
   const tenantAccessibility = useTenantAccessibility();
   const [preferences, setPreferences] = useState<Prefs>(readAccessibilityPrefs);
+  const [open, setOpen] = useState(() => {
+    try { return window.localStorage.getItem(PANEL_KEY) === '1'; } catch { return false; }
+  });
+  const [notice, setNotice] = useState('');
+  const spacing = useReadingAid('spacing');
+  const ruler = useReadingAid('ruler');
+  const still = useReadingAid('still');
+  const legible = useReadingAid('legible');
+  const focus = useReadingAid('focus');
+  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus };
+  const panelId = 'tenant-accessibility-panel';
 
   useEffect(() => {
     const synchronize = (event: Event) => {
@@ -116,14 +155,33 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
 
   if (!tenantAccessibility) return null;
 
-  const toggleHighContrast = () => {
-    const value = !preferences.highContrast;
+  const setHighContrast = (value: boolean) => {
     const next = { ...preferences, highContrast: value };
     setPreferences(next);
     persistAccessibilityPrefs(next);
     window.dispatchEvent(new CustomEvent<AccessibilityPreferenceIntent>(ACCESSIBILITY_INTENT_EVENT, {
       detail: { key: 'highContrast', value },
     }));
+  };
+
+  const toggleOpen = () => {
+    const value = !open;
+    setOpen(value);
+    try { window.localStorage.setItem(PANEL_KEY, value ? '1' : '0'); } catch { /* private mode */ }
+  };
+
+  const applyProfile = (profile: Profile) => {
+    if (profile.largeText) tenantAccessibility.setLargeText(true);
+    if (profile.highContrast) setHighContrast(true);
+    for (const aid of profile.aids) aids[aid][1](true);
+    setNotice(`Perfil ${profile.label} aplicado: ${profile.hint.toLowerCase()}.`);
+  };
+
+  const reset = () => {
+    tenantAccessibility.setLargeText(false);
+    if (preferences.highContrast) setHighContrast(false);
+    for (const aid of AIDS) aids[aid][1](false);
+    setNotice('Se quitaron todas las ayudas de lectura.');
   };
 
   const startReading = () => {
@@ -135,49 +193,81 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
     control.focus({ preventScroll: true });
   };
 
+  const active = [tenantAccessibility.largeText, preferences.highContrast, ...AIDS.map((aid) => aids[aid][0])].filter(Boolean).length;
+
   return (
     <section
-      className={cn(
-        'tenant-accessibility-bar flex flex-col gap-2 border-y border-border/80 py-3 min-[641px]:flex-row min-[641px]:items-center min-[641px]:gap-3',
-        className,
-      )}
+      className={cn('tenant-accessibility-bar border-y border-border/80 py-3', className)}
       aria-label="Accesibilidad"
     >
-      <p className="shrink-0 text-sm font-semibold text-foreground">Accesibilidad</p>
-      <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2 min-[641px]:flex min-[641px]:flex-wrap">
-        <button
-          type="button"
-          className="inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[641px]:w-auto"
-          aria-pressed={tenantAccessibility.largeText}
-          onClick={() => tenantAccessibility.setLargeText(!tenantAccessibility.largeText)}
-        >
-          <Type className="h-5 w-5" aria-hidden="true" />
-          Letra grande
-        </button>
-        <button
-          type="button"
-          className="inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[641px]:w-auto"
-          aria-pressed={preferences.highContrast}
-          onClick={toggleHighContrast}
-        >
-          <Eye className="h-5 w-5" aria-hidden="true" />
-          Alto contraste
-        </button>
-        <AidButton aid="spacing" icon={Rows3} label="Espaciado cómodo" />
-        <AidButton aid="ruler" icon={Ruler} label="Guía de lectura" />
-        <AidButton aid="still" icon={PauseCircle} label="Sin animaciones" />
-        {tenantAccessibility.readAloudAvailable ? (
-          <button
-            type="button"
-            className="inline-flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold leading-tight min-[641px]:flex-row min-[641px]:gap-2 min-[641px]:px-4 min-[641px]:text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[641px]:w-auto"
-            aria-controls={TENANT_READ_ALOUD_TARGET_ID}
-            onClick={startReading}
-          >
-            <Volume2 className="h-5 w-5" aria-hidden="true" />
-            Leer en voz alta
-          </button>
-        ) : null}
+      {/* One control before the content (screen-reader review, TDF): the aids open on demand. */}
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={toggleOpen}
+      >
+        <Accessibility className="h-5 w-5" aria-hidden="true" />
+        <span>Accesibilidad</span>
+        <span className="font-normal text-muted-foreground">
+          {active > 0 ? `· ${active} ${active === 1 ? 'ayuda activa' : 'ayudas activas'}` : '· letra, contraste, lectura y perfiles'}
+        </span>
+        <ChevronDown className={cn('h-4 w-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
+      </button>
+      <div id={panelId} hidden={!open} className="mt-3 space-y-4">
+        <div role="group" aria-labelledby={`${panelId}-profiles`}>
+          <p id={`${panelId}-profiles`} className="mb-2 text-sm font-semibold text-foreground">Perfiles rápidos</p>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {PROFILES.map((profile) => (
+              <button
+                key={profile.id}
+                type="button"
+                className="flex min-h-11 flex-col items-start rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                aria-describedby={`${panelId}-${profile.id}`}
+                onClick={() => applyProfile(profile)}
+              >
+                <span className="text-sm font-semibold text-foreground">{profile.label}</span>
+                <span id={`${panelId}-${profile.id}`} className="text-xs text-muted-foreground">{profile.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div role="group" aria-labelledby={`${panelId}-aids`}>
+          <p id={`${panelId}-aids`} className="mb-2 text-sm font-semibold text-foreground">Ajustes</p>
+          <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2">
+            <button type="button" className={AID_BUTTON_CLASS} aria-pressed={tenantAccessibility.largeText}
+              onClick={() => tenantAccessibility.setLargeText(!tenantAccessibility.largeText)}>
+              <Type className="h-5 w-5" aria-hidden="true" />
+              Letra grande
+            </button>
+            <button type="button" className={AID_BUTTON_CLASS} aria-pressed={preferences.highContrast}
+              onClick={() => setHighContrast(!preferences.highContrast)}>
+              <Eye className="h-5 w-5" aria-hidden="true" />
+              Alto contraste
+            </button>
+            <AidButton state={aids.legible} icon={BookOpenText} label="Letra clara" />
+            <AidButton state={aids.spacing} icon={Rows3} label="Espaciado cómodo" />
+            <AidButton state={aids.ruler} icon={Ruler} label="Guía de lectura" />
+            <AidButton state={aids.focus} icon={Focus} label="Modo concentración" />
+            <AidButton state={aids.still} icon={PauseCircle} label="Sin animaciones" />
+            {tenantAccessibility.readAloudAvailable ? (
+              <button type="button" className={AID_BUTTON_CLASS} aria-controls={TENANT_READ_ALOUD_TARGET_ID} onClick={startReading}>
+                <Volume2 className="h-5 w-5" aria-hidden="true" />
+                Leer en voz alta
+              </button>
+            ) : null}
+            {active > 0 ? (
+              <button type="button" className={AID_BUTTON_CLASS} onClick={reset}>
+                <RotateCcw className="h-5 w-5" aria-hidden="true" />
+                Restablecer
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>
       </div>
+      {aids.ruler[0] ? <ReadingRuler /> : null}
     </section>
   );
 }
