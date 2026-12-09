@@ -1,3 +1,4 @@
+import {isInternalSource} from './internalSources';
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import {BookOpen,FileText,X} from 'lucide-react';
 import {Dialog,DialogClose,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
@@ -103,9 +104,8 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
      if(mode!=='public')return sources.map(source=>renderSource(source,'h3'));
      // Public: a few simple groups instead of one long list (screen-reader review, TDF).
      // Internal working material (a project plan, notes of messages received) is not
-     // information for people; it stays only when an answer points at it.
-     const internal=(source:KnowledgeSource)=>source.source_authority==='project'||source.source_authority==='user_supplied_note';
-     const shown=sources.filter(source=>!internal(source)||source.id===highlightedSourceId);
+     // information for people and is never shown here.
+     const shown=sources.filter(source=>!isInternalSource(source));
      const groups:[string,KnowledgeSource[]][]=[
       [typeof ui.sources_download==='string'&&ui.sources_download.trim()?ui.sources_download:'Para descargar',shown.filter(isHandoutSource)],
       [typeof ui.sources_norms==='string'&&ui.sources_norms.trim()?ui.sources_norms:'Normas',shown.filter(source=>!isHandoutSource(source)&&source.source_authority==='official_norm')],

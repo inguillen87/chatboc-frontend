@@ -28,9 +28,10 @@ describe('«Documentos y fuentes» for the public (screen-reader review, TDF)',(
     expect(screen.queryByText('Mensajes recibidos')).not.toBeInTheDocument();
   });
 
-  it('still shows an internal source when an answer points at it',()=>{
+  it('never shows internal working material to the public, even when pointed at',()=>{
     render(<KnowledgeSourceDialog workspace={model()} open mode="public" highlightedSourceId="plan" onOpenChange={()=>{}} restoreFocus={()=>{}}/>);
-    expect(screen.getByRole('heading',{level:4,name:'Plan de implementación (proyecto)'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading',{name:'Plan de implementación (proyecto)'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading',{name:'Mensajes recibidos'})).not.toBeInTheDocument();
   });
 
   it('keeps the full list in the console',()=>{
