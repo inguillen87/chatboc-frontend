@@ -1,7 +1,6 @@
 import {isInternalSource} from './internalSources';
 import {voiceCommand,type VoiceAction} from './voiceCommands';
 
-const sendAfterDictation=()=>{try{return window.localStorage.getItem('chatboc.a11y.autosend')==='1';}catch{return false;}};
 import {HighlightedReading} from './HighlightedReading';
 import React,{useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,BookOpen,ChevronRight,FileText,Loader2,MessageSquare,Plus,Printer,Search,Share2,Type} from 'lucide-react';
@@ -455,11 +454,12 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       }}/>
 
     {mode==='public'?<DictationControl disabled={busy||Boolean(pending)} onText={text=>{
-      // Reduced mobility: a spoken command is done, not written; with «Enviar al dictar» the question goes out by itself.
+      // A spoken command is done, not written; anything else is sent as the question.
       const command=voiceCommand(text,actions.map(action=>({code:action.code,label:action.label,target:action.target})));
       if(command){runVoiceCommand(command);return;}
       setQuestion(previous=>`${previous.trim()?`${previous.trim()} `:''}${text}`.slice(0,1800));composerInput.current?.focus();
-      if(sendAfterDictation())window.setTimeout(()=>composerInput.current?.form?.requestSubmit(),0);
+      // Dictating ends when the person stops talking: the question goes out by itself (TDF, 9/12).
+      window.setTimeout(()=>composerInput.current?.form?.requestSubmit(),0);
     }}/>:null}
     {/* Always looks active: with nothing written it explains what to do instead of looking disabled. */}
     <button type="submit" className="institutional-assistant__primary" disabled={busy||error||Boolean(pending)} aria-label={ui.send}><ArrowUp size={21} aria-hidden="true"/>{servicesLayout?<span>{ui.send}</span>:null}</button></div>

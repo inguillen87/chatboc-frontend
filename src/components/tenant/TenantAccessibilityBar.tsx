@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Accessibility, BookOpenText, Check, ChevronDown, Mic, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
+import { Accessibility, BookOpenText, Check, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
 
 import {
   ACCESSIBILITY_EVENT,
@@ -35,11 +35,10 @@ export const TENANT_READ_ALOUD_TARGET_ID = 'tenant-read-aloud-control';
  * a high-legibility typeface (Atkinson Hyperlegible Next, made by the Braille
  * Institute for low vision; OFL, served from this site) and a focus mode that hides
  * secondary content (attention: ADHD). */
-type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus' | 'autosend';
-const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus', 'autosend'];
+type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus';
+const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus'];
 const AID_CLASS: Record<ReadingAid, string> = {
   spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still', legible: 'a11y-legible', focus: 'a11y-focus',
-  autosend: 'a11y-autosend',
 };
 const AID_EVENT = 'chatboc:a11y-aid';
 const aidKey = (aid: ReadingAid) => `chatboc.a11y.${aid}`;
@@ -126,7 +125,7 @@ const PROFILES: Profile[] = [
   { id: 'screen-reader', label: 'Lector de pantalla', hint: 'Sin animaciones ni contenido secundario', aids: ['still', 'focus'] },
   { id: 'dyslexia', label: 'Dislexia', hint: 'Letra clara, espaciado y guía de lectura', aids: ['legible', 'spacing', 'ruler'] },
   { id: 'attention', label: 'Concentración (TDAH)', hint: 'Solo lo importante y sin animaciones', aids: ['focus', 'still'] },
-  { id: 'motor', label: 'Movilidad reducida', hint: 'Letra más grande, enviar al dictar y comandos por voz', largeText: true, aids: ['still', 'autosend'] },
+  { id: 'motor', label: 'Movilidad reducida', hint: 'Letra más grande y sin animaciones; dictá y se envía solo', largeText: true, aids: ['still'] },
 ];
 const PANEL_KEY = 'chatboc.a11y.panel';
 
@@ -142,8 +141,7 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
   const still = useReadingAid('still');
   const legible = useReadingAid('legible');
   const focus = useReadingAid('focus');
-  const autosend = useReadingAid('autosend');
-  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus, autosend };
+  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus };
   const panelId = 'tenant-accessibility-panel';
 
   useEffect(() => {
@@ -269,7 +267,6 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
             <AidButton state={aids.ruler} icon={Ruler} label="Guía de lectura" />
             <AidButton state={aids.focus} icon={Focus} label="Modo concentración" />
             <AidButton state={aids.still} icon={PauseCircle} label="Sin animaciones" />
-            <AidButton state={aids.autosend} icon={Mic} label="Enviar al dictar" />
             {tenantAccessibility.readAloudAvailable ? (
               <button type="button" className={AID_BUTTON_CLASS} aria-controls={TENANT_READ_ALOUD_TARGET_ID} onClick={startReading}>
                 <Volume2 className="h-5 w-5" aria-hidden="true" />

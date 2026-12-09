@@ -16,9 +16,9 @@ beforeEach(()=>{transport.fetch.mockReset();FakeRecognition.last=null;});
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 
 describe('dictating a question',()=>{
-  it('puts the spoken words in the field without sending them',async()=>{
+  it('sends the dictated question by itself when the person stops talking',async()=>{
     vi.stubGlobal('SpeechRecognition',FakeRecognition);
-    const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValue(value);
+    const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
     render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
     const field=await screen.findByLabelText('Escribí tu consulta');
     const calls=transport.fetch.mock.calls.length;
@@ -26,9 +26,12 @@ describe('dictating a question',()=>{
     expect(FakeRecognition.last?.lang).toBe('es-AR');
     expect(screen.getByRole('button',{name:'Terminar'})).toHaveAttribute('aria-pressed','true');
     act(()=>{FakeRecognition.last?.onresult?.({results:[[{transcript:'  necesito   el certificado '}]]});FakeRecognition.last?.onend?.();});
-    expect(field).toHaveValue('necesito el certificado');
     expect(screen.getByRole('button',{name:'Dictar'})).toHaveAttribute('aria-pressed','false');
-    expect(transport.fetch.mock.calls.length).toBe(calls);
+    transport.fetch.mockResolvedValueOnce(reply('requirements',value));
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,10));});
+    expect(transport.fetch.mock.calls.length).toBe(calls+1);
+    expect(JSON.stringify(transport.fetch.mock.calls.at(-1))).toContain('necesito el certificado');
+    void field;
   });
   it('explains a blocked microphone and is absent where the browser cannot listen',async()=>{
     vi.stubGlobal('SpeechRecognition',FakeRecognition);
@@ -56,20 +59,5 @@ describe('dictating a question',()=>{
     expect(field).toHaveValue('');
     expect(await screen.findByRole('button',{name:'Hacer otra consulta'})).toBeInTheDocument();
     expect(JSON.stringify(transport.fetch.mock.calls.at(-1))).toContain(first.target);
-  });
-  it('sends the question by itself after dictating when «Enviar al dictar» is on',async()=>{
-    vi.stubGlobal('SpeechRecognition',FakeRecognition);
-    window.localStorage.setItem('chatboc.a11y.autosend','1');
-    try{
-      const value=workspace({visibility:'public',can_edit:false});transport.fetch.mockResolvedValueOnce(value);
-      render(<InstitutionalAssistant tenantSlug={value.tenant.slug} mode="public"/>);
-      await screen.findByLabelText('Escribí tu consulta');
-      const calls=transport.fetch.mock.calls.length;
-      transport.fetch.mockResolvedValueOnce(reply('requirements',value));
-      fireEvent.click(screen.getByRole('button',{name:'Dictar'}));
-      act(()=>{FakeRecognition.last?.onresult?.({results:[[{transcript:'¿qué requisitos hay para el trámite?'}]]});FakeRecognition.last?.onend?.();});
-      await act(async()=>{await new Promise(resolve=>setTimeout(resolve,10));});
-      expect(transport.fetch.mock.calls.length).toBe(calls+1);
-    }finally{window.localStorage.removeItem('chatboc.a11y.autosend');}
   });
 });
