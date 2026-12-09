@@ -1,8 +1,8 @@
 import { QrCodeSvg } from '@/components/QrCodeSvg';
 import { buildClaimReceiptPdf } from '@/utils/claimReceiptPdf';
 import { FormEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { CheckCircle2, Copy, ExternalLink, Eye, EyeOff, Loader2, Download, FileText } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { CheckCircle2, Copy, ExternalLink, Eye, EyeOff, Loader2, Download, FileText, ArrowLeft } from 'lucide-react';
 
 import { DictationControl } from '@/components/knowledge/DictationControl';
 import { TenantShell } from '@/components/tenant/TenantShell';
@@ -172,34 +172,28 @@ const ClaimReceipt = ({
       doc.save(`comprobante-${receipt.claim.code.replace(/[^\w-]+/g, '-')}.pdf`);
       announce('Comprobante en PDF descargado.');
     } catch {
-      announce('No pudimos armar el PDF. Descargá el comprobante en texto.');
+      announce('No pudimos armar el PDF. Tocá «Ver comprobante en texto».');
     }
   };
 
-  // The same receipt as plain text, readable by any screen reader.
-  const downloadReceipt = () => {
-    const issued = new Date().toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' });
-    const lines = [
-      `Comprobante de reclamo o pedido — ${tenantName}`,
-      '',
-      `Número o referencia: ${receipt.claim.code}`,
-      `PIN de acceso: ${receipt.access.pin}`,
-      `Fecha: ${issued}`,
-      trackingUrl ? `Seguimiento: ${trackingUrl}` : '',
-      '',
-      'Guardá este comprobante. Con el número y el PIN consultás los avances de forma segura.',
-      'No compartas el PIN con otras personas.',
-    ].filter((line, index, all) => line || (index > 0 && all[index - 1]));
-    const blob = new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `comprobante-${receipt.claim.code.replace(/[^\w-]+/g, '-')}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    announce('Comprobante descargado.');
+  // The same receipt as text, shown on the page: nothing to find in a downloads
+  // folder (NVDA review, 9/12: the .txt download could not be located).
+  const receiptText = [
+    `Comprobante de reclamo o pedido de ${tenantName}`,
+    `Número o referencia: ${receipt.claim.code}`,
+    `PIN de acceso: ${receipt.access.pin}`,
+    `Fecha: ${new Date(receipt.claim.created_at || Date.now()).toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' })}`,
+    trackingUrl ? `Seguimiento: ${trackingUrl}` : '',
+    'Guardá este comprobante. Con el número y el PIN consultás los avances de forma segura. No compartas el PIN con otras personas.',
+  ].filter(Boolean);
+  const [showText, setShowText] = useState(false);
+  const copyReceiptText = async () => {
+    try {
+      await navigator.clipboard.writeText(receiptText.join('\n'));
+      announce('Texto del comprobante copiado.');
+    } catch {
+      announce('No se pudo copiar. Podés seleccionar el texto y copiarlo.');
+    }
   };
 
   return (
@@ -263,6 +257,16 @@ const ClaimReceipt = ({
         </div>
       ) : null}
 
+      {showText ? (
+        <section id="claim-receipt-text" aria-label="Comprobante en texto" className="space-y-2 rounded-xl border p-4">
+          {receiptText.map((line) => <p key={line} className="break-words text-base">{line}</p>)}
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => void copyReceiptText()}>
+            <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
+            Copiar texto
+          </Button>
+        </section>
+      ) : null}
+
       <div className="space-y-2">
         <h3 className="tenant-ticket-question text-lg font-semibold text-foreground">¿Qué podés hacer ahora?</h3>
         <p className="text-sm text-muted-foreground">
@@ -275,9 +279,10 @@ const ClaimReceipt = ({
           <Download className="mr-2 h-4 w-4" aria-hidden="true" />
           Descargar comprobante (PDF)
         </Button>
-        <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={downloadReceipt}>
+        <Button type="button" variant="outline" className="tenant-ticket-control min-h-11"
+          aria-expanded={showText} aria-controls="claim-receipt-text" onClick={() => setShowText((current) => !current)}>
           <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
-          Descargar en texto (para lector de pantalla)
+          {showText ? 'Ocultar comprobante en texto' : 'Ver comprobante en texto'}
         </Button>
         <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={() => void copyReceipt()}>
           <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -579,6 +584,10 @@ const TenantTicketFormPage = () => {
       ) : (
         <Card className="max-w-3xl">
           <CardHeader>
+            <Link to={`/t/${slug}`} className="mb-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Volver al inicio de {tenantName}
+            </Link>
             <CardTitle level={2}>{receipt ? 'Comprobante' : 'Hacer un reclamo o pedido'}</CardTitle>
           </CardHeader>
           <CardContent>

@@ -234,28 +234,23 @@ describe('TenantTicketFormPage claim receipt', () => {
     // The status region exists before anything is copied, so NVDA reads the notice.
     const status = screen.getAllByRole('status').find((element) => element.getAttribute('aria-live') === 'polite' && element.textContent === '');
     expect(status).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Descargar en texto (para lector de pantalla)' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Ver comprobante en texto' })).toBeEnabled();
+    expect(screen.getByRole('link', { name: /Volver al inicio de/ })).toHaveAttribute('href', expect.stringMatching(/^\/t\//));
   });
 
-  it('downloads a plain-text receipt with the code and PIN', async () => {
-    const createObjectURL = vi.fn((_blob: Blob) => 'blob:receipt');
-    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  it('shows the receipt as text on the page, with nothing to find in a downloads folder', async () => {
     mocks.submitTenantTicket.mockResolvedValueOnce(receipt);
     renderPage();
     fillClaim();
     fireEvent.click(screen.getByRole('button', { name: 'Enviar reclamo' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Descargar en texto (para lector de pantalla)' }));
-    expect(click).toHaveBeenCalledTimes(1);
-    const blob = createObjectURL.mock.calls[0][0];
-    const text = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.readAsText(blob);
-    });
-    expect(text).toContain(`Número o referencia: ${receipt.claim.code}`);
-    expect(text).toContain('PIN de acceso:');
-    expect(await screen.findByText('Comprobante descargado.')).toBeInTheDocument();
+    const toggle = await screen.findByRole('button', { name: 'Ver comprobante en texto' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    const region = screen.getByRole('region', { name: 'Comprobante en texto' });
+    expect(region).toHaveTextContent(`Número o referencia: ${receipt.claim.code}`);
+    expect(region).toHaveTextContent(`PIN de acceso: ${receipt.access.pin}`);
+    expect(screen.getByRole('button', { name: 'Ocultar comprobante en texto' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByText(/lector de pantalla/)).not.toBeInTheDocument();
   });
 
   it('dictates into the description with webkitSpeechRecognition without submitting', () => {
