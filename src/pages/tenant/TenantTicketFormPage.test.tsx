@@ -234,7 +234,7 @@ describe('TenantTicketFormPage claim receipt', () => {
     // The status region exists before anything is copied, so NVDA reads the notice.
     const status = screen.getAllByRole('status').find((element) => element.getAttribute('aria-live') === 'polite' && element.textContent === '');
     expect(status).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Descargar comprobante' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Descargar en texto (para lector de pantalla)' })).toBeEnabled();
   });
 
   it('downloads a plain-text receipt with the code and PIN', async () => {
@@ -245,7 +245,7 @@ describe('TenantTicketFormPage claim receipt', () => {
     renderPage();
     fillClaim();
     fireEvent.click(screen.getByRole('button', { name: 'Enviar reclamo' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Descargar comprobante' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Descargar en texto (para lector de pantalla)' }));
     expect(click).toHaveBeenCalledTimes(1);
     const blob = createObjectURL.mock.calls[0][0];
     const text = await new Promise<string>((resolve) => {

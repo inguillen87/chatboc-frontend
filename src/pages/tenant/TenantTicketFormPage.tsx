@@ -1,6 +1,8 @@
+import { QrCodeSvg } from '@/components/QrCodeSvg';
+import { buildClaimReceiptPdf } from '@/utils/claimReceiptPdf';
 import { FormEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, Copy, ExternalLink, Eye, EyeOff, Loader2, Download } from 'lucide-react';
+import { CheckCircle2, Copy, ExternalLink, Eye, EyeOff, Loader2, Download, FileText } from 'lucide-react';
 
 import { DictationControl } from '@/components/knowledge/DictationControl';
 import { TenantShell } from '@/components/tenant/TenantShell';
@@ -158,9 +160,24 @@ const ClaimReceipt = ({
     }, 60);
   };
 
-  // A receipt to keep, like a bank ticket: plain text, readable by any screen reader.
+  const trackingUrl = trackingAction ? new URL(trackingAction.href, window.location.origin).toString() : '';
+
+  // The receipt to keep and print: one page with the number, the PIN and a QR to follow it.
+  const downloadReceiptPdf = async () => {
+    try {
+      const doc = await buildClaimReceiptPdf({
+        tenantName, code: receipt.claim.code, pin: receipt.access.pin,
+        category: receipt.claim.category, createdAt: receipt.claim.created_at, trackingUrl,
+      });
+      doc.save(`comprobante-${receipt.claim.code.replace(/[^\w-]+/g, '-')}.pdf`);
+      announce('Comprobante en PDF descargado.');
+    } catch {
+      announce('No pudimos armar el PDF. Descargá el comprobante en texto.');
+    }
+  };
+
+  // The same receipt as plain text, readable by any screen reader.
   const downloadReceipt = () => {
-    const trackingUrl = trackingAction ? new URL(trackingAction.href, window.location.origin).toString() : '';
     const issued = new Date().toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' });
     const lines = [
       `Comprobante de reclamo o pedido — ${tenantName}`,
@@ -237,6 +254,15 @@ const ClaimReceipt = ({
         </div>
       </div>
 
+      {trackingUrl ? (
+        <div className="flex flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
+          <QrCodeSvg value={trackingUrl} label={`Código QR para seguir el reclamo ${receipt.claim.code}`} />
+          <p className="text-sm text-muted-foreground">
+            Escaneá este código con el celular para seguir tu reclamo. También está en el comprobante en PDF.
+          </p>
+        </div>
+      ) : null}
+
       <div className="space-y-2">
         <h3 className="tenant-ticket-question text-lg font-semibold text-foreground">¿Qué podés hacer ahora?</h3>
         <p className="text-sm text-muted-foreground">
@@ -245,9 +271,13 @@ const ClaimReceipt = ({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={downloadReceipt}>
+        <Button type="button" className="tenant-ticket-control min-h-11" onClick={() => void downloadReceiptPdf()}>
           <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-          Descargar comprobante
+          Descargar comprobante (PDF)
+        </Button>
+        <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={downloadReceipt}>
+          <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
+          Descargar en texto (para lector de pantalla)
         </Button>
         <Button type="button" variant="outline" className="tenant-ticket-control min-h-11" onClick={() => void copyReceipt()}>
           <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
