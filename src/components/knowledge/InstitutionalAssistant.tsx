@@ -1,3 +1,4 @@
+import {isInternalSource} from './internalSources';
 import {voiceCommand,type VoiceAction} from './voiceCommands';
 
 const sendAfterDictation=()=>{try{return window.localStorage.getItem('chatboc.a11y.autosend')==='1';}catch{return false;}};
@@ -545,11 +546,12 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             {node.links.length>0?<div className="institutional-assistant__links">{node.links.map(link=><a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<ChevronRight size={15} aria-hidden="true"/></a>)}</div>:null}
             {mode==='public'&&workspace?node.sources.filter(isHandoutSource).map(source=>
               <InstitutionalDocumentDownload key={source.id} workspace={workspace} source={source} mode={mode} disabled={busy||Boolean(pending)}/>):null}
+            {(()=>{const cited=mode==='public'?node.sources.filter(source=>!isInternalSource(source)):node.sources;return cited.length>0?
             <details className="institutional-assistant__citations" data-a11y-secondary=""><summary><FileText size={15} aria-hidden="true"/>{ui.source_details}</summary>
-              {node.sources.map(source=><div key={source.id}><p>{source.title} {source.pagination!=='logical_snapshot'?<span>· {source.pages?.join(', ')}</span>:null}{knowledgeSourceExternalUrl(source,mode)?<a href={knowledgeSourceExternalUrl(source,mode)!} target="_blank" rel="noopener noreferrer">{source.title}</a>:null}</p>
+              {cited.map(source=><div key={source.id}><p>{source.title} {source.pagination!=='logical_snapshot'?<span>· {source.pages?.join(', ')}</span>:null}{knowledgeSourceExternalUrl(source,mode)?<a href={knowledgeSourceExternalUrl(source,mode)!} target="_blank" rel="noopener noreferrer">{source.title}</a>:null}</p>
                <KnowledgeSourceMetadata source={source} compact mode={mode}/>
                <button type="button" disabled={busy||Boolean(pending)} onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(source.id);changeSources(true);}} aria-haspopup="dialog">Ver fuente<span className="sr-only">: {source.title}</span></button>
-               {source.excerpts?.map((quote,i)=><blockquote key={i}><p>{quote.text}</p><cite>{source.title}{source.pagination!=='logical_snapshot'?` · ${quote.page??source.pages?.join(', ')}`:''}</cite></blockquote>)}</div>)}</details>
+               {source.excerpts?.map((quote,i)=><blockquote key={i}><p>{quote.text}</p><cite>{source.title}{source.pagination!=='logical_snapshot'?` · ${quote.page??source.pages?.join(', ')}`:''}</cite></blockquote>)}</div>)}</details>:null;})()}
             {mode==='public'&&workspace.revision&&knowledge&&node.id!==knowledge.start&&node.sources.length>0&&!busy?
               <InstitutionalAnswerFeedback workspace={workspace} nodeId={node.id}/>:null}
             {mode==='public'&&knowledge&&node.id!==knowledge.start?
