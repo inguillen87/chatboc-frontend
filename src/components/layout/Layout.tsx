@@ -133,7 +133,8 @@ const Layout = () => {
       {!isFooterlessWorkspace ? (
         <>
           {/* The organization's pages keep the content clear: no floating tab. */}
-          {!isTenantPublicPortal ? <ScrollToTopButton /> : null}
+          {/* Restored on the portal with its label: the NVDA review missed «Volver arriba» (TDF, 9/12). */}
+          <ScrollToTopButton showLabel={isTenantPublicPortal} />
           <Footer />
         </>
       ) : null}
