@@ -1,4 +1,5 @@
 import { ZodType } from 'zod';
+import { normalizeEntityToken } from '@/utils/entityToken';
 // utils/api.ts
 
 import { API_BASE_CANDIDATES, BASE_API_URL, SAME_ORIGIN_PROXY_BASE } from '@/config';
@@ -1273,7 +1274,12 @@ export async function apiFetch<T>(
     entityToken === undefined &&
     safeLocalStorage.getItem('authProvider') === 'clerk' &&
     safeLocalStorage.getItem('clerkSessionTransport') === 'cookie';
-  if (effectiveEntityToken && !omitEntityToken && !shouldOmitEntityTokenForRoute && !omitImplicitEntityTokenForClerkCookie) {
+  // The generic demo token would turn a named organization's chat into the
+  // sample municipality: with a tenant in scope, a placeholder is not sent.
+  const placeholderTokenForTenant =
+    Boolean(headerTenant) && Boolean(effectiveEntityToken) && normalizeEntityToken(effectiveEntityToken) === null;
+  if (effectiveEntityToken && !omitEntityToken && !shouldOmitEntityTokenForRoute && !omitImplicitEntityTokenForClerkCookie
+      && !placeholderTokenForTenant) {
     headers["X-Entity-Token"] = effectiveEntityToken;
     headers["X-Token"] = effectiveEntityToken;
   }
