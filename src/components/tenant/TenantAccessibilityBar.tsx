@@ -172,19 +172,30 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
     try { window.localStorage.setItem(PANEL_KEY, value ? '1' : '0'); } catch { /* private mode */ }
   };
 
+  // A profile is a switch: it sets exactly its aids (others off), and pressing it
+  // again turns everything off. Profiles used to add up and never turn off (TDF, 9/12).
+  const profileActive = (profile: Profile) =>
+    tenantAccessibility.largeText === Boolean(profile.largeText)
+    && preferences.highContrast === Boolean(profile.highContrast)
+    && AIDS.every((aid) => aids[aid][0] === profile.aids.includes(aid));
+
   const applyProfile = (profile: Profile) => {
-    if (profile.largeText) tenantAccessibility.setLargeText(true);
-    if (profile.highContrast) setHighContrast(true);
-    for (const aid of profile.aids) aids[aid][1](true);
-    setNotice(`Perfil ${profile.label} aplicado: ${profile.hint.toLowerCase()}.`);
+    if (profileActive(profile)) {
+      reset(`Perfil ${profile.label} desactivado. Se quitaron sus ayudas.`);
+      return;
+    }
+    tenantAccessibility.setLargeText(Boolean(profile.largeText));
+    if (preferences.highContrast !== Boolean(profile.highContrast)) setHighContrast(Boolean(profile.highContrast));
+    for (const aid of AIDS) aids[aid][1](profile.aids.includes(aid));
+    setNotice(`Perfil ${profile.label} activado: ${profile.hint.toLowerCase()}. Tocalo de nuevo para desactivarlo.`);
   };
 
-  const reset = () => {
+  function reset(message = 'Se quitaron todas las ayudas de lectura.') {
     tenantAccessibility.setLargeText(false);
     if (preferences.highContrast) setHighContrast(false);
     for (const aid of AIDS) aids[aid][1](false);
-    setNotice('Se quitaron todas las ayudas de lectura.');
-  };
+    setNotice(message);
+  }
 
   const startReading = () => {
     const target = document.getElementById(TENANT_READ_ALOUD_TARGET_ID);
@@ -225,11 +236,16 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
               <button
                 key={profile.id}
                 type="button"
-                className="flex min-h-11 flex-col items-start rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex min-h-11 flex-col items-start rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-pressed:border-2 aria-pressed:border-primary aria-pressed:bg-primary/10"
                 aria-describedby={`${panelId}-${profile.id}`}
+                aria-pressed={profileActive(profile)}
                 onClick={() => applyProfile(profile)}
               >
-                <span className="text-sm font-semibold text-foreground">{profile.label}</span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  {profileActive(profile) ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
+                  {profile.label}
+                  {profileActive(profile) ? <span className="font-normal text-muted-foreground">· activo</span> : null}
+                </span>
                 <span id={`${panelId}-${profile.id}`} className="text-xs text-muted-foreground">{profile.hint}</span>
               </button>
             ))}
@@ -261,7 +277,7 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
               </button>
             ) : null}
             {active > 0 ? (
-              <button type="button" className={AID_BUTTON_CLASS} onClick={reset}>
+              <button type="button" className={AID_BUTTON_CLASS} onClick={() => reset()}>
                 <RotateCcw className="h-5 w-5" aria-hidden="true" />
                 Restablecer
               </button>
