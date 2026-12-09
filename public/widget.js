@@ -100,7 +100,9 @@
       ds.owner_token ||
       ds.widgetToken ||
       ds.widget_token ||
-      "demo-anon",
+      // A site that names its organization gets that organization's assistant,
+      // never the generic demo (TDF, 9/12).
+      ((ds.tenantSlug || ds.tenant_slug || ds.tenant) ? "" : "demo-anon"),
     defaultOpen: ds.defaultOpen === "true",
     width: normalizeLength(ds.width, "480px"),
     height: normalizeLength(ds.height, "750px"),
