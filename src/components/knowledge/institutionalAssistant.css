@@ -276,7 +276,7 @@
 @media print{.institutional-assistant__pictogram{font-size:1.2em;}}
 /* City choice: three large targets, no typing and no permission prompt. */
 .institutional-locality { margin-block:1rem 1.25rem; padding:1rem 1.1rem; border:1px solid var(--institutional-control-border); border-radius:14px; background:hsl(var(--muted)/.3); }
-.institutional-locality h4 { margin:0; font-size:1.15em; font-weight:650; line-height:1.4; }
+.institutional-locality h3 { margin:0; font-size:1.15em; font-weight:650; line-height:1.4; }
 .institutional-locality > p { margin:.25rem 0 .85rem; max-width:60ch; color:hsl(var(--muted-foreground)); }
 .institutional-locality__options { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:9px; }
 .institutional-locality__options button { display:flex; align-items:center; justify-content:flex-start; gap:.6rem; min-height:60px; padding:12px 16px; border:1px solid var(--institutional-control-border); border-radius:12px; background:hsl(var(--background)); font-size:1.08em; font-weight:600; text-align:left; }
