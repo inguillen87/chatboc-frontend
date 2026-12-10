@@ -3149,3 +3149,12 @@ html.a11y-focus .institutional-assistant__pictogram { display: none !important; 
 /* Second skip link («Ir a la consulta») sits next to the first when focused. */
 .chatboc-skip-link--second:focus { left: 18rem; }
 @media (max-width: 640px) { .chatboc-skip-link--second:focus { left: 1rem; top: calc(3.75rem + env(safe-area-inset-top)); } }
+
+/* Pictograms for options (aid «Pictogramas»): hidden unless the aid is on; then
+   they take the place of the emoji. Always dark-on-light, like printed cards. */
+.institutional-assistant__picto { display: none; }
+html.a11y-pictos .institutional-assistant__picto {
+  display: block; width: 3rem; height: 3rem; padding: 0.15rem;
+  border-radius: 0.5rem; background: #fff; object-fit: contain;
+}
+html.a11y-pictos .institutional-assistant__picto + .institutional-assistant__pictogram { display: none; }

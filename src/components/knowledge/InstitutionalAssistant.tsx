@@ -1,3 +1,4 @@
+import {pictogramFor} from './pictograms';
 import {isInternalSource} from './internalSources';
 import {voiceCommand,type VoiceAction} from './voiceCommands';
 
@@ -424,6 +425,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
         <span className="flex min-w-0 flex-1 items-center gap-2">
           {/* Public cards hide the shortcut number visually (still typed in the chat). */}
           {mode==='public'?null:<><span className="inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums">{action.code}</span>{' '}</>}
+          {pictogramFor(label.emoji)?<img src={pictogramFor(label.emoji)!} alt="" aria-hidden="true" loading="lazy" className="institutional-assistant__picto shrink-0"/>:null}
           {label.emoji?<><span aria-hidden="true" className="institutional-assistant__pictogram shrink-0">{label.emoji}</span>{' '}</>:null}<span>{words}</span>{mentionsLocality(label.words,locality)?<span className="institutional-assistant__your-place">Tu ciudad</span>:null}
         </span><ChevronRight size={16} aria-hidden="true"/>
       </button>;

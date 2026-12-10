@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Accessibility, BookOpenText, Check, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Type, Volume2 } from 'lucide-react';
+import { Accessibility, BookOpenText, Check, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Shapes, Type, Volume2 } from 'lucide-react';
+import { PICTOGRAM_CREDIT } from '@/components/knowledge/pictograms';
 
 import {
   ACCESSIBILITY_EVENT,
@@ -35,10 +36,10 @@ export const TENANT_READ_ALOUD_TARGET_ID = 'tenant-read-aloud-control';
  * a high-legibility typeface (Atkinson Hyperlegible Next, made by the Braille
  * Institute for low vision; OFL, served from this site) and a focus mode that hides
  * secondary content (attention: ADHD). */
-type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus';
-const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus'];
+type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus' | 'pictos';
+const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus', 'pictos'];
 const AID_CLASS: Record<ReadingAid, string> = {
-  spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still', legible: 'a11y-legible', focus: 'a11y-focus',
+  spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still', legible: 'a11y-legible', focus: 'a11y-focus', pictos: 'a11y-pictos',
 };
 const AID_EVENT = 'chatboc:a11y-aid';
 const aidKey = (aid: ReadingAid) => `chatboc.a11y.${aid}`;
@@ -125,6 +126,7 @@ const PROFILES: Profile[] = [
   { id: 'screen-reader', label: 'Lector de pantalla', hint: 'Sin animaciones ni contenido secundario', aids: ['still', 'focus'] },
   { id: 'dyslexia', label: 'Dislexia', hint: 'Letra clara, espaciado y guía de lectura', aids: ['legible', 'spacing', 'ruler'] },
   { id: 'attention', label: 'Concentración (TDAH)', hint: 'Solo lo importante y sin animaciones', aids: ['focus', 'still'] },
+  { id: 'understanding', label: 'Comprensión', hint: 'Pictogramas en las opciones, letra clara y espaciado', aids: ['pictos', 'legible', 'spacing'] },
   { id: 'motor', label: 'Movilidad reducida', hint: 'Letra más grande y sin animaciones; dictá y se envía solo', largeText: true, aids: ['still'] },
 ];
 const PANEL_KEY = 'chatboc.a11y.panel';
@@ -141,7 +143,8 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
   const still = useReadingAid('still');
   const legible = useReadingAid('legible');
   const focus = useReadingAid('focus');
-  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus };
+  const pictos = useReadingAid('pictos');
+  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus, pictos };
   const panelId = 'tenant-accessibility-panel';
 
   useEffect(() => {
@@ -266,6 +269,7 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
             <AidButton state={aids.spacing} icon={Rows3} label="Espaciado cómodo" />
             <AidButton state={aids.ruler} icon={Ruler} label="Guía de lectura" />
             <AidButton state={aids.focus} icon={Focus} label="Modo concentración" />
+            <AidButton state={aids.pictos} icon={Shapes} label="Pictogramas" />
             <AidButton state={aids.still} icon={PauseCircle} label="Sin animaciones" />
             {tenantAccessibility.readAloudAvailable ? (
               <button type="button" className={AID_BUTTON_CLASS} aria-controls={TENANT_READ_ALOUD_TARGET_ID} onClick={startReading}>
@@ -282,6 +286,13 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
           </div>
         </div>
         <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>
+        {pictos[0] ? (
+          <p className="text-xs text-muted-foreground">
+            <a href={PICTOGRAM_CREDIT.href} target="_blank" rel="noopener noreferrer" className="underline">
+              {PICTOGRAM_CREDIT.text}<span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+          </p>
+        ) : null}
       </div>
       {aids.ruler[0] ? <ReadingRuler /> : null}
     </section>
