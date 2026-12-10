@@ -117,7 +117,8 @@ describe('source evidence and inclusive navigation',()=>{
   mocks.fetch.mockResolvedValueOnce(value);render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
   const car=await screen.findByRole('button',{name:'Oblea del auto'}),home=screen.getByRole('button',{name:'Volver al menú'});
   expect(car).toBeVisible();expect(home).toBeVisible();expect(car).not.toHaveAttribute('aria-label');
-  expect(car.querySelector('[aria-hidden=true]')).toHaveTextContent('🚗');
+  expect(car.querySelector('.institutional-assistant__pictogram')).toHaveTextContent('🚗');
+  expect(car.querySelector('img.institutional-assistant__picto')).toHaveAttribute('alt', '');
   mocks.fetch.mockResolvedValueOnce(reply('requirements',value));fireEvent.click(car);
   await screen.findByRole('heading',{name:'Requisitos de la consulta'});
   expect(mocks.fetch.mock.calls[1][0]).toBe(`/api/public/tenants/qa-knowledge/institutional-assistant/nodes/requirements?revision=${value.revision}`);

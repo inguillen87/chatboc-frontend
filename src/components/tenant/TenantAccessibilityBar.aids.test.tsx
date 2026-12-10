@@ -64,4 +64,15 @@ describe('reading aids', () => {
     }
     expect(screen.getByRole('button', { name: /^Accesibilidad/ })).toHaveTextContent('letra, contraste, lectura y perfiles');
   });
+
+  it('«Comprensión» turns on pictograms and shows their credit', () => {
+    render(<TenantAccessibilityProvider><TenantAccessibilityBar /></TenantAccessibilityProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /^Accesibilidad/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Comprensión/ }));
+    expect(document.documentElement).toHaveClass('a11y-pictos', 'a11y-legible', 'a11y-spacing');
+    expect(screen.getByRole('button', { name: 'Pictogramas' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('link', { name: /Mulberry Symbols/ })).toHaveAttribute('href', 'https://mulberrysymbols.org/');
+    fireEvent.click(screen.getByRole('button', { name: /^Comprensión/ }));
+    expect(document.documentElement).not.toHaveClass('a11y-pictos');
+  });
 });
