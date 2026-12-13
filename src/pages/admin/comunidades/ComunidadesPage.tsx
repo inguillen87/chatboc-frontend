@@ -13,6 +13,7 @@ interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
   moneda: string; unidades: number; coeficiente_total: string;
 }
+interface Organizacion { nombre: string; slug: string; linea_comunidades: boolean }
 interface Unidad { id: number; codigo: string; tipo: string; piso: string | null; coeficiente: string | null }
 interface Detalle extends Omit<Comunidad, 'unidades' | 'coeficiente_total'> { unidades: Unidad[] }
 
@@ -65,6 +66,7 @@ export default function ComunidadesPage() {
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [fallo, setFallo] = useState<string | null>(null);
+  const [org, setOrg] = useState<Organizacion | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
@@ -75,9 +77,9 @@ export default function ComunidadesPage() {
     // The first read can race the session bootstrap: one quiet retry before telling the person.
     for (let intento = 0; intento < 2; intento += 1) {
       try {
-        const data = await panel<{ comunidades: Comunidad[] }>('/api/v1/comunidades');
+        const data = await panel<{ comunidades: Comunidad[]; organizacion?: Organizacion }>('/api/v1/comunidades');
         if (!Array.isArray(data?.comunidades)) throw new Error('unexpected');
-        setComunidades(data.comunidades); setAviso(null);
+        setComunidades(data.comunidades); setOrg(data.organizacion ?? null); setAviso(null);
         return;
       } catch (error) {
         if (intento === 1) { setComunidades(null); setFallo(mensaje(error)); return; }
@@ -123,6 +125,14 @@ export default function ComunidadesPage() {
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
   };
 
+  const incorporar = async () => {
+    setOcupado(true); setAviso(null);
+    try {
+      const data = await panel<{ organizacion: Organizacion }>('/api/v1/comunidades/organizacion/linea', { method: 'POST', body: {} });
+      setOrg(data.organizacion); setAviso('La organización ahora es del tipo Comunidades.');
+    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
+  };
+
   const total = detalle ? detalle.unidades.reduce((sum, unidad) => sum + Number(unidad.coeficiente ?? 0), 0) : 0;
 
   return <main className="mx-auto w-full max-w-5xl px-4 py-8">
@@ -132,7 +142,11 @@ export default function ComunidadesPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Los edificios, barrios y clubes que administra tu organización, con sus unidades y coeficientes.
         </p>
-        {organizacion() && <p className="mt-1 text-sm text-muted-foreground">Organización: {organizacion()}</p>}
+        {org && <p className="mt-1 text-sm text-muted-foreground">Organización: {org.nombre}</p>}
+        {org && !org.linea_comunidades && organizacion() && <p className="mt-2 text-sm">
+          Esta organización todavía no es del tipo Comunidades.{' '}
+          <button type="button" className="font-semibold underline" disabled={ocupado} onClick={incorporar}>Pasarla a Comunidades</button>
+        </p>}
       </div>
       {!detalle && !creando && <Button onClick={() => { setCreando(true); setAviso(null); }}>
         <Plus className="mr-2 h-4 w-4" aria-hidden="true" />Nueva comunidad

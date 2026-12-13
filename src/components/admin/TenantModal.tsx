@@ -44,7 +44,7 @@ const createSchema = z.object({
   nombre: z.string().min(2, 'El nombre es requerido'),
   slug: z.string().min(3, 'El slug debe tener al menos 3 caracteres')
     .regex(/^[a-z0-9-]+$/, 'Solo letras minúsculas, números y guiones'),
-  tipo: z.enum(['municipio', 'pyme', 'colegio']),
+  tipo: z.enum(['municipio', 'pyme', 'colegio', 'comunidad']),
   plan: z.enum(['free', 'pro', 'full', 'enterprise']),
   email_admin: z.union([
     z.string().trim().email('Email inválido'),
@@ -392,7 +392,7 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
             // CREATE MODE (Single Form)
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmitGeneral)} className="space-y-4">
-                    <div className="grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-3">
+                    <div className="grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-2">
                       <div className="flex items-start gap-2">
                         <Building2 className="mt-0.5 h-4 w-4 text-primary" />
                         <div>
@@ -412,6 +412,13 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
                         <div>
                           <p className="text-sm font-medium">Pyme</p>
                           <p className="text-xs text-muted-foreground">Pedidos, catálogo y leads comerciales.</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Building2 className="mt-0.5 h-4 w-4 text-primary" />
+                        <div>
+                          <p className="text-sm font-medium">{organizationTypeLabel('comunidad')}</p>
+                          <p className="text-xs text-muted-foreground">Consorcios, barrios y clubes: unidades, reclamos, avisos y votaciones.</p>
                         </div>
                       </div>
                     </div>
@@ -450,6 +457,7 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
                                 <SelectItem value="pyme">{organizationTypeLabel('pyme')}</SelectItem>
                                 <SelectItem value="municipio">{organizationTypeLabel('municipio')}</SelectItem>
                                 <SelectItem value="colegio">{organizationTypeLabel('colegio')}</SelectItem>
+                                <SelectItem value="comunidad">{organizationTypeLabel('comunidad')}</SelectItem>
                                 </SelectContent>
                             </Select>
                             <FormMessage />
