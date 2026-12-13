@@ -52,8 +52,8 @@ export function PlatformActivationsCard() {
   const load = useCallback(async () => {
     try {
       const [rubro, esquema, list] = await Promise.all([
-        call('/api/internal/comunidades/rubro', 'GET'), call('/api/internal/comunidades/esquema', 'GET'),
-        call('/api/internal/meta-senders', 'GET'),
+        call('/api/internal/comunidades/rubro/estado', 'POST'), call('/api/internal/comunidades/esquema/estado', 'POST'),
+        call('/api/internal/meta-senders/estado', 'POST'),
       ]);
       setComunidades({ rubro: rubro.ready === true, esquema: esquema.ready === true });
       setSenders(Array.isArray(list.senders) ? list.senders as MetaSender[] : []);
