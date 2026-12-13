@@ -64,6 +64,7 @@ const ProductCheckoutPage = React.lazy(() => import('@/pages/ProductCheckoutPage
 const OrderConfirmationPage = React.lazy(() => import('@/pages/OrderConfirmation'));
 const GestionPlantillasPage = React.lazy(() => import('@/pages/GestionPlantillasPage'));
 const CatalogMappingPage = React.lazy(() => import('@/pages/admin/CatalogMappingPage'));
+const ComunidadesPage = React.lazy(() => import('@/pages/admin/comunidades/ComunidadesPage'));
 const CategoryManagementPage = React.lazy(() => import('@/pages/admin/CategoryManagementPage'));
 const CatalogManagementPage = React.lazy(() => import('@/pages/admin/CatalogManagementPage'));
 const VoucherCheckPage = React.lazy(() => import('@/pages/admin/VoucherCheckPage'));
@@ -760,6 +761,7 @@ const routes: RouteConfig[] = [
     requiredAllCapabilities: ['market.catalog.write'],
   },
 
+  { path: '/admin/comunidades', element: <ComunidadesPage />, roles: ['tenant_admin', 'superadmin'] },
   {
     path: '/superadmin',
     element: <SuperAdminDashboard />,

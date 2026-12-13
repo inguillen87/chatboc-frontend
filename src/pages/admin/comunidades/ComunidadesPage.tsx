@@ -1,0 +1,196 @@
+import React, { useCallback, useEffect, useId, useState } from 'react';
+import { Building2, ChevronLeft, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { ApiError, apiFetch } from '@/utils/api';
+import { parseUnidades } from './unidadesTexto';
+
+interface Comunidad {
+  id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
+  moneda: string; unidades: number; coeficiente_total: string;
+}
+interface Unidad { id: number; codigo: string; tipo: string; piso: string | null; coeficiente: string | null }
+interface Detalle extends Omit<Comunidad, 'unidades' | 'coeficiente_total'> { unidades: Unidad[] }
+
+const TIPOS: Record<string, { label: string; unidad: string }> = {
+  consorcio: { label: 'Consorcio o edificio', unidad: 'departamentos' },
+  barrio_cerrado: { label: 'Barrio cerrado o country', unidad: 'lotes' },
+  club: { label: 'Club o asociación', unidad: 'socios' },
+};
+
+const MENSAJES: Record<string, string> = {
+  comunidades_no_habilitado: 'El módulo Comunidades todavía no está habilitado en la plataforma.',
+  comunidades_permiso_requerido: 'Tu usuario no tiene permiso para esta acción.',
+  comunidades_organizacion_requerida: 'Entrá con un usuario de la administración para ver sus comunidades.',
+  comunidad_nombre_repetido: 'Ya hay una comunidad con ese nombre.',
+  comunidad_campo_invalido: 'Revisá los datos: hay un campo vacío o con un valor que no corresponde.',
+  comunidad_no_encontrada: 'No encontramos esa comunidad.',
+  unidad_codigo_invalido: 'Hay un código de unidad con caracteres que no se aceptan.',
+  unidad_codigo_repetido: 'Hay una unidad repetida en la lista.',
+  unidad_coeficiente_invalido: 'Hay un coeficiente que no es un porcentaje válido (hasta seis decimales).',
+  unidades_coeficiente_supera_100: 'La suma de los coeficientes supera el 100 %. No se guardó ningún cambio.',
+  unidades_lista_invalida: 'Cargá entre 1 y 2000 unidades por vez.',
+};
+
+const mensaje = (error: unknown) => {
+  const code = error instanceof ApiError ? (error.body as { reason_code?: string } | null)?.reason_code : undefined;
+  return (code && MENSAJES[code]) || 'No pudimos completar la operación. Probá de nuevo en un momento.';
+};
+
+const porcentaje = (value: string | null) => value === null ? 'Sin definir'
+  : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
+
+export default function ComunidadesPage() {
+  const formId = useId();
+  const [comunidades, setComunidades] = useState<Comunidad[] | null>(null);
+  const [detalle, setDetalle] = useState<Detalle | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [creando, setCreando] = useState(false);
+  const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
+  const [texto, setTexto] = useState('');
+  const [erroresTexto, setErroresTexto] = useState<string[]>([]);
+
+  const cargar = useCallback(async () => {
+    try {
+      const data = await apiFetch<{ comunidades: Comunidad[] }>('/api/v1/comunidades');
+      setComunidades(data.comunidades);
+    } catch (error) { setComunidades([]); setAviso(mensaje(error)); }
+  }, []);
+
+  useEffect(() => { void cargar(); }, [cargar]);
+
+  const abrir = async (id: number) => {
+    setAviso(null);
+    try {
+      const data = await apiFetch<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
+      setDetalle(data.comunidad); setTexto(''); setErroresTexto([]);
+    } catch (error) { setAviso(mensaje(error)); }
+  };
+
+  const crear = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setOcupado(true); setAviso(null);
+    try {
+      const body: Record<string, string> = { nombre: nueva.nombre, tipo: nueva.tipo };
+      if (nueva.direccion.trim()) body.direccion = nueva.direccion;
+      if (nueva.localidad.trim()) body.localidad = nueva.localidad;
+      const data = await apiFetch<{ comunidad: { id: number } }>('/api/v1/comunidades', { method: 'POST', body });
+      setNueva({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' }); setCreando(false);
+      await cargar(); await abrir(data.comunidad.id);
+    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
+  };
+
+  const guardarUnidades = async () => {
+    if (!detalle) return;
+    const { unidades, errores } = parseUnidades(texto);
+    setErroresTexto(errores);
+    if (errores.length || !unidades.length) return;
+    setOcupado(true); setAviso(null);
+    try {
+      const data = await apiFetch<{ creadas: number; actualizadas: number }>(
+        `/api/v1/comunidades/${detalle.id}/unidades`, { method: 'POST', body: { unidades } });
+      await abrir(detalle.id); await cargar();
+      setAviso(`Listo: ${data.creadas} unidades nuevas y ${data.actualizadas} actualizadas.`);
+    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
+  };
+
+  const total = detalle ? detalle.unidades.reduce((sum, unidad) => sum + Number(unidad.coeficiente ?? 0), 0) : 0;
+
+  return <main className="mx-auto w-full max-w-5xl px-4 py-8">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold text-foreground">Comunidades</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          Los edificios, barrios y clubes que administra tu organización, con sus unidades y coeficientes.
+        </p>
+      </div>
+      {!detalle && !creando && <Button onClick={() => { setCreando(true); setAviso(null); }}>
+        <Plus className="mr-2 h-4 w-4" aria-hidden="true" />Nueva comunidad
+      </Button>}
+    </header>
+
+    {aviso && <p role="status" className="mb-4 rounded-md border border-border bg-card p-3 text-sm">{aviso}</p>}
+
+    {creando && !detalle && <form onSubmit={crear} className="mb-6 grid gap-4 rounded-lg border border-border bg-card p-5 sm:grid-cols-2">
+      <div className="sm:col-span-2"><Label htmlFor={`${formId}-nombre`}>Nombre</Label>
+        <Input id={`${formId}-nombre`} required maxLength={200} value={nueva.nombre} placeholder="Edificio Mirador"
+          onChange={(event) => setNueva({ ...nueva, nombre: event.target.value })} /></div>
+      <div><Label htmlFor={`${formId}-tipo`}>Tipo</Label>
+        <select id={`${formId}-tipo`} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+          value={nueva.tipo} onChange={(event) => setNueva({ ...nueva, tipo: event.target.value })}>
+          {Object.entries(TIPOS).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
+        </select></div>
+      <div><Label htmlFor={`${formId}-localidad`}>Localidad (opcional)</Label>
+        <Input id={`${formId}-localidad`} maxLength={120} value={nueva.localidad}
+          onChange={(event) => setNueva({ ...nueva, localidad: event.target.value })} /></div>
+      <div className="sm:col-span-2"><Label htmlFor={`${formId}-direccion`}>Dirección (opcional)</Label>
+        <Input id={`${formId}-direccion`} maxLength={300} value={nueva.direccion}
+          onChange={(event) => setNueva({ ...nueva, direccion: event.target.value })} /></div>
+      <div className="flex gap-2 sm:col-span-2">
+        <Button type="submit" disabled={ocupado}>{ocupado ? 'Creando…' : 'Crear comunidad'}</Button>
+        <Button type="button" variant="secondary" onClick={() => setCreando(false)}>Cancelar</Button>
+      </div>
+    </form>}
+
+    {!detalle && (comunidades === null ? <p className="text-sm text-muted-foreground">Cargando comunidades…</p>
+      : !comunidades.length ? (!creando && <div className="rounded-lg border border-dashed border-border p-8 text-center">
+        <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+        <p className="mt-3 font-medium">Todavía no cargaste ninguna comunidad</p>
+        <p className="mt-1 text-sm text-muted-foreground">Empezá por un edificio: después le sumás sus unidades.</p>
+      </div>) : <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
+        <button type="button" onClick={() => abrir(comunidad.id)}
+          className="w-full rounded-lg border border-border bg-card p-4 text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span className="block font-semibold">{comunidad.nombre}</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            {TIPOS[comunidad.tipo]?.label ?? comunidad.tipo}{comunidad.localidad ? ` · ${comunidad.localidad}` : ''}
+          </span>
+          <span className="mt-3 block text-sm">
+            {comunidad.unidades} {comunidad.unidades === 1 ? 'unidad' : 'unidades'} · Coeficientes: {porcentaje(comunidad.coeficiente_total)}
+          </span>
+        </button></li>)}</ul>)}
+
+    {detalle && <section aria-labelledby={`${formId}-detalle`}>
+      <Button variant="secondary" onClick={() => { setDetalle(null); setAviso(null); }}>
+        <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />Todas las comunidades
+      </Button>
+      <h2 id={`${formId}-detalle`} className="mt-4 text-xl font-semibold">{detalle.nombre}</h2>
+      <p className="text-sm text-muted-foreground">
+        {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
+      </p>
+
+      <div className="mt-5 rounded-lg border border-border bg-card p-5">
+        <h3 className="font-semibold">Cargar unidades</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Pegá las filas desde tu planilla o escribí una unidad por línea: código; piso; coeficiente. Si una unidad ya existe, se actualiza.
+        </p>
+        <Label htmlFor={`${formId}-unidades`} className="sr-only">Unidades, una por línea</Label>
+        <Textarea id={`${formId}-unidades`} className="mt-3 font-mono text-sm" rows={6} value={texto}
+          placeholder={'1º A; 1; 12,5\n1º B; 1; 12,5\nCochera 1'} onChange={(event) => setTexto(event.target.value)} />
+        {erroresTexto.length > 0 && <ul role="alert" className="mt-2 list-disc pl-5 text-sm text-destructive">
+          {erroresTexto.map((error) => <li key={error}>{error}</li>)}</ul>}
+        <Button className="mt-3" disabled={ocupado || !texto.trim()} onClick={guardarUnidades}>
+          {ocupado ? 'Guardando…' : 'Guardar unidades'}
+        </Button>
+      </div>
+
+      <h3 className="mt-6 font-semibold">Unidades ({detalle.unidades.length})</h3>
+      {!detalle.unidades.length ? <p className="mt-1 text-sm text-muted-foreground">Esta comunidad todavía no tiene unidades.</p>
+        : <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+          <thead className="bg-muted/50 text-left"><tr>
+            <th scope="col" className="p-3 font-semibold">Unidad</th><th scope="col" className="p-3 font-semibold">Piso</th>
+            <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th></tr></thead>
+          <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
+            <td className="p-3">{unidad.codigo}</td><td className="p-3">{unidad.piso ?? '—'}</td>
+            <td className="p-3 text-right tabular-nums">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
+          <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={2}>Total</td>
+            <td className="p-3 text-right font-semibold tabular-nums">{porcentaje(String(total))}</td></tr></tfoot>
+        </table></div>}
+      {detalle.unidades.length > 0 && Math.abs(total - 100) > 0.000001 && <p className="mt-2 text-sm text-muted-foreground">
+        Los coeficientes suman {porcentaje(String(total))}. Para liquidar expensas tienen que sumar 100 %.
+      </p>}
+    </section>}
+  </main>;
+}
