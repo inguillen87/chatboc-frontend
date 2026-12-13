@@ -53,7 +53,7 @@ export default function ExpensaUnidad({ comunidadId, objetivo, onCerrar }: {
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between gap-3"><dt>Expensa del mes</dt><dd className="tabular-nums">{dinero(expensa.expensa_del_mes, m)}</dd></div>
               {Number(expensa.interes) > 0 && <div className="flex justify-between gap-3"><dt>Interés por pago fuera de término</dt><dd className="tabular-nums">{dinero(expensa.interes, m)}</dd></div>}
-              {saldoAnterior !== 0 && <div className="flex justify-between gap-3"><dt>{saldoAnterior > 0 ? 'Saldo pendiente y pagos' : 'Saldo a favor y pagos'}</dt><dd className="tabular-nums">{dinero(expensa.saldo_anterior, m)}</dd></div>}
+              {saldoAnterior !== 0 && <div className="flex justify-between gap-3"><dt>{saldoAnterior > 0 ? 'Saldo pendiente de meses anteriores' : 'Pagos recibidos y saldo anterior'}</dt><dd className="tabular-nums">{dinero(expensa.saldo_anterior, m)}</dd></div>}
               <div className="flex justify-between gap-3 border-t border-border pt-2 text-base font-semibold print:border-neutral-300"><dt>Total a pagar</dt><dd className="tabular-nums">{dinero(expensa.total_a_pagar, m)}</dd></div>
             </dl>
             {expensa.vencimiento && <p className="mt-2 text-sm text-muted-foreground print:text-neutral-600">Vence el {fechaLarga(expensa.vencimiento)}.</p>}
