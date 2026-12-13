@@ -8,6 +8,7 @@ import { mensaje, organizacion, panel } from './comunidadesApi';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
+import ComunidadVida from './ComunidadVida';
 import VistaVecino from './VistaVecino';
 import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
@@ -35,7 +36,7 @@ const TIPOS: Record<string, { label: string; unidad: string }> = {
 const porcentaje = (value: string | null) => value === null ? 'Sin definir'
   : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
 
-type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'atencion' | 'vecinos';
+type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'atencion' | 'vida' | 'vecinos';
 
 export default function ComunidadesPage() {
   const formId = useId();
@@ -228,6 +229,7 @@ export default function ComunidadesPage() {
           <TabsTrigger value="expensas">Expensas del mes</TabsTrigger>
           <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
           <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
+          <TabsTrigger value="vida">Reservas y votaciones</TabsTrigger>
           <TabsTrigger value="vecinos">Unidades y vecinos</TabsTrigger>
         </TabsList>
         <TabsContent value="resumen" className="mt-4">
@@ -246,6 +248,9 @@ export default function ComunidadesPage() {
         </TabsContent>
         <TabsContent value="atencion" className="mt-0">
           <ComunidadOperacion comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} onCambio={cargar} />
+        </TabsContent>
+        <TabsContent value="vida" className="mt-4">
+          <ComunidadVida comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} />
         </TabsContent>
         <TabsContent value="vecinos" className="mt-4">
       <details className="rounded-lg border border-border bg-card p-5" open={!detalle.unidades.length}>
@@ -300,7 +305,9 @@ export default function ComunidadesPage() {
             <th scope="col" className="p-3 font-semibold">Personas</th>
             <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th></tr></thead>
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
-            <td className="p-3 align-top">{unidad.codigo}</td><td className="p-3 align-top">{unidad.piso ?? '—'}</td>
+            <td className="p-3 align-top">{unidad.codigo}
+              <button type="button" className="mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
+                aria-label={`Probar la conversación de la unidad ${unidad.codigo}`}>Probar el chat</button></td><td className="p-3 align-top">{unidad.piso ?? '—'}</td>
             <td className="p-3 align-top">{unidad.personas?.length ? <ul className="space-y-1">{unidad.personas.map((persona) => <li key={persona.id}>
               {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
               <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}

@@ -245,7 +245,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             <td className="p-3 text-right font-medium tabular-nums">{dinero(fila.saldo, moneda)}</td>
             <td className="p-3">{Number(fila.vencido) > 0 ? <strong>{situacion}</strong> : situacion}</td>
             {onVerVecino && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
-              aria-label={`Ver lo que recibe por WhatsApp la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Ver como vecino</button></td>}</tr>;
+              aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></div>
 
