@@ -1,0 +1,245 @@
+import React, { useCallback, useEffect, useId, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { mensaje, panel } from './comunidadesApi';
+
+interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
+interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string }
+interface Liquidacion extends Cabecera {
+  aviso: string | null; gastos: Gasto[]; por_rubro: { rubro: string; importe: string }[];
+  cargos: { unidad_id: number; unidad: string; coeficiente: string | null; importe: string }[];
+}
+interface Fila { unidad_id: number; unidad: string; titular: string | null; emitido: string; pagado: string; saldo: string; vencido: string }
+interface Pago { id: number; unidad: string | null; importe: string; fecha: string; medio: string; referencia: string | null; estado: string }
+interface Cuenta {
+  moneda: string; unidades: Fila[]; pagos: Pago[]; rubros: string[]; medios: string[];
+  totales: { emitido: string; cobrado: string; a_cobrar: string; vencido: string; unidades_con_deuda_vencida: number; cobranza_pct: string | null };
+}
+
+export const RUBROS: Record<string, string> = {
+  sueldos_y_cargas: 'Sueldos y cargas sociales', servicios: 'Servicios (luz, agua, gas)', mantenimiento: 'Mantenimiento',
+  limpieza: 'Limpieza', seguros: 'Seguros', administracion: 'Administración', ascensores: 'Ascensores',
+  seguridad: 'Seguridad', fondo_de_reserva: 'Fondo de reserva', otros: 'Otros',
+};
+const MEDIOS: Record<string, string> = {
+  transferencia: 'Transferencia', efectivo: 'Efectivo', debito: 'Débito', tarjeta: 'Tarjeta', cheque: 'Cheque', otro: 'Otro',
+};
+const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
+
+export const dinero = (value: string, moneda: string) => {
+  const number = Number(value);
+  try { return number.toLocaleString('es-AR', { style: 'currency', currency: moneda, minimumFractionDigits: 2 }); }
+  catch { return `${moneda} ${number.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`; }
+};
+export const periodoTexto = (periodo: string) => {
+  const [year, month] = periodo.split('-').map(Number);
+  const text = new Date(year, month - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+const periodoActual = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; };
+
+/** Common costs of one community: the period being prepared, what each unit owes and what came in. */
+export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidadId: number; onCambio: () => void }) {
+  const id = useId();
+  const base = `/api/v1/comunidades/${comunidadId}/expensas`;
+  const [cuenta, setCuenta] = useState<Cuenta | null>(null);
+  const [periodos, setPeriodos] = useState<Cabecera[]>([]);
+  const [liquidacion, setLiquidacion] = useState<Liquidacion | null>(null);
+  const [disponible, setDisponible] = useState(true);
+  const [estado, setEstado] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [nuevo, setNuevo] = useState({ periodo: periodoActual(), vencimiento: '' });
+  const [gasto, setGasto] = useState({ concepto: '', rubro: 'servicios', proveedor: '', importe: '' });
+  const [pago, setPago] = useState({ unidad: '', importe: '', medio: 'transferencia', referencia: '' });
+  const [confirmar, setConfirmar] = useState(false);
+
+  const cargar = useCallback(async () => {
+    try {
+      const data = await panel<{ liquidaciones: Cabecera[]; cuenta: Cuenta }>(base);
+      setCuenta(data.cuenta); setPeriodos(data.liquidaciones); setDisponible(true);
+      return data.liquidaciones;
+    } catch { setDisponible(false); return []; }
+  }, [base]);
+  const abrir = useCallback(async (liquidacionId: number) => {
+    try { setLiquidacion((await panel<{ liquidacion: Liquidacion }>(`${base}/liquidaciones/${liquidacionId}`)).liquidacion); setConfirmar(false); }
+    catch (error) { setEstado(mensaje(error)); }
+  }, [base]);
+  useEffect(() => {
+    setLiquidacion(null); setEstado(null);
+    void cargar().then((list) => { const borrador = list.find((item) => item.estado === 'borrador') ?? list[0]; if (borrador) void abrir(borrador.id); });
+  }, [cargar, abrir]);
+
+  const operar = async (path: string, body: unknown, listo: string, despues?: (data: { liquidacion?: Liquidacion }) => void) => {
+    setOcupado(true); setEstado(null);
+    try {
+      const data = await panel<{ liquidacion?: Liquidacion }>(path, { method: 'POST', body });
+      if (data.liquidacion) setLiquidacion(data.liquidacion);
+      despues?.(data); setConfirmar(false); await cargar(); onCambio(); setEstado(listo);
+    } catch (error) { setEstado(mensaje(error)); } finally { setOcupado(false); }
+  };
+
+  if (!disponible) return <p className="mt-5 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+    Las expensas de esta comunidad no se pudieron leer.{' '}
+    <button type="button" className="underline" onClick={() => void cargar()}>Reintentar</button></p>;
+  if (!cuenta) return <p className="mt-5 text-sm text-muted-foreground">Cargando expensas…</p>;
+
+  const moneda = cuenta.moneda;
+  const borrador = liquidacion?.estado === 'borrador';
+  const cifras: [string, string][] = [
+    ['A cobrar', dinero(cuenta.totales.a_cobrar, moneda)], ['Vencido', dinero(cuenta.totales.vencido, moneda)],
+    ['Cobrado', dinero(cuenta.totales.cobrado, moneda)], ['Cobranza', cuenta.totales.cobranza_pct ? `${Number(cuenta.totales.cobranza_pct).toLocaleString('es-AR')} %` : 'Sin emitir'],
+  ];
+
+  return <section aria-labelledby={`${id}-titulo`} className="mt-8">
+    <h3 id={`${id}-titulo`} className="text-lg font-semibold">Expensas</h3>
+    {estado && <p role="status" className="mt-3 rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
+
+    <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value]) =>
+      <div key={label} className="rounded-lg border border-border bg-card p-4">
+        <dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+      </div>)}</dl>
+
+    <div className="mt-4 rounded-lg border border-border bg-card p-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><Label htmlFor={`${id}-periodos`}>Período</Label>
+          <select id={`${id}-periodos`} className={`${selectClass} min-w-56`} value={liquidacion?.id ?? ''}
+            onChange={(event) => event.target.value && void abrir(Number(event.target.value))}>
+            {!periodos.length && <option value="">Todavía no hay períodos</option>}
+            {periodos.map((item) => <option key={item.id} value={item.id}>
+              {periodoTexto(item.periodo)} · {item.estado === 'emitida' ? 'Emitida' : 'En preparación'}</option>)}
+          </select></div>
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+          event.preventDefault();
+          void operar(`${base}/liquidaciones`, { periodo: nuevo.periodo, ...(nuevo.vencimiento ? { vencimiento: nuevo.vencimiento } : {}) }, 'Período listo para cargar gastos.');
+        }}>
+          <div><Label htmlFor={`${id}-periodo`}>Mes a liquidar</Label>
+            <Input id={`${id}-periodo`} type="month" required value={nuevo.periodo} onChange={(event) => setNuevo({ ...nuevo, periodo: event.target.value })} /></div>
+          <div><Label htmlFor={`${id}-vence`}>Vence el</Label>
+            <Input id={`${id}-vence`} type="date" value={nuevo.vencimiento} onChange={(event) => setNuevo({ ...nuevo, vencimiento: event.target.value })} /></div>
+          <Button type="submit" variant="secondary" disabled={ocupado}>Preparar período</Button>
+        </form>
+      </div>
+
+      {liquidacion && <>
+        <p className="mt-4 text-sm text-muted-foreground">
+          {periodoTexto(liquidacion.periodo)}: {borrador ? 'en preparación' : 'emitida'}. Total {dinero(liquidacion.total, moneda)}
+          {liquidacion.vencimiento ? `. Vence el ${new Date(`${liquidacion.vencimiento}T12:00:00`).toLocaleDateString('es-AR')}` : ''}.
+        </p>
+
+        {borrador && <form className="mt-4 grid gap-3 sm:grid-cols-[2fr_1.4fr_1.4fr_1fr_auto] sm:items-end" onSubmit={(event) => {
+          event.preventDefault();
+          void operar(`${base}/liquidaciones/${liquidacion.id}/gastos`,
+            { concepto: gasto.concepto, rubro: gasto.rubro, importe: gasto.importe, ...(gasto.proveedor.trim() ? { proveedor: gasto.proveedor } : {}) },
+            'Gasto agregado.', () => setGasto({ concepto: '', rubro: gasto.rubro, proveedor: '', importe: '' }));
+        }}>
+          <div><Label htmlFor={`${id}-concepto`}>Gasto</Label>
+            <Input id={`${id}-concepto`} required maxLength={200} value={gasto.concepto} placeholder="Abono de ascensores"
+              onChange={(event) => setGasto({ ...gasto, concepto: event.target.value })} /></div>
+          <div><Label htmlFor={`${id}-rubro`}>Rubro</Label>
+            <select id={`${id}-rubro`} className={selectClass} value={gasto.rubro} onChange={(event) => setGasto({ ...gasto, rubro: event.target.value })}>
+              {cuenta.rubros.map((rubro) => <option key={rubro} value={rubro}>{RUBROS[rubro] ?? rubro}</option>)}</select></div>
+          <div><Label htmlFor={`${id}-proveedor`}>Proveedor (opcional)</Label>
+            <Input id={`${id}-proveedor`} maxLength={200} value={gasto.proveedor} onChange={(event) => setGasto({ ...gasto, proveedor: event.target.value })} /></div>
+          <div><Label htmlFor={`${id}-importe`}>Importe</Label>
+            <Input id={`${id}-importe`} required inputMode="decimal" value={gasto.importe} placeholder="150000,00"
+              onChange={(event) => setGasto({ ...gasto, importe: event.target.value })} /></div>
+          <Button type="submit" disabled={ocupado}>Agregar</Button>
+        </form>}
+
+        {!liquidacion.gastos.length ? <p className="mt-4 text-sm text-muted-foreground">Este período todavía no tiene gastos.</p>
+          : <div className="mt-4 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+            <caption className="sr-only">Gastos de {periodoTexto(liquidacion.periodo)}</caption>
+            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Gasto</th>
+              <th scope="col" className="p-3 font-semibold">Rubro</th><th scope="col" className="p-3 text-right font-semibold">Importe</th>
+              {borrador && <th scope="col" className="p-3"><span className="sr-only">Acciones</span></th>}</tr></thead>
+            <tbody>{liquidacion.gastos.map((item) => <tr key={item.id} className="border-t border-border">
+              <td className="p-3">{item.concepto}{item.proveedor ? <span className="block text-muted-foreground">{item.proveedor}</span> : null}</td>
+              <td className="p-3">{RUBROS[item.rubro] ?? item.rubro}</td>
+              <td className="p-3 text-right tabular-nums">{dinero(item.importe, moneda)}</td>
+              {borrador && <td className="p-3 text-right"><button type="button" className="text-xs underline" disabled={ocupado}
+                aria-label={`Quitar el gasto ${item.concepto}`}
+                onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/gastos/${item.id}/quitar`, {}, 'Gasto quitado.')}>Quitar</button></td>}
+            </tr>)}</tbody>
+            <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={2}>Total del período</td>
+              <td className="p-3 text-right font-semibold tabular-nums">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
+          </table></div>}
+
+        {liquidacion.aviso === 'coeficientes_incompletos' && <p role="alert" className="mt-3 text-sm">
+          Para repartir este total, los coeficientes de las unidades tienen que sumar 100 %. Completalos en «Cargar unidades».</p>}
+
+        {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
+          <summary className="cursor-pointer text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
+          <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
+              <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">Expensa</th></tr></thead>
+            <tbody>{liquidacion.cargos.map((cargo) => <tr key={cargo.unidad_id} className="border-t border-border">
+              <td className="p-3">{cargo.unidad}</td>
+              <td className="p-3 text-right tabular-nums">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</td>
+              <td className="p-3 text-right tabular-nums">{dinero(cargo.importe, moneda)}</td></tr>)}</tbody>
+          </table></div>
+        </details>}
+
+        {borrador && liquidacion.cargos.length > 0 && (!confirmar
+          ? <Button className="mt-4" onClick={() => setConfirmar(true)}>Emitir expensas de {periodoTexto(liquidacion.periodo)}</Button>
+          : <div role="alertdialog" aria-labelledby={`${id}-confirma`} className="mt-4 rounded-lg border border-border p-4">
+            <p id={`${id}-confirma`} className="text-sm">
+              Vas a emitir {dinero(liquidacion.total, moneda)} repartidos entre {liquidacion.cargos.length} unidades. Después de emitir, este período ya no se puede modificar.</p>
+            <div className="mt-3 flex gap-2">
+              <Button disabled={ocupado} onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/emitir`, {}, 'Expensas emitidas. Ya figuran en la cuenta de cada unidad.')}>
+                {ocupado ? 'Emitiendo…' : 'Sí, emitir'}</Button>
+              <Button variant="secondary" onClick={() => setConfirmar(false)}>Volver</Button></div>
+          </div>)}
+      </>}
+    </div>
+
+    <div className="mt-4 rounded-lg border border-border bg-card p-5">
+      <h4 className="font-semibold">Cuenta de cada unidad</h4>
+      <form className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] sm:items-end" onSubmit={(event) => {
+        event.preventDefault();
+        void operar(`${base}/pagos`, { unidad: pago.unidad, importe: pago.importe, medio: pago.medio, ...(pago.referencia.trim() ? { referencia: pago.referencia } : {}) },
+          'Pago registrado.', () => setPago({ unidad: '', importe: '', medio: pago.medio, referencia: '' }));
+      }}>
+        <div><Label htmlFor={`${id}-pago-unidad`}>Unidad que paga</Label>
+          <select id={`${id}-pago-unidad`} required className={selectClass} value={pago.unidad} onChange={(event) => setPago({ ...pago, unidad: event.target.value })}>
+            <option value="">Elegí una unidad</option>{cuenta.unidades.map((fila) => <option key={fila.unidad_id}>{fila.unidad}</option>)}</select></div>
+        <div><Label htmlFor={`${id}-pago-importe`}>Importe</Label>
+          <Input id={`${id}-pago-importe`} required inputMode="decimal" value={pago.importe} onChange={(event) => setPago({ ...pago, importe: event.target.value })} /></div>
+        <div><Label htmlFor={`${id}-pago-medio`}>Medio</Label>
+          <select id={`${id}-pago-medio`} className={selectClass} value={pago.medio} onChange={(event) => setPago({ ...pago, medio: event.target.value })}>
+            {cuenta.medios.map((medio) => <option key={medio} value={medio}>{MEDIOS[medio] ?? medio}</option>)}</select></div>
+        <div><Label htmlFor={`${id}-pago-ref`}>Comprobante (opcional)</Label>
+          <Input id={`${id}-pago-ref`} maxLength={80} value={pago.referencia} onChange={(event) => setPago({ ...pago, referencia: event.target.value })} /></div>
+        <Button type="submit" disabled={ocupado}>Registrar pago</Button>
+      </form>
+
+      <div className="mt-4 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+        <caption className="sr-only">Saldo de cada unidad</caption>
+        <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
+          <th scope="col" className="p-3 font-semibold">Titular</th><th scope="col" className="p-3 text-right font-semibold">Emitido</th>
+          <th scope="col" className="p-3 text-right font-semibold">Pagado</th><th scope="col" className="p-3 text-right font-semibold">Saldo</th>
+          <th scope="col" className="p-3 font-semibold">Situación</th></tr></thead>
+        <tbody>{cuenta.unidades.map((fila) => {
+          const saldo = Number(fila.saldo);
+          const situacion = Number(fila.vencido) > 0 ? 'Con deuda vencida' : saldo > 0 ? 'Debe, sin vencer' : saldo < 0 ? 'Saldo a favor' : 'Al día';
+          return <tr key={fila.unidad_id} className="border-t border-border">
+            <td className="p-3">{fila.unidad}</td><td className="p-3">{fila.titular ?? '—'}</td>
+            <td className="p-3 text-right tabular-nums">{dinero(fila.emitido, moneda)}</td><td className="p-3 text-right tabular-nums">{dinero(fila.pagado, moneda)}</td>
+            <td className="p-3 text-right font-medium tabular-nums">{dinero(fila.saldo, moneda)}</td>
+            <td className="p-3">{Number(fila.vencido) > 0 ? <strong>{situacion}</strong> : situacion}</td></tr>;
+        })}</tbody>
+      </table></div>
+
+      {cuenta.pagos.length > 0 && <>
+        <h4 className="mt-5 font-semibold">Últimos pagos</h4>
+        <ul className="mt-2 divide-y divide-border text-sm">{cuenta.pagos.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span className={item.estado === 'anulado' ? 'text-muted-foreground line-through' : ''}>
+            {item.unidad}: {dinero(item.importe, moneda)}, {MEDIOS[item.medio] ?? item.medio}, {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}{item.referencia ? `, ${item.referencia}` : ''}</span>
+          {item.estado === 'anulado' ? <span className="text-xs text-muted-foreground">Anulado</span>
+            : <button type="button" className="text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
+              onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
+        </li>)}</ul>
+      </>}
+    </div>
+  </section>;
+}

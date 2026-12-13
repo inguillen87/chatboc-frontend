@@ -1,6 +1,8 @@
 import React from 'react';
+import { dinero } from './ComunidadExpensas';
 
 export interface Tablero {
+  saldos_a_cobrar?: { moneda: string; importe: string }[];
   totales: { comunidades: number; unidades: number; personas: number; reclamos_abiertos: number; reclamos_total: number; avisos_vigentes: number };
   comunidades: { id: number; nombre: string; unidades: number; personas: number; reclamos_abiertos: number; avisos_vigentes: number }[];
   pendientes: { comunidad_id: number; comunidad: string; tarea: string; cantidad?: number }[];
@@ -25,6 +27,7 @@ export default function TableroComunidades({ tablero, onAbrir }: { tablero: Tabl
     ['Reclamos abiertos', totales.reclamos_abiertos], ['Avisos vigentes', totales.avisos_vigentes],
     ['Unidades', totales.unidades], ['Personas', totales.personas],
   ];
+  const saldos = (tablero.saldos_a_cobrar ?? []).filter((saldo) => Number(saldo.importe) > 0);
   const idDe = (nombre: string) => tablero.comunidades.find((comunidad) => comunidad.nombre === nombre)?.id;
   return <section aria-label="Resumen de la administración">
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value]) =>
@@ -32,6 +35,9 @@ export default function TableroComunidades({ tablero, onAbrir }: { tablero: Tabl
         <dt className="text-sm text-muted-foreground">{label}</dt>
         <dd className="mt-1 text-2xl font-semibold tabular-nums">{value.toLocaleString('es-AR')}</dd>
       </div>)}</dl>
+    {saldos.length > 0 && <p className="mt-3 rounded-lg border border-border bg-card p-4 text-sm">
+      Expensas a cobrar: <strong className="tabular-nums">{saldos.map((saldo) => dinero(saldo.importe, saldo.moneda)).join(' y ')}</strong>
+    </p>}
 
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
       <div className="rounded-lg border border-border bg-card p-5">
