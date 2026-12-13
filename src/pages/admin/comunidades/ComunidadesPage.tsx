@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ApiError, apiFetch } from '@/utils/api';
-import { panelReadOptions } from '@/utils/panelReadOptions';
+import { mensaje, organizacion, panel } from './comunidadesApi';
+import ComunidadOperacion from './ComunidadOperacion';
+import TableroComunidades, { type Tablero } from './TableroComunidades';
 import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
@@ -27,50 +28,8 @@ const TIPOS: Record<string, { label: string; unidad: string }> = {
   club: { label: 'Club o asociación', unidad: 'socios' },
 };
 
-const MENSAJES: Record<string, string> = {
-  comunidades_no_habilitado: 'El módulo Comunidades todavía no está habilitado en la plataforma.',
-  comunidades_permiso_requerido: 'Tu usuario no tiene permiso para esta acción.',
-  comunidades_organizacion_requerida: 'Entrá con un usuario de la administración para ver sus comunidades.',
-  comunidad_nombre_repetido: 'Ya hay una comunidad con ese nombre.',
-  comunidad_campo_invalido: 'Revisá los datos: hay un campo vacío o con un valor que no corresponde.',
-  comunidad_no_encontrada: 'No encontramos esa comunidad.',
-  unidad_codigo_invalido: 'Hay un código de unidad con caracteres que no se aceptan.',
-  unidad_codigo_repetido: 'Hay una unidad repetida en la lista.',
-  unidad_coeficiente_invalido: 'Hay un coeficiente que no es un porcentaje válido (hasta seis decimales).',
-  unidades_coeficiente_supera_100: 'La suma de los coeficientes supera el 100 %. No se guardó ningún cambio.',
-  unidades_lista_invalida: 'Cargá entre 1 y 2000 unidades por vez.',
-  personas_lista_invalida: 'Cargá entre 1 y 5000 personas por vez.',
-  persona_campo_invalido: 'Hay una persona sin nombre o con un dato que no corresponde.',
-  persona_rol_invalido: 'Hay un rol que no reconocemos.',
-  persona_unidad_requerida: 'Propietarios, inquilinos y convivientes necesitan una unidad.',
-  persona_unidad_desconocida: 'Hay una persona en una unidad que no existe en esta comunidad. Cargá primero la unidad.',
-  persona_telefono_invalido: 'Hay un teléfono incompleto: escribilo con código de país.',
-  persona_email_invalido: 'Hay un email que no es válido.',
-  persona_repetida: 'Hay una persona repetida en la lista (misma unidad, nombre y rol).',
-  persona_no_encontrada: 'No encontramos a esa persona.',
-};
-
-const mensaje = (error: unknown) => {
-  const code = error instanceof ApiError ? (error.body as { reason_code?: string } | null)?.reason_code : undefined;
-  return (code && MENSAJES[code]) || 'No pudimos completar la operación. Probá de nuevo en un momento.';
-};
-
 const porcentaje = (value: string | null) => value === null ? 'Sin definir'
   : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
-
-/** Platform support names the organization in the URL; everyone else works on their own. */
-const organizacion = () => {
-  const slug = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tenant_slug');
-  return slug && /^[a-z0-9][a-z0-9-]{0,79}$/.test(slug) ? slug : null;
-};
-const ruta = (path: string) => {
-  const slug = organizacion();
-  return slug ? `${path}?tenant_slug=${encodeURIComponent(slug)}` : path;
-};
-
-/** Panel session only: no widget tenant, visitor token or chat session travels with these calls. */
-const panel = <T,>(path: string, init: { method?: 'POST'; body?: unknown } = {}) =>
-  apiFetch<T>(ruta(path), { ...panelReadOptions(), cache: 'no-store', ...init });
 
 export default function ComunidadesPage() {
   const formId = useId();
@@ -80,6 +39,7 @@ export default function ComunidadesPage() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [fallo, setFallo] = useState<string | null>(null);
   const [org, setOrg] = useState<Organizacion | null>(null);
+  const [tablero, setTablero] = useState<Tablero | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
@@ -95,6 +55,8 @@ export default function ComunidadesPage() {
         const data = await panel<{ comunidades: Comunidad[]; organizacion?: Organizacion }>('/api/v1/comunidades');
         if (!Array.isArray(data?.comunidades)) throw new Error('unexpected');
         setComunidades(data.comunidades); setOrg(data.organizacion ?? null); setAviso(null);
+        // The board is an extra: the list stays usable if it cannot be read.
+        panel<{ tablero: Tablero }>('/api/v1/comunidades/tablero').then((extra) => setTablero(extra.tablero)).catch(() => setTablero(null));
         return;
       } catch (error) {
         if (intento === 1) { setComunidades(null); setFallo(mensaje(error)); return; }
@@ -225,7 +187,9 @@ export default function ComunidadesPage() {
         <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <p className="mt-3 font-medium">Todavía no cargaste ninguna comunidad</p>
         <p className="mt-1 text-sm text-muted-foreground">Empezá por un edificio: después le sumás sus unidades.</p>
-      </div>) : <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
+      </div>) : <>{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
+      <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
+      <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
           className="w-full rounded-lg border border-border bg-card p-4 text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span className="block font-semibold">{comunidad.nombre}</span>
@@ -237,10 +201,10 @@ export default function ComunidadesPage() {
             {typeof comunidad.personas === 'number' ? ` · ${comunidad.personas} ${comunidad.personas === 1 ? 'persona' : 'personas'}` : ''}
             {' '}· Coeficientes: {porcentaje(comunidad.coeficiente_total)}
           </span>
-        </button></li>)}</ul>)}
+        </button></li>)}</ul></>)}
 
     {detalle && <section aria-labelledby={`${formId}-detalle`}>
-      <Button variant="secondary" onClick={() => { setDetalle(null); setAviso(null); }}>
+      <Button variant="secondary" onClick={() => { setDetalle(null); setAviso(null); void cargar(); }}>
         <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />Todas las comunidades
       </Button>
       <h2 id={`${formId}-detalle`} className="mt-4 text-xl font-semibold">{detalle.nombre}</h2>
@@ -248,7 +212,9 @@ export default function ComunidadesPage() {
         {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
       </p>
 
-      <div className="mt-5 rounded-lg border border-border bg-card p-5">
+      <ComunidadOperacion comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} onCambio={cargar} />
+
+      <div className="mt-8 rounded-lg border border-border bg-card p-5">
         <h3 className="font-semibold">Cargar unidades</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Pegá las filas desde tu planilla o escribí una unidad por línea: código; piso; coeficiente. Si una unidad ya existe, se actualiza.

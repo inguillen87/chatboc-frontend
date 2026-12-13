@@ -1,0 +1,123 @@
+import React, { useCallback, useEffect, useId, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { mensaje, panel } from './comunidadesApi';
+import { fecha } from './TableroComunidades';
+
+interface Reclamo { ticket_id: number; nro_ticket: string; asunto: string | null; categoria: string | null; estado: string | null; abierto: boolean; unidad: string | null; fecha: string | null }
+interface Aviso { id: number; titulo: string; cuerpo: string; publicado_en: string | null }
+
+const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
+
+/** Claims and notices of one community. Claims are the organization's ordinary claims, placed here. */
+export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: { comunidadId: number; unidades: string[]; onCambio: () => void }) {
+  const id = useId();
+  const base = `/api/v1/comunidades/${comunidadId}`;
+  const [reclamos, setReclamos] = useState<Reclamo[] | null>(null);
+  const [categorias, setCategorias] = useState<string[]>([]);
+  const [avisos, setAvisos] = useState<Aviso[] | null>(null);
+  const [disponible, setDisponible] = useState(true);
+  const [estado, setEstado] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [reclamo, setReclamo] = useState({ asunto: '', categoria: 'Otro', unidad: '', descripcion: '' });
+  const [aviso, setAviso] = useState({ titulo: '', cuerpo: '' });
+  const [abierto, setAbierto] = useState<'reclamo' | 'aviso' | null>(null);
+
+  const cargar = useCallback(async () => {
+    try {
+      const [r, a] = await Promise.all([
+        panel<{ reclamos: Reclamo[]; categorias: string[] }>(`${base}/reclamos`), panel<{ avisos: Aviso[] }>(`${base}/avisos`)]);
+      setReclamos(r.reclamos); setCategorias(r.categorias); setAvisos(a.avisos); setDisponible(true);
+    } catch { setDisponible(false); }
+  }, [base]);
+  useEffect(() => { setReclamos(null); setAvisos(null); setEstado(null); setAbierto(null); void cargar(); }, [cargar]);
+
+  const enviar = async (path: string, body: unknown, listo: string, limpiar: () => void) => {
+    setOcupado(true); setEstado(null);
+    try { await panel(path, { method: 'POST', body }); limpiar(); setAbierto(null); await cargar(); onCambio(); setEstado(listo); }
+    catch (error) { setEstado(mensaje(error)); } finally { setOcupado(false); }
+  };
+  const registrar = (event: React.FormEvent) => {
+    event.preventDefault();
+    const body: Record<string, string> = { asunto: reclamo.asunto, categoria: reclamo.categoria };
+    if (reclamo.unidad) body.unidad = reclamo.unidad;
+    if (reclamo.descripcion.trim()) body.descripcion = reclamo.descripcion;
+    void enviar(`${base}/reclamos`, body, 'Reclamo registrado. También lo ves en la bandeja de reclamos.',
+      () => setReclamo({ asunto: '', categoria: 'Otro', unidad: '', descripcion: '' }));
+  };
+  const publicar = (event: React.FormEvent) => {
+    event.preventDefault();
+    void enviar(`${base}/avisos`, aviso, 'Aviso publicado.', () => setAviso({ titulo: '', cuerpo: '' }));
+  };
+
+  if (!disponible) return <p className="mt-5 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+    Los reclamos y avisos de esta comunidad no se pudieron leer.{' '}
+    <button type="button" className="underline" onClick={() => void cargar()}>Reintentar</button>
+  </p>;
+
+  return <div className="mt-5 grid gap-4 lg:grid-cols-2">
+    {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm lg:col-span-2">{estado}</p>}
+
+    <section aria-labelledby={`${id}-reclamos`} className="rounded-lg border border-border bg-card p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 id={`${id}-reclamos`} className="font-semibold">Reclamos{reclamos ? ` (${reclamos.filter((item) => item.abierto).length} abiertos)` : ''}</h3>
+        {abierto !== 'reclamo' && <Button size="sm" variant="secondary" onClick={() => setAbierto('reclamo')}>Registrar reclamo</Button>}
+      </div>
+      {abierto === 'reclamo' && <form onSubmit={registrar} className="mt-3 grid gap-3">
+        <div><Label htmlFor={`${id}-asunto`}>Qué pasa</Label>
+          <Input id={`${id}-asunto`} required maxLength={200} value={reclamo.asunto} placeholder="El ascensor no funciona"
+            onChange={(event) => setReclamo({ ...reclamo, asunto: event.target.value })} /></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><Label htmlFor={`${id}-categoria`}>Tema</Label>
+            <select id={`${id}-categoria`} className={selectClass} value={reclamo.categoria}
+              onChange={(event) => setReclamo({ ...reclamo, categoria: event.target.value })}>
+              {(categorias.length ? categorias : ['Otro']).map((item) => <option key={item}>{item}</option>)}</select></div>
+          <div><Label htmlFor={`${id}-unidad`}>Unidad (opcional)</Label>
+            <select id={`${id}-unidad`} className={selectClass} value={reclamo.unidad}
+              onChange={(event) => setReclamo({ ...reclamo, unidad: event.target.value })}>
+              <option value="">Espacio común</option>{unidades.map((codigo) => <option key={codigo}>{codigo}</option>)}</select></div>
+        </div>
+        <div><Label htmlFor={`${id}-descripcion`}>Detalle (opcional)</Label>
+          <Textarea id={`${id}-descripcion`} rows={3} maxLength={4000} value={reclamo.descripcion}
+            onChange={(event) => setReclamo({ ...reclamo, descripcion: event.target.value })} /></div>
+        <div className="flex gap-2"><Button type="submit" disabled={ocupado}>{ocupado ? 'Registrando…' : 'Registrar reclamo'}</Button>
+          <Button type="button" variant="secondary" onClick={() => setAbierto(null)}>Cancelar</Button></div>
+      </form>}
+      {reclamos === null ? <p className="mt-3 text-sm text-muted-foreground">Cargando reclamos…</p>
+        : !reclamos.length ? <p className="mt-3 text-sm text-muted-foreground">Esta comunidad no tiene reclamos.</p>
+        : <ul className="mt-3 divide-y divide-border">{reclamos.map((item) => <li key={item.ticket_id} className="py-2 text-sm">
+          <span className="font-medium">{item.asunto || 'Reclamo sin asunto'}</span>
+          <span className="block text-muted-foreground">
+            {item.abierto ? 'Abierto' : 'Resuelto'}{item.categoria ? `, ${item.categoria}` : ''}{item.unidad ? `, unidad ${item.unidad}` : ', espacio común'}{fecha(item.fecha) ? `, ${fecha(item.fecha)}` : ''}
+          </span></li>)}</ul>}
+    </section>
+
+    <section aria-labelledby={`${id}-avisos`} className="rounded-lg border border-border bg-card p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 id={`${id}-avisos`} className="font-semibold">Avisos</h3>
+        {abierto !== 'aviso' && <Button size="sm" variant="secondary" onClick={() => setAbierto('aviso')}>Publicar aviso</Button>}
+      </div>
+      {abierto === 'aviso' && <form onSubmit={publicar} className="mt-3 grid gap-3">
+        <div><Label htmlFor={`${id}-titulo`}>Título</Label>
+          <Input id={`${id}-titulo`} required maxLength={200} value={aviso.titulo} placeholder="Corte de agua el martes"
+            onChange={(event) => setAviso({ ...aviso, titulo: event.target.value })} /></div>
+        <div><Label htmlFor={`${id}-cuerpo`}>Texto</Label>
+          <Textarea id={`${id}-cuerpo`} required rows={4} maxLength={4000} value={aviso.cuerpo}
+            onChange={(event) => setAviso({ ...aviso, cuerpo: event.target.value })} /></div>
+        <div className="flex gap-2"><Button type="submit" disabled={ocupado}>{ocupado ? 'Publicando…' : 'Publicar aviso'}</Button>
+          <Button type="button" variant="secondary" onClick={() => setAbierto(null)}>Cancelar</Button></div>
+      </form>}
+      {avisos === null ? <p className="mt-3 text-sm text-muted-foreground">Cargando avisos…</p>
+        : !avisos.length ? <p className="mt-3 text-sm text-muted-foreground">No hay avisos vigentes.</p>
+        : <ul className="mt-3 divide-y divide-border">{avisos.map((item) => <li key={item.id} className="py-2 text-sm">
+          <span className="font-medium">{item.titulo}</span>
+          {fecha(item.publicado_en) && <span className="text-muted-foreground"> · {fecha(item.publicado_en)}</span>}
+          <p className="mt-1 whitespace-pre-line text-muted-foreground">{item.cuerpo}</p>
+          <button type="button" className="mt-1 text-xs underline" disabled={ocupado} aria-label={`Archivar el aviso ${item.titulo}`}
+            onClick={() => void enviar(`${base}/avisos/${item.id}/archivar`, {}, 'Aviso archivado.', () => undefined)}>Archivar</button>
+        </li>)}</ul>}
+    </section>
+  </div>;
+}
