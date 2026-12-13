@@ -41,7 +41,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
   {
     id: "municipio-demo",
     name: "Municipio Demo",
-    sector: "Gobierno local",
+    sector: "Gobiernos y municipios",
     tagline: "Atención ciudadana, trámites y reclamos con identidad institucional.",
     domain: "portal.municipio-demo.gob",
     assistantName: "Asistente ciudadano",
@@ -85,55 +85,9 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     },
   },
   {
-    id: "clinica-demo",
-    name: "Clínica Demo",
-    sector: "Salud y turnos",
-    tagline: "Turnos, preparaciones de estudios y recordatorios por web y WhatsApp.",
-    domain: "turnos.clinica-demo.salud",
-    assistantName: "Guía de turnos",
-    palette: ["#1D4ED8", "#06B6D4", "#6366F1", "#14B8A6"],
-    gradientStops: [
-      { color: "#1D4ED8", x: 0.14, y: 0.2 },
-      { color: "#06B6D4", x: 0.88, y: 0.18 },
-      { color: "#14B8A6", x: 0.2, y: 0.86 },
-      { color: "#6366F1", x: 0.84, y: 0.82 },
-    ],
-    accentBg: "#1D4ED8",
-    accentText: "#FFFFFF",
-    chipBorder: "rgba(29, 78, 216, 0.35)",
-    typography: {
-      label: "Neo-grotesk clínica",
-      specimen: "Lectura clara, escala serena",
-      fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
-      headingFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
-      letterSpacing: "-0.008em",
-    },
-    bubbleStyle: {
-      kind: "capsule",
-      label: "Cápsula orgánica",
-      detail: "Bordes redondeados y lectura aireada",
-    },
-    conversation: {
-      userMessage: "Necesito sacar un turno de cardiología para la próxima semana.",
-      botReply:
-        "Hay horarios disponibles martes 10:30 y jueves 16:00. Elegí uno para confirmar y recibir las indicaciones.",
-      options: [
-        {
-          label: "Martes 10:30",
-          followUp: "Turno reservado para el martes 10:30. Enviamos confirmación y recordatorio.",
-        },
-        {
-          label: "Jueves 16:00",
-          followUp: "Turno reservado para el jueves 16:00. Podés reprogramar desde este mismo chat.",
-        },
-      ],
-      statusLabel: "Agenda conectada con recordatorio",
-    },
-  },
-  {
     id: "comercio-demo",
     name: "Comercio Demo",
-    sector: "Retail y catálogo",
+    sector: "Empresas y comercios",
     tagline: "Catálogo interactivo, consultas de stock y pedidos en un solo hilo.",
     domain: "tienda.comercio-demo.shop",
     assistantName: "Asistente de ventas",
@@ -179,7 +133,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
   {
     id: "instituto-demo",
     name: "Instituto Demo",
-    sector: "Educación y familias",
+    sector: "Colegios e institutos",
     tagline: "Consultas de familias, certificados y comunicación escolar ordenada.",
     domain: "familias.instituto-demo.edu",
     assistantName: "Secretaría virtual",
@@ -220,6 +174,52 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
         },
       ],
       statusLabel: "Gestión escolar con derivación humana",
+    },
+  },
+  {
+    id: "consorcio-demo",
+    name: "Consorcio Demo",
+    sector: "Consorcios y barrios",
+    tagline: "Expensas, reclamos, reservas y votaciones del edificio, todo por WhatsApp.",
+    domain: "vecinos.consorcio-demo.ar",
+    assistantName: "Asistente del edificio",
+    palette: ["#1D4ED8", "#06B6D4", "#6366F1", "#14B8A6"],
+    gradientStops: [
+      { color: "#1D4ED8", x: 0.14, y: 0.2 },
+      { color: "#06B6D4", x: 0.88, y: 0.18 },
+      { color: "#14B8A6", x: 0.2, y: 0.86 },
+      { color: "#6366F1", x: 0.84, y: 0.82 },
+    ],
+    accentBg: "#1D4ED8",
+    accentText: "#FFFFFF",
+    chipBorder: "rgba(29, 78, 216, 0.35)",
+    typography: {
+      label: "Neo-grotesk serena",
+      specimen: "Lectura clara, escala serena",
+      fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+      headingFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+      letterSpacing: "-0.008em",
+    },
+    bubbleStyle: {
+      kind: "capsule",
+      label: "Cápsula orgánica",
+      detail: "Bordes redondeados y lectura aireada",
+    },
+    conversation: {
+      userMessage: "Hola, ¿cuánto debo de expensas este mes?",
+      botReply:
+        "Tu unidad 4.º B tiene $ 155.595 para pagar, con vencimiento el día 10. ¿Querés ver en qué se gastó o hacer un reclamo?",
+      options: [
+        {
+          label: "Ver el detalle",
+          followUp: "Este mes lo que más pesó fueron los sueldos del personal y el abono de ascensores. Subió 8 % por el arreglo del ascensor.",
+        },
+        {
+          label: "Hacer un reclamo",
+          followUp: "Contame qué pasa y mandame una foto si tenés. Te doy un número de seguimiento al instante.",
+        },
+      ],
+      statusLabel: "Cuenta de la unidad al día en el chat",
     },
   },
 ];
