@@ -1125,7 +1125,7 @@ const HeroSection = ({ experience }: HeroSectionProps) => {
           >
             <div className="chatboc-hero-aura !opacity-60 motion-reduce:hidden" aria-hidden="true" />
             <div className="chatboc-hero-stage !min-h-0 !w-full !min-w-0 !grid-cols-[minmax(0,1fr)] !p-0">
-              <div className="chatboc-hero-preview before:!hidden after:!hidden !m-0 !w-full !min-w-0 !max-w-full !mx-auto !transform-none !rounded-[2.6rem] !p-[7px] !max-w-[23.5rem] shadow-2xl">
+              <div className="chatboc-hero-preview before:!hidden after:!hidden !my-0 !mx-auto !w-full !min-w-0 !transform-none !rounded-[2.6rem] !p-[7px] shadow-2xl" style={{ maxWidth: "23.5rem" }} data-hero-phone="">
               {activeFlow && (
                 <div className={`chatboc-phone-demo ${getFlowFamilyClassName(activeFlowFamily)} !h-auto !min-h-[34rem] !rounded-[2.2rem] !overflow-hidden`}>
 
