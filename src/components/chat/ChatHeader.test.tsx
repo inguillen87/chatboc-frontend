@@ -85,6 +85,14 @@ describe("ChatHeader", () => {
     expect(onToggleSound).toHaveBeenCalledOnce();
   });
 
+  it("offers going back to another category while a demonstration is open", () => {
+    const onChooseAnotherDemo = vi.fn();
+    render(<ChatHeader onClose={vi.fn()} onChooseAnotherDemo={onChooseAnotherDemo} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Opciones del chat" }), { key: "Enter" });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Probar otro rubro" }));
+    expect(onChooseAnotherDemo).toHaveBeenCalledOnce();
+  });
+
   it("supports keyboard dismissal and retains compact-mode actions", async () => {
     render(<ChatHeader onClose={vi.fn()} compactActions onCart={vi.fn()} onToggleSound={vi.fn()} muted />);
     const trigger = screen.getByRole("button", { name: "Opciones del chat" });
