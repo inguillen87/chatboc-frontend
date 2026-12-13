@@ -223,6 +223,7 @@ export function resolvePlatformRouteTitle(pathname: string, search = ''): string
   }
   if (lower === '/integracion/meta/credenciales') return formatPlatformTitle('Credenciales de Meta');
   if (lower === '/admin/knowledge') return formatPlatformTitle('Base de conocimiento');
+  if (lower === '/admin/comunidades') return formatPlatformTitle('Comunidades');
   if (lower === '/implementacion') return formatPlatformTitle('Implementación');
   if (lower === '/bot-settings') return formatPlatformTitle('Configuración del agente');
   if (
