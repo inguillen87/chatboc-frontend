@@ -1006,7 +1006,9 @@ export async function apiFetch<T>(
   }
   const resolvedTenantSlug = omitTenant
     ? null
-    : !isBoundDomain && treatAsWidget && tenantSlug === undefined
+    // A widget that names no organization (undefined or null) never inherits the one a previous
+    // page left in storage: the platform's own widget on the landing must not speak for a tenant.
+    : !isBoundDomain && treatAsWidget && tenantSlug == null
       ? null
       : resolveTenantSlug(tenantSlug, path, { persist: persistTenantSlug !== false });
   // Explicit tenant and global panel scopes have their own authority. Public page,
