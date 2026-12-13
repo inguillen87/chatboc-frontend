@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { mensaje, organizacion, panel } from './comunidadesApi';
+import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
 import { useUser } from '@/hooks/useUser';
@@ -213,6 +214,8 @@ export default function ComunidadesPage() {
       </p>
 
       <ComunidadOperacion comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} onCambio={cargar} />
+
+      {detalle.unidades.length > 0 && <ComunidadExpensas comunidadId={detalle.id} onCambio={cargar} />}
 
       <div className="mt-8 rounded-lg border border-border bg-card p-5">
         <h3 className="font-semibold">Cargar unidades</h3>
