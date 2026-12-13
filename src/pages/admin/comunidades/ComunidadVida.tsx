@@ -67,7 +67,7 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
           <Input id={`${id}-fecha`} type="date" required min={hoy()} value={reserva.fecha} onChange={(event) => setReserva({ ...reserva, fecha: event.target.value })} /></div>
         <div><Label htmlFor={`${id}-turno`}>Turno</Label>
           <select id={`${id}-turno`} className={selectClass} value={reserva.turno} onChange={(event) => setReserva({ ...reserva, turno: event.target.value })}>
-            {Object.entries(vida.turnos).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
+            {Object.entries<string>(vida.turnos).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
         <Button type="submit" disabled={ocupado} className="sm:col-span-2">Reservar</Button>
       </form>}
       {!vida.reservas.length ? <p className="mt-4 text-sm text-muted-foreground">{vida.espacios.length ? 'No hay reservas próximas.' : 'Agregá el primer espacio para empezar a tomar reservas.'}</p>

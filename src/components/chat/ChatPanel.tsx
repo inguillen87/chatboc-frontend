@@ -1,3 +1,4 @@
+import { esRubroPublico } from "@/utils/chatEndpoints";
 import React, {
   useState,
   useRef,
@@ -2023,6 +2024,13 @@ const ChatPanelContent = (props: ChatPanelProps) => {
 
       const rubroLabel = extractRubroLabel(rubro);
 
+      // On the platform's own widget, «Gobiernos y municipios» is not a business category:
+      // it opens the government demonstration instead of the sales assistant of the platform.
+      if (esRubroPublico(rubroKey) && onPlatformSelection && !tenantSlug && !propEntityToken) {
+        void onPlatformSelection({ id: "gobierno", sector: "gobierno", label: rubroLabel || "Gobiernos y municipios" } as ChatWidgetOnboardingOption);
+        return;
+      }
+
       lastInitializedRubro.current = null;
       safeLocalStorage.setItem("rubroSeleccionado", rubroKey);
       if (rubroLabel) {
@@ -2049,6 +2057,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
       lastInitializedRubro.current = rubroKey;
     },
     [
+      onPlatformSelection,
+      tenantSlug,
+      propEntityToken,
       onRubroSelect,
       setMessages,
       setActiveTicketId,
