@@ -42,6 +42,16 @@ const mensaje = (error: unknown) => {
 const porcentaje = (value: string | null) => value === null ? 'Sin definir'
   : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
 
+/** Platform support names the organization in the URL; everyone else works on their own. */
+const organizacion = () => {
+  const slug = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tenant_slug');
+  return slug && /^[a-z0-9][a-z0-9-]{0,79}$/.test(slug) ? slug : null;
+};
+const ruta = (path: string) => {
+  const slug = organizacion();
+  return slug ? `${path}?tenant_slug=${encodeURIComponent(slug)}` : path;
+};
+
 export default function ComunidadesPage() {
   const formId = useId();
   const [comunidades, setComunidades] = useState<Comunidad[] | null>(null);
@@ -55,7 +65,7 @@ export default function ComunidadesPage() {
 
   const cargar = useCallback(async () => {
     try {
-      const data = await apiFetch<{ comunidades: Comunidad[] }>('/api/v1/comunidades');
+      const data = await apiFetch<{ comunidades: Comunidad[] }>(ruta('/api/v1/comunidades'));
       setComunidades(data.comunidades);
     } catch (error) { setComunidades([]); setAviso(mensaje(error)); }
   }, []);
@@ -65,7 +75,7 @@ export default function ComunidadesPage() {
   const abrir = async (id: number) => {
     setAviso(null);
     try {
-      const data = await apiFetch<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
+      const data = await apiFetch<{ comunidad: Detalle }>(ruta(`/api/v1/comunidades/${id}`));
       setDetalle(data.comunidad); setTexto(''); setErroresTexto([]);
     } catch (error) { setAviso(mensaje(error)); }
   };
@@ -77,7 +87,7 @@ export default function ComunidadesPage() {
       const body: Record<string, string> = { nombre: nueva.nombre, tipo: nueva.tipo };
       if (nueva.direccion.trim()) body.direccion = nueva.direccion;
       if (nueva.localidad.trim()) body.localidad = nueva.localidad;
-      const data = await apiFetch<{ comunidad: { id: number } }>('/api/v1/comunidades', { method: 'POST', body });
+      const data = await apiFetch<{ comunidad: { id: number } }>(ruta('/api/v1/comunidades'), { method: 'POST', body });
       setNueva({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' }); setCreando(false);
       await cargar(); await abrir(data.comunidad.id);
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
@@ -91,7 +101,7 @@ export default function ComunidadesPage() {
     setOcupado(true); setAviso(null);
     try {
       const data = await apiFetch<{ creadas: number; actualizadas: number }>(
-        `/api/v1/comunidades/${detalle.id}/unidades`, { method: 'POST', body: { unidades } });
+        ruta(`/api/v1/comunidades/${detalle.id}/unidades`), { method: 'POST', body: { unidades } });
       await abrir(detalle.id); await cargar();
       setAviso(`Listo: ${data.creadas} unidades nuevas y ${data.actualizadas} actualizadas.`);
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
@@ -106,6 +116,7 @@ export default function ComunidadesPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Los edificios, barrios y clubes que administra tu organización, con sus unidades y coeficientes.
         </p>
+        {organizacion() && <p className="mt-1 text-sm text-muted-foreground">Organización: {organizacion()}</p>}
       </div>
       {!detalle && !creando && <Button onClick={() => { setCreando(true); setAviso(null); }}>
         <Plus className="mr-2 h-4 w-4" aria-hidden="true" />Nueva comunidad
