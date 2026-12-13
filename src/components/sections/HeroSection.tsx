@@ -31,6 +31,8 @@ type AnyRecord = Record<string, any>;
 
 interface HeroSectionProps {
   experience?: LandingExperience | null;
+  /** Replaces the built-in conversation preview on the right of the headline. */
+  preview?: React.ReactNode;
 }
 
 const isRecord = (value: unknown): value is AnyRecord =>
@@ -835,7 +837,7 @@ const DEFAULT_HERO_MOCKUP_FLOW: ConversationFlow = {
   tone: "bg-primary",
 };
 
-const HeroSection = ({ experience }: HeroSectionProps) => {
+const HeroSection = ({ experience, preview }: HeroSectionProps) => {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const conversationDemoId = `hero-conversation-${React.useId().replace(/:/g, "")}`;
@@ -1044,7 +1046,7 @@ const HeroSection = ({ experience }: HeroSectionProps) => {
       </div>
 
       <div className="container relative mx-auto px-4 2xl:max-w-[1440px]">
-        <div className={`chatboc-hero-layout grid items-center gap-8 lg:!grid-cols-[minmax(0,1.15fr)_minmax(21rem,0.85fr)] lg:!gap-12 xl:!gap-20 ${showHeroPreview ? "" : "lg:!grid-cols-1"}`}>
+        <div className={`chatboc-hero-layout grid items-center gap-8 lg:!grid-cols-[minmax(0,1.15fr)_minmax(21rem,0.85fr)] lg:!gap-12 xl:!gap-20 ${showHeroPreview || preview ? "" : "lg:!grid-cols-1"}`}>
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1116,7 +1118,7 @@ const HeroSection = ({ experience }: HeroSectionProps) => {
             )}
           </motion.div>
 
-          {showHeroPreview && (
+          {preview ? <div className="relative min-w-0">{preview}</div> : showHeroPreview && (
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

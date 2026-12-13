@@ -1,0 +1,102 @@
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Pause, Play } from "lucide-react";
+import { DEMOS } from "./solutionsDemos";
+
+/**
+ * The landing's one demo: a phone where a conversation plays for each kind of
+ * organization, and the card that reaches the organization's panel lands next to it.
+ * It moves on by itself, stops when the person takes over, and can be paused.
+ */
+const HeroPhoneDemo = () => {
+  const sinMovimiento = useReducedMotion();
+  const zona = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(typeof IntersectionObserver === "undefined");
+  const [activa, setActiva] = useState(0);
+  const [paso, setPaso] = useState(0);
+  const [pausa, setPausa] = useState(false);
+  const [manual, setManual] = useState(false);
+  const demo = DEMOS[activa];
+  const total = demo.pasos.length;
+  const mostrados = sinMovimiento ? total : paso;
+  const terminada = mostrados >= total;
+  const ficha = terminada ? demo.pasos[total - 1].ficha : undefined;
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || !zona.current) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.4 });
+    observer.observe(zona.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (sinMovimiento || pausa || !visible) return undefined;
+    if (paso < total) {
+      const espera = paso === 0 ? 600 : demo.pasos[paso].de === "agente" ? 1700 : 1300;
+      const timer = window.setTimeout(() => setPaso((actual) => actual + 1), espera);
+      return () => window.clearTimeout(timer);
+    }
+    if (manual) return undefined; // the person chose this one: stay on it
+    const timer = window.setTimeout(() => { setActiva((actual) => (actual + 1) % DEMOS.length); setPaso(0); }, 4200);
+    return () => window.clearTimeout(timer);
+  }, [paso, pausa, visible, total, demo, sinMovimiento, manual]);
+
+  const elegir = (index: number) => { setActiva((index + DEMOS.length) % DEMOS.length); setPaso(0); setManual(true); setPausa(false); };
+  const escribiendo = !sinMovimiento && !pausa && visible && paso < total && demo.pasos[paso].de === "agente";
+
+  return <section ref={zona} aria-label="Demostración por rubro" className="relative mx-auto w-full max-w-[22.5rem]">
+    <div role="tablist" aria-label="Rubros" className="mb-3 flex justify-center gap-2">
+      {DEMOS.map((item, index) => { const Icono = item.icono; const elegida = index === activa; return <button key={item.id} type="button" role="tab"
+        aria-selected={elegida} aria-label={item.nombre} title={item.nombre} tabIndex={elegida ? 0 : -1} onClick={() => elegir(index)}
+        onKeyDown={(event) => { if (event.key === "ArrowRight") elegir(activa + 1); if (event.key === "ArrowLeft") elegir(activa - 1); }}
+        className={`flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+          elegida ? "border-transparent text-white shadow-lg" : "border-border bg-card/70 text-muted-foreground hover:text-foreground"}`}
+        style={elegida ? { backgroundColor: item.color } : undefined}>
+        <Icono className="h-4 w-4" aria-hidden="true" />{elegida && <span>{item.nombre}</span>}</button>; })}
+    </div>
+
+    <div className="rounded-[2.6rem] border border-border bg-card p-2.5 shadow-2xl" data-testid="hero-phone">
+      <div className="overflow-hidden rounded-[2.1rem] bg-background">
+        <motion.div key={demo.id} initial={sinMovimiento ? false : { opacity: 0.6 }} animate={{ opacity: 1 }}
+          className="flex items-center gap-3 px-4 py-3 text-white" style={{ backgroundColor: demo.color }}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><demo.icono className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{demo.agente}</span><span className="block text-xs opacity-90">en línea · responde al instante</span></span>
+          {!sinMovimiento && <button type="button" onClick={() => setPausa((valor) => !valor)} aria-label={pausa ? "Reproducir la demostración" : "Pausar la demostración"}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+            {pausa ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
+        </motion.div>
+        <div className="flex h-[23rem] flex-col justify-end gap-2 bg-muted/40 p-3">
+          <AnimatePresence initial={false} mode="popLayout">
+            {demo.pasos.slice(0, mostrados).map((item, index) => <motion.p key={`${demo.id}-${index}`} layout
+              initial={sinMovimiento ? false : { opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.3 }}
+              className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${item.de === "persona" ? "ml-auto rounded-tr-sm text-white" : "rounded-tl-sm border border-border bg-card"}`}
+              style={item.de === "persona" ? { backgroundColor: demo.color } : undefined}>
+              <span className="sr-only">{item.de === "persona" ? "Persona: " : `${demo.agente}: `}</span>{item.texto}</motion.p>)}
+          </AnimatePresence>
+          {escribiendo && <p className="flex w-14 items-center justify-center gap-1 rounded-2xl rounded-tl-sm border border-border bg-card px-3 py-2.5" aria-label="Escribiendo">
+            {[0, 1, 2].map((punto) => <motion.span key={punto} className="h-1.5 w-1.5 rounded-full bg-muted-foreground"
+              animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: punto * 0.15 }} />)}</p>}
+          {terminada && <motion.div initial={sinMovimiento ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="flex flex-wrap gap-1.5 pt-1">
+            {DEMOS.filter((_, index) => index !== activa).map((item) => <button key={item.id} type="button" onClick={() => elegir(DEMOS.indexOf(item))}
+              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              Ver {item.nombre.toLowerCase()}</button>)}
+          </motion.div>}
+        </div>
+      </div>
+    </div>
+
+    <AnimatePresence>
+      {ficha && <motion.div key={`${demo.id}-ficha`} initial={sinMovimiento ? false : { opacity: 0, y: 16, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={sinMovimiento ? undefined : { opacity: 0, y: 8 }} transition={{ type: "spring", stiffness: 240, damping: 22 }}
+        className="mt-3 rounded-2xl border bg-card p-3 shadow-xl lg:absolute lg:-left-44 lg:bottom-24 lg:mt-0 lg:w-60" style={{ borderColor: demo.color }}>
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: demo.color }} aria-hidden="true" />Llegó al panel · {demo.panel}</p>
+        <p className="mt-1 text-sm font-semibold">{ficha.titulo}</p>
+        <p className="text-xs text-muted-foreground">{ficha.detalle}</p>
+        <span className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white" style={{ backgroundColor: demo.color }}>{ficha.estado}</span>
+      </motion.div>}
+    </AnimatePresence>
+    <p className="mt-2 text-center text-[11px] text-muted-foreground">Ejemplos ilustrativos con datos inventados.</p>
+  </section>;
+};
+
+export default HeroPhoneDemo;

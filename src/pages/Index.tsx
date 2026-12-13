@@ -3,7 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { safeSessionStorage } from "@/utils/safeLocalStorage";
 import HeroSection from "@/components/sections/HeroSection";
 import WhiteLabelShowcaseSection from "@/components/sections/WhiteLabelShowcaseSection";
-import SolutionsDemoSection from "@/components/sections/SolutionsDemoSection";
+import HeroPhoneDemo from "@/components/sections/HeroPhoneDemo";
 import ModulesBentoSection from "@/components/sections/ModulesBentoSection";
 import SaaSOperatingSystemSection from "@/components/sections/SaaSOperatingSystemSection";
 import SurveyKindsSection from "@/components/sections/SurveyKindsSection";
@@ -41,13 +41,11 @@ const Index = () => {
 
   const landing = (
       <div className="bg-background">
-        <HeroSection experience={landingExperience} />
+        <HeroSection experience={landingExperience} preview={<HeroPhoneDemo />} />
         <LegacyLandingAnchor id="diferencia-chatboc" />
         <WhiteLabelShowcaseSection />
         <LegacyLandingAnchor id="modulos" />
         <ModulesBentoSection />
-        <LegacyLandingAnchor id="demos" />
-        <SolutionsDemoSection />
         <LegacyLandingAnchor id="problemas" />
         <LegacyLandingAnchor id="como-funciona" />
         <SaaSOperatingSystemSection />
