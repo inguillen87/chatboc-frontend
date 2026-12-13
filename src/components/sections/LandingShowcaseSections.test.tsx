@@ -78,20 +78,20 @@ describe("ModulesBentoSection", () => {
   });
 });
 
-describe("SolutionsDemoSection", () => {
-  it("offers one demo per kind of organization, with the phone and the panel side by side", async () => {
-    const { default: SolutionsDemoSection } = await import("./SolutionsDemoSection");
-    render(<SolutionsDemoSection />);
-    const region = screen.getByRole("region", { name: "Mirá cómo trabaja en tu rubro" });
+describe("HeroPhoneDemo", () => {
+  it("plays one demo per kind of organization inside a phone, and lets the person choose", async () => {
+    const { default: HeroPhoneDemo } = await import("./HeroPhoneDemo");
+    render(<HeroPhoneDemo />);
+    const region = screen.getByRole("region", { name: "Demostración por rubro" });
     const tabs = within(region).getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Gobiernos y municipios", "Empresas", "Colegios", "Consorcios"]);
+    expect(tabs.map((tab) => tab.getAttribute("aria-label"))).toEqual(["Gobiernos y municipios", "Empresas", "Colegios", "Consorcios"]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     fireEvent.click(tabs[3]);
     expect(tabs[3]).toHaveAttribute("aria-selected", "true");
-    expect(within(region).getByTestId("solutions-demo-phone")).toHaveTextContent("Asistente del edificio");
-    expect(within(region).getByTestId("solutions-demo-crm")).toHaveTextContent("Cobranza del mes");
+    expect(within(region).getByTestId("hero-phone")).toHaveTextContent("Asistente del edificio");
     fireEvent.keyDown(tabs[3], { key: "ArrowRight" });
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(within(region).getByRole("button", { name: "Pausar la demostración" })).toBeInTheDocument();
     expect(region.textContent).not.toMatch(/jun[ií]n|tierra del fuego|\btdf\b/i);
   });
 });
