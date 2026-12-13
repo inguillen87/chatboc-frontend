@@ -161,7 +161,7 @@ const DEFAULT_HEADLINE = "Convertí conversaciones en operaciones reales";
 const LEGACY_DESCRIPTION =
   "Chatboc atiende por web o WhatsApp, pide los datos justos y deja casos, pedidos o leads listos para operar.";
 const DEFAULT_DESCRIPTION =
-  "Widget web, WhatsApp, reclamos, encuestas y CRM en una sola plataforma para municipios, gobiernos y empresas. Con tus colores, tu tipografía y tu mascota animada.";
+  "Tu asistente atiende por web y WhatsApp, y cada conversación termina en algo hecho: un reclamo, un pedido, un trámite, una expensa. Para gobiernos, empresas, colegios y consorcios, con tu marca.";
 const DEFAULT_EYEBROW = "Plataforma IA marca blanca";
 const DEFAULT_PROOF_ITEMS = ["100% marca blanca", "7 módulos conectados", "Web, WhatsApp y voz"];
 const DEFAULT_CONVERSATION_TITLE = "Conversación y gestión conectadas";

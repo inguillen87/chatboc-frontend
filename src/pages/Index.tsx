@@ -4,6 +4,7 @@ import { safeSessionStorage } from "@/utils/safeLocalStorage";
 import HeroSection from "@/components/sections/HeroSection";
 import WhiteLabelShowcaseSection from "@/components/sections/WhiteLabelShowcaseSection";
 import HeroPhoneDemo from "@/components/sections/HeroPhoneDemo";
+import { ScrollProgress, ScrollReveal } from "@/components/sections/ScrollReveal";
 import ModulesBentoSection from "@/components/sections/ModulesBentoSection";
 import SaaSOperatingSystemSection from "@/components/sections/SaaSOperatingSystemSection";
 import SurveyKindsSection from "@/components/sections/SurveyKindsSection";
@@ -41,22 +42,23 @@ const Index = () => {
 
   const landing = (
       <div className="bg-background">
+        <ScrollProgress />
         <HeroSection experience={landingExperience} preview={<HeroPhoneDemo />} />
         <LegacyLandingAnchor id="diferencia-chatboc" />
-        <WhiteLabelShowcaseSection />
+        <ScrollReveal tono="violeta" lado="derecha"><WhiteLabelShowcaseSection /></ScrollReveal>
         <LegacyLandingAnchor id="modulos" />
-        <ModulesBentoSection />
+        <ScrollReveal tono="azul" lado="izquierda"><ModulesBentoSection /></ScrollReveal>
         <LegacyLandingAnchor id="problemas" />
         <LegacyLandingAnchor id="como-funciona" />
-        <SaaSOperatingSystemSection />
-        <SurveyKindsSection />
-        <ParticipationStorySection />
-        <SolutionSection />
+        <ScrollReveal tono="verde" lado="derecha"><SaaSOperatingSystemSection /></ScrollReveal>
+        <ScrollReveal tono="ambar" lado="izquierda"><SurveyKindsSection /></ScrollReveal>
+        <ScrollReveal tono="violeta" lado="derecha"><ParticipationStorySection /></ScrollReveal>
+        <ScrollReveal tono="azul" lado="izquierda"><SolutionSection /></ScrollReveal>
         <LegacyLandingAnchor id="publico-objetivo" />
         <LegacyLandingAnchor id="senales-valor" />
-        <DemoShowcaseSection />
-        <PricingSection />
-        <CtaSection />
+        <ScrollReveal tono="verde" lado="derecha"><DemoShowcaseSection /></ScrollReveal>
+        <ScrollReveal tono="azul" lado="izquierda"><PricingSection /></ScrollReveal>
+        <ScrollReveal tono="violeta" lado="derecha"><CtaSection /></ScrollReveal>
       </div>
   );
 
