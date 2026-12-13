@@ -18,4 +18,12 @@ describe('descriptive organization type contract', () => {
   it.each([null, '', '__proto__', 'constructor', 'unrecognized'])('never classifies missing or unknown type %j as a company', (type) => {
     expect(organizationTypeLabel(type, { organization_type_label_contract: 'organization.type_label.v1', organization_type_label: null })).toBe('Organización');
   });
+  it('presents the communities line as its own type even though it runs on the government engine', () => {
+    const published = { organization_type_label_contract: 'organization.type_label.v1', organization_type_label: 'Comunidades' };
+    expect(organizationTypeLabel('municipio', published)).toBe('Comunidades');
+    expect(organizationTypeLabel('comunidad')).toBe('Comunidades');
+    expect(organizationTypeLabel('consorcios')).toBe('Comunidades');
+    // Only the line label may replace a known type's own label.
+    expect(organizationTypeLabel('municipio', { ...published, organization_type_label: 'Empresa' })).toBe('Gobierno');
+  });
 });
