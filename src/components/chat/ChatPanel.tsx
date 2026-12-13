@@ -2026,8 +2026,12 @@ const ChatPanelContent = (props: ChatPanelProps) => {
 
       // On the platform's own widget, «Gobiernos y municipios» is not a business category:
       // it opens the government demonstration instead of the sales assistant of the platform.
-      if (esRubroPublico(rubroKey) && onPlatformSelection && !tenantSlug && !propEntityToken) {
-        void onPlatformSelection({ id: "gobierno", sector: "gobierno", label: rubroLabel || "Gobiernos y municipios" } as ChatWidgetOnboardingOption);
+      // Likewise a business category opens that category's demonstration, with its own
+      // assistant, catalogue and menu, instead of the platform's generic sales greeting.
+      if (onPlatformSelection && !tenantSlug && !propEntityToken) {
+        void onPlatformSelection((esRubroPublico(rubroKey)
+          ? { id: "gobierno", sector: "gobierno", label: rubroLabel || "Gobiernos y municipios" }
+          : { id: `empresas:${rubroKey}`, sector: "empresas", rubro: rubroKey, label: rubroLabel || rubroKey }) as ChatWidgetOnboardingOption);
         return;
       }
 
