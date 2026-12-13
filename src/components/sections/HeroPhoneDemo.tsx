@@ -55,7 +55,7 @@ const HeroPhoneDemo = () => {
         <Icono className="h-4 w-4" aria-hidden="true" />{elegida && <span>{item.nombre}</span>}</button>; })}
     </div>
 
-    <motion.div data-testid="hero-phone" className="relative mx-auto w-[19.5rem] max-w-full"
+    <motion.div data-testid="hero-phone" className="relative mx-auto w-[17.25rem] max-w-full"
       animate={sinMovimiento ? undefined : { y: [0, -6, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
       {/* Glow in the colour of the organization on screen */}
       <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[4rem] opacity-40 blur-3xl transition-colors duration-700" style={{ backgroundColor: demo.color }} aria-hidden="true" />

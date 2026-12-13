@@ -31,7 +31,7 @@ describe('HeroSection backend-driven conversation demo', () => {
     expect(container.querySelector('.chatboc-phone-demo')).toBeNull();
     expect(screen.getByRole('button', { name: 'Solicitar demostración' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver recorrido' })).toBeInTheDocument();
-    expect(screen.getByText(/widget web, whatsapp, reclamos, encuestas y crm/i)).toBeInTheDocument();
+    expect(screen.getByText(/cada conversación termina en algo hecho/i)).toBeInTheDocument();
   });
 
   it('renders the animated widget mockup with mascot, typing state and quick options by default', () => {
