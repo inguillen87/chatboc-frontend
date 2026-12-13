@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError, apiFetch } from '@/utils/api';
+import { panelReadOptions } from '@/utils/panelReadOptions';
+import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
 
 interface Comunidad {
@@ -52,11 +54,17 @@ const ruta = (path: string) => {
   return slug ? `${path}?tenant_slug=${encodeURIComponent(slug)}` : path;
 };
 
+/** Panel session only: no widget tenant, visitor token or chat session travels with these calls. */
+const panel = <T,>(path: string, init: { method?: 'POST'; body?: unknown } = {}) =>
+  apiFetch<T>(ruta(path), { ...panelReadOptions(), cache: 'no-store', ...init });
+
 export default function ComunidadesPage() {
   const formId = useId();
+  const { loading: sesionCargando, hasVerifiedSession } = useUser();
   const [comunidades, setComunidades] = useState<Comunidad[] | null>(null);
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [fallo, setFallo] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
@@ -64,18 +72,26 @@ export default function ComunidadesPage() {
   const [erroresTexto, setErroresTexto] = useState<string[]>([]);
 
   const cargar = useCallback(async () => {
-    try {
-      const data = await apiFetch<{ comunidades: Comunidad[] }>(ruta('/api/v1/comunidades'));
-      setComunidades(data.comunidades);
-    } catch (error) { setComunidades([]); setAviso(mensaje(error)); }
+    // The first read can race the session bootstrap: one quiet retry before telling the person.
+    for (let intento = 0; intento < 2; intento += 1) {
+      try {
+        const data = await panel<{ comunidades: Comunidad[] }>('/api/v1/comunidades');
+        if (!Array.isArray(data?.comunidades)) throw new Error('unexpected');
+        setComunidades(data.comunidades); setAviso(null);
+        return;
+      } catch (error) {
+        if (intento === 1) { setComunidades(null); setFallo(mensaje(error)); return; }
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      }
+    }
   }, []);
 
-  useEffect(() => { void cargar(); }, [cargar]);
+  useEffect(() => { if (!sesionCargando && hasVerifiedSession) { setFallo(null); void cargar(); } }, [cargar, sesionCargando, hasVerifiedSession]);
 
   const abrir = async (id: number) => {
     setAviso(null);
     try {
-      const data = await apiFetch<{ comunidad: Detalle }>(ruta(`/api/v1/comunidades/${id}`));
+      const data = await panel<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
       setDetalle(data.comunidad); setTexto(''); setErroresTexto([]);
     } catch (error) { setAviso(mensaje(error)); }
   };
@@ -87,7 +103,7 @@ export default function ComunidadesPage() {
       const body: Record<string, string> = { nombre: nueva.nombre, tipo: nueva.tipo };
       if (nueva.direccion.trim()) body.direccion = nueva.direccion;
       if (nueva.localidad.trim()) body.localidad = nueva.localidad;
-      const data = await apiFetch<{ comunidad: { id: number } }>(ruta('/api/v1/comunidades'), { method: 'POST', body });
+      const data = await panel<{ comunidad: { id: number } }>('/api/v1/comunidades', { method: 'POST', body });
       setNueva({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' }); setCreando(false);
       await cargar(); await abrir(data.comunidad.id);
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
@@ -100,8 +116,8 @@ export default function ComunidadesPage() {
     if (errores.length || !unidades.length) return;
     setOcupado(true); setAviso(null);
     try {
-      const data = await apiFetch<{ creadas: number; actualizadas: number }>(
-        ruta(`/api/v1/comunidades/${detalle.id}/unidades`), { method: 'POST', body: { unidades } });
+      const data = await panel<{ creadas: number; actualizadas: number }>(
+        `/api/v1/comunidades/${detalle.id}/unidades`, { method: 'POST', body: { unidades } });
       await abrir(detalle.id); await cargar();
       setAviso(`Listo: ${data.creadas} unidades nuevas y ${data.actualizadas} actualizadas.`);
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
@@ -146,7 +162,12 @@ export default function ComunidadesPage() {
       </div>
     </form>}
 
-    {!detalle && (comunidades === null ? <p className="text-sm text-muted-foreground">Cargando comunidades…</p>
+    {!detalle && (fallo ? <div role="alert" className="rounded-lg border border-border bg-card p-5">
+        <p className="font-medium">No pudimos leer tus comunidades</p>
+        <p className="mt-1 text-sm text-muted-foreground">{fallo}</p>
+        <Button className="mt-3" variant="secondary" onClick={() => { setFallo(null); void cargar(); }}>Reintentar</Button>
+      </div>
+      : comunidades === null ? <p className="text-sm text-muted-foreground">Cargando comunidades…</p>
       : !comunidades.length ? (!creando && <div className="rounded-lg border border-dashed border-border p-8 text-center">
         <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <p className="mt-3 font-medium">Todavía no cargaste ninguna comunidad</p>
