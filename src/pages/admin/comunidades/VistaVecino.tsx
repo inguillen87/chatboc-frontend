@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Send } from 'lucide-react';
+import { ImagePlus, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -22,13 +22,13 @@ export default function VistaVecino({ comunidadId, unidad, onCerrar }: {
   const estado = useRef<Record<string, unknown>>({});
   const final = useRef<HTMLDivElement>(null);
 
-  const enviar = useCallback(async (entrada: string, visible?: string) => {
+  const enviar = useCallback(async (entrada: string, visible?: string, foto = false) => {
     if (!unidad) return;
     setOcupado(true);
     if (visible) setBurbujas((previas) => [...previas, { de: 'vecino', texto: visible }]);
     try {
       const data = await panel<{ respuesta: Respuesta }>(`/api/v1/comunidades/${comunidadId}/unidades/${unidad.id}/conversacion`,
-        { method: 'POST', body: { entrada, estado: estado.current } });
+        { method: 'POST', body: { entrada, estado: estado.current, ...(foto ? { foto: true } : {}) } });
       estado.current = data.respuesta.estado;
       const nuevas: Burbuja[] = data.respuesta.mensajes.map((item) => ({ de: 'asistente', texto: item.texto, botones: item.botones }));
       if (data.respuesta.derivar) nuevas.push({ de: 'asistente', texto: 'En este punto la conversación pasa a la bandeja de la administración.' });
@@ -61,6 +61,8 @@ export default function VistaVecino({ comunidadId, unidad, onCerrar }: {
         <div ref={final} />
       </div>
       <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); const valor = texto.trim(); if (valor) { setTexto(''); void enviar(valor, valor); } }}>
+        <Button type="button" size="icon" variant="secondary" disabled={ocupado} aria-label="Simular que el vecino manda una foto"
+          onClick={() => void enviar('', '📷 Foto', true)}><ImagePlus className="h-4 w-4" aria-hidden="true" /></Button>
         <Input aria-label="Mensaje del vecino" value={texto} maxLength={500} placeholder="¿Cuánto debo?" onChange={(event) => setTexto(event.target.value)} />
         <Button type="submit" size="icon" disabled={ocupado || !texto.trim()} aria-label="Enviar"><Send className="h-4 w-4" aria-hidden="true" /></Button>
       </form>
