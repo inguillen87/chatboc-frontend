@@ -8,14 +8,18 @@ import { ApiError, apiFetch } from '@/utils/api';
 import { panelReadOptions } from '@/utils/panelReadOptions';
 import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
+import { parsePersonas, ROLES } from './personasTexto';
 
 interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
-  moneda: string; unidades: number; coeficiente_total: string;
+  moneda: string; unidades: number; coeficiente_total: string; personas?: number;
 }
 interface Organizacion { nombre: string; slug: string; linea_comunidades: boolean }
-interface Unidad { id: number; codigo: string; tipo: string; piso: string | null; coeficiente: string | null }
-interface Detalle extends Omit<Comunidad, 'unidades' | 'coeficiente_total'> { unidades: Unidad[] }
+interface Persona { id: number; nombre: string; rol: string; telefono: string | null; email: string | null }
+interface Unidad { id: number; codigo: string; tipo: string; piso: string | null; coeficiente: string | null; personas?: Persona[] }
+interface Detalle extends Omit<Comunidad, 'unidades' | 'coeficiente_total' | 'personas'> {
+  unidades: Unidad[]; personas_comunidad?: Persona[]; personas_total?: number; unidades_sin_personas?: number;
+}
 
 const TIPOS: Record<string, { label: string; unidad: string }> = {
   consorcio: { label: 'Consorcio o edificio', unidad: 'departamentos' },
@@ -35,6 +39,15 @@ const MENSAJES: Record<string, string> = {
   unidad_coeficiente_invalido: 'Hay un coeficiente que no es un porcentaje válido (hasta seis decimales).',
   unidades_coeficiente_supera_100: 'La suma de los coeficientes supera el 100 %. No se guardó ningún cambio.',
   unidades_lista_invalida: 'Cargá entre 1 y 2000 unidades por vez.',
+  personas_lista_invalida: 'Cargá entre 1 y 5000 personas por vez.',
+  persona_campo_invalido: 'Hay una persona sin nombre o con un dato que no corresponde.',
+  persona_rol_invalido: 'Hay un rol que no reconocemos.',
+  persona_unidad_requerida: 'Propietarios, inquilinos y convivientes necesitan una unidad.',
+  persona_unidad_desconocida: 'Hay una persona en una unidad que no existe en esta comunidad. Cargá primero la unidad.',
+  persona_telefono_invalido: 'Hay un teléfono incompleto: escribilo con código de país.',
+  persona_email_invalido: 'Hay un email que no es válido.',
+  persona_repetida: 'Hay una persona repetida en la lista (misma unidad, nombre y rol).',
+  persona_no_encontrada: 'No encontramos a esa persona.',
 };
 
 const mensaje = (error: unknown) => {
@@ -72,6 +85,8 @@ export default function ComunidadesPage() {
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
   const [texto, setTexto] = useState('');
   const [erroresTexto, setErroresTexto] = useState<string[]>([]);
+  const [textoPersonas, setTextoPersonas] = useState('');
+  const [erroresPersonas, setErroresPersonas] = useState<string[]>([]);
 
   const cargar = useCallback(async () => {
     // The first read can race the session bootstrap: one quiet retry before telling the person.
@@ -94,7 +109,7 @@ export default function ComunidadesPage() {
     setAviso(null);
     try {
       const data = await panel<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
-      setDetalle(data.comunidad); setTexto(''); setErroresTexto([]);
+      setDetalle(data.comunidad); setTexto(''); setErroresTexto([]); setTextoPersonas(''); setErroresPersonas([]);
     } catch (error) { setAviso(mensaje(error)); }
   };
 
@@ -122,6 +137,30 @@ export default function ComunidadesPage() {
         `/api/v1/comunidades/${detalle.id}/unidades`, { method: 'POST', body: { unidades } });
       await abrir(detalle.id); await cargar();
       setAviso(`Listo: ${data.creadas} unidades nuevas y ${data.actualizadas} actualizadas.`);
+    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
+  };
+
+  const guardarPersonas = async () => {
+    if (!detalle) return;
+    const { personas, errores } = parsePersonas(textoPersonas);
+    setErroresPersonas(errores);
+    if (errores.length || !personas.length) return;
+    setOcupado(true); setAviso(null);
+    try {
+      const data = await panel<{ creadas: number; actualizadas: number }>(
+        `/api/v1/comunidades/${detalle.id}/personas`, { method: 'POST', body: { personas } });
+      await abrir(detalle.id); await cargar();
+      setAviso(`Listo: ${data.creadas} personas nuevas y ${data.actualizadas} actualizadas.`);
+    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
+  };
+
+  const darDeBaja = async (persona: Persona) => {
+    if (!detalle) return;
+    setOcupado(true); setAviso(null);
+    try {
+      await panel(`/api/v1/comunidades/${detalle.id}/personas/${persona.id}/baja`, { method: 'POST', body: {} });
+      await abrir(detalle.id); await cargar();
+      setAviso(`${persona.nombre} ya no figura en esta comunidad.`);
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
   };
 
@@ -194,7 +233,9 @@ export default function ComunidadesPage() {
             {TIPOS[comunidad.tipo]?.label ?? comunidad.tipo}{comunidad.localidad ? ` · ${comunidad.localidad}` : ''}
           </span>
           <span className="mt-3 block text-sm">
-            {comunidad.unidades} {comunidad.unidades === 1 ? 'unidad' : 'unidades'} · Coeficientes: {porcentaje(comunidad.coeficiente_total)}
+            {comunidad.unidades} {comunidad.unidades === 1 ? 'unidad' : 'unidades'}
+            {typeof comunidad.personas === 'number' ? ` · ${comunidad.personas} ${comunidad.personas === 1 ? 'persona' : 'personas'}` : ''}
+            {' '}· Coeficientes: {porcentaje(comunidad.coeficiente_total)}
           </span>
         </button></li>)}</ul>)}
 
@@ -222,16 +263,51 @@ export default function ComunidadesPage() {
         </Button>
       </div>
 
+      {detalle.unidades.length > 0 && <div className="mt-5 rounded-lg border border-border bg-card p-5">
+        <h3 className="font-semibold">Cargar personas</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Una persona por línea: unidad; nombre; rol; teléfono; email. Sin rol, queda como propietario. Para el consejo,
+          el encargado o un proveedor, dejá la unidad vacía. El teléfono va con código de país: es el que después reconoce el asistente de WhatsApp.
+        </p>
+        <Label htmlFor={`${formId}-personas`} className="sr-only">Personas, una por línea</Label>
+        <Textarea id={`${formId}-personas`} className="mt-3 font-mono text-sm" rows={5} value={textoPersonas}
+          placeholder={'1º A; Ana Pérez; propietario; 54 9 11 5555 0101\n1º A; Luis Gómez; inquilino\n; Raúl Díaz; encargado'}
+          onChange={(event) => setTextoPersonas(event.target.value)} />
+        {erroresPersonas.length > 0 && <ul role="alert" className="mt-2 list-disc pl-5 text-sm text-destructive">
+          {erroresPersonas.map((error) => <li key={error}>{error}</li>)}</ul>}
+        <Button className="mt-3" disabled={ocupado || !textoPersonas.trim()} onClick={guardarPersonas}>
+          {ocupado ? 'Guardando…' : 'Guardar personas'}
+        </Button>
+      </div>}
+
+      {(detalle.personas_comunidad?.length ?? 0) > 0 && <>
+        <h3 className="mt-6 font-semibold">Personas de la comunidad</h3>
+        <ul className="mt-2 space-y-1 text-sm">{detalle.personas_comunidad!.map((persona) => <li key={persona.id}>
+          {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
+          <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
+            aria-label={`Dar de baja a ${persona.nombre}`}>Dar de baja</button>
+        </li>)}</ul>
+      </>}
+
       <h3 className="mt-6 font-semibold">Unidades ({detalle.unidades.length})</h3>
+      {(detalle.unidades_sin_personas ?? 0) > 0 && detalle.unidades.length > 0 && <p className="mt-1 text-sm text-muted-foreground">
+        {detalle.unidades_sin_personas} {detalle.unidades_sin_personas === 1 ? 'unidad todavía no tiene' : 'unidades todavía no tienen'} personas cargadas.
+      </p>}
       {!detalle.unidades.length ? <p className="mt-1 text-sm text-muted-foreground">Esta comunidad todavía no tiene unidades.</p>
         : <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
             <th scope="col" className="p-3 font-semibold">Unidad</th><th scope="col" className="p-3 font-semibold">Piso</th>
+            <th scope="col" className="p-3 font-semibold">Personas</th>
             <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th></tr></thead>
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
-            <td className="p-3">{unidad.codigo}</td><td className="p-3">{unidad.piso ?? '—'}</td>
-            <td className="p-3 text-right tabular-nums">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
-          <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={2}>Total</td>
+            <td className="p-3 align-top">{unidad.codigo}</td><td className="p-3 align-top">{unidad.piso ?? '—'}</td>
+            <td className="p-3 align-top">{unidad.personas?.length ? <ul className="space-y-1">{unidad.personas.map((persona) => <li key={persona.id}>
+              {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
+              <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
+                aria-label={`Dar de baja a ${persona.nombre} de la unidad ${unidad.codigo}`}>Dar de baja</button>
+            </li>)}</ul> : <span className="text-muted-foreground">Sin cargar</span>}</td>
+            <td className="p-3 text-right align-top tabular-nums">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
+          <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={3}>Total</td>
             <td className="p-3 text-right font-semibold tabular-nums">{porcentaje(String(total))}</td></tr></tfoot>
         </table></div>}
       {detalle.unidades.length > 0 && Math.abs(total - 100) > 0.000001 && <p className="mt-2 text-sm text-muted-foreground">
