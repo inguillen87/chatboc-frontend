@@ -145,7 +145,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           {liquidacion.vencimiento ? `. Vence el ${new Date(`${liquidacion.vencimiento}T12:00:00`).toLocaleDateString('es-AR')}` : ''}.
         </p>
 
-        {liquidacion.comparacion && <p className="mt-2 text-sm">{explicar(liquidacion.comparacion, moneda)}</p>}
+        {liquidacion.comparacion && Number(liquidacion.total) > 0 && <p className="mt-2 text-sm">{explicar(liquidacion.comparacion, moneda)}</p>}
 
         {borrador && <form className="mt-4 grid gap-3 sm:grid-cols-[2fr_1.4fr_1.4fr_1fr_auto] sm:items-end" onSubmit={(event) => {
           event.preventDefault();
