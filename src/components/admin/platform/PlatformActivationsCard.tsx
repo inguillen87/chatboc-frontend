@@ -14,7 +14,7 @@ interface MetaSender {
   admission: 'canary' | 'open';
 }
 
-interface ComunidadesState { rubro: boolean; esquema: boolean }
+interface ComunidadesState { rubro: boolean; esquema: boolean; database: string | null }
 
 const REASONS: Record<string, string> = {
   meta_operation_authentication_required: 'La sesión de Super Admin no alcanza para esta operación. Volvé a iniciar sesión.',
@@ -55,7 +55,12 @@ export function PlatformActivationsCard() {
         call('/api/internal/comunidades/rubro/estado', 'POST'), call('/api/internal/comunidades/esquema/estado', 'POST'),
         call('/api/internal/meta-senders/estado', 'POST'),
       ]);
-      setComunidades({ rubro: rubro.ready === true, esquema: esquema.ready === true });
+      const database = esquema.database as { host?: unknown; name?: unknown } | undefined;
+      setComunidades({
+        rubro: rubro.ready === true, esquema: esquema.ready === true,
+        database: database && typeof database.host === 'string' && typeof database.name === 'string'
+          ? `${database.name} en ${database.host}` : null,
+      });
       setSenders(Array.isArray(list.senders) ? list.senders as MetaSender[] : []);
     } catch (error) {
       setMessage((error as Error).message);
@@ -96,6 +101,9 @@ export function PlatformActivationsCard() {
           <p className="mt-1 text-sm text-muted-foreground">
             Rubro: {comunidades.rubro ? 'creado' : 'pendiente'}. Tablas del módulo: {comunidades.esquema ? 'creadas' : 'pendientes'}.
           </p>
+          {comunidades.database && !comunidades.esquema && <p className="mt-1 text-sm text-muted-foreground">
+            Base conectada: {comunidades.database}. Las tablas se crean ahí con el rol dueño.
+          </p>}
           {!ready && <Button className="mt-3" disabled={busy !== null} onClick={enableComunidades}>
             {busy === 'comunidades' ? 'Habilitando…' : 'Habilitar Comunidades'}
           </Button>}
