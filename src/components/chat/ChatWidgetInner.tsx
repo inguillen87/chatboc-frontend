@@ -881,6 +881,9 @@ function ChatWidgetInner({
   const publicDemoRouteCleanupRef = useRef(false);
   const [publicDemoBootstrapRetryNonce, setPublicDemoBootstrapRetryNonce] = useState(0);
   const [chatPanelResetKey, setChatPanelResetKey] = useState(0);
+  // What the platform widget showed before a demonstration was chosen, so the visitor
+  // can go back and try another category without reloading the page.
+  const platformStartRef = useRef<{ info: any; tipo: any } | null>(null);
   const [requireCatalogAuth, setRequireCatalogAuth] = useState(false);
   const [catalogInfo, setCatalogInfo] = useState<any | null>(null);
   const [widgetCommerceSession, setWidgetCommerceSession] = useState<WidgetCommerceSession | null>(null);
@@ -2252,6 +2255,9 @@ function ChatWidgetInner({
       selectionEntityInfo?.onboarding?.mode === "platform_sector_selector" ||
       selectionEntityInfo?.tenant?.tipo === "platform" ||
       selectionEntityInfo?.tenant?.slug === "chatboc-platform";
+    if (isPlatformSectorSelector && !platformStartRef.current) {
+      platformStartRef.current = { info: entityInfo, tipo: resolvedTipoChat };
+    }
     setPlatformSelectionLoadingId(optionId);
     setPlatformSelectionError(null);
     setWidgetCommerceSession(null);
@@ -2270,7 +2276,7 @@ function ChatWidgetInner({
             source: isRubroSelectorStep ? "landing_widget_rubro_selector" : "landing_widget_selector",
             sector: isRubroSelectorStep ? "empresas" : sector,
             label,
-            ...(isRubroSelectorStep && rubro ? { rubro } : {}),
+            ...(rubro && (isRubroSelectorStep || sector === "empresas") ? { rubro } : {}),
             ...(expectedTenantSlug ? { tenant_slug: expectedTenantSlug } : {}),
             anon_id: getOrCreateAnonId() || null,
             chat_session_id: chatSessionIdForDemo || null,
@@ -2456,6 +2462,23 @@ function ChatWidgetInner({
       setPlatformSelectionLoadingId(null);
     }
   }, [entityInfo, platformSelectionLoadingId]);
+
+  const handleChooseAnotherDemo = useCallback(() => {
+    const start = platformStartRef.current;
+    if (!start) return;
+    clearWidgetRuntimeCacheForTenantSwitch();
+    clearDemoRuntimeStorage();
+    resetChatSessionId();
+    setWidgetCommerceSession(null);
+    setWidgetCommerceHistory(null);
+    setWidgetCommerceCart(null);
+    setPlatformSelectionError(null);
+    setEntityInfo(start.info);
+    setResolvedTipoChat(start.tipo);
+    setActiveDemoTenantSlug(null);
+    setSelectedRubro(null);
+    setChatPanelResetKey((current) => current + 1);
+  }, []);
 
   useEffect(() => {
     const descriptor = publicDemoSurveyBootstrap;
@@ -3805,6 +3828,7 @@ function ChatWidgetInner({
                     onOpenCatalog={shouldExposeCommerceControls ? () => openCart("catalog") : undefined}
                     onOpenPortal={openPortal}
                     onPlatformSelection={handlePlatformSelection}
+                    onChooseAnotherDemo={activeDemoTenantSlug && platformStartRef.current ? handleChooseAnotherDemo : undefined}
                     platformSelectionLoadingId={platformSelectionLoadingId}
                     platformSelectionError={platformSelectionError}
                     leadCapture={entityInfo?.lead_capture ?? entityInfo?.experience_blueprint?.lead_capture ?? null}

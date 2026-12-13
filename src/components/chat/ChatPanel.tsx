@@ -972,6 +972,8 @@ interface ChatPanelProps {
   onRubroSelect?: (rubro: any) => void;
   muted?: boolean;
   onToggleSound?: () => void;
+  /** Platform widget only: leave the current demonstration and pick another category. */
+  onChooseAnotherDemo?: () => void;
   onCart?: (target?: "cart" | "catalog" | "market") => void;
   cartCount?: number;
   headerLogoUrl?: string;
@@ -1122,6 +1124,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
     onCart,
     muted,
     onToggleSound,
+    onChooseAnotherDemo,
     onRequireAuth,
     selectedRubro,
     onRubroSelect,
@@ -4161,6 +4164,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
           onProfile={onOpenUserPanel}
           muted={muted}
           onToggleSound={onToggleSound}
+          onChooseAnotherDemo={onChooseAnotherDemo}
           onCart={onCart ? () => onCart() : undefined}
           cartCount={cartCount}
           logoUrl={headerLogoUrl}
@@ -4313,6 +4317,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
         onProfile={onOpenUserPanel}
         muted={muted}
         onToggleSound={onToggleSound}
+        onChooseAnotherDemo={onChooseAnotherDemo}
         onCart={onCart ? () => onCart() : undefined}
         cartCount={cartCount}
         logoUrl={headerLogoUrl}

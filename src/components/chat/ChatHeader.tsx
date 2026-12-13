@@ -69,6 +69,7 @@ interface Props {
   showProfile?: boolean;
   muted?: boolean;
   onToggleSound?: () => void;
+  onChooseAnotherDemo?: () => void;
   onCart?: (target?: "cart" | "catalog" | "market") => void;
   cartCount?: number;
   logoUrl?: string;
@@ -125,6 +126,7 @@ const ChatHeader: React.FC<Props> = ({
   showProfile = true,
   muted = false,
   onToggleSound,
+  onChooseAnotherDemo,
   onCart,
   cartCount,
   logoUrl,
@@ -170,7 +172,7 @@ const ChatHeader: React.FC<Props> = ({
     const blocked = new Set(["widget", "voice", "chat", "canal"]);
     return blocked.has(normalized.toLowerCase()) ? null : normalized;
   })();
-  const hasSecondaryActions = Boolean((onProfile && showProfile) || onCart || onToggleSound);
+  const hasSecondaryActions = Boolean((onProfile && showProfile) || onCart || onToggleSound || onChooseAnotherDemo);
   const actionButtonClass =
     "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-slate-950/25 text-white transition-colors hover:bg-slate-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950";
   const closeButtonClass =
@@ -315,6 +317,11 @@ const ChatHeader: React.FC<Props> = ({
             </DropdownMenuTrigger>
             {/* The menu portal must sit above the floating widget (z-index 999999). */}
             <DropdownMenuContent align="end" className="z-[1000004] min-w-52 max-w-[calc(100vw-24px)]">
+              {onChooseAnotherDemo ? (
+                <DropdownMenuItem onSelect={onChooseAnotherDemo} className="min-h-11 gap-2">
+                  <IconButton.Back className="h-4 w-4" /> Probar otro rubro
+                </DropdownMenuItem>
+              ) : null}
               {onProfile && showProfile ? (
                 <DropdownMenuItem onSelect={onProfile} className="min-h-11 gap-2">
                   <IconButton.User className="h-4 w-4" /> Mi perfil
