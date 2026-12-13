@@ -5,6 +5,7 @@ import { useReducedMotion } from 'framer-motion';
 import type { PlatformOverviewData } from './data';
 import { Button } from '@/components/ui/button';
 import { organizationTypeLabel } from '@/utils/organizationTypeLabel';
+import { PlatformActivationsCard } from './PlatformActivationsCard';
 
 const palette = ['#4267a9', '#57a38a', '#d69c58', '#8b82b4', '#729aa7', '#b17e87'];
 const displayNumber = (value: number | null) => value === null ? 'No disponible' : value.toLocaleString('es-AR', { maximumFractionDigits: 1 });
@@ -56,6 +57,7 @@ export function PlatformOverview({ data, directoryLoading, crmLoading, healthLoa
       <div className="platform-panel-body">{healthLoading ? <p className="text-sm text-muted-foreground">Cargando evaluaciones…</p> : !healthRows.length ? <p className="text-sm text-muted-foreground">No hay evaluaciones disponibles.</p> : healthRows.map((row) => <div key={row.slug} className="platform-service-row"><div><button className="platform-organization-name" onClick={() => onProfile(row.slug)}>{row.name || row.slug}<ArrowUpRight size={14} aria-hidden="true" /></button>{row.alerts.length > 0 && <p>{row.alerts.slice(0, 2).join(' · ')}</p>}</div><span className="platform-plan">{row.score === null ? 'Sin dato' : `${displayNumber(row.score)} / 100`}</span></div>)}</div>
       <p className="platform-note">El índice combina controles de configuración y actividad. No mide disponibilidad del servicio ni reemplaza la revisión de cada organización. Cobertura: {data.health.denominator ?? '—'} con puntaje de {data.health.totalRows ?? '—'} evaluaciones recibidas.</p>
     </section>
+    <PlatformActivationsCard />
     <section className="platform-warning"><MessageSquare size={20} className="shrink-0 mt-0.5" /><div className="flex-1"><h3>Seguimiento comercial</h3><p className="mt-1 text-sm text-muted-foreground">Consultá los contactos recientes y continuá su seguimiento en el CRM.</p></div><Button variant="outline" onClick={onCrm}>Abrir CRM</Button></section>
   </>;
 }
