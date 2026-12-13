@@ -1044,7 +1044,7 @@ const HeroSection = ({ experience }: HeroSectionProps) => {
       </div>
 
       <div className="container relative mx-auto px-4 2xl:max-w-[1440px]">
-        <div className={`chatboc-hero-layout grid items-center gap-8 lg:!grid-cols-[minmax(0,0.9fr)_minmax(32rem,1.1fr)] lg:!gap-12 xl:!gap-16 ${showHeroPreview ? "" : "lg:!grid-cols-1"}`}>
+        <div className={`chatboc-hero-layout grid items-center gap-8 lg:!grid-cols-[minmax(0,1.15fr)_minmax(21rem,0.85fr)] lg:!gap-12 xl:!gap-20 ${showHeroPreview ? "" : "lg:!grid-cols-1"}`}>
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1125,9 +1125,9 @@ const HeroSection = ({ experience }: HeroSectionProps) => {
           >
             <div className="chatboc-hero-aura !opacity-60 motion-reduce:hidden" aria-hidden="true" />
             <div className="chatboc-hero-stage !min-h-0 !w-full !min-w-0 !grid-cols-[minmax(0,1fr)] !p-0">
-              <div className="chatboc-hero-preview before:!hidden after:!hidden !m-0 !w-full !min-w-0 !max-w-full !transform-none !rounded-[26px] !p-px lg:!max-w-[44rem]">
+              <div className="chatboc-hero-preview before:!hidden after:!hidden !m-0 !w-full !min-w-0 !max-w-full !mx-auto !transform-none !rounded-[2.6rem] !p-[7px] !max-w-[23.5rem] shadow-2xl">
               {activeFlow && (
-                <div className={`chatboc-phone-demo ${getFlowFamilyClassName(activeFlowFamily)} !h-auto !min-h-[30.5rem] !rounded-[25px] sm:!min-h-[30rem]`}>
+                <div className={`chatboc-phone-demo ${getFlowFamilyClassName(activeFlowFamily)} !h-auto !min-h-[34rem] !rounded-[2.2rem] !overflow-hidden`}>
 
                   <div className="chatboc-phone-demo__bar !min-h-[68px] !px-4 !py-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -1192,7 +1192,7 @@ const HeroSection = ({ experience }: HeroSectionProps) => {
                   <div
                     key={activeFlow.id}
                     id={conversationFlows.length > 1 ? conversationPanelId : undefined}
-                    className="chatboc-phone-demo__screen !grid !grid-cols-1 !gap-3 !overflow-auto !p-3 sm:!grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="chatboc-phone-demo__screen !grid !grid-cols-1 !content-start !gap-3 !overflow-y-auto !max-h-[29rem] !p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     role={conversationFlows.length > 1 ? "tabpanel" : "region"}
                     aria-labelledby={
                       conversationFlows.length > 1

@@ -42,12 +42,12 @@ const Index = () => {
   const landing = (
       <div className="bg-background">
         <HeroSection experience={landingExperience} />
-        <LegacyLandingAnchor id="demos" />
-        <SolutionsDemoSection />
         <LegacyLandingAnchor id="diferencia-chatboc" />
         <WhiteLabelShowcaseSection />
         <LegacyLandingAnchor id="modulos" />
         <ModulesBentoSection />
+        <LegacyLandingAnchor id="demos" />
+        <SolutionsDemoSection />
         <LegacyLandingAnchor id="problemas" />
         <LegacyLandingAnchor id="como-funciona" />
         <SaaSOperatingSystemSection />
