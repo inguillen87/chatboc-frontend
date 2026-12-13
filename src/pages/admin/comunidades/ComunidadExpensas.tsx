@@ -6,7 +6,7 @@ import { mensaje, panel } from './comunidadesApi';
 import ExpensaUnidad from './ExpensaUnidad';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
-interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string }
+interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string; comprobante_url?: string | null }
 export interface Comparacion { periodo: string; total: string; diferencia: string; variacion_pct: string; cambios: { rubro: string; diferencia: string }[] }
 export interface Liquidacion extends Cabecera {
   comparacion?: Comparacion | null;
@@ -66,7 +66,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [nuevo, setNuevo] = useState({ periodo: periodoActual(), vencimiento: '' });
-  const [gasto, setGasto] = useState({ concepto: '', rubro: 'servicios', proveedor: '', importe: '' });
+  const [gasto, setGasto] = useState({ concepto: '', rubro: 'servicios', proveedor: '', importe: '', enlace: '' });
   const [pago, setPago] = useState({ unidad: '', importe: '', medio: 'transferencia', referencia: '' });
   const [confirmar, setConfirmar] = useState(false);
   const [imprimir, setImprimir] = useState<{ liquidacionId: number; unidadId: number } | null>(null);
@@ -150,8 +150,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         {borrador && <form className="mt-4 grid gap-3 sm:grid-cols-[2fr_1.4fr_1.4fr_1fr_auto] sm:items-end" onSubmit={(event) => {
           event.preventDefault();
           void operar(`${base}/liquidaciones/${liquidacion.id}/gastos`,
-            { concepto: gasto.concepto, rubro: gasto.rubro, importe: gasto.importe, ...(gasto.proveedor.trim() ? { proveedor: gasto.proveedor } : {}) },
-            'Gasto agregado.', () => setGasto({ concepto: '', rubro: gasto.rubro, proveedor: '', importe: '' }));
+            { concepto: gasto.concepto, rubro: gasto.rubro, importe: gasto.importe, ...(gasto.proveedor.trim() ? { proveedor: gasto.proveedor } : {}),
+              ...(gasto.enlace.trim() ? { comprobante_url: gasto.enlace.trim() } : {}) },
+            'Gasto agregado.', () => setGasto({ concepto: '', rubro: gasto.rubro, proveedor: '', importe: '', enlace: '' }));
         }}>
           <div><Label htmlFor={`${id}-concepto`}>Gasto</Label>
             <Input id={`${id}-concepto`} required maxLength={200} value={gasto.concepto} placeholder="Abono de ascensores"
@@ -165,6 +166,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             <Input id={`${id}-importe`} required inputMode="decimal" value={gasto.importe} placeholder="150000,00"
               onChange={(event) => setGasto({ ...gasto, importe: event.target.value })} /></div>
           <Button type="submit" disabled={ocupado}>Agregar</Button>
+          <div className="sm:col-span-5"><Label htmlFor={`${id}-enlace`}>Enlace al comprobante (opcional)</Label>
+            <Input id={`${id}-enlace`} type="url" maxLength={500} value={gasto.enlace} placeholder="https://… (factura en Drive, por ejemplo)"
+              onChange={(event) => setGasto({ ...gasto, enlace: event.target.value })} /></div>
         </form>}
 
         {!liquidacion.gastos.length ? <p className="mt-4 text-sm text-muted-foreground">Este período todavía no tiene gastos.</p>
@@ -174,7 +178,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               <th scope="col" className="p-3 font-semibold">Rubro</th><th scope="col" className="p-3 text-right font-semibold">Importe</th>
               {borrador && <th scope="col" className="p-3"><span className="sr-only">Acciones</span></th>}</tr></thead>
             <tbody>{liquidacion.gastos.map((item) => <tr key={item.id} className="border-t border-border">
-              <td className="p-3">{item.concepto}{item.proveedor ? <span className="block text-muted-foreground">{item.proveedor}</span> : null}</td>
+              <td className="p-3">{item.concepto}{item.proveedor ? <span className="block text-muted-foreground">{item.proveedor}</span> : null}
+                {item.comprobante_url ? <a className="block text-xs underline" href={item.comprobante_url} target="_blank" rel="noopener noreferrer">Ver comprobante</a> : null}</td>
               <td className="p-3">{RUBROS[item.rubro] ?? item.rubro}</td>
               <td className="p-3 text-right tabular-nums">{dinero(item.importe, moneda)}</td>
               {borrador && <td className="p-3 text-right"><button type="button" className="text-xs underline" disabled={ocupado}
