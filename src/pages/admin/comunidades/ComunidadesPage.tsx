@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
 import ComunidadVida from './ComunidadVida';
+import ComunidadTransparencia from './ComunidadTransparencia';
 import ComunidadesShell from './ComunidadesShell';
 import { dinero } from './ComunidadExpensas';
 import VistaVecino from './VistaVecino';
@@ -38,7 +39,7 @@ const TIPOS: Record<string, { label: string; unidad: string }> = {
 const porcentaje = (value: string | null) => value === null ? 'Sin definir'
   : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
 
-type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'atencion' | 'vida' | 'vecinos';
+type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'atencion' | 'vida' | 'consejo' | 'vecinos';
 
 export default function ComunidadesPage() {
   const formId = useId();
@@ -235,6 +236,7 @@ export default function ComunidadesPage() {
           <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
           <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
           <TabsTrigger value="vida">Reservas y votaciones</TabsTrigger>
+          <TabsTrigger value="consejo">Consejo y sanciones</TabsTrigger>
           <TabsTrigger value="vecinos">Unidades y vecinos</TabsTrigger>
         </TabsList>
         <TabsContent value="resumen" className="mt-4">
@@ -256,6 +258,9 @@ export default function ComunidadesPage() {
         </TabsContent>
         <TabsContent value="vida" className="mt-4">
           <ComunidadVida comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} />
+        </TabsContent>
+        <TabsContent value="consejo" className="mt-4">
+          <ComunidadTransparencia comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} moneda={detalle.moneda} />
         </TabsContent>
         <TabsContent value="vecinos" className="mt-4">
       <details className="rounded-lg border border-border bg-card p-5" open={!detalle.unidades.length}>
