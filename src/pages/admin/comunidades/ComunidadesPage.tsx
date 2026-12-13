@@ -5,7 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { mensaje, organizacion, panel } from './comunidadesApi';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
+import ComunidadResumen from './ComunidadResumen';
+import VistaVecino from './VistaVecino';
 import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
 import { useUser } from '@/hooks/useUser';
@@ -32,6 +35,8 @@ const TIPOS: Record<string, { label: string; unidad: string }> = {
 const porcentaje = (value: string | null) => value === null ? 'Sin definir'
   : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
 
+type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'atencion' | 'vecinos';
+
 export default function ComunidadesPage() {
   const formId = useId();
   const { loading: sesionCargando, hasVerifiedSession } = useUser();
@@ -41,6 +46,8 @@ export default function ComunidadesPage() {
   const [fallo, setFallo] = useState<string | null>(null);
   const [org, setOrg] = useState<Organizacion | null>(null);
   const [tablero, setTablero] = useState<Tablero | null>(null);
+  const [pestana, setPestana] = useState<Pestana>('resumen');
+  const [vecino, setVecino] = useState<{ id: number; codigo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
@@ -69,7 +76,7 @@ export default function ComunidadesPage() {
   useEffect(() => { if (!sesionCargando && hasVerifiedSession) { setFallo(null); void cargar(); } }, [cargar, sesionCargando, hasVerifiedSession]);
 
   const abrir = async (id: number) => {
-    setAviso(null);
+    setAviso(null); if (detalle?.id !== id) setPestana('resumen');
     try {
       const data = await panel<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
       setDetalle(data.comunidad); setTexto(''); setErroresTexto([]); setTextoPersonas(''); setErroresPersonas([]);
@@ -135,6 +142,7 @@ export default function ComunidadesPage() {
     } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
   };
 
+  const fila = detalle ? tablero?.comunidades.find((item) => item.id === detalle.id) : undefined;
   const total = detalle ? detalle.unidades.reduce((sum, unidad) => sum + Number(unidad.coeficiente ?? 0), 0) : 0;
 
   return <main className="mx-auto w-full max-w-5xl px-4 py-8">
@@ -205,20 +213,43 @@ export default function ComunidadesPage() {
         </button></li>)}</ul></>)}
 
     {detalle && <section aria-labelledby={`${formId}-detalle`}>
-      <Button variant="secondary" onClick={() => { setDetalle(null); setAviso(null); void cargar(); }}>
+      <button type="button" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
+        onClick={() => { setDetalle(null); setAviso(null); void cargar(); }}>
         <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />Todas las comunidades
-      </Button>
-      <h2 id={`${formId}-detalle`} className="mt-4 text-xl font-semibold">{detalle.nombre}</h2>
+      </button>
+      <h2 id={`${formId}-detalle`} className="mt-2 text-xl font-semibold">{detalle.nombre}</h2>
       <p className="text-sm text-muted-foreground">
         {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
       </p>
 
-      <ComunidadOperacion comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} onCambio={cargar} />
-
-      {detalle.unidades.length > 0 && <ComunidadExpensas comunidadId={detalle.id} onCambio={cargar} />}
-
-      <div className="mt-8 rounded-lg border border-border bg-card p-5">
-        <h3 className="font-semibold">Cargar unidades</h3>
+      <Tabs value={pestana} onValueChange={(value) => setPestana(value as Pestana)} className="mt-5">
+        <TabsList className="h-auto flex-wrap justify-start">
+          <TabsTrigger value="resumen">Resumen</TabsTrigger>
+          <TabsTrigger value="expensas">Expensas del mes</TabsTrigger>
+          <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
+          <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
+          <TabsTrigger value="vecinos">Unidades y vecinos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="resumen" className="mt-4">
+          <ComunidadResumen comunidadId={detalle.id} onIr={setPestana} estado={{
+            reclamosAbiertos: fila?.reclamos_abiertos ?? 0, avisos: fila?.avisos_vigentes ?? 0, unidades: detalle.unidades.length,
+            sinPersonas: detalle.unidades_sin_personas ?? 0, coeficientesCompletos: Math.abs(total - 100) < 0.000001 }} />
+        </TabsContent>
+        <TabsContent value="expensas" className="mt-4">
+          {detalle.unidades.length ? <ComunidadExpensas vista="liquidacion" comunidadId={detalle.id} onCambio={cargar} />
+            : <p className="text-sm text-muted-foreground">Cargá primero las unidades de esta comunidad.</p>}
+        </TabsContent>
+        <TabsContent value="cobranza" className="mt-4">
+          {detalle.unidades.length ? <ComunidadExpensas vista="cobranza" comunidadId={detalle.id} onCambio={cargar}
+            onVerVecino={(id, codigo) => setVecino({ id, codigo })} />
+            : <p className="text-sm text-muted-foreground">Cargá primero las unidades de esta comunidad.</p>}
+        </TabsContent>
+        <TabsContent value="atencion" className="mt-0">
+          <ComunidadOperacion comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} onCambio={cargar} />
+        </TabsContent>
+        <TabsContent value="vecinos" className="mt-4">
+      <details className="rounded-lg border border-border bg-card p-5" open={!detalle.unidades.length}>
+        <summary className="cursor-pointer font-semibold">Cargar o actualizar unidades desde una planilla</summary>
         <p className="mt-1 text-sm text-muted-foreground">
           Pegá las filas desde tu planilla o escribí una unidad por línea: código; piso; coeficiente. Si una unidad ya existe, se actualiza.
         </p>
@@ -230,10 +261,10 @@ export default function ComunidadesPage() {
         <Button className="mt-3" disabled={ocupado || !texto.trim()} onClick={guardarUnidades}>
           {ocupado ? 'Guardando…' : 'Guardar unidades'}
         </Button>
-      </div>
+      </details>
 
-      {detalle.unidades.length > 0 && <div className="mt-5 rounded-lg border border-border bg-card p-5">
-        <h3 className="font-semibold">Cargar personas</h3>
+      {detalle.unidades.length > 0 && <details className="mt-3 rounded-lg border border-border bg-card p-5">
+        <summary className="cursor-pointer font-semibold">Cargar personas desde una planilla</summary>
         <p className="mt-1 text-sm text-muted-foreground">
           Una persona por línea: unidad; nombre; rol; teléfono; email. Sin rol, queda como propietario. Para el consejo,
           el encargado o un proveedor, dejá la unidad vacía. El teléfono va con código de país: es el que después reconoce el asistente de WhatsApp.
@@ -247,7 +278,7 @@ export default function ComunidadesPage() {
         <Button className="mt-3" disabled={ocupado || !textoPersonas.trim()} onClick={guardarPersonas}>
           {ocupado ? 'Guardando…' : 'Guardar personas'}
         </Button>
-      </div>}
+      </details>}
 
       {(detalle.personas_comunidad?.length ?? 0) > 0 && <>
         <h3 className="mt-6 font-semibold">Personas de la comunidad</h3>
@@ -282,6 +313,9 @@ export default function ComunidadesPage() {
       {detalle.unidades.length > 0 && Math.abs(total - 100) > 0.000001 && <p className="mt-2 text-sm text-muted-foreground">
         Los coeficientes suman {porcentaje(String(total))}. Para liquidar expensas tienen que sumar 100 %.
       </p>}
+        </TabsContent>
+      </Tabs>
+      <VistaVecino comunidadId={detalle.id} unidad={vecino} onCerrar={() => setVecino(null)} />
     </section>}
   </main>;
 }

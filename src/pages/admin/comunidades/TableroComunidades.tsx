@@ -4,7 +4,7 @@ import { dinero } from './ComunidadExpensas';
 export interface Tablero {
   saldos_a_cobrar?: { moneda: string; importe: string }[];
   totales: { comunidades: number; unidades: number; personas: number; reclamos_abiertos: number; reclamos_total: number; avisos_vigentes: number };
-  comunidades: { id: number; nombre: string; unidades: number; personas: number; reclamos_abiertos: number; avisos_vigentes: number }[];
+  comunidades: { id: number; nombre: string; unidades: number; personas: number; reclamos_abiertos: number; avisos_vigentes: number; unidades_sin_personas?: number; coeficientes_completos?: boolean }[];
   pendientes: { comunidad_id: number; comunidad: string; tarea: string; cantidad?: number }[];
   reclamos_recientes: { ticket_id: number; asunto: string | null; categoria: string | null; estado: string | null; unidad: string | null; comunidad: string; fecha: string | null }[];
 }
