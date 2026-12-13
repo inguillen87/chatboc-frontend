@@ -6,7 +6,9 @@ import { mensaje, panel } from './comunidadesApi';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string }
-interface Liquidacion extends Cabecera {
+export interface Comparacion { periodo: string; total: string; diferencia: string; variacion_pct: string; cambios: { rubro: string; diferencia: string }[] }
+export interface Liquidacion extends Cabecera {
+  comparacion?: Comparacion | null;
   aviso: string | null; gastos: Gasto[]; por_rubro: { rubro: string; importe: string }[];
   cargos: { unidad_id: number; unidad: string; coeficiente: string | null; importe: string }[];
 }
@@ -37,10 +39,22 @@ export const periodoTexto = (periodo: string) => {
   const text = new Date(year, month - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
+/** «Why is it more this month?» in one sentence. */
+export const explicar = (comparacion: Comparacion, moneda: string) => {
+  const diferencia = Number(comparacion.diferencia);
+  if (!diferencia) return `Igual que en ${periodoTexto(comparacion.periodo).toLowerCase()}.`;
+  const sube = diferencia > 0;
+  const principal = comparacion.cambios.find((cambio) => (Number(cambio.diferencia) > 0) === sube);
+  const porcentaje = Math.abs(Number(comparacion.variacion_pct)).toLocaleString('es-AR');
+  return `${porcentaje} % ${sube ? 'más' : 'menos'} que en ${periodoTexto(comparacion.periodo).toLowerCase()} (${dinero(String(Math.abs(diferencia)), moneda)})`
+    + (principal ? `, sobre todo por ${(RUBROS[principal.rubro] ?? principal.rubro).toLowerCase()}.` : '.');
+};
 const periodoActual = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; };
 
 /** Common costs of one community: the period being prepared, what each unit owes and what came in. */
-export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidadId: number; onCambio: () => void }) {
+export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino }: {
+  comunidadId: number; onCambio: () => void; vista: 'liquidacion' | 'cobranza'; onVerVecino?: (unidadId: number, codigo: string) => void;
+}) {
   const id = useId();
   const base = `/api/v1/comunidades/${comunidadId}/expensas`;
   const [cuenta, setCuenta] = useState<Cuenta | null>(null);
@@ -91,16 +105,16 @@ export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidad
     ['Cobrado', dinero(cuenta.totales.cobrado, moneda)], ['Cobranza', cuenta.totales.cobranza_pct ? `${Number(cuenta.totales.cobranza_pct).toLocaleString('es-AR')} %` : 'Sin emitir'],
   ];
 
-  return <section aria-labelledby={`${id}-titulo`} className="mt-8">
-    <h3 id={`${id}-titulo`} className="text-lg font-semibold">Expensas</h3>
+  return <section aria-labelledby={`${id}-titulo`}>
+    <h3 id={`${id}-titulo`} className="sr-only">{vista === 'liquidacion' ? 'Liquidación del mes' : 'Cobranza'}</h3>
     {estado && <p role="status" className="mt-3 rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
 
-    <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value]) =>
+    {vista === 'cobranza' && <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value]) =>
       <div key={label} className="rounded-lg border border-border bg-card p-4">
         <dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
-      </div>)}</dl>
+      </div>)}</dl>}
 
-    <div className="mt-4 rounded-lg border border-border bg-card p-5">
+    {vista === 'liquidacion' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><Label htmlFor={`${id}-periodos`}>Período</Label>
           <select id={`${id}-periodos`} className={`${selectClass} min-w-56`} value={liquidacion?.id ?? ''}
@@ -126,6 +140,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidad
           {periodoTexto(liquidacion.periodo)}: {borrador ? 'en preparación' : 'emitida'}. Total {dinero(liquidacion.total, moneda)}
           {liquidacion.vencimiento ? `. Vence el ${new Date(`${liquidacion.vencimiento}T12:00:00`).toLocaleDateString('es-AR')}` : ''}.
         </p>
+
+        {liquidacion.comparacion && <p className="mt-2 text-sm">{explicar(liquidacion.comparacion, moneda)}</p>}
 
         {borrador && <form className="mt-4 grid gap-3 sm:grid-cols-[2fr_1.4fr_1.4fr_1fr_auto] sm:items-end" onSubmit={(event) => {
           event.preventDefault();
@@ -191,10 +207,10 @@ export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidad
               <Button variant="secondary" onClick={() => setConfirmar(false)}>Volver</Button></div>
           </div>)}
       </>}
-    </div>
+    </div>}
 
-    <div className="mt-4 rounded-lg border border-border bg-card p-5">
-      <h4 className="font-semibold">Cuenta de cada unidad</h4>
+    {vista === 'cobranza' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
+      <h4 className="font-semibold">Registrar un pago</h4>
       <form className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] sm:items-end" onSubmit={(event) => {
         event.preventDefault();
         void operar(`${base}/pagos`, { unidad: pago.unidad, importe: pago.importe, medio: pago.medio, ...(pago.referencia.trim() ? { referencia: pago.referencia } : {}) },
@@ -218,7 +234,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidad
         <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
           <th scope="col" className="p-3 font-semibold">Titular</th><th scope="col" className="p-3 text-right font-semibold">Emitido</th>
           <th scope="col" className="p-3 text-right font-semibold">Pagado</th><th scope="col" className="p-3 text-right font-semibold">Saldo</th>
-          <th scope="col" className="p-3 font-semibold">Situación</th></tr></thead>
+          <th scope="col" className="p-3 font-semibold">Situación</th>
+          {onVerVecino && <th scope="col" className="p-3"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
         <tbody>{cuenta.unidades.map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = Number(fila.vencido) > 0 ? 'Con deuda vencida' : saldo > 0 ? 'Debe, sin vencer' : saldo < 0 ? 'Saldo a favor' : 'Al día';
@@ -226,7 +243,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidad
             <td className="p-3">{fila.unidad}</td><td className="p-3">{fila.titular ?? '—'}</td>
             <td className="p-3 text-right tabular-nums">{dinero(fila.emitido, moneda)}</td><td className="p-3 text-right tabular-nums">{dinero(fila.pagado, moneda)}</td>
             <td className="p-3 text-right font-medium tabular-nums">{dinero(fila.saldo, moneda)}</td>
-            <td className="p-3">{Number(fila.vencido) > 0 ? <strong>{situacion}</strong> : situacion}</td></tr>;
+            <td className="p-3">{Number(fila.vencido) > 0 ? <strong>{situacion}</strong> : situacion}</td>
+            {onVerVecino && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
+              aria-label={`Ver lo que recibe por WhatsApp la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Ver como vecino</button></td>}</tr>;
         })}</tbody>
       </table></div>
 
@@ -240,6 +259,6 @@ export default function ComunidadExpensas({ comunidadId, onCambio }: { comunidad
               onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
         </li>)}</ul>
       </>}
-    </div>
+    </div>}
   </section>;
 }
