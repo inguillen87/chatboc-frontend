@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
 import ComunidadVida from './ComunidadVida';
+import ComunidadesShell from './ComunidadesShell';
+import { dinero } from './ComunidadExpensas';
 import VistaVecino from './VistaVecino';
 import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
@@ -146,23 +148,24 @@ export default function ComunidadesPage() {
   const fila = detalle ? tablero?.comunidades.find((item) => item.id === detalle.id) : undefined;
   const total = detalle ? detalle.unidades.reduce((sum, unidad) => sum + Number(unidad.coeficiente ?? 0), 0) : 0;
 
-  return <main className="mx-auto w-full max-w-5xl px-4 py-8">
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground">Comunidades</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Los edificios, barrios y clubes que administra tu organización, con sus unidades y coeficientes.
-        </p>
-        {org && <p className="mt-1 text-sm text-muted-foreground">Organización: {org.nombre}</p>}
-        {org && !org.linea_comunidades && organizacion() && <p className="mt-2 text-sm">
-          Esta organización todavía no es del tipo Comunidades.{' '}
-          <button type="button" className="font-semibold underline" disabled={ocupado} onClick={incorporar}>Pasarla a Comunidades</button>
-        </p>}
-      </div>
-      {!detalle && !creando && <Button onClick={() => { setCreando(true); setAviso(null); }}>
-        <Plus className="mr-2 h-4 w-4" aria-hidden="true" />Nueva comunidad
-      </Button>}
-    </header>
+  const saludo = (() => { const hora = new Date().getHours(); return hora < 13 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches'; })();
+  const filaDe = (id: number) => tablero?.comunidades.find((item) => item.id === id) as
+    ({ reclamos_abiertos: number; avisos_vigentes: number; saldo_a_cobrar?: string; moneda?: string } | undefined);
+
+  return <ComunidadesShell organizacion={org?.nombre ?? null} activa={detalle?.id ?? null} herramientas={!organizacion()}
+    comunidades={(comunidades ?? []).map((item) => ({ id: item.id, nombre: item.nombre, tipo: item.tipo, reclamos: filaDe(item.id)?.reclamos_abiertos }))}
+    onInicio={() => { setDetalle(null); setCreando(false); setAviso(null); void cargar(); }} onAbrir={abrir}
+    onNueva={() => { setDetalle(null); setCreando(true); setAviso(null); }}>
+    {!detalle && <header className="mb-5">
+      <h1 className="text-2xl font-semibold text-foreground">{saludo}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {comunidades?.length ? 'Esto es lo que pasa hoy en tus comunidades.' : 'Empecemos por cargar tu primera comunidad.'}
+      </p>
+      {org && !org.linea_comunidades && organizacion() && <p className="mt-2 text-sm">
+        Esta organización todavía no es del tipo Comunidades.{' '}
+        <button type="button" className="font-semibold underline" disabled={ocupado} onClick={incorporar}>Pasarla a Comunidades</button>
+      </p>}
+    </header>}
 
     {aviso && <p role="status" className="mb-4 rounded-md border border-border bg-card p-3 text-sm">{aviso}</p>}
 
@@ -206,19 +209,21 @@ export default function ComunidadesPage() {
           <span className="mt-1 block text-sm text-muted-foreground">
             {TIPOS[comunidad.tipo]?.label ?? comunidad.tipo}{comunidad.localidad ? ` · ${comunidad.localidad}` : ''}
           </span>
-          <span className="mt-3 block text-sm">
+          <span className="mt-3 block text-sm text-muted-foreground">
             {comunidad.unidades} {comunidad.unidades === 1 ? 'unidad' : 'unidades'}
             {typeof comunidad.personas === 'number' ? ` · ${comunidad.personas} ${comunidad.personas === 1 ? 'persona' : 'personas'}` : ''}
-            {' '}· Coeficientes: {porcentaje(comunidad.coeficiente_total)}
+          </span>
+          <span className="mt-3 flex flex-wrap gap-2 text-xs">
+            {(() => { const fila = filaDe(comunidad.id); return <>
+              <span className="rounded-full border border-border px-2 py-1">{fila?.reclamos_abiertos ? `${fila.reclamos_abiertos} ${fila.reclamos_abiertos === 1 ? 'reclamo abierto' : 'reclamos abiertos'}` : 'Sin reclamos abiertos'}</span>
+              {fila?.saldo_a_cobrar && Number(fila.saldo_a_cobrar) > 0 && <span className="rounded-full border border-border px-2 py-1">A cobrar {dinero(fila.saldo_a_cobrar, fila.moneda ?? comunidad.moneda)}</span>}
+              {Math.abs(Number(comunidad.coeficiente_total) - 100) > 0.000001 && <span className="rounded-full border border-border px-2 py-1">Coeficientes: {porcentaje(comunidad.coeficiente_total)}</span>}
+            </>; })()}
           </span>
         </button></li>)}</ul></>)}
 
     {detalle && <section aria-labelledby={`${formId}-detalle`}>
-      <button type="button" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
-        onClick={() => { setDetalle(null); setAviso(null); void cargar(); }}>
-        <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />Todas las comunidades
-      </button>
-      <h2 id={`${formId}-detalle`} className="mt-2 text-xl font-semibold">{detalle.nombre}</h2>
+      <h1 id={`${formId}-detalle`} className="text-2xl font-semibold">{detalle.nombre}</h1>
       <p className="text-sm text-muted-foreground">
         {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
       </p>
@@ -324,5 +329,5 @@ export default function ComunidadesPage() {
       </Tabs>
       <VistaVecino comunidadId={detalle.id} unidad={vecino} onCerrar={() => setVecino(null)} />
     </section>}
-  </main>;
+  </ComunidadesShell>;
 }
