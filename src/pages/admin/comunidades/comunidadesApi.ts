@@ -30,6 +30,8 @@ const MENSAJES: Record<string, string> = {
   pago_campo_invalido: 'Revisá el pago: la fecha no puede ser futura y el medio tiene que ser uno de la lista.',
   pago_unidad_desconocida: 'Elegí la unidad que paga.',
   pago_no_encontrado: 'No encontramos ese pago.',
+  interes_invalido: 'Escribí una tasa entre 0 y 20, con hasta tres decimales.',
+  expensa_no_encontrada: 'Esa unidad no tiene expensa en ese período.',
   unidades_lista_invalida: 'Cargá entre 1 y 2000 unidades por vez.',
   personas_lista_invalida: 'Cargá entre 1 y 5000 personas por vez.',
   persona_campo_invalido: 'Hay una persona sin nombre o con un dato que no corresponde.',

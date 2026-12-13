@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
+import ExpensaUnidad from './ExpensaUnidad';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string }
@@ -10,12 +11,13 @@ export interface Comparacion { periodo: string; total: string; diferencia: strin
 export interface Liquidacion extends Cabecera {
   comparacion?: Comparacion | null;
   aviso: string | null; gastos: Gasto[]; por_rubro: { rubro: string; importe: string }[];
-  cargos: { unidad_id: number; unidad: string; coeficiente: string | null; importe: string }[];
+  cargos: { unidad_id: number; unidad: string; coeficiente: string | null; importe: string; interes?: string }[];
+  intereses_total?: string;
 }
 interface Fila { unidad_id: number; unidad: string; titular: string | null; emitido: string; pagado: string; saldo: string; vencido: string }
 interface Pago { id: number; unidad: string | null; importe: string; fecha: string; medio: string; referencia: string | null; estado: string }
 interface Cuenta {
-  moneda: string; unidades: Fila[]; pagos: Pago[]; rubros: string[]; medios: string[];
+  moneda: string; unidades: Fila[]; pagos: Pago[]; rubros: string[]; medios: string[]; interes_mensual?: string | null;
   totales: { emitido: string; cobrado: string; a_cobrar: string; vencido: string; unidades_con_deuda_vencida: number; cobranza_pct: string | null };
 }
 
@@ -67,6 +69,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
   const [gasto, setGasto] = useState({ concepto: '', rubro: 'servicios', proveedor: '', importe: '' });
   const [pago, setPago] = useState({ unidad: '', importe: '', medio: 'transferencia', referencia: '' });
   const [confirmar, setConfirmar] = useState(false);
+  const [imprimir, setImprimir] = useState<{ liquidacionId: number; unidadId: number } | null>(null);
+  const [tasa, setTasa] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     try {
@@ -188,11 +192,16 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           <summary className="cursor-pointer text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
           <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
-              <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">Expensa</th></tr></thead>
+              <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">Expensa</th>
+              {Number(liquidacion.intereses_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Interés</th>}
+              {!borrador && <th scope="col" className="p-3"><span className="sr-only">Documento</span></th>}</tr></thead>
             <tbody>{liquidacion.cargos.map((cargo) => <tr key={cargo.unidad_id} className="border-t border-border">
               <td className="p-3">{cargo.unidad}</td>
               <td className="p-3 text-right tabular-nums">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</td>
-              <td className="p-3 text-right tabular-nums">{dinero(cargo.importe, moneda)}</td></tr>)}</tbody>
+              <td className="p-3 text-right tabular-nums">{dinero(cargo.importe, moneda)}</td>
+              {Number(liquidacion.intereses_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{dinero(cargo.interes ?? '0', moneda)}</td>}
+              {!borrador && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
+                aria-label={`Ver la expensa de la unidad ${cargo.unidad}`} onClick={() => setImprimir({ liquidacionId: liquidacion.id, unidadId: cargo.unidad_id })}>Ver expensa</button></td>}</tr>)}</tbody>
           </table></div>
         </details>}
 
@@ -207,6 +216,19 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               <Button variant="secondary" onClick={() => setConfirmar(false)}>Volver</Button></div>
           </div>)}
       </>}
+
+      <form className="mt-5 flex flex-wrap items-end gap-2 border-t border-border pt-4" onSubmit={(event) => {
+        event.preventDefault();
+        void operar(`${base}/interes`, { interes_mensual: (tasa ?? cuenta.interes_mensual ?? '').trim() }, 'Interés por mora actualizado. Se aplica al emitir el próximo período.', () => setTasa(null));
+      }}>
+        <div><Label htmlFor={`${id}-tasa`}>Interés mensual por mora (%)</Label>
+          <Input id={`${id}-tasa`} inputMode="decimal" className="w-40" placeholder="Sin interés" value={tasa ?? cuenta.interes_mensual ?? ''}
+            onChange={(event) => setTasa(event.target.value)} aria-describedby={`${id}-tasa-ayuda`} /></div>
+        <Button type="submit" variant="secondary" disabled={ocupado || tasa === null}>Guardar</Button>
+        <p id={`${id}-tasa-ayuda`} className="basis-full text-xs text-muted-foreground">
+          Usá la tasa que fija el reglamento. Se cobra sobre el capital vencido, nunca sobre intereses anteriores. Vacío: no se cobra interés.</p>
+      </form>
+      <ExpensaUnidad comunidadId={comunidadId} objetivo={imprimir} onCerrar={() => setImprimir(null)} />
     </div>}
 
     {vista === 'cobranza' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
