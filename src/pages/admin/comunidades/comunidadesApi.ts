@@ -42,6 +42,8 @@ const MENSAJES: Record<string, string> = {
   persona_email_invalido: 'Hay un email que no es válido.',
   persona_repetida: 'Hay una persona repetida en la lista (misma unidad, nombre y rol).',
   persona_no_encontrada: 'No encontramos a esa persona.',
+  alta_ya_resuelta: 'Ese pedido ya fue aprobado o rechazado.',
+  altas_demasiadas_pendientes: 'Hay demasiados pedidos de alta sin revisar. Resolvé algunos antes de seguir.',
 };
 
 export const mensaje = (error: unknown) => {

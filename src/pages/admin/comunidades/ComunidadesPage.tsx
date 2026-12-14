@@ -17,6 +17,7 @@ import { dinero } from './ComunidadExpensas';
 import VistaVecino from './VistaVecino';
 import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
+import PedidosDeAlta from './PedidosDeAlta';
 import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
@@ -207,7 +208,7 @@ export default function ComunidadesPage() {
         <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <p className="mt-3 font-medium">Todavía no cargaste ninguna comunidad</p>
         <p className="mt-1 text-sm text-muted-foreground">Empezá por un edificio: después le sumás sus unidades.</p>
-      </div>) : <>{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
+      </div>) : <><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
