@@ -61,11 +61,10 @@ export default function MensajesWhatsapp() {
       : vista === 'plantillas'
         ? <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{catalogo.plantillas.map((p) => <li key={p.nombre}
             className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
-            <div className="flex items-start justify-between gap-2">
-              <div><h2 className="font-semibold">{p.titulo}</h2><p className="text-xs text-muted-foreground">{p.momento}</p></div>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
-                {p.problemas.length ? 'Revisar' : 'Lista para Meta'}</span>
-            </div>
+            <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+              {p.problemas.length ? 'Revisar' : 'Lista para Meta'}</span>
+            <h2 className="mt-2 font-semibold leading-snug">{p.titulo}</h2>
+            <p className="text-xs text-muted-foreground">{p.momento}</p>
             <div className="mt-3 flex-1"><Burbuja texto={p.vista_previa} botones={p.botones} /></div>
             <p className="mt-3 font-mono text-[11px] text-muted-foreground">{p.nombre} · {p.categoria === 'UTILITY' ? 'Utilidad' : p.categoria} · {catalogo.idioma}</p>
             <div className="mt-3 flex flex-wrap gap-2">

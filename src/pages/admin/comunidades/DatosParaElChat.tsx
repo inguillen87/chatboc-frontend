@@ -13,9 +13,13 @@ export default function DatosParaElChat({ comunidadId }: { comunidadId: number }
   const [datos, setDatos] = useState<Datos | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // Open at first only when nothing is loaded yet; after that the person decides.
+  const [abierto, setAbierto] = useState(false);
   useEffect(() => {
     setDatos(null);
-    panel<{ datos: Datos }>(`/api/v1/comunidades/${comunidadId}/datos`).then((r) => setDatos(r.datos)).catch((error) => setEstado(mensaje(error)));
+    panel<{ datos: Datos }>(`/api/v1/comunidades/${comunidadId}/datos`).then((r) => {
+      setDatos(r.datos); setAbierto(!r.datos.pago.alias && !r.datos.pago.cbu);
+    }).catch((error) => setEstado(mensaje(error)));
   }, [comunidadId]);
   if (!datos) return null;
   const pago = (clave: keyof Datos['pago'], valor: string) => setDatos({ ...datos, pago: { ...datos.pago, [clave]: valor } });
@@ -32,7 +36,8 @@ export default function DatosParaElChat({ comunidadId }: { comunidadId: number }
     } finally { setOcupado(false); }
   };
 
-  return <details className="mt-5 rounded-lg border border-border" open={!datos.pago.alias && !datos.pago.cbu}>
+  return <details className="mt-5 rounded-lg border border-border" open={abierto}
+    onToggle={(event) => setAbierto((event.target as HTMLDetailsElement).open)}>
     <summary className="cursor-pointer select-none p-4 font-semibold">Datos para el chat: cómo pagar y teléfonos útiles</summary>
     <div className="border-t border-border p-4 text-sm">
       <p className="mb-3 text-muted-foreground">Cuando un vecino pregunta «¿cómo pago?» o «¿el teléfono del encargado?», el chat responde con esto.</p>
