@@ -2256,7 +2256,7 @@ function ChatWidgetInner({
       selectionEntityInfo?.onboarding?.mode === "platform_sector_selector" ||
       selectionEntityInfo?.tenant?.tipo === "platform" ||
       selectionEntityInfo?.tenant?.slug === "chatboc-platform";
-    if (isPlatformSectorSelector && !platformStartRef.current) {
+    if (!platformStartRef.current && !activeDemoTenantSlug) {
       platformStartRef.current = { info: entityInfo, tipo: resolvedTipoChat };
     }
     setPlatformSelectionLoadingId(optionId);
@@ -2462,7 +2462,7 @@ function ChatWidgetInner({
     } finally {
       setPlatformSelectionLoadingId(null);
     }
-  }, [entityInfo, platformSelectionLoadingId]);
+  }, [entityInfo, platformSelectionLoadingId, activeDemoTenantSlug, resolvedTipoChat]);
 
   const handleChooseAnotherDemo = useCallback(() => {
     const start = platformStartRef.current;
