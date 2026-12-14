@@ -77,6 +77,14 @@ const readRubroTenantSlug = (item: Rubro, group?: DemoSectorGroup) =>
     (item as any).tenant_slug || (item as any).demo_tenant_slug || item.demo?.slug || (item as any).slug || group?.tenant_slug || "",
   ).trim() || null;
 
+// A neighbour lives the product in the chat, not in a dashboard: community demos
+// open the widget already inside that building's conversation.
+const openInWidget = (sector: DemoSector, rubro?: string | null, label?: string | null): boolean => {
+  if (sector !== "comunidades" || typeof window === "undefined") return false;
+  window.dispatchEvent(new CustomEvent("chatboc:open-demo", { detail: { sector, rubro: rubro || "consorcios", label } }));
+  return true;
+};
+
 const DemoRow = ({ item, sector, group }: { item: Rubro; sector: DemoSector; group?: DemoSectorGroup }) => {
   const navigate = useNavigate();
   const [starting, setStarting] = useState(false);
@@ -86,6 +94,7 @@ const DemoRow = ({ item, sector, group }: { item: Rubro; sector: DemoSector; gro
   if (!rubroLabel) return null;
 
   const startDemo = async () => {
+    if (openInWidget(sector, readRubroSlug(item), rubroLabel)) return;
     setStarting(true);
     setError(null);
     try {
@@ -153,6 +162,7 @@ const PillarDemoRow = ({ sector, group }: { sector: DemoSector; group: DemoSecto
   const [error, setError] = useState<string | null>(null);
 
   const startDemo = async () => {
+    if (openInWidget(sector, typeof group.default_rubro === "string" ? group.default_rubro : null, group.label)) return;
     setStarting(true);
     setError(null);
     try {

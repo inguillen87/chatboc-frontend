@@ -2464,6 +2464,25 @@ function ChatWidgetInner({
     }
   }, [entityInfo, platformSelectionLoadingId, activeDemoTenantSlug, resolvedTipoChat]);
 
+  // The landing can open a demonstration straight in the widget (for example the
+  // neighbour's chat of a building): it opens the panel and selects that demo.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onOpenDemo = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (!detail || typeof detail !== "object" || typeof detail.sector !== "string") return;
+      setIsOpen(true);
+      void handlePlatformSelection({
+        id: `${detail.sector}:${detail.rubro || detail.sector}`,
+        sector: detail.sector,
+        ...(typeof detail.rubro === "string" ? { rubro: detail.rubro } : {}),
+        label: typeof detail.label === "string" ? detail.label : detail.sector,
+      } as any);
+    };
+    window.addEventListener("chatboc:open-demo", onOpenDemo);
+    return () => window.removeEventListener("chatboc:open-demo", onOpenDemo);
+  }, [handlePlatformSelection]);
+
   const handleChooseAnotherDemo = useCallback(() => {
     const start = platformStartRef.current;
     if (!start) return;
