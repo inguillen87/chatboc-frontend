@@ -1121,6 +1121,15 @@ interface ChatPanelProps {
 
 // Categories of the "Soluciones para Comunidades" group: their demo is the neighbour's chat.
 const COMUNIDADES_RUBROS = new Set(["consorcios", "barrios_cerrados", "clubes"]);
+// Schools are a demo sector of their own, not a business category of the public catalogue.
+const COLEGIOS_DEMO = {
+  id: -3003,
+  clave: "colegios",
+  nombre: "Colegios e institutos",
+  descripcion: "Inscripciones, inasistencias con certificado por foto, avisos a familias y constancias.",
+  padre_id: null,
+  subrubros: [],
+} as unknown as Rubro;
 
 const ChatPanelContent = (props: ChatPanelProps) => {
   const {
@@ -2040,7 +2049,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
       // Likewise a business category opens that category's demonstration, with its own
       // assistant, catalogue and menu, instead of the platform's generic sales greeting.
       if (onPlatformSelection && !tenantSlug && !propEntityToken) {
-        void onPlatformSelection((esRubroPublico(rubroKey)
+        void onPlatformSelection((rubroKey === "colegios"
+          ? { id: "educacion", sector: "educacion", label: rubroLabel || "Colegios" }
+          : esRubroPublico(rubroKey)
           ? { id: "gobierno", sector: "gobierno", label: rubroLabel || "Gobiernos y municipios" }
           : COMUNIDADES_RUBROS.has(String(rubroKey))
             ? { id: `comunidades:${rubroKey}`, sector: "comunidades", rubro: rubroKey, label: rubroLabel || rubroKey }
@@ -4218,7 +4229,10 @@ const ChatPanelContent = (props: ChatPanelProps) => {
               <div className="min-h-0 flex-1 overflow-hidden pt-2">
                 {rubros.length > 0 ? (
                   <RubroSelector
-                    rubros={rubros}
+                    rubros={onPlatformSelection && !tenantSlug && !propEntityToken
+                      && !rubros.some((item) => String((item as any)?.clave || "").includes("coleg") || String((item as any)?.clave || "") === "educacion_root")
+                      ? [...rubros, COLEGIOS_DEMO]
+                      : rubros}
                     onSelect={handleRubroSelection}
                   />
                 ) : (
