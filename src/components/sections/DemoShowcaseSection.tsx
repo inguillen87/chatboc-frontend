@@ -7,7 +7,7 @@ import { createDemoSession, getDemoCatalog } from "@/features/demo/demoApi";
 import type { DemoCatalogResponse, DemoSector, DemoSectorGroup } from "@/features/demo/demoTypes";
 import type { Rubro } from "@/types/rubro";
 
-const LANDING_DEMO_ORDER: DemoSector[] = ["educacion", "gobierno", "empresas"];
+const LANDING_DEMO_ORDER: DemoSector[] = ["educacion", "gobierno", "empresas", "comunidades"];
 
 const normalize = (value?: string | null) =>
   (value || "")
