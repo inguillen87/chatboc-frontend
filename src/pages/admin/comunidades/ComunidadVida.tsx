@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { mensaje, panel } from './comunidadesApi';
 import ActaVotacion from './ActaVotacion';
 import VisitasDelDia from './VisitasDelDia';
+import PaquetesEntrada from './PaquetesEntrada';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
@@ -124,6 +125,7 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
     </section>
 
     <VisitasDelDia comunidadId={comunidadId} unidades={unidades} />
+    <PaquetesEntrada comunidadId={comunidadId} unidades={unidades} />
     <ActaVotacion comunidadId={comunidadId} votacionId={acta} onCerrar={() => setActa(null)} />
   </div>;
 }

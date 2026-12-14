@@ -11,6 +11,7 @@ import ComunidadResumen from './ComunidadResumen';
 import ComunidadFacturas from './ComunidadFacturas';
 import ComunidadVida from './ComunidadVida';
 import ComunidadTransparencia from './ComunidadTransparencia';
+import MensajesWhatsapp from './MensajesWhatsapp';
 import ComunidadesShell from './ComunidadesShell';
 import { dinero } from './ComunidadExpensas';
 import VistaVecino from './VistaVecino';
@@ -55,6 +56,7 @@ export default function ComunidadesPage() {
   const [vecino, setVecino] = useState<{ id: number; codigo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
+  const [mensajes, setMensajes] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
   const [texto, setTexto] = useState('');
   const [erroresTexto, setErroresTexto] = useState<string[]>([]);
@@ -154,10 +156,13 @@ export default function ComunidadesPage() {
   const filaDe = (id: number) => tablero?.comunidades.find((item) => item.id === id) as
     ({ reclamos_abiertos: number; avisos_vigentes: number; saldo_a_cobrar?: string; moneda?: string } | undefined);
 
-  return <ComunidadesShell organizacion={org?.nombre ?? null} activa={detalle?.id ?? null} herramientas={!organizacion()}
+  return <ComunidadesShell organizacion={org?.nombre ?? null} activa={mensajes ? null : detalle?.id ?? null} herramientas={!organizacion()}
+    mensajes={mensajes} onMensajes={() => { setMensajes(true); setDetalle(null); setCreando(false); setAviso(null); }}
     comunidades={(comunidades ?? []).map((item) => ({ id: item.id, nombre: item.nombre, tipo: item.tipo, reclamos: filaDe(item.id)?.reclamos_abiertos }))}
-    onInicio={() => { setDetalle(null); setCreando(false); setAviso(null); void cargar(); }} onAbrir={abrir}
-    onNueva={() => { setDetalle(null); setCreando(true); setAviso(null); }}>
+    onInicio={() => { setMensajes(false); setDetalle(null); setCreando(false); setAviso(null); void cargar(); }}
+    onAbrir={(id) => { setMensajes(false); abrir(id); }}
+    onNueva={() => { setMensajes(false); setDetalle(null); setCreando(true); setAviso(null); }}>
+    {mensajes ? <MensajesWhatsapp /> : <>
     {!detalle && <header className="mb-5">
       <h1 className="text-2xl font-semibold text-foreground">{saludo}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -339,5 +344,6 @@ export default function ComunidadesPage() {
       </Tabs>
       <VistaVecino comunidadId={detalle.id} unidad={vecino} onCerrar={() => setVecino(null)} />
     </section>}
+    </>}
   </ComunidadesShell>;
 }

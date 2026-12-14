@@ -1,0 +1,89 @@
+import { useEffect, useState } from 'react';
+import { CheckCheck, Copy, Download, FileJson, MessageCircle, Workflow } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { mensaje, panel } from './comunidadesApi';
+
+interface Plantilla { nombre: string; titulo: string; momento: string; categoria: string; cuerpo: string; vista_previa: string; botones: string[]; problemas: string[]; meta: unknown }
+interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; problemas: string[]; flow_json: unknown }
+interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[] }
+
+/** Copy text to the clipboard; the caller shows the result. */
+const copiar = async (texto: string) => { try { await navigator.clipboard.writeText(texto); return true; } catch { return false; } };
+const descargar = (nombre: string, contenido: unknown) => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(contenido, null, 2)], { type: 'application/json' }));
+  const enlace = Object.assign(document.createElement('a'), { href: url, download: `${nombre}.json` });
+  enlace.click(); URL.revokeObjectURL(url);
+};
+
+/** A WhatsApp-like bubble: what the neighbour reads, with the buttons they can tap. */
+function Burbuja({ texto, botones }: { texto: string; botones: string[] }) {
+  return <div className="rounded-2xl bg-[#0b141a] p-3">
+    <div className="max-w-[92%] rounded-lg rounded-tl-none bg-[#202c33] px-3 py-2 text-[13px] leading-snug text-[#e9edef] shadow">
+      <p className="whitespace-pre-line">{texto}</p>
+      <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#8696a0]">09:41 <CheckCheck className="h-3 w-3 text-[#53bdeb]" aria-hidden="true" /></p>
+    </div>
+    {botones.length > 0 && <div className="mt-1 grid max-w-[92%] gap-1">
+      {botones.map((boton) => <span key={boton} className="rounded-lg bg-[#202c33] py-1.5 text-center text-[13px] font-medium text-[#53bdeb]">{boton}</span>)}
+    </div>}
+  </div>;
+}
+
+/**
+ * Every WhatsApp message the administration can send, as the neighbour will see it, with what to
+ * submit to Meta. Ready before the number is connected.
+ */
+export default function MensajesWhatsapp() {
+  const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
+  const [estado, setEstado] = useState<string | null>(null);
+  const [vista, setVista] = useState<'plantillas' | 'flows'>('plantillas');
+  useEffect(() => { panel<Catalogo>('/api/v1/comunidades/whatsapp/catalogo').then(setCatalogo).catch((error) => setEstado(mensaje(error))); }, []);
+
+  const avisar = async (texto: string, listo: string) => setEstado((await copiar(texto)) ? listo : 'No se pudo copiar. Probá de nuevo.');
+
+  return <section aria-labelledby="mensajes-titulo" className="space-y-5">
+    <header className="rounded-2xl border border-border bg-gradient-to-br from-emerald-500/10 via-card to-card p-6">
+      <div className="flex items-start gap-3">
+        <span className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-600 dark:text-emerald-400"><MessageCircle className="h-6 w-6" aria-hidden="true" /></span>
+        <div>
+          <h1 id="mensajes-titulo" className="text-2xl font-semibold">Mensajes de WhatsApp</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Todo lo que la administración le manda al vecino, ya escrito y validado con las reglas de Meta.
+            Cada botón lleva al vecino al paso justo de la conversación. Cuando conectes el número, se envían a revisión tal cual.</p>
+        </div>
+      </div>
+      <div role="tablist" aria-label="Tipo de mensaje" className="mt-5 inline-flex rounded-xl border border-border bg-background p-1">
+        {([['plantillas', `Plantillas${catalogo ? ` (${catalogo.plantillas.length})` : ''}`], ['flows', `Formularios${catalogo ? ` (${catalogo.flows.length})` : ''}`]] as const).map(([clave, texto]) =>
+          <button key={clave} role="tab" type="button" aria-selected={vista === clave} onClick={() => setVista(clave)}
+            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${vista === clave ? 'bg-emerald-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'}`}>{texto}</button>)}
+      </div>
+    </header>
+    {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
+    {!catalogo ? <p className="text-sm text-muted-foreground">{estado ? '' : 'Cargando mensajes…'}</p>
+      : vista === 'plantillas'
+        ? <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{catalogo.plantillas.map((p) => <li key={p.nombre}
+            className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
+            <div className="flex items-start justify-between gap-2">
+              <div><h2 className="font-semibold">{p.titulo}</h2><p className="text-xs text-muted-foreground">{p.momento}</p></div>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+                {p.problemas.length ? 'Revisar' : 'Lista para Meta'}</span>
+            </div>
+            <div className="mt-3 flex-1"><Burbuja texto={p.vista_previa} botones={p.botones} /></div>
+            <p className="mt-3 font-mono text-[11px] text-muted-foreground">{p.nombre} · {p.categoria === 'UTILITY' ? 'Utilidad' : p.categoria} · {catalogo.idioma}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => void avisar(p.cuerpo, `Copiaste el texto de «${p.titulo}».`)}><Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Copiar texto</Button>
+              <Button size="sm" variant="outline" onClick={() => void avisar(JSON.stringify(p.meta, null, 2), `Copiaste «${p.titulo}» para enviar a Meta.`)}>
+                <FileJson className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Copiar para Meta</Button>
+            </div>
+          </li>)}</ul>
+        : <ul className="grid gap-4 md:grid-cols-2">{catalogo.flows.map((f) => <li key={f.nombre} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-start gap-3">
+              <span className="rounded-xl bg-sky-500/15 p-2 text-sky-600 dark:text-sky-400"><Workflow className="h-5 w-5" aria-hidden="true" /></span>
+              <div className="min-w-0 flex-1"><h2 className="font-semibold">{f.titulo}</h2>
+                <p className="text-xs text-muted-foreground">Botón en el chat: «{f.boton}» · Flow JSON {f.version}</p></div>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${f.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+                {f.problemas.length ? 'Revisar' : 'Listo'}</span>
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-1.5">{f.campos.map((campo) => <li key={campo} className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs">{campo}</li>)}</ul>
+            <Button size="sm" className="mt-4" onClick={() => descargar(f.nombre, f.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el flow</Button>
+          </li>)}</ul>}
+  </section>;
+}
