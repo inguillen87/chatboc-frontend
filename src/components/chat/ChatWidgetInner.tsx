@@ -2221,8 +2221,9 @@ function ChatWidgetInner({
       option.label,
       option.title,
     ].map(normalizeSectorCandidate);
-    const sector =
-      sectorCandidate.some((value) => value.includes("educacion") || value.includes("coleg"))
+    const sector = option.sector === "comunidades"
+      ? "comunidades"
+      : sectorCandidate.some((value) => value.includes("educacion") || value.includes("coleg"))
         ? "educacion"
         : sectorCandidate.some((value) => value.includes("gobierno") || value.includes("municip"))
           ? "gobierno"
@@ -2276,7 +2277,7 @@ function ChatWidgetInner({
             source: isRubroSelectorStep ? "landing_widget_rubro_selector" : "landing_widget_selector",
             sector: isRubroSelectorStep ? "empresas" : sector,
             label,
-            ...(rubro && (isRubroSelectorStep || sector === "empresas") ? { rubro } : {}),
+            ...(rubro && (isRubroSelectorStep || sector === "empresas" || sector === "comunidades") ? { rubro } : {}),
             ...(expectedTenantSlug ? { tenant_slug: expectedTenantSlug } : {}),
             anon_id: getOrCreateAnonId() || null,
             chat_session_id: chatSessionIdForDemo || null,

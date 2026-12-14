@@ -60,7 +60,8 @@ export const getRubrosHierarchy = async (): Promise<Rubro[]> => {
       root.id === 3 ||
       root.clave === 'municipios_root' ||
       root.clave === 'comerciales_root' ||
-      root.clave === 'educacion_root',
+      root.clave === 'educacion_root' ||
+      root.clave === 'comunidades_root',
   );
 
   return sortRubroTree(prioritizedRoots.length ? prioritizedRoots : tree);

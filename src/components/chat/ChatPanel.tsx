@@ -1114,6 +1114,9 @@ interface ChatPanelProps {
   experienceBlueprint?: ChatExperienceBlueprint | null;
 }
 
+// Categories of the "Soluciones para Comunidades" group: their demo is the neighbour's chat.
+const COMUNIDADES_RUBROS = new Set(["consorcios", "barrios_cerrados", "clubes"]);
+
 const ChatPanelContent = (props: ChatPanelProps) => {
   const {
     onClose,
@@ -2034,7 +2037,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
       if (onPlatformSelection && !tenantSlug && !propEntityToken) {
         void onPlatformSelection((esRubroPublico(rubroKey)
           ? { id: "gobierno", sector: "gobierno", label: rubroLabel || "Gobiernos y municipios" }
-          : { id: `empresas:${rubroKey}`, sector: "empresas", rubro: rubroKey, label: rubroLabel || rubroKey }) as ChatWidgetOnboardingOption);
+          : COMUNIDADES_RUBROS.has(String(rubroKey))
+            ? { id: `comunidades:${rubroKey}`, sector: "comunidades", rubro: rubroKey, label: rubroLabel || rubroKey }
+            : { id: `empresas:${rubroKey}`, sector: "empresas", rubro: rubroKey, label: rubroLabel || rubroKey }) as ChatWidgetOnboardingOption);
         return;
       }
 
