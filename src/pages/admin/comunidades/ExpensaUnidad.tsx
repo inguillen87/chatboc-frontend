@@ -9,7 +9,8 @@ interface Expensa {
   administracion: string | null; comunidad: string; direccion: string | null; moneda: string; periodo: string; vencimiento: string | null;
   unidad: string; titular: string | null; coeficiente: string; total_comunidad: string; comparacion: Comparacion | null;
   gastos: { id: number; concepto: string; rubro_texto: string; proveedor: string | null; importe: string }[];
-  expensa_del_mes: string; interes: string; saldo_anterior: string; total_a_pagar: string; saldo: string;
+  expensa_del_mes: string; interes: string; multas?: string; multas_detalle?: { fecha: string; motivo: string; importe: string }[];
+  saldo_anterior: string; total_a_pagar: string; saldo: string;
 }
 const fechaLarga = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -52,6 +53,9 @@ export default function ExpensaUnidad({ comunidadId, objetivo, onCerrar }: {
           <div className="mt-4 rounded-lg border border-border p-4 print:border-neutral-300">
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between gap-3"><dt>Expensa del mes</dt><dd className="tabular-nums">{dinero(expensa.expensa_del_mes, m)}</dd></div>
+              {(expensa.multas_detalle ?? []).map((multa, index) => (
+                <div key={`${multa.fecha}-${index}`} className="flex justify-between gap-3"><dt>Multa: {multa.motivo}</dt><dd className="tabular-nums">{dinero(multa.importe, m)}</dd></div>
+              ))}
               {Number(expensa.interes) > 0 && <div className="flex justify-between gap-3"><dt>Interés por pago fuera de término</dt><dd className="tabular-nums">{dinero(expensa.interes, m)}</dd></div>}
               {saldoAnterior !== 0 && <div className="flex justify-between gap-3"><dt>{saldoAnterior > 0 ? 'Saldo pendiente de meses anteriores' : 'Pagos recibidos y saldo anterior'}</dt><dd className="tabular-nums">{dinero(expensa.saldo_anterior, m)}</dd></div>}
               <div className="flex justify-between gap-3 border-t border-border pt-2 text-base font-semibold print:border-neutral-300"><dt>Total a pagar</dt><dd className="tabular-nums">{dinero(expensa.total_a_pagar, m)}</dd></div>

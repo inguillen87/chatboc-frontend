@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero } from './ComunidadExpensas';
 
-interface Sancion { id: number; unidad: string | null; tipo: string; motivo: string; fecha: string; importe: string | null; estado: string }
+interface Sancion { id: number; unidad: string | null; tipo: string; motivo: string; fecha: string; importe: string | null; estado: string; liquidada?: boolean }
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
 /** The council's link and the record of warnings and fines. */
@@ -77,11 +77,12 @@ export default function ComunidadTransparencia({ comunidadId, unidades, moneda }
             <span className="font-medium">Unidad {item.unidad}: {item.tipo === 'multa' ? `multa de ${dinero(item.importe ?? '0', moneda)}` : 'apercibimiento'}</span>
             <span className="block text-muted-foreground">{item.motivo} · {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}</span></span>
           {item.estado === 'anulada' ? <span className="text-xs text-muted-foreground">Anulada</span>
+            : item.liquidada ? <span className="text-xs text-muted-foreground">Cobrada en la expensa</span>
             : <button type="button" className="text-xs underline" disabled={ocupado} aria-label={`Anular la sanción de la unidad ${item.unidad}`}
               onClick={() => void operar(`${base}/sanciones/${item.id}/anular`, {}, 'Sanción anulada.')}>Anular</button>}</li>)}</ul>}
-      <p className="mt-3 text-xs text-muted-foreground">La multa queda registrada; todavía no se suma sola a la expensa de la unidad.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Cada multa se suma a la expensa de su unidad en el próximo período que emitas. Una vez cobrada no se anula.</p>
     </section>
   </div>;
 }
 
-const MENSAJES: Record<string, string> = { sancion_campo_invalido: 'Revisá la sanción: falta el motivo o el importe de la multa.', sancion_no_encontrada: 'No encontramos esa sanción.' };
+const MENSAJES: Record<string, string> = { sancion_campo_invalido: 'Revisá la sanción: falta el motivo o el importe de la multa.', sancion_no_encontrada: 'No encontramos esa sanción.', sancion_ya_liquidada: 'Esa multa ya se cobró en una expensa emitida y no se puede anular.' };

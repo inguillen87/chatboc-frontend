@@ -11,8 +11,9 @@ export interface Comparacion { periodo: string; total: string; diferencia: strin
 export interface Liquidacion extends Cabecera {
   comparacion?: Comparacion | null;
   aviso: string | null; gastos: Gasto[]; por_rubro: { rubro: string; importe: string }[];
-  cargos: { unidad_id: number; unidad: string; coeficiente: string | null; importe: string; interes?: string }[];
+  cargos: { unidad_id: number; unidad: string; coeficiente: string | null; importe: string; interes?: string; multas?: string }[];
   intereses_total?: string;
+  multas_total?: string;
 }
 interface Fila { unidad_id: number; unidad: string; titular: string | null; emitido: string; pagado: string; saldo: string; vencido: string }
 interface Pago { id: number; unidad: string | null; importe: string; fecha: string; medio: string; referencia: string | null; estado: string }
@@ -199,12 +200,14 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
               <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">Expensa</th>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Interés</th>}
+              {Number(liquidacion.multas_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Multas</th>}
               {!borrador && <th scope="col" className="p-3"><span className="sr-only">Documento</span></th>}</tr></thead>
             <tbody>{liquidacion.cargos.map((cargo) => <tr key={cargo.unidad_id} className="border-t border-border">
               <td className="p-3">{cargo.unidad}</td>
               <td className="p-3 text-right tabular-nums">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</td>
               <td className="p-3 text-right tabular-nums">{dinero(cargo.importe, moneda)}</td>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{dinero(cargo.interes ?? '0', moneda)}</td>}
+              {Number(liquidacion.multas_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{Number(cargo.multas ?? 0) > 0 ? dinero(cargo.multas ?? '0', moneda) : '—'}</td>}
               {!borrador && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
                 aria-label={`Ver la expensa de la unidad ${cargo.unidad}`} onClick={() => setImprimir({ liquidacionId: liquidacion.id, unidadId: cargo.unidad_id })}>Ver expensa</button></td>}</tr>)}</tbody>
           </table></div>
