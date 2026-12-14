@@ -286,6 +286,13 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
     }
 
     const links: AdminNavLink[] = [
+      // An administration of buildings, gated communities or clubs starts from its own panel.
+      ...(organizationType === "Comunidades" ? [{
+        to: "/admin/comunidades",
+        label: "Comunidades",
+        icon: Building2,
+        roles: ["tenant_admin", "employee", "superadmin"],
+      }] : []),
       {
         to: ticketDeskHref,
         label: isMunicipal ? "Reclamos" : "Casos",
@@ -359,7 +366,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
 
       return hasAnyCapability(link.requiredAnyCapabilities);
     });
-  }, [analyticsPath, capabilities, publicSiteSlug, hasAnyCapability, isAdminLike, isMunicipal, isPlatformAdmin, isTenantOwnerLike, userRole, canOpenKnowledge, knowledgeHref, ordersHref, employeesHref, ticketDeskHref, hostBinding]);
+  }, [analyticsPath, capabilities, publicSiteSlug, hasAnyCapability, isAdminLike, isMunicipal, isPlatformAdmin, isTenantOwnerLike, userRole, canOpenKnowledge, knowledgeHref, ordersHref, employeesHref, ticketDeskHref, hostBinding, organizationType]);
 
   const menuScope=JSON.stringify([location.pathname,location.search,hasVerifiedSession,user?.id,user?.tenant_slug,userRole,privateShell.identity?.tenantSlug]);
   useLayoutEffect(()=>{setMenuOpen(false);},[menuScope]);
