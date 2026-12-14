@@ -4,11 +4,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { mensaje, panel } from './comunidadesApi';
+import ActaVotacion from './ActaVotacion';
+import VisitasDelDia from './VisitasDelDia';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
 interface Votacion {
   id: number; pregunta: string; estado: string; unidades_que_votaron: number; unidades_total: number; participacion_pct: string;
+  quorum_pct?: string | null; quorum_alcanzado?: boolean; mayoria_texto?: string; ganadora?: string | null; resultado_valido?: boolean | null;
   opciones: { indice: number; texto: string; unidades: number; coeficiente: string }[];
 }
 interface Vida { espacios: Espacio[]; reservas: Reserva[]; votaciones: Votacion[]; turnos: Record<string, string> }
@@ -27,6 +30,8 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
   const [espacio, setEspacio] = useState('');
   const [reserva, setReserva] = useState({ espacio_id: '', unidad: '', fecha: hoy(), turno: 'noche' });
   const [pregunta, setPregunta] = useState('');
+  const [reglas, setReglas] = useState({ quorum_pct: '', mayoria: 'simple' });
+  const [acta, setActa] = useState<number | null>(null);
 
   const cargar = useCallback(async () => {
     try { setVida(await panel<Vida>(`${base}/vida`)); setFallo(false); } catch { setFallo(true); }
@@ -79,9 +84,20 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
 
     <section aria-labelledby={`${id}-votaciones`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-votaciones`} className="font-semibold">Votaciones</h3>
-      <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); void operar(`${base}/votaciones`, { pregunta }, 'Votación abierta: los vecinos ya pueden votar desde el chat.', () => setPregunta('')); }}>
+      <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
+        event.preventDefault();
+        void operar(`${base}/votaciones`, { pregunta, mayoria: reglas.mayoria, ...(reglas.quorum_pct.trim() ? { quorum_pct: reglas.quorum_pct.trim() } : {}) },
+          'Votación abierta: los vecinos ya pueden votar desde el chat.', () => setPregunta(''));
+      }}>
         <Input aria-label="Pregunta de la votación" required maxLength={300} value={pregunta} placeholder="¿Aprobamos pintar el frente?" onChange={(event) => setPregunta(event.target.value)} />
         <Button type="submit" variant="secondary" disabled={ocupado}>Abrir</Button>
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Input aria-label="Quórum mínimo en porcentaje (opcional)" inputMode="decimal" className="w-44" placeholder="Quórum % (opcional)"
+            value={reglas.quorum_pct} onChange={(event) => setReglas({ ...reglas, quorum_pct: event.target.value })} />
+          <select aria-label="Mayoría necesaria" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={reglas.mayoria}
+            onChange={(event) => setReglas({ ...reglas, mayoria: event.target.value })}>
+            <option value="simple">Mayoría simple</option><option value="dos_tercios">Dos tercios</option></select>
+        </div>
       </form>
       <p className="mt-1 text-xs text-muted-foreground">Opciones: a favor, en contra o abstención. Vota una vez cada unidad y pesa su coeficiente.</p>
       {!vida.votaciones.length ? <p className="mt-4 text-sm text-muted-foreground">Todavía no hubo votaciones.</p>
@@ -96,9 +112,19 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
             <div className="flex justify-between gap-2"><span>{opcion.texto}</span>
               <span className="tabular-nums text-muted-foreground">{Number(opcion.coeficiente).toLocaleString('es-AR')} % · {opcion.unidades} {opcion.unidades === 1 ? 'unidad' : 'unidades'}</span></div>
             <Progress value={Math.min(100, Number(opcion.coeficiente))} className="mt-1 h-1.5" aria-label={`${opcion.texto}: ${opcion.coeficiente} por ciento`} /></li>)}</ul>
-          <p className="mt-2 text-xs text-muted-foreground">Participó el {Number(item.participacion_pct).toLocaleString('es-AR')} % del edificio ({item.unidades_que_votaron} de {item.unidades_total} unidades).</p>
+          <p className="mt-2 text-xs text-muted-foreground">Participó el {Number(item.participacion_pct).toLocaleString('es-AR')} % del edificio ({item.unidades_que_votaron} de {item.unidades_total} unidades)
+            {item.quorum_pct ? `; quórum de ${Number(item.quorum_pct).toLocaleString('es-AR')} % ${item.quorum_alcanzado ? 'alcanzado' : 'todavía no alcanzado'}` : ''}.</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className={item.resultado_valido ? 'font-semibold' : 'text-muted-foreground'}>
+              {item.ganadora ? `${item.estado === 'abierta' ? 'Va ganando' : 'Ganó'}: ${item.ganadora}${item.resultado_valido ? '' : ' (sin quórum)'}` : item.unidades_que_votaron ? 'Sin mayoría por ahora' : 'Sin votos todavía'}
+              {item.mayoria_texto ? ` · ${item.mayoria_texto}` : ''}</span>
+            <button type="button" className="underline" onClick={() => setActa(item.id)}>Ver acta</button>
+          </div>
         </li>)}</ul>}
     </section>
+
+    <VisitasDelDia comunidadId={comunidadId} unidades={unidades} />
+    <ActaVotacion comunidadId={comunidadId} votacionId={acta} onCerrar={() => setActa(null)} />
   </div>;
 }
 
@@ -106,5 +132,5 @@ const MENSAJES: Record<string, string> = {
   espacio_repetido: 'Ya hay un espacio con ese nombre.', espacio_campo_invalido: 'Escribí el nombre del espacio.',
   reserva_turno_ocupado: 'Ese turno ya está reservado. Elegí otro día u otro turno.',
   reserva_fecha_invalida: 'Elegí un día entre hoy y los próximos 90 días.', reserva_campo_invalido: 'Revisá los datos de la reserva.',
-  votacion_campo_invalido: 'Escribí la pregunta de la votación.', votacion_cerrada: 'Esa votación ya está cerrada.',
+  votacion_campo_invalido: 'Revisá la votación: escribí la pregunta y, si pusiste quórum, un número entre 1 y 100.', votacion_cerrada: 'Esa votación ya está cerrada.',
 };
