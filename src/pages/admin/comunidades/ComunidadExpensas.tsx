@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
+import RecordatoriosCobranza from './RecordatoriosCobranza';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -278,6 +279,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></div>
+
+      <RecordatoriosCobranza key={cuenta.totales.a_cobrar} comunidadId={comunidadId} moneda={moneda} />
 
       {cuenta.pagos.length > 0 && <>
         <h4 className="mt-5 font-semibold">Últimos pagos</h4>
