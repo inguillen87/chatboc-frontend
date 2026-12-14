@@ -54,9 +54,10 @@ export const organizacion = () => {
   const slug = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tenant_slug');
   return slug && /^[a-z0-9][a-z0-9-]{0,79}$/.test(slug) ? slug : null;
 };
-const ruta = (path: string) => {
+export const ruta = (path: string) => {
   const slug = organizacion();
-  return slug ? `${path}?tenant_slug=${encodeURIComponent(slug)}` : path;
+  // A path may already carry its own query (?fecha=…): add the organization to it.
+  return slug ? `${path}${path.includes('?') ? '&' : '?'}tenant_slug=${encodeURIComponent(slug)}` : path;
 };
 
 /** Panel session only: no widget tenant, visitor token or chat session travels with these calls. */
