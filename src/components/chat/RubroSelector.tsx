@@ -28,13 +28,18 @@ const getRubroDescription = (rubro: Rubro | any) =>
 const getRubroDemoPreview = (rubro: Rubro | any): TenantDemoSummary['widget_preview'] | undefined =>
   rubro?.demo?.widget_preview || rubro?.widget_preview || rubro?.preview || undefined;
 
+// A group heading such as «Soluciones para Comunidades» (clave *_root) is not an
+// option of its own: offering it would repeat the group inside its own list.
+const rootIsSelectable = (root: Rubro | any): boolean =>
+  !String(root?.clave || '').endsWith('_root') && Boolean(root?.demo || getRubroDescription(root));
+
 // Lo que el desplegable de un grupo ofrecería al abrirse, con las mismas
 // reglas que usa su contenido: el grupo mismo si es una demo, cada hijo sin
 // subniveles y cada nieto que sea una demo.
 const selectableOptionsInside = (root: Rubro | any): Array<Rubro | any> => {
   const options: Array<Rubro | any> = [];
   const children = Array.isArray(root?.subrubros) ? root.subrubros : [];
-  if (children.length > 0 && (root?.demo || getRubroDescription(root))) options.push(root);
+  if (children.length > 0 && rootIsSelectable(root)) options.push(root);
   for (const level1 of children) {
     const grandchildren = Array.isArray(level1?.subrubros) ? level1.subrubros : [];
     if (grandchildren.length > 0) {
@@ -156,7 +161,7 @@ const RubroSelector: React.FC<RubroSelectorProps> = ({ rubros, onSelect }) => {
               {/* Level 1: Subcategories */}
               {Array.isArray(root.subrubros) && root.subrubros.length > 0 ? (
                 <div className="space-y-4">
-                  {(root.demo || getRubroDescription(root)) ? (
+                  {rootIsSelectable(root) ? (
                     <motion.div whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.98 }}>
                       <Button
                         variant="secondary"
