@@ -8,6 +8,7 @@ import { mensaje, organizacion, panel } from './comunidadesApi';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
+import ComunidadFacturas from './ComunidadFacturas';
 import ComunidadVida from './ComunidadVida';
 import ComunidadTransparencia from './ComunidadTransparencia';
 import ComunidadesShell from './ComunidadesShell';
@@ -39,7 +40,7 @@ const TIPOS: Record<string, { label: string; unidad: string }> = {
 const porcentaje = (value: string | null) => value === null ? 'Sin definir'
   : `${Number(value).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %`;
 
-type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'atencion' | 'vida' | 'consejo' | 'vecinos';
+type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'facturas' | 'atencion' | 'vida' | 'consejo' | 'vecinos';
 
 export default function ComunidadesPage() {
   const formId = useId();
@@ -234,6 +235,7 @@ export default function ComunidadesPage() {
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
           <TabsTrigger value="expensas">Expensas del mes</TabsTrigger>
           <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
+          <TabsTrigger value="facturas">Proveedores y facturas</TabsTrigger>
           <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
           <TabsTrigger value="vida">Reservas, votos y visitas</TabsTrigger>
           <TabsTrigger value="consejo">Consejo y sanciones</TabsTrigger>
@@ -255,6 +257,9 @@ export default function ComunidadesPage() {
         </TabsContent>
         <TabsContent value="atencion" className="mt-0">
           <ComunidadOperacion comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} onCambio={cargar} />
+        </TabsContent>
+        <TabsContent value="facturas" className="mt-4">
+          <ComunidadFacturas comunidadId={detalle.id} moneda={detalle.moneda} />
         </TabsContent>
         <TabsContent value="vida" className="mt-4">
           <ComunidadVida comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} />
