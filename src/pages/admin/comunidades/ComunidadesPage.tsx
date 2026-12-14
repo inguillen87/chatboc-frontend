@@ -235,7 +235,7 @@ export default function ComunidadesPage() {
           <TabsTrigger value="expensas">Expensas del mes</TabsTrigger>
           <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
           <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
-          <TabsTrigger value="vida">Reservas y votaciones</TabsTrigger>
+          <TabsTrigger value="vida">Reservas, votos y visitas</TabsTrigger>
           <TabsTrigger value="consejo">Consejo y sanciones</TabsTrigger>
           <TabsTrigger value="vecinos">Unidades y vecinos</TabsTrigger>
         </TabsList>
