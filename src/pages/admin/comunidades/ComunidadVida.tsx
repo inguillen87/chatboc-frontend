@@ -17,7 +17,7 @@ interface Votacion {
 interface Vida { espacios: Espacio[]; reservas: Reserva[]; votaciones: Votacion[]; turnos: Record<string, string> }
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 const dia = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
-const hoy = () => new Date().toISOString().slice(0, 10);
+const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
 /** Life in common: bookings of shared spaces and votes weighted by coefficient. */
 export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: number; unidades: string[] }) {
