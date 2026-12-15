@@ -3,13 +3,15 @@ import { useParams } from 'react-router-dom';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Progress } from '@/components/ui/progress';
 import { apiFetch } from '@/utils/api';
+import { VerComprobantePublico } from '@/pages/CuentasPage';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
 
 interface Consejo {
   comunidad: string; moneda: string;
   cobranza: { emitido: string; cobrado: string; a_cobrar: string; vencido: string; cobranza_pct: string | null; unidades_con_deuda_vencida: number };
   mes: { periodo: string; total: string; vencimiento: string | null; comparacion: Comparacion | null; por_rubro: { rubro: string; importe: string }[];
-    gastos: { concepto: string; rubro: string; proveedor: string | null; comprobante: string | null; comprobante_url: string | null; importe: string }[] } | null;
+    gastos: { id?: number; concepto: string; rubro: string; proveedor: string | null; comprobante: string | null; comprobante_url: string | null; con_comprobante?: boolean; importe: string }[] } | null;
+  cuentas_token?: string | null;
   historial: { periodo: string; total: string }[];
   reclamos: { abiertos: { asunto: string | null; categoria: string | null; dias_abierto: number | null }[]; abiertos_total: number; resueltos: number };
   avisos: { titulo: string; cuerpo: string }[];
@@ -84,6 +86,8 @@ export default function ConsejoPage() {
           <td className="py-2">{gasto.concepto}{gasto.proveedor ? <span className="block text-muted-foreground">{gasto.proveedor}</span> : null}</td>
           <td className="py-2">{RUBROS[gasto.rubro] ?? gasto.rubro}</td>
           <td className="py-2">{gasto.comprobante_url ? <a className="underline" href={gasto.comprobante_url} target="_blank" rel="noopener noreferrer">{gasto.comprobante || 'Ver comprobante'}</a>
+            : gasto.con_comprobante && gasto.id && consejo.cuentas_token ? <span className="flex flex-wrap items-center gap-2">{gasto.comprobante}
+              <VerComprobantePublico token={consejo.cuentas_token} gastoId={gasto.id} /></span>
             : gasto.comprobante || <span className="text-muted-foreground">Sin cargar</span>}</td>
           <td className="py-2 text-right tabular-nums">{dinero(gasto.importe, m)}</td></tr>)}</tbody>
       </table></div>

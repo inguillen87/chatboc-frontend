@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero, RUBROS } from './ComunidadExpensas';
+import Comprobante from './Comprobante';
 
 interface Proveedor { id: number; nombre: string; cuit: string | null; rubro: string | null }
 interface Factura {
@@ -46,6 +47,7 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [rechazo, setRechazo] = useState<{ id: number; motivo: string } | null>(null);
+  const [foto, setFoto] = useState<File | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
 
   const cargar = useCallback(async () => {
@@ -70,18 +72,32 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
     setLeyendo(true); setEstado(null); setAbierto(true);
     try {
       const datos = new FormData(); datos.append('archivo', file);
+      setFoto(file);
       const { sugerido } = await panel<{ sugerido: Record<string, string> }>(`${base}/facturas/leer`, { method: 'POST', body: datos });
       setForm((actual) => aplicarLectura(actual, sugerido, proveedores));
       setEstado(Object.keys(sugerido).length ? 'Leímos la factura. Revisá los datos antes de guardarla.' : 'No pudimos leer datos de esa imagen. Completalos a mano.');
     } catch (error) { setEstado(mensaje(error)); } finally { setLeyendo(false); if (archivo.current) archivo.current.value = ''; }
   };
 
-  const guardar = () => {
+  const guardar = async () => {
     const proveedor = form.proveedor_id ? { proveedor_id: Number(form.proveedor_id) }
       : { proveedor: { nombre: form.nombre, ...(form.cuit.trim() ? { cuit: form.cuit.trim() } : {}), rubro: form.rubro } };
-    void operar(`${base}/facturas`, { ...proveedor, numero: form.numero, fecha: form.fecha, concepto: form.concepto, rubro: form.rubro,
-      importe: form.importe, ...(form.vencimiento ? { vencimiento: form.vencimiento } : {}), ...(form.enlace.trim() ? { comprobante_url: form.enlace.trim() } : {}) },
-      'Factura cargada. Queda para aprobar.', () => { setForm({ ...vacia, fecha: hoyIso() }); setAbierto(false); });
+    setOcupado(true); setEstado(null);
+    try {
+      const { factura } = await panel<{ factura: { id: number } }>(`${base}/facturas`, { method: 'POST', body: { ...proveedor, numero: form.numero,
+        fecha: form.fecha, concepto: form.concepto, rubro: form.rubro, importe: form.importe,
+        ...(form.vencimiento ? { vencimiento: form.vencimiento } : {}), ...(form.enlace.trim() ? { comprobante_url: form.enlace.trim() } : {}) } });
+      let guardada = '';
+      if (foto && !form.enlace.trim()) {
+        // The photo that was read stays as the invoice's receipt, so every owner can see it later.
+        try { const datos = new FormData(); datos.append('archivo', foto);
+          await panel(`${base}/facturas/${factura.id}/comprobante`, { method: 'POST', body: datos }); guardada = ' Guardamos la foto como comprobante.'; }
+        catch { guardada = ' No pudimos guardar la foto: adjuntala desde la lista.'; }
+      }
+      setForm({ ...vacia, fecha: hoyIso() }); setFoto(null); setAbierto(false); await cargar();
+      setEstado('Factura cargada. Queda para aprobar.' + guardada);
+    } catch (error) { setEstado(MENSAJES[(error as { body?: { reason_code?: string } })?.body?.reason_code ?? ''] ?? mensaje(error)); }
+    finally { setOcupado(false); }
   };
 
   if (!listado) return <p className="text-sm text-muted-foreground">{estado ?? 'Cargando facturas…'}</p>;
@@ -102,7 +118,7 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
     </div>
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
 
-    {abierto && <form className="grid gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); guardar(); }}>
+    {abierto && <form className="grid gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void guardar(); }}>
       <div className="sm:col-span-2"><Label htmlFor={`${id}-prov`}>Proveedor</Label>
         <select id={`${id}-prov`} className={selectClass} value={form.proveedor_id} onChange={(event) => setForm({ ...form, proveedor_id: event.target.value })}>
           <option value="">Uno nuevo</option>{proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.cuit ? ` · ${p.cuit}` : ''}</option>)}</select></div>
@@ -137,7 +153,9 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
           <span><span className="font-semibold">{f.proveedor}</span> · {f.concepto}</span>
           <span className="font-semibold tabular-nums">{dinero(f.importe, moneda)}</span></div>
         <p className="mt-0.5 text-xs text-muted-foreground">Factura {f.numero} del {fechaCorta(f.fecha)}{f.vencimiento ? `, vence el ${fechaCorta(f.vencimiento)}` : ''} · {RUBROS[f.rubro] ?? f.rubro}
-          {f.comprobante_url ? <> · <a className="underline" href={f.comprobante_url} target="_blank" rel="noopener noreferrer">comprobante</a></> : null}</p>
+</p>
+        <Comprobante url={f.comprobante_url} ruta={`${base}/facturas/${f.id}/comprobante`} puedeAdjuntar etiqueta={`la factura ${f.numero}`}
+          alCambiar={() => void cargar()} />
         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
           <span className={f.estado === 'pendiente' ? 'rounded bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300' : 'rounded bg-muted px-2 py-0.5'}>{f.estado_texto}</span>
           {f.estado === 'rechazada' && f.motivo && <span className="text-muted-foreground">Motivo: {f.motivo}</span>}

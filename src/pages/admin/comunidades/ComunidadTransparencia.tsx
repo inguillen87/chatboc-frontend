@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero } from './ComunidadExpensas';
+import { ExternalLink, ReceiptText, Share2 } from 'lucide-react';
 
 interface Sancion { id: number; unidad: string | null; tipo: string; motivo: string; fecha: string; importe: string | null; estado: string; liquidada?: boolean }
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
@@ -33,6 +34,8 @@ export default function ComunidadTransparencia({ comunidadId, unidades, moneda }
 
   return <div className="grid gap-4 lg:grid-cols-2">
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm lg:col-span-2">{estado}</p>}
+
+    <CuentasClaras base={base} />
 
     <section aria-labelledby={`${id}-consejo`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-consejo`} className="font-semibold">Vista del consejo de propietarios</h3>
@@ -86,3 +89,37 @@ export default function ComunidadTransparencia({ comunidadId, unidades, moneda }
 }
 
 const MENSAJES: Record<string, string> = { sancion_campo_invalido: 'Revisá la sanción: falta el motivo o el importe de la multa.', sancion_no_encontrada: 'No encontramos esa sanción.', sancion_ya_liquidada: 'Esa multa ya se cobró en una expensa emitida y no se puede anular.' };
+
+/** The owners' link to every expense with its receipt. It is also what the chat answers to «¿en qué se gastó?». */
+function CuentasClaras({ base }: { base: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  useEffect(() => {
+    setUrl(null);
+    panel<{ url: string }>(`${base}/cuentas/enlace`).then((data) => setUrl(data.url)).catch(() => setAviso('No pudimos preparar el enlace.'));
+  }, [base]);
+  const compartir = async () => {
+    if (!url) return;
+    const texto = `Acá están las cuentas del mes, cada gasto con su comprobante: ${url}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Cuentas claras', text: texto }); return; }
+      await navigator.clipboard.writeText(texto); setAviso('Mensaje copiado. Pegalo en el grupo o en un aviso.');
+    } catch { /* the person closed the share sheet */ }
+  };
+  return <section aria-label="Cuentas claras" className="rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 p-5 text-white shadow-sm lg:col-span-2">
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="max-w-xl">
+        <h3 className="flex items-center gap-2 text-lg font-bold"><ReceiptText className="h-5 w-5" aria-hidden="true" />Cuentas claras para los vecinos</h3>
+        <p className="mt-1 text-sm text-white/90">Cada gasto de los meses emitidos, con su factura, la fecha en que se aprobó y el comprobante.
+          Cualquier vecino lo puede abrir sin usuario. El asistente de WhatsApp lo manda cuando alguien pregunta en qué se gastó.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" size="lg" disabled={!url} onClick={() => void compartir()}>
+          <Share2 className="mr-2 h-4 w-4" aria-hidden="true" />Compartir con los vecinos</Button>
+        {url && <Button asChild size="lg" className="bg-white/15 text-white hover:bg-white/25">
+          <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />Ver como vecino</a></Button>}
+      </div>
+    </div>
+    {aviso && <p role="status" className="mt-3 text-sm font-medium">{aviso}</p>}
+  </section>;
+}
