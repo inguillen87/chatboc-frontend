@@ -178,7 +178,10 @@ export default function ComunidadesPage() {
   const filaDe = (id: number) => tablero?.comunidades.find((item) => item.id === id) as
     ({ reclamos_abiertos: number; avisos_vigentes: number; saldo_a_cobrar?: string; moneda?: string } | undefined);
 
-  const irA = (id: number, area?: Area) => { setEquipo(false); setMensajes(false); setCreando(false); void abrir(id, area); };
+  const irA = (id: number, area?: Area) => {
+    setEquipo(false); setMensajes(false); setCreando(false); void abrir(id, area);
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
   const destinos: Destino[] = [
     { clave: 'inicio', titulo: 'Inicio', detalle: 'Números de todas tus comunidades', ir: () => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(false); void cargar(); } },
     { clave: 'mensajes', titulo: 'Mensajes de WhatsApp', detalle: 'Conversaciones con los vecinos', ir: () => { setEquipo(false); setMensajes(true); setDetalle(null); } },
