@@ -242,8 +242,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           Usá la tasa que fija el reglamento. Se cobra sobre el capital vencido, nunca sobre intereses anteriores. Vacío: no se cobra interés.</p>
       </form>
       <ExpensaUnidad comunidadId={comunidadId} objetivo={imprimir} onCerrar={() => setImprimir(null)} />
-      <ReciboPago comunidadId={comunidadId} pagoId={recibo} onCerrar={() => setRecibo(null)} />
     </div>}
+    <ReciboPago comunidadId={comunidadId} pagoId={recibo} onCerrar={() => setRecibo(null)} />
 
     {vista === 'cobranza' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
       <h4 className="font-semibold">Registrar un pago</h4>
