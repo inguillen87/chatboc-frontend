@@ -5,9 +5,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { mensaje, panel } from './comunidadesApi';
 import { fecha } from './TableroComunidades';
+import LecturasAviso from './LecturasAviso';
 
 interface Reclamo { ticket_id: number; nro_ticket: string; asunto: string | null; categoria: string | null; estado: string | null; abierto: boolean; unidad: string | null; fecha: string | null }
-interface Aviso { id: number; titulo: string; cuerpo: string; publicado_en: string | null }
+interface Aviso { id: number; titulo: string; cuerpo: string; publicado_en: string | null; leido_por?: number; unidades?: number }
 
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
@@ -115,6 +116,7 @@ export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: 
           <span className="font-medium">{item.titulo}</span>
           {fecha(item.publicado_en) && <span className="text-muted-foreground"> · {fecha(item.publicado_en)}</span>}
           <p className="mt-1 whitespace-pre-line text-muted-foreground">{item.cuerpo}</p>
+          {typeof item.leido_por === 'number' && <LecturasAviso base={base} avisoId={item.id} leido={item.leido_por} total={item.unidades ?? 0} />}
           <button type="button" className="mt-1 text-xs underline" disabled={ocupado} aria-label={`Archivar el aviso ${item.titulo}`}
             onClick={() => void enviar(`${base}/avisos/${item.id}/archivar`, {}, 'Aviso archivado.', () => undefined)}>Archivar</button>
         </li>)}</ul>}
