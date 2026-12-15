@@ -68,6 +68,18 @@ export const situacionDe = (fila: { saldo: string; vencido: string }) => {
   return Number(fila.vencido) > 0 ? 'Con deuda vencida' : saldo > 0 ? 'Debe, sin vencer' : saldo < 0 ? 'Saldo a favor' : 'Al día';
 };
 
+export type Filtro = 'todas' | 'vencida' | 'debe' | 'al_dia';
+export const filtroDe = (fila: { saldo: string; vencido: string }): Exclude<Filtro, 'todas'> =>
+  Number(fila.vencido) > 0 ? 'vencida' : Number(fila.saldo) > 0 ? 'debe' : 'al_dia';
+export const SITUACION_COLOR: Record<string, string> = {
+  'Con deuda vencida': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Debe, sin vencer': 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  'Saldo a favor': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', 'Al día': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
+const FILTROS: [Filtro, string, string][] = [
+  ['todas', 'Todas', 'data-[on=true]:bg-foreground data-[on=true]:text-background'],
+  ['vencida', 'Con deuda vencida', 'data-[on=true]:bg-rose-600 data-[on=true]:text-white'],
+  ['debe', 'Deben, sin vencer', 'data-[on=true]:bg-amber-500 data-[on=true]:text-white'],
+  ['al_dia', 'Al día', 'data-[on=true]:bg-emerald-600 data-[on=true]:text-white']];
+
 const BotonPlanilla = ({ onClick, children }: { onClick: () => void; children: string }) =>
   <button type="button" onClick={onClick}
     className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -88,6 +100,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
   const [nuevo, setNuevo] = useState({ periodo: periodoActual(), vencimiento: '' });
   const [gasto, setGasto] = useState({ concepto: '', rubro: 'servicios', proveedor: '', importe: '', enlace: '' });
   const [pago, setPago] = useState({ unidad: '', importe: '', medio: 'transferencia', referencia: '' });
+  const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [busqueda, setBusqueda] = useState('');
+  const formPago = React.useRef<HTMLFormElement | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [imprimir, setImprimir] = useState<{ liquidacionId: number; unidadId: number } | null>(null);
   const [recibo, setRecibo] = useState<number | null>(null);
@@ -134,9 +149,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
     <h3 id={`${id}-titulo`} className="sr-only">{vista === 'liquidacion' ? 'Liquidación del mes' : 'Cobranza'}</h3>
     {estado && <p role="status" className="mt-3 rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
 
-    {vista === 'cobranza' && <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value]) =>
-      <div key={label} className="rounded-lg border border-border bg-card p-4">
-        <dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+    {vista === 'cobranza' && <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value], i) =>
+      <div key={label} className={`rounded-2xl bg-gradient-to-br p-4 ${['from-sky-500/20 to-sky-500/5', 'from-rose-500/20 to-rose-500/5', 'from-emerald-500/20 to-emerald-500/5', 'from-indigo-500/20 to-indigo-500/5'][i]}`}>
+        <dt className="text-sm font-medium text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
       </div>)}</dl>}
 
     {vista === 'liquidacion' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
@@ -265,9 +280,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
     </div>}
     <ReciboPago comunidadId={comunidadId} pagoId={recibo} onCerrar={() => setRecibo(null)} />
 
-    {vista === 'cobranza' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
+    {vista === 'cobranza' && <div className="mt-4 rounded-2xl border border-border border-t-4 border-t-emerald-500 bg-card p-5">
       <h4 className="font-semibold">Registrar un pago</h4>
-      <form className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] sm:items-end" onSubmit={(event) => {
+      <form ref={formPago} className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] sm:items-end" onSubmit={(event) => {
         event.preventDefault();
         void operar(`${base}/pagos`, { unidad: pago.unidad, importe: pago.importe, medio: pago.medio, ...(pago.referencia.trim() ? { referencia: pago.referencia } : {}) },
           'Pago registrado.', () => setPago({ unidad: '', importe: '', medio: pago.medio, referencia: '' }));
@@ -282,10 +297,18 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             {cuenta.medios.map((medio) => <option key={medio} value={medio}>{MEDIOS[medio] ?? medio}</option>)}</select></div>
         <div><Label htmlFor={`${id}-pago-ref`}>Comprobante (opcional)</Label>
           <Input id={`${id}-pago-ref`} maxLength={80} value={pago.referencia} onChange={(event) => setPago({ ...pago, referencia: event.target.value })} /></div>
-        <Button type="submit" disabled={ocupado}>Registrar pago</Button>
+        <Button type="submit" disabled={ocupado} className="h-11 bg-emerald-600 px-6 text-base font-semibold text-white hover:bg-emerald-700">Registrar pago</Button>
       </form>
 
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
+      <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por situación">
+        {FILTROS.map(([valor, texto, activo]) => { const n = valor === 'todas' ? cuenta.unidades.length : cuenta.unidades.filter((f) => filtroDe(f) === valor).length;
+          return <button key={valor} type="button" data-on={filtro === valor} aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}
+            className={`rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted ${activo}`}>
+            {texto} <span className="tabular-nums opacity-80">{n}</span></button>; })}
+        <Input aria-label={`Buscar ${voc.unidad} o titular`} placeholder={`Buscar ${voc.unidad} o titular`} value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)} className="ml-auto h-9 w-full sm:w-56" />
+      </div>
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
         <BotonPlanilla onClick={() => descargar(nombreArchivo('Cuenta corriente', nombre, new Date().toISOString().slice(0, 10)),
           csv([voc.Unidad, 'Titular', 'Emitido', 'Pagado', 'Saldo', 'Vencido', 'Situación'], cuenta.unidades.map((f) => [
             f.unidad, f.titular, numeroPlanilla(f.emitido), numeroPlanilla(f.pagado), numeroPlanilla(f.saldo), numeroPlanilla(f.vencido), situacionDe(f)])))}>
@@ -302,14 +325,21 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           <th scope="col" className="p-3 text-right font-semibold">Pagado</th><th scope="col" className="p-3 text-right font-semibold">Saldo</th>
           <th scope="col" className="p-3 font-semibold">Situación</th>
           {onVerVecino && <th scope="col" className="p-3"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
-        <tbody>{cuenta.unidades.map((fila) => {
+        <tbody>{cuenta.unidades.filter((fila) => (filtro === 'todas' || filtroDe(fila) === filtro)
+            && `${fila.unidad} ${fila.titular ?? ''}`.toLowerCase().includes(busqueda.trim().toLowerCase())).map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = situacionDe(fila);
           return <tr key={fila.unidad_id} className="border-t border-border">
             <td className="p-3">{fila.unidad}</td><td className="p-3">{fila.titular ?? '—'}</td>
             <td className="p-3 text-right tabular-nums">{dinero(fila.emitido, moneda)}</td><td className="p-3 text-right tabular-nums">{dinero(fila.pagado, moneda)}</td>
             <td className="p-3 text-right font-medium tabular-nums">{dinero(fila.saldo, moneda)}</td>
-            <td className="p-3">{Number(fila.vencido) > 0 ? <strong>{situacion}</strong> : situacion}</td>
+            <td className="p-3"><span className="flex flex-wrap items-center gap-2">
+              <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${SITUACION_COLOR[situacion]}`}>{situacion}</span>
+              {saldo > 0 && <button type="button" className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                aria-label={`Cobrar ${dinero(fila.saldo, moneda)} a ${fila.unidad}`}
+                onClick={() => { setPago({ ...pago, unidad: fila.unidad, importe: Number(fila.saldo).toFixed(2).replace('.', ',') });
+                  formPago.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Cobrar</button>}
+            </span></td>
             {onVerVecino && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
