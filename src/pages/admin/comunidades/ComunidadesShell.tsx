@@ -19,8 +19,8 @@ const item = (activo: boolean) => `flex w-full items-center gap-2.5 rounded-lg p
  * The frame of the communities product: who you are working for, your buildings one click
  * away, and the rest of the platform's tools (claims desk, surveys, analytics) next to them.
  */
-export default function ComunidadesShell({ organizacion, comunidades, activa, herramientas, onInicio, onAbrir, onNueva, onMensajes, mensajes = false, onEquipo, equipo = false, children }: {
-  organizacion: string | null; comunidades: ItemComunidad[]; activa: number | null; herramientas: boolean;
+export default function ComunidadesShell({ buscador, organizacion, comunidades, activa, herramientas, onInicio, onAbrir, onNueva, onMensajes, mensajes = false, onEquipo, equipo = false, children }: {
+  buscador?: React.ReactNode; organizacion: string | null; comunidades: ItemComunidad[]; activa: number | null; herramientas: boolean;
   onInicio: () => void; onAbrir: (id: number) => void; onNueva: () => void; onMensajes?: () => void; mensajes?: boolean; onEquipo?: () => void; equipo?: boolean; children: React.ReactNode;
 }) {
   return <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start">
@@ -29,6 +29,7 @@ export default function ComunidadesShell({ organizacion, comunidades, activa, he
         <p className="text-xs text-muted-foreground">Administración</p>
         <p className="truncate text-sm font-semibold" title={organizacion ?? undefined}>{organizacion ?? 'Comunidades'}</p>
       </div>
+      {buscador && <div className="mb-2 px-1">{buscador}</div>}
       <button type="button" className={item(activa === null && !mensajes && !equipo)} aria-current={activa === null && !mensajes && !equipo ? 'page' : undefined} onClick={onInicio}>
         <Chip className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><Home className="h-4 w-4" aria-hidden="true" /></Chip>Inicio
       </button>

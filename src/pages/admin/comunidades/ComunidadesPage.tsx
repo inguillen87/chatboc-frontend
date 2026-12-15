@@ -21,6 +21,9 @@ import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
 import { VocabularioContext, vocabularioDe } from './vocabulario';
 import PedidosDeAlta from './PedidosDeAlta';
+import AnaliticaAdministracion from './AnaliticaAdministracion';
+import { Buscador, MasUsados, nombreArea, registrarUso, type Destino } from './Atajos';
+import type { Area } from './areas';
 import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
@@ -101,8 +104,8 @@ export default function ComunidadesPage() {
 
   useEffect(() => { if (!sesionCargando && hasVerifiedSession) { setFallo(null); void cargar(); } }, [cargar, sesionCargando, hasVerifiedSession]);
 
-  const abrir = async (id: number) => {
-    setAviso(null); if (detalle?.id !== id) setPestana('resumen');
+  const abrir = async (id: number, area?: Area) => {
+    setAviso(null); if (area) setPestana(area); else if (detalle?.id !== id) setPestana('resumen');
     try {
       const data = await panel<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
       setDetalle(data.comunidad); setTexto(''); setErroresTexto([]); setTextoPersonas(''); setErroresPersonas([]);
@@ -175,7 +178,17 @@ export default function ComunidadesPage() {
   const filaDe = (id: number) => tablero?.comunidades.find((item) => item.id === id) as
     ({ reclamos_abiertos: number; avisos_vigentes: number; saldo_a_cobrar?: string; moneda?: string } | undefined);
 
-  return <ComunidadesShell organizacion={org?.nombre ?? null} activa={mensajes || equipo ? null : detalle?.id ?? null} herramientas={!organizacion()}
+  const irA = (id: number, area?: Area) => { setEquipo(false); setMensajes(false); setCreando(false); void abrir(id, area); };
+  const destinos: Destino[] = [
+    { clave: 'inicio', titulo: 'Inicio', detalle: 'Números de todas tus comunidades', ir: () => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(false); void cargar(); } },
+    { clave: 'mensajes', titulo: 'Mensajes de WhatsApp', detalle: 'Conversaciones con los vecinos', ir: () => { setEquipo(false); setMensajes(true); setDetalle(null); } },
+    { clave: 'equipo', titulo: 'Equipo', detalle: 'Quién trabaja en cada comunidad', ir: () => { setMensajes(false); setEquipo(true); setDetalle(null); } },
+    ...(comunidades ?? []).flatMap((c) => (['resumen', 'cobranza', 'expensas', 'atencion', 'facturas', 'vida', 'consejo', 'vecinos'] as Area[])
+      .map((area) => ({ clave: `c:${c.id}:${area}`, titulo: area === 'resumen' ? c.nombre : nombreArea(area),
+        detalle: area === 'resumen' ? 'Resumen de la comunidad' : c.nombre, area, ir: () => irA(c.id, area) }))),
+  ];
+
+  return <ComunidadesShell organizacion={org?.nombre ?? null} buscador={comunidades?.length ? <Buscador destinos={destinos} /> : null} activa={mensajes || equipo ? null : detalle?.id ?? null} herramientas={!organizacion()}
     mensajes={mensajes} onMensajes={() => { setEquipo(false); setMensajes(true); setDetalle(null); setCreando(false); setAviso(null); }}
     equipo={equipo} onEquipo={() => { setMensajes(false); setEquipo(true); setDetalle(null); setCreando(false); setAviso(null); }}
     comunidades={(comunidades ?? []).map((item) => ({ id: item.id, nombre: item.nombre, tipo: item.tipo, reclamos: filaDe(item.id)?.reclamos_abiertos }))}
@@ -232,7 +245,8 @@ export default function ComunidadesPage() {
           <p className="mt-1 text-muted-foreground">Copiá a esta organización el edificio, el barrio y el club de ejemplo para que la administración los recorra antes de cargar los suyos.</p>
           <Button className="mt-3" disabled={ocupado} onClick={() => void copiarEjemplo()}>Copiar comunidades de ejemplo</Button>
         </div>}
-      </div>) : <><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
+      </div>) : <><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
+      <AnaliticaAdministracion onAbrir={irA} />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
@@ -260,7 +274,7 @@ export default function ComunidadesPage() {
         {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
       </p>
 
-      <Tabs value={pestana} onValueChange={(value) => setPestana(value as Pestana)} className="mt-5">
+      <Tabs value={pestana} onValueChange={(value) => { setPestana(value as Pestana); registrarUso(`c:${detalle.id}:${value}`); }} className="mt-5">
         <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none]">
           {([['resumen', 'Resumen'], ['expensas', `${vocabularioDe(detalle.tipo).Expensas} del mes`], ['cobranza', 'Cobranza'],
              ['atencion', 'Reclamos y avisos'], ['vida', 'Reservas y votos'], ['facturas', 'Proveedores'],
