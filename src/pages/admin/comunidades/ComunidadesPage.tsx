@@ -254,11 +254,11 @@ export default function ComunidadesPage() {
             sinPersonas: detalle.unidades_sin_personas ?? 0, coeficientesCompletos: Math.abs(total - 100) < 0.000001 }} />
         </TabsContent>
         <TabsContent value="expensas" className="mt-4">
-          {detalle.unidades.length ? <ComunidadExpensas vista="liquidacion" comunidadId={detalle.id} onCambio={cargar} />
+          {detalle.unidades.length ? <ComunidadExpensas vista="liquidacion" comunidadId={detalle.id} nombre={detalle.nombre} onCambio={cargar} />
             : <p className="text-sm text-muted-foreground">Cargá primero las unidades de esta comunidad.</p>}
         </TabsContent>
         <TabsContent value="cobranza" className="mt-4">
-          {detalle.unidades.length ? <ComunidadExpensas vista="cobranza" comunidadId={detalle.id} onCambio={cargar}
+          {detalle.unidades.length ? <ComunidadExpensas vista="cobranza" comunidadId={detalle.id} nombre={detalle.nombre} onCambio={cargar}
             onVerVecino={(id, codigo) => setVecino({ id, codigo })} />
             : <p className="text-sm text-muted-foreground">Cargá primero las unidades de esta comunidad.</p>}
         </TabsContent>

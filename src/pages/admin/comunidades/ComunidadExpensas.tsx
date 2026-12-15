@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import ExpensaUnidad from './ExpensaUnidad';
+import { Download } from 'lucide-react';
+import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
 import ReciboPago from './ReciboPago';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
@@ -61,8 +63,18 @@ export const explicar = (comparacion: Comparacion, moneda: string) => {
 const periodoActual = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; };
 
 /** Common costs of one community: the period being prepared, what each unit owes and what came in. */
-export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino }: {
-  comunidadId: number; onCambio: () => void; vista: 'liquidacion' | 'cobranza'; onVerVecino?: (unidadId: number, codigo: string) => void;
+export const situacionDe = (fila: { saldo: string; vencido: string }) => {
+  const saldo = Number(fila.saldo);
+  return Number(fila.vencido) > 0 ? 'Con deuda vencida' : saldo > 0 ? 'Debe, sin vencer' : saldo < 0 ? 'Saldo a favor' : 'Al día';
+};
+
+const BotonPlanilla = ({ onClick, children }: { onClick: () => void; children: string }) =>
+  <button type="button" onClick={onClick}
+    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Download className="h-3.5 w-3.5" aria-hidden="true" />{children}</button>;
+
+export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino, nombre = 'Comunidad' }: {
+  comunidadId: number; onCambio: () => void; vista: 'liquidacion' | 'cobranza'; onVerVecino?: (unidadId: number, codigo: string) => void; nombre?: string;
 }) {
   const voc = useVocabulario();
   const id = useId();
@@ -181,7 +193,12 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         </form>}
 
         {!liquidacion.gastos.length ? <p className="mt-4 text-sm text-muted-foreground">Este período todavía no tiene gastos.</p>
-          : <div className="mt-4 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+          : <><div className="mt-4 flex justify-end"><BotonPlanilla onClick={() => descargar(
+              nombreArchivo('Gastos', nombre, liquidacion.periodo),
+              csv(['Período', 'Gasto', 'Rubro', 'Proveedor', 'Importe', 'Comprobante'], liquidacion.gastos.map((g) => [
+                periodoTexto(liquidacion.periodo), g.concepto, RUBROS[g.rubro] ?? g.rubro, g.proveedor, numeroPlanilla(g.importe), g.comprobante_url ?? '']))
+            )}>Descargar gastos</BotonPlanilla></div>
+          <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <caption className="sr-only">Gastos de {periodoTexto(liquidacion.periodo)}</caption>
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Gasto</th>
               <th scope="col" className="p-3 font-semibold">Rubro</th><th scope="col" className="p-3 text-right font-semibold">Importe</th>
@@ -197,7 +214,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             </tr>)}</tbody>
             <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={2}>Total del período</td>
               <td className="p-3 text-right font-semibold tabular-nums">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
-          </table></div>}
+          </table></div></>}
 
         {liquidacion.aviso === 'coeficientes_incompletos' && <p role="alert" className="mt-3 text-sm">
           Para repartir este total, los coeficientes de las unidades tienen que sumar 100 %. Completalos en «Cargar unidades».</p>}
@@ -268,7 +285,17 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         <Button type="submit" disabled={ocupado}>Registrar pago</Button>
       </form>
 
-      <div className="mt-4 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <BotonPlanilla onClick={() => descargar(nombreArchivo('Cuenta corriente', nombre, new Date().toISOString().slice(0, 10)),
+          csv([voc.Unidad, 'Titular', 'Emitido', 'Pagado', 'Saldo', 'Vencido', 'Situación'], cuenta.unidades.map((f) => [
+            f.unidad, f.titular, numeroPlanilla(f.emitido), numeroPlanilla(f.pagado), numeroPlanilla(f.saldo), numeroPlanilla(f.vencido), situacionDe(f)])))}>
+          Descargar cuenta corriente</BotonPlanilla>
+        {cuenta.pagos.length > 0 && <BotonPlanilla onClick={() => descargar(nombreArchivo('Pagos', nombre, new Date().toISOString().slice(0, 10)),
+          csv(['Fecha', voc.Unidad, 'Importe', 'Medio', 'Referencia', 'Estado'], cuenta.pagos.map((p) => [
+            p.fecha, p.unidad, numeroPlanilla(p.importe), MEDIOS[p.medio] ?? p.medio, p.referencia, p.estado === 'anulado' ? 'Anulado' : 'Registrado'])))}>
+          Descargar pagos</BotonPlanilla>}
+      </div>
+      <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
         <caption className="sr-only">Saldo de cada unidad</caption>
         <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">{voc.Unidad}</th>
           <th scope="col" className="p-3 font-semibold">Titular</th><th scope="col" className="p-3 text-right font-semibold">Emitido</th>
@@ -277,7 +304,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           {onVerVecino && <th scope="col" className="p-3"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
         <tbody>{cuenta.unidades.map((fila) => {
           const saldo = Number(fila.saldo);
-          const situacion = Number(fila.vencido) > 0 ? 'Con deuda vencida' : saldo > 0 ? 'Debe, sin vencer' : saldo < 0 ? 'Saldo a favor' : 'Al día';
+          const situacion = situacionDe(fila);
           return <tr key={fila.unidad_id} className="border-t border-border">
             <td className="p-3">{fila.unidad}</td><td className="p-3">{fila.titular ?? '—'}</td>
             <td className="p-3 text-right tabular-nums">{dinero(fila.emitido, moneda)}</td><td className="p-3 text-right tabular-nums">{dinero(fila.pagado, moneda)}</td>
