@@ -90,7 +90,7 @@ export default function AnaliticaAdministracion({ onAbrir, version = 0 }: { onAb
             <li key={t.tramo} className="rounded-xl bg-muted/50 p-3">
               <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLOR_TRAMO[t.tramo] }} aria-hidden="true" />{TEXTO_TRAMO[t.tramo]}</span>
-              <span className="mt-1 block text-lg font-bold tabular-nums">{dinero(t.importe, m)}</span>
+              <span className="mt-1 block break-words text-base font-bold tabular-nums xl:text-lg">{dinero(t.importe, m)}</span>
               <span className="text-xs text-muted-foreground">{t.unidades === 1 ? '1 unidad' : `${t.unidades} unidades`}</span></li>)}</ul>
         </>}
       </motion.div>
