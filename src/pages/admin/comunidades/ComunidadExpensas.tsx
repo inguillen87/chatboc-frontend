@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useState } from 'react';
 import ConciliacionBancaria from './ConciliacionBancaria';
 import DatosParaElChat from './DatosParaElChat';
 import RecordatoriosCobranza from './RecordatoriosCobranza';
+import SaldosDeInicio from './SaldosDeInicio';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -288,6 +289,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
       <RecordatoriosCobranza key={cuenta.totales.a_cobrar} comunidadId={comunidadId} moneda={moneda} />
       <ConciliacionBancaria comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
       <DatosParaElChat comunidadId={comunidadId} />
+      <SaldosDeInicio comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
 
       {cuenta.pagos.length > 0 && <>
         <h4 className="mt-5 font-semibold">Últimos pagos</h4>
