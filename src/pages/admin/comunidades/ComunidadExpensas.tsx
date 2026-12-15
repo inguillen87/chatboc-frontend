@@ -12,6 +12,7 @@ import ExpensaUnidad from './ExpensaUnidad';
 import { Download } from 'lucide-react';
 import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
 import ReciboPago from './ReciboPago';
+import Comprobante from './Comprobante';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string; comprobante_url?: string | null }
@@ -211,7 +212,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           : <><div className="mt-4 flex justify-end"><BotonPlanilla onClick={() => descargar(
               nombreArchivo('Gastos', nombre, liquidacion.periodo),
               csv(['Período', 'Gasto', 'Rubro', 'Proveedor', 'Importe', 'Comprobante'], liquidacion.gastos.map((g) => [
-                periodoTexto(liquidacion.periodo), g.concepto, RUBROS[g.rubro] ?? g.rubro, g.proveedor, numeroPlanilla(g.importe), g.comprobante_url ?? '']))
+                periodoTexto(liquidacion.periodo), g.concepto, RUBROS[g.rubro] ?? g.rubro, g.proveedor, numeroPlanilla(g.importe), g.comprobante_url?.startsWith('https://') ? g.comprobante_url : (g.comprobante_url ? 'Archivo adjunto' : '')]))
             )}>Descargar gastos</BotonPlanilla></div>
           <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <caption className="sr-only">Gastos de {periodoTexto(liquidacion.periodo)}</caption>
@@ -220,7 +221,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               {borrador && <th scope="col" className="p-3"><span className="sr-only">Acciones</span></th>}</tr></thead>
             <tbody>{liquidacion.gastos.map((item) => <tr key={item.id} className="border-t border-border">
               <td className="p-3">{item.concepto}{item.proveedor ? <span className="block text-muted-foreground">{item.proveedor}</span> : null}
-                {item.comprobante_url ? <a className="block text-xs underline" href={item.comprobante_url} target="_blank" rel="noopener noreferrer">Ver comprobante</a> : null}</td>
+                <Comprobante url={item.comprobante_url} ruta={`/api/v1/comunidades/${comunidadId}/gastos/${item.id}/comprobante`}
+                  puedeAdjuntar etiqueta={item.concepto} alCambiar={() => void abrir(liquidacion.id)} /></td>
               <td className="p-3">{RUBROS[item.rubro] ?? item.rubro}</td>
               <td className="p-3 text-right tabular-nums">{dinero(item.importe, moneda)}</td>
               {borrador && <td className="p-3 text-right"><button type="button" className="text-xs underline" disabled={ocupado}
