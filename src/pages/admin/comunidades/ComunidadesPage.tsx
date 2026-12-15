@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
 import { AREAS } from './areas';
+import EquipoComunidades from './EquipoComunidades';
 import ComunidadFacturas from './ComunidadFacturas';
 import ComunidadVida from './ComunidadVida';
 import ComunidadTransparencia from './ComunidadTransparencia';
@@ -63,6 +64,7 @@ export default function ComunidadesPage() {
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
   const [mensajes, setMensajes] = useState(false);
+  const [equipo, setEquipo] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
   // Platform support works on a named organization (?tenant_slug=); only then the example can be copied.
   const soporte = typeof window !== 'undefined' && !!new URLSearchParams(window.location.search).get('tenant_slug')
@@ -173,13 +175,14 @@ export default function ComunidadesPage() {
   const filaDe = (id: number) => tablero?.comunidades.find((item) => item.id === id) as
     ({ reclamos_abiertos: number; avisos_vigentes: number; saldo_a_cobrar?: string; moneda?: string } | undefined);
 
-  return <ComunidadesShell organizacion={org?.nombre ?? null} activa={mensajes ? null : detalle?.id ?? null} herramientas={!organizacion()}
-    mensajes={mensajes} onMensajes={() => { setMensajes(true); setDetalle(null); setCreando(false); setAviso(null); }}
+  return <ComunidadesShell organizacion={org?.nombre ?? null} activa={mensajes || equipo ? null : detalle?.id ?? null} herramientas={!organizacion()}
+    mensajes={mensajes} onMensajes={() => { setEquipo(false); setMensajes(true); setDetalle(null); setCreando(false); setAviso(null); }}
+    equipo={equipo} onEquipo={() => { setMensajes(false); setEquipo(true); setDetalle(null); setCreando(false); setAviso(null); }}
     comunidades={(comunidades ?? []).map((item) => ({ id: item.id, nombre: item.nombre, tipo: item.tipo, reclamos: filaDe(item.id)?.reclamos_abiertos }))}
-    onInicio={() => { setMensajes(false); setDetalle(null); setCreando(false); setAviso(null); void cargar(); }}
-    onAbrir={(id) => { setMensajes(false); abrir(id); }}
-    onNueva={() => { setMensajes(false); setDetalle(null); setCreando(true); setAviso(null); }}>
-    {mensajes ? <MensajesWhatsapp /> : <>
+    onInicio={() => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(false); setAviso(null); void cargar(); }}
+    onAbrir={(id) => { setEquipo(false); setMensajes(false); abrir(id); }}
+    onNueva={() => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(true); setAviso(null); }}>
+    {equipo ? <EquipoComunidades /> : mensajes ? <MensajesWhatsapp /> : <>
     {!detalle && <header className="mb-5">
       <h1 className="text-2xl font-semibold text-foreground">{saludo}</h1>
       <p className="mt-1 text-sm text-muted-foreground">

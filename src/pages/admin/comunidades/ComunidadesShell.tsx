@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { TICKET_DESK_PATH } from '@/utils/backofficeRoutes';
-import { BarChart3, Building2, Home, Inbox, LayoutGrid, MessageCircle, Plus, Trees, Trophy, Vote } from 'lucide-react';
+import { BarChart3, Building2, Home, Inbox, LayoutGrid, MessageCircle, Plus, Trees, Trophy, UsersRound, Vote } from 'lucide-react';
 
 export interface ItemComunidad { id: number; nombre: string; tipo: string; reclamos?: number }
 const ICONOS: Record<string, React.ComponentType<{ className?: string }>> = { consorcio: Building2, barrio_cerrado: Trees, club: Trophy };
@@ -19,9 +19,9 @@ const item = (activo: boolean) => `flex w-full items-center gap-2.5 rounded-lg p
  * The frame of the communities product: who you are working for, your buildings one click
  * away, and the rest of the platform's tools (claims desk, surveys, analytics) next to them.
  */
-export default function ComunidadesShell({ organizacion, comunidades, activa, herramientas, onInicio, onAbrir, onNueva, onMensajes, mensajes = false, children }: {
+export default function ComunidadesShell({ organizacion, comunidades, activa, herramientas, onInicio, onAbrir, onNueva, onMensajes, mensajes = false, onEquipo, equipo = false, children }: {
   organizacion: string | null; comunidades: ItemComunidad[]; activa: number | null; herramientas: boolean;
-  onInicio: () => void; onAbrir: (id: number) => void; onNueva: () => void; onMensajes?: () => void; mensajes?: boolean; children: React.ReactNode;
+  onInicio: () => void; onAbrir: (id: number) => void; onNueva: () => void; onMensajes?: () => void; mensajes?: boolean; onEquipo?: () => void; equipo?: boolean; children: React.ReactNode;
 }) {
   return <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start">
     <nav aria-label="Comunidades" className="shrink-0 rounded-2xl border border-border bg-card p-3 lg:sticky lg:top-20 lg:w-64">
@@ -29,11 +29,14 @@ export default function ComunidadesShell({ organizacion, comunidades, activa, he
         <p className="text-xs text-muted-foreground">Administración</p>
         <p className="truncate text-sm font-semibold" title={organizacion ?? undefined}>{organizacion ?? 'Comunidades'}</p>
       </div>
-      <button type="button" className={item(activa === null && !mensajes)} aria-current={activa === null && !mensajes ? 'page' : undefined} onClick={onInicio}>
+      <button type="button" className={item(activa === null && !mensajes && !equipo)} aria-current={activa === null && !mensajes && !equipo ? 'page' : undefined} onClick={onInicio}>
         <Chip className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><Home className="h-4 w-4" aria-hidden="true" /></Chip>Inicio
       </button>
       {onMensajes && <button type="button" className={item(mensajes)} aria-current={mensajes ? 'page' : undefined} onClick={onMensajes}>
         <Chip className="bg-green-500/15 text-green-600 dark:text-green-300"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Chip>Mensajes de WhatsApp
+      </button>}
+      {onEquipo && <button type="button" className={item(equipo)} aria-current={equipo ? 'page' : undefined} onClick={onEquipo}>
+        <Chip className="bg-teal-500/15 text-teal-600 dark:text-teal-300"><UsersRound className="h-4 w-4" aria-hidden="true" /></Chip>Equipo
       </button>}
 
       <p className="mt-4 px-3 text-xs text-muted-foreground">Mis comunidades</p>
