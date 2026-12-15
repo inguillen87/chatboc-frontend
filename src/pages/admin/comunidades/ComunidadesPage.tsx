@@ -8,6 +8,7 @@ import { mensaje, organizacion, panel } from './comunidadesApi';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
+import { AREAS } from './areas';
 import ComunidadFacturas from './ComunidadFacturas';
 import ComunidadVida from './ComunidadVida';
 import ComunidadTransparencia from './ComunidadTransparencia';
@@ -46,6 +47,7 @@ const porcentaje = (value: string | null) => value === null ? 'Sin definir'
 type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'facturas' | 'atencion' | 'vida' | 'consejo' | 'vecinos';
 
 const EJEMPLO = 'administracion-aurora-demo';
+const TONO: Record<string, string> = { consorcio: 'border-l-sky-500', barrio_cerrado: 'border-l-emerald-500', club: 'border-l-violet-500' };
 
 export default function ComunidadesPage() {
   const formId = useId();
@@ -231,13 +233,13 @@ export default function ComunidadesPage() {
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
-          className="w-full rounded-lg border border-border bg-card p-4 text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <span className="block font-semibold">{comunidad.nombre}</span>
+          className={`w-full rounded-2xl border border-border border-l-4 ${TONO[comunidad.tipo] ?? 'border-l-sky-500'} bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0`}>
+          <span className="block text-base font-semibold">{comunidad.nombre}</span>
           <span className="mt-1 block text-sm text-muted-foreground">
             {TIPOS[comunidad.tipo]?.label ?? comunidad.tipo}{comunidad.localidad ? ` · ${comunidad.localidad}` : ''}
           </span>
           <span className="mt-3 block text-sm text-muted-foreground">
-            {comunidad.unidades} {comunidad.unidades === 1 ? 'unidad' : 'unidades'}
+            {comunidad.unidades} {vocabularioDe(comunidad.tipo)[comunidad.unidades === 1 ? 'unidad' : 'unidades']}
             {typeof comunidad.personas === 'number' ? ` · ${comunidad.personas} ${comunidad.personas === 1 ? 'persona' : 'personas'}` : ''}
           </span>
           <span className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -256,15 +258,15 @@ export default function ComunidadesPage() {
       </p>
 
       <Tabs value={pestana} onValueChange={(value) => setPestana(value as Pestana)} className="mt-5">
-        <TabsList className="h-auto flex-wrap justify-start">
-          <TabsTrigger value="resumen">Resumen</TabsTrigger>
-          <TabsTrigger value="expensas">{vocabularioDe(detalle.tipo).Expensas} del mes</TabsTrigger>
-          <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
-          <TabsTrigger value="facturas">Proveedores y facturas</TabsTrigger>
-          <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
-          <TabsTrigger value="vida">Reservas, votos y visitas</TabsTrigger>
-          <TabsTrigger value="consejo">Consejo y sanciones</TabsTrigger>
-          <TabsTrigger value="vecinos">{vocabularioDe(detalle.tipo).Unidades} y {vocabularioDe(detalle.tipo).vecinos}</TabsTrigger>
+        <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none]">
+          {([['resumen', 'Resumen'], ['expensas', `${vocabularioDe(detalle.tipo).Expensas} del mes`], ['cobranza', 'Cobranza'],
+             ['atencion', 'Reclamos y avisos'], ['vida', 'Reservas y votos'], ['facturas', 'Proveedores'],
+             ['vecinos', `${vocabularioDe(detalle.tipo).Unidades} y ${vocabularioDe(detalle.tipo).vecinos}`], ['consejo', 'Consejo']] as [Pestana, string][])
+            .map(([valor, texto]) => { const area = AREAS[valor]; const Icono = area.icono; return (
+              <TabsTrigger key={valor} value={valor}
+                className={`shrink-0 gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors data-[state=active]:shadow-none ${area.activo}`}>
+                <Icono className={`h-4 w-4 ${area.texto}`} aria-hidden="true" />{texto}
+              </TabsTrigger>); })}
         </TabsList>
         <TabsContent value="resumen" className="mt-4">
           <ComunidadResumen comunidadId={detalle.id} onIr={setPestana} estado={{

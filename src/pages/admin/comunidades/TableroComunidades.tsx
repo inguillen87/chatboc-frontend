@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertTriangle, Building, Megaphone, Users, Wallet } from 'lucide-react';
 import { dinero } from './ComunidadExpensas';
 
 export interface Tablero {
@@ -23,24 +24,28 @@ export const fecha = (iso: string | null) => {
 
 export default function TableroComunidades({ tablero, onAbrir }: { tablero: Tablero; onAbrir: (id: number) => void }) {
   const { totales } = tablero;
-  const cifras: [string, number][] = [
-    ['Reclamos abiertos', totales.reclamos_abiertos], ['Avisos vigentes', totales.avisos_vigentes],
-    ['Unidades', totales.unidades], ['Personas', totales.personas],
+  const cifras: [string, number, typeof Users, string][] = [
+    ['Reclamos abiertos', totales.reclamos_abiertos, AlertTriangle, 'from-orange-500/20 to-orange-500/5 text-orange-600 dark:text-orange-300'],
+    ['Avisos vigentes', totales.avisos_vigentes, Megaphone, 'from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-300'],
+    ['Unidades', totales.unidades, Building, 'from-teal-500/20 to-teal-500/5 text-teal-600 dark:text-teal-300'],
+    ['Personas', totales.personas, Users, 'from-violet-500/20 to-violet-500/5 text-violet-600 dark:text-violet-300'],
   ];
   const saldos = (tablero.saldos_a_cobrar ?? []).filter((saldo) => Number(saldo.importe) > 0);
   const idDe = (nombre: string) => tablero.comunidades.find((comunidad) => comunidad.nombre === nombre)?.id;
   return <section aria-label="Resumen de la administración">
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value]) =>
-      <div key={label} className="rounded-lg border border-border bg-card p-4">
-        <dt className="text-sm text-muted-foreground">{label}</dt>
-        <dd className="mt-1 text-2xl font-semibold tabular-nums">{value.toLocaleString('es-AR')}</dd>
+    {saldos.length > 0 && <div className="mb-3 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent p-5">
+      <span className="rounded-xl bg-emerald-500/20 p-3 text-emerald-600 dark:text-emerald-300"><Wallet className="h-6 w-6" aria-hidden="true" /></span>
+      <div><p className="text-sm text-muted-foreground">Para cobrar en todas tus comunidades</p>
+        <p className="text-3xl font-bold tabular-nums">{saldos.map((saldo) => dinero(saldo.importe, saldo.moneda)).join(' y ')}</p></div>
+    </div>}
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value, Icono, color]) =>
+      <div key={label} className={`rounded-2xl bg-gradient-to-br p-4 ${color}`}>
+        <dt className="flex items-center gap-2 text-sm font-medium"><Icono className="h-4 w-4" aria-hidden="true" />{label}</dt>
+        <dd className="mt-1 text-3xl font-bold tabular-nums text-foreground">{value.toLocaleString('es-AR')}</dd>
       </div>)}</dl>
-    {saldos.length > 0 && <p className="mt-3 rounded-lg border border-border bg-card p-4 text-sm">
-      Expensas a cobrar: <strong className="tabular-nums">{saldos.map((saldo) => dinero(saldo.importe, saldo.moneda)).join(' y ')}</strong>
-    </p>}
 
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
-      <div className="rounded-lg border border-border bg-card p-5">
+      <div className="rounded-2xl border border-border border-t-4 border-t-orange-500 bg-card p-5">
         <h2 className="font-semibold">Reclamos abiertos</h2>
         {!tablero.reclamos_recientes.length ? <p className="mt-2 text-sm text-muted-foreground">No hay reclamos abiertos en tus comunidades.</p>
           : <ul className="mt-2 divide-y divide-border">{tablero.reclamos_recientes.map((reclamo) => <li key={reclamo.ticket_id} className="py-2 text-sm">
@@ -51,7 +56,7 @@ export default function TableroComunidades({ tablero, onAbrir }: { tablero: Tabl
             </span>
           </li>)}</ul>}
       </div>
-      <div className="rounded-lg border border-border bg-card p-5">
+      <div className="rounded-2xl border border-border border-t-4 border-t-teal-500 bg-card p-5">
         <h2 className="font-semibold">Para completar</h2>
         {!tablero.pendientes.length ? <p className="mt-2 text-sm text-muted-foreground">Todas tus comunidades tienen sus datos completos.</p>
           : <ul className="mt-2 divide-y divide-border">{tablero.pendientes.map((pendiente) => <li key={`${pendiente.comunidad_id}-${pendiente.tarea}`} className="py-2 text-sm">
