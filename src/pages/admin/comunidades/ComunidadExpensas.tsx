@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import ExpensaUnidad from './ExpensaUnidad';
+import ReciboPago from './ReciboPago';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string; comprobante_url?: string | null }
@@ -74,6 +75,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
   const [pago, setPago] = useState({ unidad: '', importe: '', medio: 'transferencia', referencia: '' });
   const [confirmar, setConfirmar] = useState(false);
   const [imprimir, setImprimir] = useState<{ liquidacionId: number; unidadId: number } | null>(null);
+  const [recibo, setRecibo] = useState<number | null>(null);
   const [tasa, setTasa] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
@@ -240,6 +242,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           Usá la tasa que fija el reglamento. Se cobra sobre el capital vencido, nunca sobre intereses anteriores. Vacío: no se cobra interés.</p>
       </form>
       <ExpensaUnidad comunidadId={comunidadId} objetivo={imprimir} onCerrar={() => setImprimir(null)} />
+      <ReciboPago comunidadId={comunidadId} pagoId={recibo} onCerrar={() => setRecibo(null)} />
     </div>}
 
     {vista === 'cobranza' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
@@ -291,9 +294,13 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         <ul className="mt-2 divide-y divide-border text-sm">{cuenta.pagos.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span className={item.estado === 'anulado' ? 'text-muted-foreground line-through' : ''}>
             {item.unidad}: {dinero(item.importe, moneda)}, {MEDIOS[item.medio] ?? item.medio}, {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}{item.referencia ? `, ${item.referencia}` : ''}</span>
-          {item.estado === 'anulado' ? <span className="text-xs text-muted-foreground">Anulado</span>
-            : <button type="button" className="text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
-              onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
+          <span className="flex items-center gap-3">
+            <button type="button" className="text-xs font-semibold text-primary underline-offset-2 hover:underline"
+              aria-label={`Ver el recibo del pago de ${item.unidad} por ${dinero(item.importe, moneda)}`} onClick={() => setRecibo(item.id)}>Recibo</button>
+            {item.estado === 'anulado' ? <span className="text-xs text-muted-foreground">Anulado</span>
+              : <button type="button" className="text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
+                onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
+          </span>
         </li>)}</ul>
       </>}
     </div>}
