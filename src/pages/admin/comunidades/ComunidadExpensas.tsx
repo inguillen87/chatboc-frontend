@@ -75,10 +75,10 @@ export const SITUACION_COLOR: Record<string, string> = {
   'Con deuda vencida': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Debe, sin vencer': 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
   'Saldo a favor': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', 'Al día': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
 const FILTROS: [Filtro, string, string][] = [
-  ['todas', 'Todas', 'data-[on=true]:bg-foreground data-[on=true]:text-background'],
-  ['vencida', 'Con deuda vencida', 'data-[on=true]:bg-rose-600 data-[on=true]:text-white'],
-  ['debe', 'Deben, sin vencer', 'data-[on=true]:bg-amber-500 data-[on=true]:text-white'],
-  ['al_dia', 'Al día', 'data-[on=true]:bg-emerald-600 data-[on=true]:text-white']];
+  ['todas', 'Todas', 'border-transparent bg-foreground text-background hover:bg-foreground'],
+  ['vencida', 'Con deuda vencida', 'border-transparent bg-rose-600 text-white hover:bg-rose-600'],
+  ['debe', 'Deben, sin vencer', 'border-transparent bg-amber-500 text-white hover:bg-amber-500'],
+  ['al_dia', 'Al día', 'border-transparent bg-emerald-600 text-white hover:bg-emerald-600']];
 
 const BotonPlanilla = ({ onClick, children }: { onClick: () => void; children: string }) =>
   <button type="button" onClick={onClick}
@@ -302,8 +302,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
 
       <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por situación">
         {FILTROS.map(([valor, texto, activo]) => { const n = valor === 'todas' ? cuenta.unidades.length : cuenta.unidades.filter((f) => filtroDe(f) === valor).length;
-          return <button key={valor} type="button" data-on={filtro === valor} aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}
-            className={`rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted ${activo}`}>
+          return <button key={valor} type="button" aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}
+            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${filtro === valor ? activo : 'border-border hover:bg-muted'}`}>
             {texto} <span className="tabular-nums opacity-80">{n}</span></button>; })}
         <Input aria-label={`Buscar ${voc.unidad} o titular`} placeholder={`Buscar ${voc.unidad} o titular`} value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)} className="ml-auto h-9 w-full sm:w-56" />
