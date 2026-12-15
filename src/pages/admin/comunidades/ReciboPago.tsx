@@ -45,11 +45,11 @@ export default function ReciboPago({ comunidadId, pagoId, onCerrar }: { comunida
       {!recibo && !fallo && <p className="text-sm text-muted-foreground">Preparando el recibo…</p>}
       {recibo && <div id="recibo-imprimible" className="relative">
         {anulado && <p aria-label="Recibo anulado" className="pointer-events-none absolute inset-x-0 top-24 -rotate-12 text-center text-5xl font-black tracking-widest text-red-600/25">ANULADO</p>}
-        <div className="flex items-start justify-between gap-4 border-b-2 border-foreground pb-3 print:border-neutral-900">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-foreground pb-3 pr-8 print:border-neutral-900 print:pr-0">
           <div><p className="text-lg font-bold">{recibo.administracion}</p>
             <p className="text-sm text-muted-foreground print:text-neutral-600">{recibo.comunidad}{recibo.domicilio ? ` · ${recibo.domicilio}` : ''}</p></div>
-          <div className="text-right"><p className="text-xs uppercase text-muted-foreground print:text-neutral-600">Recibo</p>
-            <p className="font-mono text-sm font-semibold">{recibo.numero}</p></div>
+          <div className="shrink-0 text-right"><p className="text-xs uppercase text-muted-foreground print:text-neutral-600">Recibo</p>
+            <p className="whitespace-nowrap font-mono text-sm font-semibold">{recibo.numero}</p></div>
         </div>
         <p className="mt-5 text-sm leading-7">
           Recibimos de <span className="font-semibold">{recibo.titulares.length ? recibo.titulares.join(' y ') : `la unidad ${recibo.unidad}`}</span>
