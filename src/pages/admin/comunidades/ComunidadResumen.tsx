@@ -1,18 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-import { Progress } from '@/components/ui/progress';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronRight } from 'lucide-react';
+import { Cell, Pie, PieChart, PolarAngleAxis, RadialBar, RadialBarChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { AREAS, type Area } from './areas';
+import { useVocabulario } from './vocabulario';
 import { panel } from './comunidadesApi';
 import { dinero, explicar, periodoTexto, RUBROS, type Liquidacion } from './ComunidadExpensas';
 
 interface Cuenta { moneda: string; totales: { a_cobrar: string; vencido: string; cobrado: string; emitido: string; unidades_con_deuda_vencida: number; cobranza_pct: string | null } }
 export interface Estado { reclamosAbiertos: number; avisos: number; unidades: number; sinPersonas: number; coeficientesCompletos: boolean }
-type Pestana = 'expensas' | 'cobranza' | 'atencion' | 'vecinos';
+type Pestana = Area;
 
 // Fixed order of hues so a category keeps its colour from month to month; each slice is also named in the legend.
 const COLORES = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#db2777', '#059669', '#ea580c', '#475569', '#0891b2', '#65a30d'];
 
 /** One screen: how the building stands this month and what needs the administrator next. */
+/** The six things an administrator does most, one tap each, each in its area's colour. */
+export const ACCIONES: { area: Area; titulo: string; detalle: string }[] = [
+  { area: 'cobranza', titulo: 'Registrar un pago', detalle: 'Y mandar el recibo' },
+  { area: 'expensas', titulo: 'Preparar el mes', detalle: 'Gastos y reparto' },
+  { area: 'atencion', titulo: 'Publicar un aviso', detalle: 'Y ver quién lo leyó' },
+  { area: 'facturas', titulo: 'Cargar una factura', detalle: 'Con foto, sin tipear' },
+  { area: 'vida', titulo: 'Reservas y votos', detalle: 'SUM, visitas, asambleas' },
+  { area: 'vecinos', titulo: 'Vecinos', detalle: 'Altas y teléfonos' },
+];
+
 export default function ComunidadResumen({ comunidadId, estado, onIr }: { comunidadId: number; estado: Estado; onIr: (pestana: Pestana) => void }) {
+  const quieto = useReducedMotion();
+  const voc = useVocabulario();
   const [cuenta, setCuenta] = useState<Cuenta | null>(null);
   const [mes, setMes] = useState<Liquidacion | null>(null);
   const [hayBorrador, setHayBorrador] = useState(false);
@@ -43,19 +58,41 @@ export default function ComunidadResumen({ comunidadId, estado, onIr }: { comuni
   else if (estado.unidades && estado.coeficientesCompletos) pasos.push({ texto: 'Preparar las expensas del mes', detalle: 'Cargá los gastos y mirá cuánto le toca a cada unidad.', pestana: 'expensas' });
 
   return <div className="grid gap-4 lg:grid-cols-5">
-    <section aria-label="Cobranza" className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
-      <h3 className="text-sm text-muted-foreground">Cobranza</h3>
-      {cobranza === null ? <p className="mt-2 text-sm">Todavía no se emitieron expensas en esta comunidad.</p> : <>
-        <p className="mt-1 text-3xl font-semibold tabular-nums">{cobranza.toLocaleString('es-AR')} %</p>
-        <Progress value={Math.min(100, cobranza)} className="mt-3 h-2" aria-label={`Cobrado: ${cobranza} por ciento de lo emitido`} />
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div><dt className="text-muted-foreground">Cobrado</dt><dd className="font-medium tabular-nums">{dinero(cuenta!.totales.cobrado, moneda)}</dd></div>
-          <div><dt className="text-muted-foreground">A cobrar</dt><dd className="font-medium tabular-nums">{dinero(cuenta!.totales.a_cobrar, moneda)}</dd></div>
+    <nav aria-label="Acciones rápidas" className="lg:col-span-5">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{ACCIONES.map((accion, i) => { const area = AREAS[accion.area]; const Icono = area.icono; return (
+        <motion.li key={accion.titulo} initial={quieto ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.25 }}>
+          <motion.button type="button" onClick={() => onIr(accion.area)} whileHover={quieto ? undefined : { y: -3 }} whileTap={quieto ? undefined : { scale: 0.97 }}
+            className="flex h-full min-h-[104px] w-full flex-col items-start gap-2 rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span className={`rounded-xl p-2.5 ${area.chip}`}><Icono className="h-5 w-5" aria-hidden="true" /></span>
+            <span><span className="block text-sm font-semibold leading-tight">{accion.titulo}</span>
+              <span className="block text-xs text-muted-foreground">{accion.detalle}</span></span>
+          </motion.button></motion.li>); })}</ul>
+    </nav>
+    <section aria-label="Cobranza" className="rounded-2xl border border-border bg-card p-5 lg:col-span-2">
+      <h3 className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><span className={`rounded-md p-1 ${AREAS.cobranza.chip}`}>
+        <AREAS.cobranza.icono className="h-3.5 w-3.5" aria-hidden="true" /></span>Cobranza</h3>
+      {cobranza === null ? <p className="mt-2 text-sm">Todavía no se emitieron {voc.expensas} en esta comunidad.</p> : <>
+        <div className="relative mx-auto mt-1 h-40 w-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <RadialBarChart innerRadius="74%" outerRadius="100%" data={[{ valor: Math.min(100, cobranza) }]} startAngle={90} endAngle={-270}>
+              <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+              <RadialBar dataKey="valor" cornerRadius={20} fill="#10b981" background={{ fill: 'hsl(var(--muted))' }}
+                isAnimationActive={!quieto} animationDuration={900} />
+            </RadialBarChart>
+          </ResponsiveContainer>
+          <div className="absolute inset-0 flex flex-col items-center justify-center" aria-label={`Cobrado: ${cobranza} por ciento de lo emitido`}>
+            <span className="text-3xl font-bold tabular-nums">{Math.round(cobranza)}%</span>
+            <span className="text-xs text-muted-foreground">cobrado</span>
+          </div>
+        </div>
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+          <div className="rounded-lg bg-emerald-500/10 p-2"><dt className="text-xs text-muted-foreground">Cobrado</dt><dd className="font-semibold tabular-nums">{dinero(cuenta!.totales.cobrado, moneda)}</dd></div>
+          <div className="rounded-lg bg-rose-500/10 p-2"><dt className="text-xs text-muted-foreground">Vencido</dt><dd className="font-semibold tabular-nums">{dinero(cuenta!.totales.vencido, moneda)}</dd></div>
         </dl>
       </>}
     </section>
 
-    <section aria-label="En qué se gastó" className="rounded-xl border border-border bg-card p-5 lg:col-span-3">
+    <section aria-label="En qué se gastó" className="rounded-2xl border border-border bg-card p-5 lg:col-span-3">
       <h3 className="text-sm text-muted-foreground">{mes ? `En qué se gastó en ${periodoTexto(mes.periodo).toLowerCase()}` : 'En qué se gasta'}</h3>
       {!mes ? <p className="mt-2 text-sm">Cuando emitas el primer mes, acá vas a ver el reparto de los gastos.</p>
         : <div className="mt-2 grid items-center gap-4 sm:grid-cols-[150px_1fr]">
@@ -74,13 +111,14 @@ export default function ComunidadResumen({ comunidadId, estado, onIr }: { comuni
         </div>}
     </section>
 
-    <section aria-label="Qué sigue" className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
+    <section aria-label="Qué sigue" className="rounded-2xl border border-border bg-card p-5 lg:col-span-5">
       <h3 className="text-sm text-muted-foreground">Qué sigue</h3>
       {!pasos.length ? <p className="mt-2 text-sm">Todo al día en esta comunidad.</p>
         : <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{pasos.slice(0, 6).map((paso) => <li key={paso.texto}>
           <button type="button" onClick={() => onIr(paso.pestana)}
-            className="h-full w-full rounded-lg border border-border p-3 text-left transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <span className="block text-sm font-medium">{paso.texto}</span><span className="mt-0.5 block text-xs text-muted-foreground">{paso.detalle}</span>
+            className={`group flex h-full w-full items-center gap-3 rounded-xl border border-border border-l-4 ${AREAS[paso.pestana].borde} p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary`}>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{paso.texto}</span><span className="mt-0.5 block text-xs text-muted-foreground">{paso.detalle}</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </button></li>)}</ul>}
     </section>
   </div>;
