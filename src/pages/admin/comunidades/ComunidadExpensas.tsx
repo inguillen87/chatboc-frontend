@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
+import { useVocabulario } from './vocabulario';
 import ConciliacionBancaria from './ConciliacionBancaria';
 import DatosParaElChat from './DatosParaElChat';
 import RecordatoriosCobranza from './RecordatoriosCobranza';
@@ -63,6 +64,7 @@ const periodoActual = () => { const now = new Date(); return `${now.getFullYear(
 export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino }: {
   comunidadId: number; onCambio: () => void; vista: 'liquidacion' | 'cobranza'; onVerVecino?: (unidadId: number, codigo: string) => void;
 }) {
+  const voc = useVocabulario();
   const id = useId();
   const base = `/api/v1/comunidades/${comunidadId}/expensas`;
   const [cuenta, setCuenta] = useState<Cuenta | null>(null);
@@ -203,8 +205,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
           <summary className="cursor-pointer text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
           <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
-              <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">Expensa</th>
+            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">{voc.Unidad}</th>
+              <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">{voc.Expensa}</th>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Interés</th>}
               {Number(liquidacion.multas_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Multas</th>}
               {!borrador && <th scope="col" className="p-3"><span className="sr-only">Documento</span></th>}</tr></thead>
@@ -223,9 +225,9 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           ? <Button className="mt-4" onClick={() => setConfirmar(true)}>Emitir expensas de {periodoTexto(liquidacion.periodo)}</Button>
           : <div role="alertdialog" aria-labelledby={`${id}-confirma`} className="mt-4 rounded-lg border border-border p-4">
             <p id={`${id}-confirma`} className="text-sm">
-              Vas a emitir {dinero(liquidacion.total, moneda)} repartidos entre {liquidacion.cargos.length} unidades. Después de emitir, este período ya no se puede modificar.</p>
+              Vas a emitir {dinero(liquidacion.total, moneda)} repartidos entre {liquidacion.cargos.length} {voc.unidades}. Después de emitir, este período ya no se puede modificar.</p>
             <div className="mt-3 flex gap-2">
-              <Button disabled={ocupado} onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/emitir`, {}, 'Expensas emitidas. Ya figuran en la cuenta de cada unidad.')}>
+              <Button disabled={ocupado} onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/emitir`, {}, `${voc.Expensas} emitidas. Ya figuran en la cuenta de cada ${voc.unidad}.`)}>
                 {ocupado ? 'Emitiendo…' : 'Sí, emitir'}</Button>
               <Button variant="secondary" onClick={() => setConfirmar(false)}>Volver</Button></div>
           </div>)}
@@ -253,7 +255,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         void operar(`${base}/pagos`, { unidad: pago.unidad, importe: pago.importe, medio: pago.medio, ...(pago.referencia.trim() ? { referencia: pago.referencia } : {}) },
           'Pago registrado.', () => setPago({ unidad: '', importe: '', medio: pago.medio, referencia: '' }));
       }}>
-        <div><Label htmlFor={`${id}-pago-unidad`}>Unidad que paga</Label>
+        <div><Label htmlFor={`${id}-pago-unidad`}>{voc.Unidad} que paga</Label>
           <select id={`${id}-pago-unidad`} required className={selectClass} value={pago.unidad} onChange={(event) => setPago({ ...pago, unidad: event.target.value })}>
             <option value="">Elegí una unidad</option>{cuenta.unidades.map((fila) => <option key={fila.unidad_id}>{fila.unidad}</option>)}</select></div>
         <div><Label htmlFor={`${id}-pago-importe`}>Importe</Label>
@@ -268,7 +270,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
 
       <div className="mt-4 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
         <caption className="sr-only">Saldo de cada unidad</caption>
-        <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Unidad</th>
+        <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">{voc.Unidad}</th>
           <th scope="col" className="p-3 font-semibold">Titular</th><th scope="col" className="p-3 text-right font-semibold">Emitido</th>
           <th scope="col" className="p-3 text-right font-semibold">Pagado</th><th scope="col" className="p-3 text-right font-semibold">Saldo</th>
           <th scope="col" className="p-3 font-semibold">Situación</th>

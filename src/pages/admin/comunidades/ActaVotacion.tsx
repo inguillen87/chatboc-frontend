@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useVocabulario } from './vocabulario';
 import { Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -23,6 +24,7 @@ export function conclusion(acta: Pick<Acta, 'ganadora' | 'resultado_valido' | 'q
 }
 
 export default function ActaVotacion({ comunidadId, votacionId, onCerrar }: { comunidadId: number; votacionId: number | null; onCerrar: () => void }) {
+  const voc = useVocabulario();
   const [acta, setActa] = useState<Acta | null>(null);
   const [fallo, setFallo] = useState<string | null>(null);
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function ActaVotacion({ comunidadId, votacionId, onCerrar }: { co
             <dt className="text-muted-foreground">Cerrada</dt><dd>{acta.estado === 'abierta' ? 'Sigue abierta' : fecha(acta.cerrada_en)}</dd>
             <dt className="text-muted-foreground">Quórum requerido</dt><dd>{acta.quorum_pct ? pct(acta.quorum_pct) : 'Sin quórum mínimo'}</dd>
             <dt className="text-muted-foreground">Mayoría</dt><dd>{acta.mayoria_texto}</dd>
-            <dt className="text-muted-foreground">Participación</dt><dd>{pct(acta.participacion_pct)} ({acta.unidades_que_votaron} de {acta.unidades_total} unidades)</dd>
+            <dt className="text-muted-foreground">Participación</dt><dd>{pct(acta.participacion_pct)} ({acta.unidades_que_votaron} de {acta.unidades_total} {voc.unidades})</dd>
           </dl>
           <table className="mt-4 w-full text-sm"><caption className="sr-only">Resultado por opción</caption>
             <thead className="text-left"><tr className="border-b border-border"><th scope="col" className="py-2">Opción</th>
@@ -61,7 +63,7 @@ export default function ActaVotacion({ comunidadId, votacionId, onCerrar }: { co
           <h3 className="mt-5 font-semibold">Voto de cada unidad</h3>
           {!acta.votos.length ? <p className="text-sm text-muted-foreground">Nadie votó todavía.</p>
             : <table className="mt-2 w-full text-sm"><thead className="text-left"><tr className="border-b border-border">
-              <th scope="col" className="py-2">Unidad</th><th scope="col" className="py-2">Voto</th><th scope="col" className="py-2 text-right">Coeficiente</th><th scope="col" className="py-2">Canal</th></tr></thead>
+              <th scope="col" className="py-2">{voc.Unidad}</th><th scope="col" className="py-2">Voto</th><th scope="col" className="py-2 text-right">Coeficiente</th><th scope="col" className="py-2">Canal</th></tr></thead>
               <tbody>{acta.votos.map((v) => <tr key={v.unidad} className="border-b border-border/60"><td className="py-1.5">{v.unidad}</td><td className="py-1.5">{v.opcion}</td>
                 <td className="py-1.5 text-right tabular-nums">{pct(v.coeficiente)}</td><td className="py-1.5">{v.canal}</td></tr>)}</tbody></table>}
           <div className="mt-10 grid grid-cols-2 gap-8 text-sm"><p className="border-t border-border pt-2">Firma de la administración</p><p className="border-t border-border pt-2">Firma del consejo de propietarios</p></div>

@@ -17,6 +17,7 @@ import { dinero } from './ComunidadExpensas';
 import VistaVecino from './VistaVecino';
 import ComunidadOperacion from './ComunidadOperacion';
 import TableroComunidades, { type Tablero } from './TableroComunidades';
+import { VocabularioContext, vocabularioDe } from './vocabulario';
 import PedidosDeAlta from './PedidosDeAlta';
 import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
@@ -230,7 +231,7 @@ export default function ComunidadesPage() {
           </span>
         </button></li>)}</ul></>)}
 
-    {detalle && <section aria-labelledby={`${formId}-detalle`}>
+    {detalle && <VocabularioContext.Provider value={vocabularioDe(detalle.tipo)}><section aria-labelledby={`${formId}-detalle`}>
       <h1 id={`${formId}-detalle`} className="text-2xl font-semibold">{detalle.nombre}</h1>
       <p className="text-sm text-muted-foreground">
         {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
@@ -239,13 +240,13 @@ export default function ComunidadesPage() {
       <Tabs value={pestana} onValueChange={(value) => setPestana(value as Pestana)} className="mt-5">
         <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
-          <TabsTrigger value="expensas">Expensas del mes</TabsTrigger>
+          <TabsTrigger value="expensas">{vocabularioDe(detalle.tipo).Expensas} del mes</TabsTrigger>
           <TabsTrigger value="cobranza">Cobranza</TabsTrigger>
           <TabsTrigger value="facturas">Proveedores y facturas</TabsTrigger>
           <TabsTrigger value="atencion">Reclamos y avisos</TabsTrigger>
           <TabsTrigger value="vida">Reservas, votos y visitas</TabsTrigger>
           <TabsTrigger value="consejo">Consejo y sanciones</TabsTrigger>
-          <TabsTrigger value="vecinos">Unidades y vecinos</TabsTrigger>
+          <TabsTrigger value="vecinos">{vocabularioDe(detalle.tipo).Unidades} y {vocabularioDe(detalle.tipo).vecinos}</TabsTrigger>
         </TabsList>
         <TabsContent value="resumen" className="mt-4">
           <ComunidadResumen comunidadId={detalle.id} onIr={setPestana} estado={{
@@ -315,14 +316,14 @@ export default function ComunidadesPage() {
         </li>)}</ul>
       </>}
 
-      <h3 className="mt-6 font-semibold">Unidades ({detalle.unidades.length})</h3>
+      <h3 className="mt-6 font-semibold">{vocabularioDe(detalle.tipo).Unidades} ({detalle.unidades.length})</h3>
       {(detalle.unidades_sin_personas ?? 0) > 0 && detalle.unidades.length > 0 && <p className="mt-1 text-sm text-muted-foreground">
         {detalle.unidades_sin_personas} {detalle.unidades_sin_personas === 1 ? 'unidad todavía no tiene' : 'unidades todavía no tienen'} personas cargadas.
       </p>}
       {!detalle.unidades.length ? <p className="mt-1 text-sm text-muted-foreground">Esta comunidad todavía no tiene unidades.</p>
         : <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
-            <th scope="col" className="p-3 font-semibold">Unidad</th><th scope="col" className="p-3 font-semibold">Piso</th>
+            <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="p-3 font-semibold">Piso</th>
             <th scope="col" className="p-3 font-semibold">Personas</th>
             <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th></tr></thead>
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
@@ -344,7 +345,7 @@ export default function ComunidadesPage() {
         </TabsContent>
       </Tabs>
       <VistaVecino comunidadId={detalle.id} unidad={vecino} onCerrar={() => setVecino(null)} />
-    </section>}
+    </section></VocabularioContext.Provider>}
     </>}
   </ComunidadesShell>;
 }
