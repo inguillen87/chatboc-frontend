@@ -10,7 +10,7 @@ import Comprobante from './Comprobante';
 interface Proveedor { id: number; nombre: string; cuit: string | null; rubro: string | null }
 interface Factura {
   id: number; proveedor: string | null; cuit: string | null; numero: string; fecha: string; vencimiento: string | null;
-  concepto: string; rubro: string; importe: string; comprobante_url: string | null; estado: string; estado_texto: string; motivo: string | null;
+  concepto: string; rubro: string; importe: string; comprobante_url: string | null; con_comprobante?: boolean; estado: string; estado_texto: string; motivo: string | null;
 }
 interface Listado { facturas: Factura[]; para_aprobar: number; para_aprobar_total: string }
 interface Cabecera { id: number; periodo: string; estado: string }
@@ -154,7 +154,7 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
           <span className="font-semibold tabular-nums">{dinero(f.importe, moneda)}</span></div>
         <p className="mt-0.5 text-xs text-muted-foreground">Factura {f.numero} del {fechaCorta(f.fecha)}{f.vencimiento ? `, vence el ${fechaCorta(f.vencimiento)}` : ''} · {RUBROS[f.rubro] ?? f.rubro}
 </p>
-        <Comprobante url={f.comprobante_url} ruta={`${base}/facturas/${f.id}/comprobante`} puedeAdjuntar etiqueta={`la factura ${f.numero}`}
+        <Comprobante url={f.comprobante_url} guardado={f.con_comprobante} ruta={`${base}/facturas/${f.id}/comprobante`} puedeAdjuntar etiqueta={`la factura ${f.numero}`}
           alCambiar={() => void cargar()} />
         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
           <span className={f.estado === 'pendiente' ? 'rounded bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300' : 'rounded bg-muted px-2 py-0.5'}>{f.estado_texto}</span>

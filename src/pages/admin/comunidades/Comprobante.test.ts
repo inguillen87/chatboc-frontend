@@ -8,6 +8,7 @@ describe('comprobantes', () => {
     expect(tipoComprobante('r2-private://b/k.pdf')).toBe('archivo');
     expect(tipoComprobante('javascript:alert(1)')).toBe('ninguno');
     expect(tipoComprobante(null)).toBe('ninguno');
+    expect(tipoComprobante(null, true)).toBe('archivo');
   });
   it('cuenta el recorrido de un gasto: factura y aprobación', () => {
     const base = { id: 1, concepto: 'Ascensor', rubro: 'ascensores', tipo: 'ordinario', proveedor: 'Sur', comprobante: null, con_comprobante: true, importe: '1' };
