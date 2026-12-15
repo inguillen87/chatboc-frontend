@@ -102,7 +102,7 @@ export default function CuentasPage() {
         {cuentas.periodos.map((p) => {
           const activo = (periodo ?? cuentas.periodos[0].periodo) === p.periodo;
           return <button key={p.periodo} type="button" aria-pressed={activo} onClick={() => setPeriodo(p.periodo)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${activo ? 'bg-indigo-600 text-white' : 'bg-muted text-foreground hover:bg-indigo-100 dark:hover:bg-indigo-900/40'}`}>
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${activo ? 'bg-indigo-600 text-white' : 'bg-muted text-foreground hover:bg-indigo-100 dark:hover:bg-indigo-900/40'}`}>
             {periodoTexto(p.periodo)}</button>;
         })}
       </nav>}
@@ -113,7 +113,7 @@ export default function CuentasPage() {
       : <>
         <motion.section {...entrada(0)} aria-label="Total del mes" className={`grid gap-4 rounded-2xl bg-card p-5 shadow-sm sm:grid-cols-[1fr_170px] ${cargando ? 'opacity-60' : ''}`}>
           <div>
-            <p className="text-sm text-muted-foreground">Gastos de <span className="capitalize">{periodoTexto(mes.periodo)}</span></p>
+            <p className="text-sm text-muted-foreground">Gastos de {periodoTexto(mes.periodo).toLowerCase()}</p>
             <p className="mt-1 text-4xl font-bold tabular-nums">{dinero(mes.total, m)}</p>
             {mes.comparacion && diferencia !== 0 && <p className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${diferencia > 0 ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200'}`}>
               {diferencia > 0 ? <TrendingUp className="h-4 w-4" aria-hidden="true" /> : <TrendingDown className="h-4 w-4" aria-hidden="true" />}
