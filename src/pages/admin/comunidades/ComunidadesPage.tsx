@@ -45,6 +45,8 @@ const porcentaje = (value: string | null) => value === null ? 'Sin definir'
 
 type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'facturas' | 'atencion' | 'vida' | 'consejo' | 'vecinos';
 
+const EJEMPLO = 'administracion-aurora-demo';
+
 export default function ComunidadesPage() {
   const formId = useId();
   const { loading: sesionCargando, hasVerifiedSession } = useUser();
@@ -60,6 +62,17 @@ export default function ComunidadesPage() {
   const [creando, setCreando] = useState(false);
   const [mensajes, setMensajes] = useState(false);
   const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
+  // Platform support works on a named organization (?tenant_slug=); only then the example can be copied.
+  const soporte = typeof window !== 'undefined' && !!new URLSearchParams(window.location.search).get('tenant_slug')
+    && new URLSearchParams(window.location.search).get('tenant_slug') !== EJEMPLO;
+  const copiarEjemplo = async () => {
+    setOcupado(true); setAviso(null);
+    try {
+      const r = await panel<{ copiadas: { nombre: string }[] }>('/api/v1/comunidades/copiar', { method: 'POST', body: { origen: EJEMPLO } });
+      await cargar();
+      setAviso(`Listo: ${r.copiadas.map((c) => c.nombre).join(', ') || 'ya estaban copiadas'}.`);
+    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
+  };
   const [texto, setTexto] = useState('');
   const [erroresTexto, setErroresTexto] = useState<string[]>([]);
   const [textoPersonas, setTextoPersonas] = useState('');
@@ -209,6 +222,11 @@ export default function ComunidadesPage() {
         <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <p className="mt-3 font-medium">Todavía no cargaste ninguna comunidad</p>
         <p className="mt-1 text-sm text-muted-foreground">Empezá por un edificio: después le sumás sus unidades.</p>
+        {soporte && <div className="mx-auto mt-5 max-w-md rounded-lg bg-muted/50 p-4 text-left text-sm">
+          <p className="font-medium">Soporte de plataforma</p>
+          <p className="mt-1 text-muted-foreground">Copiá a esta organización el edificio, el barrio y el club de ejemplo para que la administración los recorra antes de cargar los suyos.</p>
+          <Button className="mt-3" disabled={ocupado} onClick={() => void copiarEjemplo()}>Copiar comunidades de ejemplo</Button>
+        </div>}
       </div>) : <><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
