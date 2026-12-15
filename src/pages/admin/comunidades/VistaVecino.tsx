@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useVocabulario } from './vocabulario';
 import { ImagePlus, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ interface Respuesta { mensajes: { texto: string; botones: Boton[] }[]; estado: R
 export default function VistaVecino({ comunidadId, unidad, onCerrar }: {
   comunidadId: number; unidad: { id: number; codigo: string } | null; onCerrar: () => void;
 }) {
+  const voc = useVocabulario();
   const [burbujas, setBurbujas] = useState<Burbuja[]>([]);
   const [texto, setTexto] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -44,7 +46,7 @@ export default function VistaVecino({ comunidadId, unidad, onCerrar }: {
   return <Sheet open={unidad !== null} onOpenChange={(open) => { if (!open) onCerrar(); }}>
     <SheetContent className="flex w-full flex-col sm:max-w-md">
       <SheetHeader>
-        <SheetTitle>Unidad {unidad?.codigo}: probá la conversación</SheetTitle>
+        <SheetTitle>{voc.Unidad} {unidad?.codigo}: probá la conversación</SheetTitle>
         <SheetDescription>Escribí o tocá las opciones como lo haría el vecino. Es una simulación: no se registra ni se envía nada.</SheetDescription>
       </SheetHeader>
       <div className="mt-4 flex-1 space-y-3 overflow-y-auto rounded-xl bg-muted/40 p-4" role="log" aria-live="polite" aria-label="Conversación de prueba">

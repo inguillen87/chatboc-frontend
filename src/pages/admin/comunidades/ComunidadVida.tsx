@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
+import { useVocabulario } from './vocabulario';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +24,7 @@ const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTim
 /** Life in common: bookings of shared spaces and votes weighted by coefficient. */
 export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: number; unidades: string[] }) {
   const id = useId();
+  const voc = useVocabulario();
   const base = `/api/v1/comunidades/${comunidadId}`;
   const [vida, setVida] = useState<Vida | null>(null);
   const [fallo, setFallo] = useState(false);
@@ -66,7 +68,7 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
         <div><Label htmlFor={`${id}-espacio`}>Espacio</Label>
           <select id={`${id}-espacio`} required className={selectClass} value={reserva.espacio_id} onChange={(event) => setReserva({ ...reserva, espacio_id: event.target.value })}>
             <option value="">Elegí</option>{vida.espacios.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></div>
-        <div><Label htmlFor={`${id}-quien`}>Unidad</Label>
+        <div><Label htmlFor={`${id}-quien`}>{voc.Unidad}</Label>
           <select id={`${id}-quien`} required className={selectClass} value={reserva.unidad} onChange={(event) => setReserva({ ...reserva, unidad: event.target.value })}>
             <option value="">Elegí</option>{unidades.map((codigo) => <option key={codigo}>{codigo}</option>)}</select></div>
         <div><Label htmlFor={`${id}-fecha`}>Día</Label>
@@ -113,7 +115,7 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
             <div className="flex justify-between gap-2"><span>{opcion.texto}</span>
               <span className="tabular-nums text-muted-foreground">{Number(opcion.coeficiente).toLocaleString('es-AR')} % · {opcion.unidades} {opcion.unidades === 1 ? 'unidad' : 'unidades'}</span></div>
             <Progress value={Math.min(100, Number(opcion.coeficiente))} className="mt-1 h-1.5" aria-label={`${opcion.texto}: ${opcion.coeficiente} por ciento`} /></li>)}</ul>
-          <p className="mt-2 text-xs text-muted-foreground">Participó el {Number(item.participacion_pct).toLocaleString('es-AR')} % del edificio ({item.unidades_que_votaron} de {item.unidades_total} unidades)
+          <p className="mt-2 text-xs text-muted-foreground">Participó el {Number(item.participacion_pct).toLocaleString('es-AR')} % de{voc.lugar.slice(1)} ({item.unidades_que_votaron} de {item.unidades_total} {voc.unidades})
             {item.quorum_pct ? `; quórum de ${Number(item.quorum_pct).toLocaleString('es-AR')} % ${item.quorum_alcanzado ? 'alcanzado' : 'todavía no alcanzado'}` : ''}.</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className={item.resultado_valido ? 'font-semibold' : 'text-muted-foreground'}>
