@@ -3,8 +3,8 @@ import { Loader2, Paperclip, FileCheck2 } from 'lucide-react';
 import { mensaje, panel } from './comunidadesApi';
 
 /** Where a receipt lives: a plain https link, a file kept privately, or nothing yet. */
-export const tipoComprobante = (url: string | null | undefined): 'enlace' | 'archivo' | 'ninguno' =>
-  !url ? 'ninguno' : url.startsWith('https://') ? 'enlace' : url.startsWith('r2-private://') ? 'archivo' : 'ninguno';
+export const tipoComprobante = (url: string | null | undefined, guardado = false): 'enlace' | 'archivo' | 'ninguno' =>
+  url?.startsWith('https://') ? 'enlace' : guardado || url?.startsWith('r2-private://') ? 'archivo' : 'ninguno';
 
 const ERRORES: Record<string, string> = {
   comprobante_archivo_invalido: 'Subí una foto o un PDF de hasta 8 MB.',
@@ -16,13 +16,13 @@ const ERRORES: Record<string, string> = {
  * «Ver comprobante» or «Adjuntar comprobante» for one expense or invoice. A private file opens
  * through a link that lives two minutes; nothing private ever sits in the page.
  */
-export default function Comprobante({ url, ruta, puedeAdjuntar, alCambiar, etiqueta }: {
-  url: string | null | undefined; ruta: string; puedeAdjuntar: boolean; alCambiar: () => void; etiqueta: string;
+export default function Comprobante({ url, guardado = false, ruta, puedeAdjuntar, alCambiar, etiqueta }: {
+  url: string | null | undefined; guardado?: boolean; ruta: string; puedeAdjuntar: boolean; alCambiar: () => void; etiqueta: string;
 }) {
   const archivo = useRef<HTMLInputElement>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tipo = tipoComprobante(url);
+  const tipo = tipoComprobante(url, guardado);
 
   const abrir = async () => {
     // Open the tab first: a browser blocks a window opened after waiting for the network.
