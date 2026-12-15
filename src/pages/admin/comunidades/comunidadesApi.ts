@@ -42,6 +42,11 @@ const MENSAJES: Record<string, string> = {
   persona_email_invalido: 'Hay un email que no es válido.',
   persona_repetida: 'Hay una persona repetida en la lista (misma unidad, nombre y rol).',
   persona_no_encontrada: 'No encontramos a esa persona.',
+  apertura_unidad_desconocida: 'Hay una unidad que no existe en esta comunidad. Cargala primero en «Unidades y vecinos».',
+  apertura_unidad_repetida: 'Hay una unidad repetida en la lista.',
+  apertura_saldo_invalido: 'Hay un saldo que no es un importe válido.',
+  apertura_fecha_invalida: 'Elegí la fecha de corte (no puede ser futura).',
+  apertura_cerrada: 'Los saldos de inicio quedaron fijos al emitir el primer período.',
   alta_ya_resuelta: 'Ese pedido ya fue aprobado o rechazado.',
   altas_demasiadas_pendientes: 'Hay demasiados pedidos de alta sin revisar. Resolvé algunos antes de seguir.',
 };
