@@ -5,9 +5,15 @@ import { BarChart3, Building2, Home, Inbox, LayoutGrid, MessageCircle, Plus, Tre
 
 export interface ItemComunidad { id: number; nombre: string; tipo: string; reclamos?: number }
 const ICONOS: Record<string, React.ComponentType<{ className?: string }>> = { consorcio: Building2, barrio_cerrado: Trees, club: Trophy };
+// Same colours as the community cards: buildings sky, gated communities green, clubs violet.
+const TONOS: Record<string, string> = {
+  consorcio: 'bg-sky-500/15 text-sky-600 dark:text-sky-300', barrio_cerrado: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+  club: 'bg-violet-500/15 text-violet-600 dark:text-violet-300' };
+const Chip = ({ className, children }: { className: string; children: React.ReactNode }) =>
+  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${className}`}>{children}</span>;
 
 const item = (activo: boolean) => `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
-  activo ? 'bg-primary/10 font-medium text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`;
+  activo ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`;
 
 /**
  * The frame of the communities product: who you are working for, your buildings one click
@@ -24,10 +30,10 @@ export default function ComunidadesShell({ organizacion, comunidades, activa, he
         <p className="truncate text-sm font-semibold" title={organizacion ?? undefined}>{organizacion ?? 'Comunidades'}</p>
       </div>
       <button type="button" className={item(activa === null && !mensajes)} aria-current={activa === null && !mensajes ? 'page' : undefined} onClick={onInicio}>
-        <Home className="h-4 w-4" aria-hidden="true" />Inicio
+        <Chip className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><Home className="h-4 w-4" aria-hidden="true" /></Chip>Inicio
       </button>
       {onMensajes && <button type="button" className={item(mensajes)} aria-current={mensajes ? 'page' : undefined} onClick={onMensajes}>
-        <MessageCircle className="h-4 w-4" aria-hidden="true" />Mensajes de WhatsApp
+        <Chip className="bg-green-500/15 text-green-600 dark:text-green-300"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Chip>Mensajes de WhatsApp
       </button>}
 
       <p className="mt-4 px-3 text-xs text-muted-foreground">Mis comunidades</p>
@@ -36,14 +42,14 @@ export default function ComunidadesShell({ organizacion, comunidades, activa, he
           const Icono = ICONOS[comunidad.tipo] ?? Building2;
           return <li key={comunidad.id} className="shrink-0 lg:shrink">
             <button type="button" className={item(activa === comunidad.id)} aria-current={activa === comunidad.id ? 'page' : undefined} onClick={() => onAbrir(comunidad.id)}>
-              <Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <Chip className={TONOS[comunidad.tipo] ?? TONOS.consorcio}><Icono className="h-4 w-4" aria-hidden="true" /></Chip>
               <span className="min-w-0 flex-1 truncate">{comunidad.nombre}</span>
-              {!!comunidad.reclamos && <span className="rounded-full bg-primary/15 px-1.5 text-xs tabular-nums text-foreground"
+              {!!comunidad.reclamos && <span className="rounded-full bg-orange-500 px-1.5 text-xs font-semibold tabular-nums text-white"
                 aria-label={`${comunidad.reclamos} reclamos abiertos`}>{comunidad.reclamos}</span>}
             </button></li>;
         })}
       </ul>
-      <button type="button" className={`${item(false)} mt-1`} onClick={onNueva}><Plus className="h-4 w-4" aria-hidden="true" />Nueva comunidad</button>
+      <button type="button" className={`${item(false)} mt-1`} onClick={onNueva}><Chip className="border border-dashed border-border"><Plus className="h-4 w-4" aria-hidden="true" /></Chip>Nueva comunidad</button>
 
       {herramientas && <>
         <p className="mt-4 px-3 text-xs text-muted-foreground">Toda la administración</p>
