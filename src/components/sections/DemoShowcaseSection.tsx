@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -232,33 +232,54 @@ const PillarDemoRow = ({ sector, group }: { sector: DemoSector; group: DemoSecto
   );
 };
 
+const RETRY_DELAYS_MS = [1500, 4000];
+
 const DemoShowcaseSection = () => {
   const [catalog, setCatalog] = useState<DemoCatalogResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+
+  // The first visit can reach a backend that is still waking up: retry quietly before showing an error.
   useEffect(() => {
     let active = true;
+    let timer: number | undefined;
     setLoading(true);
-    getDemoCatalog()
-      .then((response) => {
-        if (!active) return;
-        setCatalog(response);
-        setLoadError(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setCatalog(null);
-        setLoadError("No pudimos cargar las demos en este momento. Recargá la página o probá de nuevo en unos minutos.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const load = (retry: number) => {
+      getDemoCatalog()
+        .then((response) => {
+          if (!active) return;
+          setCatalog(response);
+          setLoadError(null);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          if (retry < RETRY_DELAYS_MS.length) {
+            timer = window.setTimeout(() => load(retry + 1), RETRY_DELAYS_MS[retry]);
+            return;
+          }
+          setCatalog(null);
+          setLoadError("No pudimos cargar las demos. Revisá tu conexión y tocá «Reintentar».");
+          setLoading(false);
+        });
+    };
+    load(0);
 
     return () => {
       active = false;
+      if (timer) window.clearTimeout(timer);
     };
-  }, []);
+  }, [attempt]);
+
+  // Coming back online after a failure loads them again.
+  useEffect(() => {
+    if (!loadError) return undefined;
+    const onOnline = () => setAttempt((value) => value + 1);
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [loadError]);
 
   const roots = Array.isArray(catalog?.rubros) ? catalog.rubros : [];
   const groups = useMemo(() => {
@@ -300,7 +321,18 @@ const DemoShowcaseSection = () => {
 
           {!loading && (loadError || groups.length === 0) ? (
             <div className="mt-10 rounded-[12px] border border-border bg-card px-6 py-8 text-sm text-slate-600 dark:text-muted-foreground">
-              {loadError || "Todavía no hay demos publicadas para mostrar."}
+              <p>{loadError || "Todavía no hay demos publicadas para mostrar."}</p>
+              {loadError ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4 h-11 rounded-full px-5 font-semibold"
+                  onClick={() => setAttempt((value) => value + 1)}
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Reintentar
+                </Button>
+              ) : null}
             </div>
           ) : null}
 
