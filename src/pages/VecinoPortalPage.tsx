@@ -10,6 +10,7 @@ import { abrirFoto, COLOR_ESTADO } from '@/pages/admin/comunidades/ObrasComunida
 import type { Obra } from '@/pages/admin/comunidades/ObrasComunidad';
 import MercadoVecinal from '@/pages/vecino/MercadoVecinal';
 import OficiosConfianza from '@/pages/vecino/OficiosConfianza';
+import Festejo from '@/pages/vecino/Festejo';
 import { fechaCorta, guardarIdioma, IDIOMAS, IdiomaContext, idiomaInicial, traducir, useT, VOCABULARIO } from '@/pages/vecino/idioma';
 import type { Idioma } from '@/pages/vecino/idioma';
 
@@ -127,6 +128,7 @@ export default function VecinoPortalPage() {
   const [pagar, setPagar] = useState(false);
   const [votando, setVotando] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [festejo, setFestejo] = useState<{ clave: number; texto: string } | null>(null);
   const avisosRef = useRef<HTMLDivElement | null>(null);
   const enviados = useRef(new Set<number>());
   const [idioma, setIdioma] = useState<Idioma>(() => idiomaInicial());
@@ -142,8 +144,16 @@ export default function VecinoPortalPage() {
     try {
       const data = await apiFetch<{ lugar: Lugar }>(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}/votar?idioma=${idioma}`,
         { ...OPCIONES, method: 'POST', body: { comunidad_id: l.comunidad_id, votacion_id, opcion } });
+      const antes = l.participacion;
       cambiarLugar(data.lugar);
       setAviso(t('votoOk'));
+      // Celebrate what changed: a new badge beats a level, a level beats the points of a first vote.
+      const despues = data.lugar.participacion;
+      const nueva = despues?.medallas.find((m) => m.ganada && !antes?.medallas.find((x) => x.id === m.id)?.ganada);
+      const sumo = (despues?.total ?? 0) - (antes?.total ?? 0);
+      if (nueva) setFestejo({ clave: Date.now(), texto: `${nueva.emoji} ${nueva.titulo}` });
+      else if (despues && antes && despues.nivel.nombre !== antes.nivel.nombre) setFestejo({ clave: Date.now(), texto: `${despues.nivel.emoji} ${despues.nivel.nombre}` });
+      else if (sumo > 0) setFestejo({ clave: Date.now(), texto: `+${sumo} ⭐` });
     } catch {
       setAviso(t('votoMal'));
     } finally { setVotando(null); }
@@ -212,7 +222,8 @@ export default function VecinoPortalPage() {
     ['telefonos', t('telefonos'), Phone, 'bg-teal-500', null],
   ];
 
-  return <IdiomaContext.Provider value={idioma}><main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
+  return <IdiomaContext.Provider value={idioma}><Festejo clave={festejo?.clave ?? null} texto={festejo?.texto ?? ''} onFin={() => setFestejo(null)} />
+    <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
     <header className={`bg-gradient-to-br ${portal.marca?.color ? '' : tipo.fondo} px-5 pb-16 pt-8 text-white`}
       style={portal.marca?.color ? { backgroundImage: `linear-gradient(135deg, ${portal.marca.color}, ${portal.marca.color}cc)` } : undefined}>
       <div className="mx-auto flex max-w-2xl items-center gap-4">
