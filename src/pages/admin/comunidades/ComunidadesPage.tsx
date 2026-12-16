@@ -27,6 +27,7 @@ import type { Area } from './areas';
 import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
+import EnlacePortal from './EnlacePortal';
 
 interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
@@ -374,6 +375,7 @@ export default function ComunidadesPage() {
               {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
               <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
                 aria-label={`Dar de baja a ${persona.nombre} de la unidad ${unidad.codigo}`}>Dar de baja</button>
+              <EnlacePortal comunidadId={detalle.id} persona={persona} />
             </li>)}</ul> : <span className="text-muted-foreground">Sin cargar</span>}</td>
             <td className="p-3 text-right align-top tabular-nums">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
           <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={3}>Total</td>
