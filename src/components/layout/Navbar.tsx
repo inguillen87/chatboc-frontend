@@ -497,6 +497,9 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                 {item.label}
               </button>
             ))}
+            <RouterLink to="/comunidades" className={navButtonClass}>
+              Comunidades
+            </RouterLink>
           </nav>
         ) : null}
 
@@ -671,6 +674,11 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                   </button>
                 ))
               : null}
+            {isLanding ? (
+              <RouterLink to="/comunidades" onClick={() => setMenuOpen(false)} className={mobileItemClass}>
+                Comunidades
+              </RouterLink>
+            ) : null}
             {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink ? (
               <RouterLink to={cartPath} onClick={() => setMenuOpen(false)} className={`${mobileItemClass} flex items-center gap-2`}>
                 <ShoppingCart className="h-4 w-4" />
