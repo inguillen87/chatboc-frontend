@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, Building2, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { Award, Building2, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
 import { vocabularioDe } from '@/pages/admin/comunidades/vocabulario';
 import { abrirFoto, COLOR_ESTADO } from '@/pages/admin/comunidades/ObrasComunidad';
 import type { Obra } from '@/pages/admin/comunidades/ObrasComunidad';
+import MercadoVecinal from '@/pages/vecino/MercadoVecinal';
 
 export interface Lugar {
   comunidad_id: number; unidad_id: number; comunidad: string; tipo: string; moneda: string; unidad: string; rol: string;
@@ -166,7 +167,7 @@ export default function VecinoPortalPage() {
     ['avisos', 'Avisos', Megaphone, 'bg-sky-500', lugar.avisos.filter((a) => !a.leido).length || null],
     ['obras', 'Obras', HardHat, 'bg-yellow-500', (lugar.obras ?? []).filter((o) => o.estado === 'en_curso').length || null],
     ['reclamos', 'Reclamos', Wrench, 'bg-amber-600', abiertos || null],
-    ['reservas', 'Reservas', CalendarDays, 'bg-violet-500', lugar.reservas.length || null],
+    ['mercado', 'Mercado', Store, 'bg-teal-600', null],
     ['telefonos', 'Teléfonos', Phone, 'bg-teal-500', null],
   ];
 
@@ -260,6 +261,8 @@ export default function VecinoPortalPage() {
             <li key={i}><span className="text-xs text-muted-foreground">{fecha(n.fecha)} · {n.avance} %</span><span className="block">{n.texto}</span></li>)}</ol>}
         </li>)}</ul>
       </Seccion>}
+
+      <MercadoVecinal key={`${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} moneda={lugar.moneda} opciones={OPCIONES} />
 
       <div ref={avisosRef}><Seccion id="avisos" titulo="Avisos" Icono={Megaphone} color="bg-sky-500">
         {!lugar.avisos.length ? <p className="text-sm text-muted-foreground">No hay avisos vigentes.</p>
