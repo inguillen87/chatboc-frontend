@@ -10,6 +10,7 @@ import VisitasDelDia from './VisitasDelDia';
 import PaquetesEntrada from './PaquetesEntrada';
 import ObrasComunidad from './ObrasComunidad';
 import MercadoModeracion from './MercadoModeracion';
+import OficiosModeracion from './OficiosModeracion';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
@@ -59,6 +60,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
 
     <ObrasComunidad comunidadId={comunidadId} moneda={moneda} votaciones={vida.votaciones.map((v) => ({ id: v.id, pregunta: v.pregunta }))} />
     <MercadoModeracion comunidadId={comunidadId} moneda={moneda} />
+    <OficiosModeracion />
 
     <section aria-labelledby={`${id}-reservas`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-reservas`} className="font-semibold">Reservas de espacios</h3>
