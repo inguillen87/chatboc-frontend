@@ -13,6 +13,8 @@ import OficiosConfianza from '@/pages/vecino/OficiosConfianza';
 import Festejo from '@/pages/vecino/Festejo';
 import MiUnidad from '@/pages/vecino/MiUnidad';
 import type { Registro } from '@/pages/vecino/MiUnidad';
+import MisVisitas from '@/pages/vecino/MisVisitas';
+import type { Visita } from '@/pages/vecino/MisVisitas';
 import { fechaCorta, guardarIdioma, IDIOMAS, IdiomaContext, idiomaInicial, traducir, useT, VOCABULARIO } from '@/pages/vecino/idioma';
 import type { Idioma } from '@/pages/vecino/idioma';
 
@@ -27,6 +29,8 @@ export interface Lugar {
   votaciones: { id: number; pregunta: string; participacion_pct: string | null; opciones: string[]; mi_voto: number | null; mayoria_texto?: string | null }[];
   participacion?: Participacion;
   telefonos: { nombre: string; telefono: string }[];
+  registros?: Registro[];
+  visitas?: Visita[];
 }
 export interface Participacion {
   total: number;
@@ -358,6 +362,9 @@ export default function VecinoPortalPage() {
 
       <MiUnidad key={`u-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} registros={lugar.registros ?? []}
         opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, registros: lista })} />
+
+      <MisVisitas key={`v-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} comunidad={lugar.comunidad}
+        visitas={lugar.visitas ?? []} opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, visitas: lista })} />
 
       <Seccion id="documentos" titulo={t('documentos')} Icono={FolderOpen} color="bg-slate-600">
         {!lugar.documentos?.length ? <p className="text-sm text-muted-foreground">{t('sinDocumentos')}</p>
