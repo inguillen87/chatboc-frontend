@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import SolutionSection from "./SolutionSection";
 
 describe("SolutionSection", () => {
-  it("shows three sector solutions and one clear action", () => {
+  it("shows four sector solutions and one clear action", () => {
     const consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => undefined);
 
     render(
@@ -15,12 +15,14 @@ describe("SolutionSection", () => {
       </MemoryRouter>,
     );
 
-    const section = screen.getByRole("region", { name: "Una plataforma, tres formas de operar" });
+    const section = screen.getByRole("region", { name: "Una plataforma, cuatro formas de operar" });
 
     expect(within(section).getByRole("heading", { level: 3, name: "Gobierno" })).toBeInTheDocument();
     expect(within(section).getByRole("heading", { level: 3, name: "Empresa" })).toBeInTheDocument();
     expect(within(section).getByRole("heading", { level: 3, name: "Educación" })).toBeInTheDocument();
-    expect(within(section).getAllByRole("article")).toHaveLength(3);
+    expect(within(section).getByRole("heading", { level: 3, name: "Comunidades" })).toBeInTheDocument();
+    expect(within(section).getAllByRole("article")).toHaveLength(4);
+    expect(within(section).getByRole("link", { name: "Conocer Comunidades" })).toHaveAttribute("href", "/comunidades");
 
     const actions = within(section).getAllByRole("button");
     expect(actions).toHaveLength(1);
