@@ -773,6 +773,7 @@ const routes: RouteConfig[] = [
   { path: '/vecino', tenantHost: 'public', element: <VecinoInicio />, allowGuest: true },
   { path: '/novedades/:token', tenantHost: 'public', element: <NovedadesPage />, allowGuest: true },
   { path: '/comunidades', tenantHost: 'public', element: <ComunidadesLanding />, allowGuest: true },
+  { path: '/t/comunidades', tenantHost: 'public', element: <Navigate to="/comunidades" replace />, allowGuest: true },
   { path: '/vecino/:token', tenantHost: 'public', element: <VecinoPortalPage />, allowGuest: true },
   {
     path: '/superadmin',

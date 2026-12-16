@@ -142,6 +142,9 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/t/comunidades", "destination": "/comunidades", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/ask/(.*)",

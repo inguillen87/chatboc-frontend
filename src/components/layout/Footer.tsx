@@ -106,6 +106,11 @@ const MarketingFooter = () => {
                   </button>
                 </li>
                 <li>
+                  <Link to="/comunidades" className={linkFocusClass}>
+                    Comunidades (consorcios, barrios y clubes)
+                  </Link>
+                </li>
+                <li>
                   <Link to="/demo" className={linkFocusClass}>
                     Probar demo
                   </Link>
