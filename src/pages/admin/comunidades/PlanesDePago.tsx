@@ -18,7 +18,7 @@ const ERRORES: Record<string, string> = {
   plan_unidad_desconocida: 'Elegí una unidad.', plan_cuotas_invalidas: 'Elegí entre 2 y 24 cuotas.',
 };
 const fechaCorta = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
-const enUnMes = () => { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
+const enUnMes = () => { const d = new Date(); d.setMonth(d.getMonth() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /** What each instalment would be, to the cent, before agreeing on it. */
 export const cuotaEstimada = (deuda: number, cuotas: number) => Math.floor((deuda / cuotas) * 100) / 100;

@@ -28,3 +28,6 @@ export function descargar(nombre: string, contenido: string) {
   document.body.appendChild(enlace); enlace.click(); enlace.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Today in the person's own time zone, as YYYY-MM-DD (toISOString gives tomorrow after 21 h in Argentina). */
+export const hoyLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
