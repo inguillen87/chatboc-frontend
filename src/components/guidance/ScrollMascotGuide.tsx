@@ -89,6 +89,9 @@ function getSectionCopy(scope: HTMLElement, heading: HTMLElement) {
   const headingText = normalizeText(heading.textContent);
   const paragraph = paragraphs.find((node) => {
     const text = normalizeText(node.textContent);
+    // Live status lines and demo screens are not the section's explanation.
+    if (node.closest('[role="status"], [aria-live], [aria-hidden="true"], [data-hero-phone], .chatboc-phone-demo')) return false;
+    if (/conexi[oó]n disponible|cargando|se intentar[aá]/i.test(text)) return false;
     return text.length > 32 && text !== headingText && !text.includes(headingText);
   });
 
