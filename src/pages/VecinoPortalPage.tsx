@@ -14,6 +14,8 @@ import Festejo from '@/pages/vecino/Festejo';
 import MiUnidad from '@/pages/vecino/MiUnidad';
 import type { Registro } from '@/pages/vecino/MiUnidad';
 import MisVisitas from '@/pages/vecino/MisVisitas';
+import Propuestas from '@/pages/vecino/Propuestas';
+import type { Propuesta } from '@/pages/vecino/Propuestas';
 import type { Visita } from '@/pages/vecino/MisVisitas';
 import { fechaCorta, guardarIdioma, IDIOMAS, IdiomaContext, idiomaInicial, traducir, useT, VOCABULARIO } from '@/pages/vecino/idioma';
 import type { Idioma } from '@/pages/vecino/idioma';
@@ -31,6 +33,7 @@ export interface Lugar {
   telefonos: { nombre: string; telefono: string }[];
   registros?: Registro[];
   visitas?: Visita[];
+  propuestas?: Propuesta[];
 }
 export interface Participacion {
   total: number;
@@ -309,6 +312,10 @@ export default function VecinoPortalPage() {
             <p className="mt-2 text-xs text-muted-foreground">{v.mi_voto == null ? t('noVotaste') : t('yaVotaste')}
               {v.participacion_pct ? t('participo', { p: Number(v.participacion_pct).toLocaleString('es-AR') }) : ''}</p></li>)}</ul>}
       </Seccion>
+
+      <Propuestas key={`p-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} propuestas={lugar.propuestas ?? []}
+        opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, propuestas: lista })}
+        onFestejo={(texto) => setFestejo({ clave: Date.now(), texto })} />
 
       <Seccion id="agenda" titulo={t('agenda')} Icono={CalendarPlus} color="bg-sky-600">
         {!lugar.eventos?.length ? <p className="text-sm text-muted-foreground">{t('sinAgenda')}</p>
