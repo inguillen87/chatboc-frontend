@@ -33,7 +33,7 @@ export interface Participacion {
   comparacion: { texto: string; caso?: string; pct_arriba?: number; promedio: number; unidades: number } | null;
   reglas: { tipo: string; puntos: number; texto: string }[];
 }
-interface Portal { nombre: string; administracion: string | null; lugares: Lugar[]; marca?: { logo: string | null; color: string | null }; idioma_sugerido?: string }
+interface Portal { nombre: string; administracion: string | null; lugares: Lugar[]; marca?: { logo: string | null; color: string | null }; idioma_sugerido?: string; renovado?: string }
 
 const OPCIONES = { skipAuth: true, omitCredentials: true, omitTenant: true, isWidgetRequest: false, omitEntityToken: true,
   omitChatSessionId: true, cache: 'no-store' as const };
@@ -42,6 +42,8 @@ const TIPOS: Record<string, { Icono: typeof Building2; color: string; fondo: str
   barrio_cerrado: { Icono: Trees, color: 'bg-emerald-500', fondo: 'from-emerald-500 to-teal-600' },
   club: { Icono: Trophy, color: 'bg-violet-500', fondo: 'from-violet-500 to-fuchsia-600' },
 };
+
+export const ENLACE_GUARDADO = 'chatboc.vecino.enlace';
 
 const COLOR_OPCION = ['bg-emerald-500', 'bg-rose-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-teal-500'];
 
@@ -159,6 +161,13 @@ export default function VecinoPortalPage() {
     apiFetch<{ portal: Portal }>(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}?idioma=${idioma}`, OPCIONES)
       .then((data) => {
         setPortal(data.portal);
+        // A fresh link each visit: keep it in the address bar and on the phone, so the portal never expires while used.
+        if (data.portal.renovado && data.portal.renovado !== token) {
+          try {
+            window.history.replaceState(window.history.state, '', `/vecino/${data.portal.renovado}${window.location.search}`);
+            window.localStorage.setItem(ENLACE_GUARDADO, data.portal.renovado);
+          } catch { /* private mode: the current link still works */ }
+        }
         // The community's country suggests a language the first time, unless the neighbour already chose one.
         const sugerido = idiomaInicial(data.portal.idioma_sugerido);
         if (sugerido !== idioma) setIdioma(sugerido);
