@@ -67,6 +67,12 @@ const T = {
     'Este link é pessoal e se renova cada vez que você abre: salve na tela inicial do celular.', 'This link is personal and renews every time you open it: add it to your phone home screen.'],
   irAMiPortal: ['Abrir mi portal', 'Abrir meu portal', 'Open my portal'],
   sinEnlace: ['Para entrar a tu portal, escribí «mi portal» al WhatsApp de tu administración.', 'Para entrar no seu portal, escreva «mi portal» no WhatsApp da sua administradora.', 'To open your portal, send «mi portal» to your property manager on WhatsApp.'],
+  agenda: ['Agenda', 'Agenda', 'Calendar'],
+  sinAgenda: ['Nada agendado por ahora.', 'Nada agendado por enquanto.', 'Nothing scheduled yet.'],
+  suscribirme: ['Sumar a mi calendario', 'Adicionar ao meu calendário', 'Add to my calendar'],
+  guardarEvento: ['Guardar', 'Salvar', 'Save'],
+  documentos: ['Documentos', 'Documentos', 'Documents'],
+  sinDocumentos: ['La administración todavía no subió documentos.', 'A administradora ainda não enviou documentos.', 'No documents yet.'],
   // Points
   avanceNivel: ['Avance al próximo nivel', 'Progresso até o próximo nível', 'Progress to next level'],
   faltan: ['Te faltan {n} puntos para ser «{s}».', 'Faltam {n} pontos para ser «{s}».', '{n} points to become «{s}».'],

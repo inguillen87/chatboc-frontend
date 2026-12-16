@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, BadgeCheck, Building2, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { Award, BadgeCheck, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
@@ -44,6 +44,16 @@ const TIPOS: Record<string, { Icono: typeof Building2; color: string; fondo: str
 };
 
 export const ENLACE_GUARDADO = 'chatboc.vecino.enlace';
+
+/** One event as a calendar file the phone opens with its own calendar app. */
+export const icsEvento = (e: { id: number; titulo: string; inicio: string; fin: string | null; lugar: string | null }) => {
+  const utc = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const fin = e.fin ?? new Date(new Date(e.inicio).getTime() + 3600000).toISOString();
+  const limpio = (t: string) => t.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chatboc//Comunidades//ES', 'BEGIN:VEVENT', `UID:com-evento-${e.id}@chatboc.ar`,
+    `DTSTAMP:${utc(new Date().toISOString())}`, `DTSTART:${utc(e.inicio)}`, `DTEND:${utc(fin)}`, `SUMMARY:${limpio(e.titulo)}`,
+    ...(e.lugar ? [`LOCATION:${limpio(e.lugar)}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+};
 
 const COLOR_OPCION = ['bg-emerald-500', 'bg-rose-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-teal-500'];
 
@@ -197,6 +207,8 @@ export default function VecinoPortalPage() {
     ['obras', t('obras'), HardHat, 'bg-yellow-500', (lugar.obras ?? []).filter((o) => o.estado === 'en_curso').length || null],
     ['oficios', t('oficios'), BadgeCheck, 'bg-indigo-500', null],
     ['mercado', t('mercado'), Store, 'bg-teal-600', null],
+    ['agenda', t('agenda'), CalendarPlus, 'bg-sky-600', (lugar.eventos ?? []).length || null],
+    ['documentos', t('documentos'), FolderOpen, 'bg-slate-600', null],
     ['telefonos', t('telefonos'), Phone, 'bg-teal-500', null],
   ];
 
@@ -274,6 +286,20 @@ export default function VecinoPortalPage() {
               {v.participacion_pct ? t('participo', { p: Number(v.participacion_pct).toLocaleString('es-AR') }) : ''}</p></li>)}</ul>}
       </Seccion>
 
+      <Seccion id="agenda" titulo={t('agenda')} Icono={CalendarPlus} color="bg-sky-600">
+        {!lugar.eventos?.length ? <p className="text-sm text-muted-foreground">{t('sinAgenda')}</p>
+          : <ul className="space-y-2">{lugar.eventos.map((e) => { const d = new Date(`${e.fecha}T12:00:00`); return <li key={e.id} className="flex items-center gap-3 rounded-2xl bg-sky-50 p-3 dark:bg-sky-950/30">
+            <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-sky-600 text-white shadow-sm">
+              <span className="text-xl font-black leading-none">{d.getDate()}</span><span className="text-[10px] uppercase">{d.toLocaleDateString(idioma === 'en' ? 'en-US' : idioma === 'pt' ? 'pt-BR' : 'es-AR', { month: 'short' }).replace('.', '')}</span></span>
+            <span className="min-w-0 flex-1"><span className="block font-semibold">{e.emoji} {e.titulo}</span>
+              <span className="text-xs text-muted-foreground">{e.hora} h{e.lugar ? ` · ${e.lugar}` : ''}</span></span>
+            <a href={`data:text/calendar;charset=utf-8,${encodeURIComponent(icsEvento(e))}`} download={`${e.titulo}.ics`}
+              className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-bold text-sky-700 shadow-sm dark:bg-slate-800 dark:text-sky-300">{t('guardarEvento')}</a></li>; })}</ul>}
+        {lugar.calendario && <a href={lugar.calendario.replace(/^https?:/, 'webcal:')}
+          className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-bold text-white hover:bg-sky-700">
+          <CalendarPlus className="h-5 w-5" aria-hidden="true" />{t('suscribirme')}</a>}
+      </Seccion>
+
       {!!lugar.obras?.length && <Seccion id="obras" titulo={t('obras')} Icono={HardHat} color="bg-yellow-500">
         <ul className="space-y-4">{lugar.obras.map((o) => <li key={o.id} className="rounded-2xl bg-yellow-50 p-4 dark:bg-yellow-950/30">
           <div className="flex items-start justify-between gap-3">
@@ -309,6 +335,16 @@ export default function VecinoPortalPage() {
             <p className="mt-1 whitespace-pre-line text-sm">{a.cuerpo}</p>
             {a.publicado_en && <p className="mt-1 text-xs text-muted-foreground">{fecha(a.publicado_en)}</p>}</li>)}</ul>}
       </Seccion></div>
+
+      <Seccion id="documentos" titulo={t('documentos')} Icono={FolderOpen} color="bg-slate-600">
+        {!lugar.documentos?.length ? <p className="text-sm text-muted-foreground">{t('sinDocumentos')}</p>
+          : <ul className="grid gap-2 sm:grid-cols-2">{lugar.documentos.map((d) => <li key={d.id}>
+            <button type="button" onClick={() => void abrirFoto(() => apiFetch<{ url: string }>(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}/documentos/${lugar.comunidad_id}/${d.id}`, OPCIONES))}
+              className="flex w-full items-center gap-3 rounded-2xl bg-muted/60 p-3 text-left hover:bg-muted">
+              <span className="text-2xl" aria-hidden="true">{d.emoji}</span>
+              <span className="min-w-0"><span className="block truncate font-semibold">{d.titulo}</span>
+                <span className="text-xs text-muted-foreground">{d.categoria_texto} · {d.tipo === 'pdf' ? 'PDF' : 'IMG'} · {d.tamano_kb} KB</span></span></button></li>)}</ul>}
+      </Seccion>
 
       <Seccion id="reclamos" titulo={t('misReclamos')} Icono={Wrench} color="bg-amber-600">
         {!lugar.reclamos.length ? <p className="text-sm text-muted-foreground">{t('sinReclamos')}</p>

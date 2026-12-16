@@ -19,3 +19,14 @@ describe('mis puntos', () => {
       .toBe('¡Llegaste al nivel más alto!');
   });
 });
+
+describe('agenda en el calendario del teléfono', () => {
+  it('arma un evento iCalendar en UTC y escapa comas', async () => {
+    const { icsEvento } = await import('./VecinoPortalPage');
+    const ics = icsEvento({ id: 7, titulo: 'Asamblea, ordinaria', inicio: '2026-12-16T19:00:00-03:00', fin: null, lugar: 'SUM' });
+    expect(ics).toContain('DTSTART:20261216T220000Z');
+    expect(ics).toContain('DTEND:20261216T230000Z');
+    expect(ics).toContain('SUMMARY:Asamblea\\, ordinaria');
+    expect(ics).toContain('LOCATION:SUM');
+  });
+});
