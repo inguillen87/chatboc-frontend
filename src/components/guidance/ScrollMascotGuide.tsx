@@ -22,6 +22,19 @@ type GuideSection = {
 
 const SESSION_DISMISSED_KEY = "chatboc_scroll_guide_dismissed";
 
+/** What the robot says before each section's title: short, warm and different every time. */
+export const GUIDE_LEADS = [
+  "¡Hola! Te acompaño en el recorrido 👋",
+  "Mirá esto 👀",
+  "Acá viene lo bueno ✨",
+  "Esto te va a ahorrar tiempo ⏱️",
+  "¿Viste qué fácil? 😉",
+  "Mi parte favorita 💙",
+  "Un dato que suma 💡",
+  "Ya casi terminamos 🚀",
+];
+export const guideLead = (index: number) => GUIDE_LEADS[index % GUIDE_LEADS.length];
+
 const GUIDE_HEADING_SELECTOR = [
   "main [data-guide-title]",
   "main section h1",
@@ -145,6 +158,24 @@ export default function ScrollMascotGuide() {
     return sessionStorage.getItem(SESSION_DISMISSED_KEY) === "1";
   });
   const [isPastHero, setIsPastHero] = React.useState(false);
+  const [walking, setWalking] = React.useState<"up" | "down" | null>(null);
+  const [hello, setHello] = React.useState(false);
+
+  React.useEffect(() => {
+    if (prefersReducedMotion) return undefined;
+    let lastY = window.scrollY;
+    let stopTimer = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 2) return;
+      setWalking(y > lastY ? "down" : "up");
+      lastY = y;
+      window.clearTimeout(stopTimer);
+      stopTimer = window.setTimeout(() => setWalking(null), 360);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.clearTimeout(stopTimer); window.removeEventListener("scroll", onScroll); };
+  }, [prefersReducedMotion]);
 
   const routeAllowsGuide = shouldShowGuideForPath(location.pathname);
 
@@ -288,12 +319,18 @@ export default function ScrollMascotGuide() {
     if (!sections.length || !isPastHero) return;
 
     const isMobileViewport = window.matchMedia("(max-width: 768px)").matches;
-    setExpanded(!isMobileViewport);
+    // On a phone the bubble opens for a moment on each new section and folds back, so it never covers the page for long.
+    setExpanded(true);
     setIsWinking(true);
+    setHello(true);
     const winkTimer = window.setTimeout(() => setIsWinking(false), 720);
+    const helloTimer = window.setTimeout(() => setHello(false), 950);
+    const foldTimer = isMobileViewport ? window.setTimeout(() => setExpanded(false), 4200) : 0;
 
     return () => {
       window.clearTimeout(winkTimer);
+      window.clearTimeout(helloTimer);
+      window.clearTimeout(foldTimer);
     };
   }, [activeIndex, isPastHero, sections.length]);
 
@@ -304,6 +341,8 @@ export default function ScrollMascotGuide() {
     "chatboc-scroll-guide",
     expanded ? "chatboc-scroll-guide--expanded" : "chatboc-scroll-guide--compact",
     isWinking ? "chatboc-scroll-guide--wink" : "",
+    walking ? `chatboc-scroll-guide--walking chatboc-scroll-guide--${walking}` : "",
+    hello ? "chatboc-scroll-guide--hello" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -331,7 +370,7 @@ export default function ScrollMascotGuide() {
     <aside
       className={rootClassName}
       style={{ "--chatboc-guide-top": `${guideTop}px` } as React.CSSProperties}
-      aria-label="Chatboc guia contextual"
+      aria-label="Chatboc, guía del recorrido"
     >
       <div className="chatboc-scroll-guide__stage">
         <motion.button
@@ -343,7 +382,7 @@ export default function ScrollMascotGuide() {
           onPointerLeave={resetPointerDepth}
           onBlur={resetPointerDepth}
           aria-expanded={expanded}
-          aria-label={expanded ? "Ocultar guia" : "Mostrar guia"}
+          aria-label={expanded ? "Ocultar la guía" : "Mostrar la guía"}
         >
           <span className="chatboc-scroll-guide__back-glow" aria-hidden="true" />
           <span className="chatboc-scroll-guide__rim-light" aria-hidden="true" />
@@ -374,17 +413,31 @@ export default function ScrollMascotGuide() {
             className="chatboc-scroll-guide__dismiss"
             type="button"
             onClick={handleDismiss}
-            aria-label="Cerrar guia"
+            aria-label="Cerrar la guía"
           >
             <X aria-hidden="true" size={14} />
           </button>
-          <span className="chatboc-scroll-guide__meta">
-            Seccion {current.index + 1}/{current.total}
-          </span>
+          <span className="chatboc-scroll-guide__lead">{guideLead(current.index)}</span>
           <strong className="chatboc-scroll-guide__title">{current.title}</strong>
           {current.copy ? (
             <p className="chatboc-scroll-guide__copy">{current.copy}</p>
           ) : null}
+          <span className="chatboc-scroll-guide__footer">
+            <span className="chatboc-scroll-guide__dots" aria-label={`Sección ${current.index + 1} de ${current.total}`}>
+              {sections.map((section) => (
+                <span key={section.id} className={section.index === current.index ? "is-active" : section.index < current.index ? "is-done" : ""} />
+              ))}
+            </span>
+            {current.index + 1 < current.total ? (
+              <button
+                type="button"
+                className="chatboc-scroll-guide__next"
+                onClick={() => sections[current.index + 1]?.element.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" })}
+              >
+                Siguiente ›
+              </button>
+            ) : null}
+          </span>
         </div>
       </div>
     </aside>
