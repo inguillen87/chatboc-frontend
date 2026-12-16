@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Building2, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { Award, Building2, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
@@ -12,11 +12,20 @@ export interface Lugar {
   cuenta: { saldo: string; texto: string | null; explicada: string | null; como_pagar: string | null;
     plan: { cuotas: number; importe_cuota: string; cuotas_pagadas: number; atrasado: boolean; proxima: { numero: number; vence: string } | null } | null };
   cuentas_claras: string;
-  avisos: { id: number; titulo: string; cuerpo: string; publicado_en: string | null }[];
+  avisos: { id: number; titulo: string; cuerpo: string; publicado_en: string | null; leido?: boolean }[];
   reclamos: { asunto: string; numero: string; abierto: boolean; estado: string | null; fecha: string | null }[];
   reservas: { espacio: string; fecha: string; turno: string }[];
-  votaciones: { pregunta: string; participacion_pct: string | null }[];
+  votaciones: { id: number; pregunta: string; participacion_pct: string | null; opciones: string[]; mi_voto: number | null; mayoria_texto?: string | null }[];
+  participacion?: Participacion;
   telefonos: { nombre: string; telefono: string }[];
+}
+export interface Participacion {
+  total: number;
+  nivel: { nombre: string; emoji: string; siguiente: string | null; faltan: number; avance_pct: number };
+  medallas: { id: string; emoji: string; titulo: string; como: string; ganada: boolean }[];
+  movimientos: { fecha: string; tipo: string; puntos: number; texto: string }[];
+  comparacion: { texto: string; promedio: number; unidades: number } | null;
+  reglas: { tipo: string; puntos: number; texto: string }[];
 }
 interface Portal { nombre: string; administracion: string | null; lugares: Lugar[] }
 
@@ -28,6 +37,47 @@ const TIPOS: Record<string, { Icono: typeof Building2; color: string; fondo: str
   club: { Icono: Trophy, color: 'bg-violet-500', fondo: 'from-violet-500 to-fuchsia-600' },
 };
 const fecha = (iso: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '');
+
+const COLOR_OPCION = ['bg-emerald-500', 'bg-rose-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-teal-500'];
+
+/** Points as a sentence the neighbour can act on. */
+export const proximoPaso = (p: Participacion) => (p.nivel.siguiente
+  ? `Te faltan ${p.nivel.faltan} puntos para ser «${p.nivel.siguiente}».` : '¡Llegaste al nivel más alto!');
+
+function MisPuntos({ p, reducir }: { p: Participacion; reducir: boolean | null }) {
+  const [abierto, setAbierto] = useState(false);
+  return <section id="puntos" aria-labelledby="puntos-t" className="scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-500 p-5 text-white shadow-sm">
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <h2 id="puntos-t" className="flex items-center gap-2 text-lg font-bold"><Award className="h-5 w-5" aria-hidden="true" />Mis puntos</h2>
+        <p className="mt-1 text-sm text-white/90">{p.nivel.emoji} {p.nivel.nombre}</p>
+      </div>
+      <motion.p className="text-5xl font-black tabular-nums drop-shadow" key={p.total}
+        {...(reducir ? {} : { initial: { scale: 1.4, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: 'spring', stiffness: 220, damping: 14 } })}>{p.total}</motion.p>
+    </div>
+    <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/30" role="progressbar" aria-valuenow={p.nivel.avance_pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance al próximo nivel">
+      <motion.div className="h-full rounded-full bg-white" initial={reducir ? false : { width: 0 }} animate={{ width: `${p.nivel.avance_pct}%` }} transition={{ duration: 0.8 }} />
+    </div>
+    <p className="mt-2 text-sm font-semibold">{proximoPaso(p)}</p>
+    {p.comparacion && <p className="mt-1 text-sm text-white/90">{p.comparacion.texto}</p>}
+    <ul className="mt-4 grid grid-cols-3 gap-2" aria-label="Medallas">{p.medallas.map((m) =>
+      <li key={m.id} title={m.ganada ? m.titulo : m.como} className={`rounded-2xl p-2 text-center text-xs font-semibold ${m.ganada ? 'bg-white text-orange-700' : 'bg-white/20 text-white/80'}`}>
+        <span className={`block text-2xl ${m.ganada ? '' : 'grayscale opacity-60'}`} aria-hidden="true">{m.emoji}</span>{m.titulo}
+        {!m.ganada && <span className="mt-0.5 block text-[10px] font-normal leading-tight">{m.como}</span>}</li>)}</ul>
+    <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
+      className="mt-4 flex w-full items-center justify-center gap-1 rounded-2xl bg-white/20 py-2 text-sm font-semibold hover:bg-white/30">
+      ¿Cómo sumé?<ChevronDown className={`h-4 w-4 transition ${abierto ? 'rotate-180' : ''}`} aria-hidden="true" /></button>
+    {abierto && <div className="mt-3 rounded-2xl bg-white p-4 text-sm text-slate-800">
+      <p className="font-semibold">Cómo se suman (últimos 12 meses)</p>
+      <ul className="mt-1 grid grid-cols-2 gap-1">{p.reglas.map((r) => <li key={r.tipo}>{r.texto}: <b>+{r.puntos}</b></li>)}</ul>
+      <p className="mt-3 font-semibold">Lo último que sumaste</p>
+      {!p.movimientos.length ? <p className="text-slate-500">Todavía nada. Votá en la próxima decisión y sumás 20.</p>
+        : <ul className="mt-1 space-y-1">{p.movimientos.map((m, i) => <li key={i} className="flex justify-between gap-2">
+          <span className="min-w-0 truncate">{m.texto}</span><span className="shrink-0 tabular-nums text-slate-500">{fecha(m.fecha)} · <b className="text-emerald-600">+{m.puntos}</b></span></li>)}</ul>}
+      <p className="mt-3 text-xs text-slate-500">Los puntos salen de lo que hiciste en tu comunidad: nadie los carga a mano.</p>
+    </div>}
+  </section>;
+}
 
 /** How a balance reads at a glance: green when up to date, amber when there is something to pay. */
 export const estadoCuenta = (saldo: string) => {
@@ -51,6 +101,43 @@ export default function VecinoPortalPage() {
   const [fallo, setFallo] = useState<'vencido' | 'otro' | null>(null);
   const [elegido, setElegido] = useState(0);
   const [pagar, setPagar] = useState(false);
+  const [votando, setVotando] = useState<number | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const avisosRef = useRef<HTMLDivElement | null>(null);
+  const enviados = useRef(new Set<number>());
+
+  const cambiarLugar = (nuevo: Lugar) => setPortal((actual) => actual && ({ ...actual,
+    lugares: actual.lugares.map((l) => (l.comunidad_id === nuevo.comunidad_id && l.unidad_id === nuevo.unidad_id ? nuevo : l)) }));
+
+  const votar = async (l: Lugar, votacion_id: number, opcion: number) => {
+    setVotando(votacion_id); setAviso(null);
+    try {
+      const data = await apiFetch<{ lugar: Lugar }>(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}/votar`,
+        { ...OPCIONES, method: 'POST', body: { comunidad_id: l.comunidad_id, votacion_id, opcion } });
+      cambiarLugar(data.lugar);
+      setAviso('¡Tu voto quedó registrado! Podés cambiarlo mientras la votación siga abierta.');
+    } catch {
+      setAviso('No pudimos registrar el voto. Puede que la votación ya haya cerrado.');
+    } finally { setVotando(null); }
+  };
+
+  // Notices count as read once the neighbour actually scrolls to them, as in the chat.
+  useEffect(() => {
+    const nodo = avisosRef.current;
+    const actual = portal?.lugares[Math.min(elegido, portal.lugares.length - 1)];
+    if (!nodo || !actual || typeof IntersectionObserver === 'undefined') return undefined;
+    const pendientes = actual.avisos.filter((a) => !a.leido && !enviados.current.has(a.id)).map((a) => a.id);
+    if (!pendientes.length) return undefined;
+    const obs = new IntersectionObserver((entradas) => {
+      if (!entradas.some((e) => e.isIntersecting)) return;
+      obs.disconnect();
+      pendientes.forEach((id) => enviados.current.add(id));
+      apiFetch(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}/leidos`,
+        { ...OPCIONES, method: 'POST', body: { comunidad_id: actual.comunidad_id, avisos: pendientes } }).catch(() => undefined);
+    }, { threshold: 0.4 });
+    obs.observe(nodo);
+    return () => obs.disconnect();
+  }, [portal, elegido, token]);
 
   useEffect(() => {
     apiFetch<{ portal: Portal }>(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}`, OPCIONES)
@@ -72,11 +159,11 @@ export default function VecinoPortalPage() {
   const entrar = (i: number) => reducir ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, duration: 0.3 } };
   const atajos: [string, string, typeof Building2, string, string | number | null][] = [
     ['cuenta', `Mis ${voc.expensas}`, Wallet, 'bg-emerald-500', null],
-    ['avisos', 'Avisos', Megaphone, 'bg-sky-500', lugar.avisos.length || null],
-    ['reclamos', 'Mis reclamos', Wrench, 'bg-orange-500', abiertos || null],
+    ['puntos', 'Mis puntos', Sparkles, 'bg-orange-500', lugar.participacion ? lugar.participacion.total : null],
+    ['avisos', 'Avisos', Megaphone, 'bg-sky-500', lugar.avisos.filter((a) => !a.leido).length || null],
+    ['reclamos', 'Mis reclamos', Wrench, 'bg-amber-600', abiertos || null],
     ['reservas', 'Reservas', CalendarDays, 'bg-violet-500', lugar.reservas.length || null],
-    ['votaciones', 'Votaciones', Vote, 'bg-pink-500', lugar.votaciones.length || null],
-    ['telefonos', 'Teléfonos', Phone, 'bg-teal-500', null],
+    ['votaciones', 'Votar', Vote, 'bg-pink-500', lugar.votaciones.filter((v) => v.mi_voto == null).length || null],
   ];
 
   return <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
@@ -123,19 +210,38 @@ export default function VecinoPortalPage() {
           <p className="mt-2 whitespace-pre-line">{lugar.cuenta.explicada}</p></details>}
       </motion.section>
 
+      {aviso && <p role="status" className="rounded-2xl bg-emerald-600 p-3 text-center text-sm font-semibold text-white">{aviso}</p>}
+
       <nav aria-label="Atajos" className="grid grid-cols-3 gap-3">{atajos.map(([ancla, texto, Icono, color, n], i) =>
         <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} className="relative flex flex-col items-center gap-2 rounded-2xl bg-card p-3 text-center text-sm font-semibold shadow-sm hover:shadow-md">
           <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-white ${color}`}><Icono className="h-6 w-6" aria-hidden="true" /></span>{texto}
           {n ? <span className="absolute right-2 top-2 rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{n}</span> : null}</motion.a>)}</nav>
 
-      <Seccion id="avisos" titulo="Avisos" Icono={Megaphone} color="bg-sky-500">
-        {!lugar.avisos.length ? <p className="text-sm text-muted-foreground">No hay avisos vigentes.</p>
-          : <ul className="space-y-3">{lugar.avisos.map((a) => <li key={a.id} className="rounded-2xl border-l-4 border-sky-500 bg-sky-50 p-3 dark:bg-sky-950/30">
-            <p className="font-semibold">{a.titulo}</p><p className="mt-1 whitespace-pre-line text-sm">{a.cuerpo}</p>
-            {a.publicado_en && <p className="mt-1 text-xs text-muted-foreground">{fecha(a.publicado_en)}</p>}</li>)}</ul>}
+      {lugar.participacion && <MisPuntos p={lugar.participacion} reducir={reducir} />}
+
+      <Seccion id="votaciones" titulo="Votá desde acá" Icono={Vote} color="bg-pink-500">
+        {!lugar.votaciones.length ? <p className="text-sm text-muted-foreground">No hay votaciones abiertas ahora. Cuando haya una, votás con un toque y sumás 20 puntos.</p>
+          : <ul className="space-y-4">{lugar.votaciones.map((v) => <li key={v.id} className="rounded-2xl bg-pink-50 p-4 dark:bg-pink-950/30">
+            <p className="font-semibold">{v.pregunta}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">{v.opciones.map((texto, i) => {
+              const mia = v.mi_voto === i;
+              return <button key={i} type="button" disabled={votando === v.id} aria-pressed={mia} onClick={() => votar(lugar, v.id, i)}
+                className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold transition disabled:opacity-60 ${mia ? `${COLOR_OPCION[i % COLOR_OPCION.length]} text-white ring-4 ring-offset-2 ring-pink-300` : 'bg-white text-slate-800 shadow-sm hover:shadow-md dark:bg-slate-800 dark:text-slate-100'}`}>
+                {mia && <CheckCircle2 className="h-5 w-5" aria-hidden="true" />}{texto}</button>;
+            })}</div>
+            <p className="mt-2 text-xs text-muted-foreground">{v.mi_voto == null ? 'Todavía no votaste. Tu voto suma 20 puntos.' : 'Ya votaste: podés cambiarlo mientras siga abierta.'}
+              {v.participacion_pct ? ` Participó el ${Number(v.participacion_pct).toLocaleString('es-AR')} % de la comunidad.` : ''}</p></li>)}</ul>}
       </Seccion>
 
-      <Seccion id="reclamos" titulo="Mis reclamos" Icono={Wrench} color="bg-orange-500">
+      <div ref={avisosRef}><Seccion id="avisos" titulo="Avisos" Icono={Megaphone} color="bg-sky-500">
+        {!lugar.avisos.length ? <p className="text-sm text-muted-foreground">No hay avisos vigentes.</p>
+          : <ul className="space-y-3">{lugar.avisos.map((a) => <li key={a.id} className="rounded-2xl border-l-4 border-sky-500 bg-sky-50 p-3 dark:bg-sky-950/30">
+            <p className="flex items-start justify-between gap-2 font-semibold">{a.titulo}{!a.leido && <span className="shrink-0 rounded-full bg-sky-500 px-2 py-0.5 text-xs text-white">Nuevo</span>}</p>
+            <p className="mt-1 whitespace-pre-line text-sm">{a.cuerpo}</p>
+            {a.publicado_en && <p className="mt-1 text-xs text-muted-foreground">{fecha(a.publicado_en)}</p>}</li>)}</ul>}
+      </Seccion></div>
+
+      <Seccion id="reclamos" titulo="Mis reclamos" Icono={Wrench} color="bg-amber-600">
         {!lugar.reclamos.length ? <p className="text-sm text-muted-foreground">No hiciste reclamos. Si algo no anda, escribilo al WhatsApp de la administración con una foto.</p>
           : <ul className="space-y-2">{lugar.reclamos.map((r) => <li key={r.numero} className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 p-3">
             <span className="min-w-0"><span className="block truncate font-semibold">{r.asunto}</span><span className="text-xs text-muted-foreground">N.º {r.numero}{r.fecha ? ` · ${fecha(r.fecha)}` : ''}</span></span>
@@ -148,12 +254,7 @@ export default function VecinoPortalPage() {
           : <ul className="space-y-2">{lugar.reservas.map((r, i) => <li key={i} className="rounded-2xl bg-violet-50 p-3 text-sm dark:bg-violet-950/30"><b>{r.espacio}</b> · {fecha(r.fecha)} · {r.turno}</li>)}</ul>}
       </Seccion>
 
-      <Seccion id="votaciones" titulo="Votaciones abiertas" Icono={Vote} color="bg-pink-500">
-        {!lugar.votaciones.length ? <p className="text-sm text-muted-foreground">No hay votaciones abiertas ahora.</p>
-          : <ul className="space-y-2">{lugar.votaciones.map((v, i) => <li key={i} className="rounded-2xl bg-pink-50 p-3 text-sm dark:bg-pink-950/30">
-            <p className="font-semibold">{v.pregunta}</p>
-            {v.participacion_pct && <p className="text-xs text-muted-foreground">Ya votó el {Number(v.participacion_pct).toLocaleString('es-AR')} %. Votá por WhatsApp escribiendo «votar».</p>}</li>)}</ul>}
-      </Seccion>
+
 
       <Seccion id="telefonos" titulo="Teléfonos útiles" Icono={Phone} color="bg-teal-500">
         <ul className="grid gap-2 sm:grid-cols-2">{lugar.telefonos.map((t) => <li key={`${t.nombre}-${t.telefono}`}><a href={`tel:${t.telefono.replace(/[^\d+]/g, '')}`} className="flex items-center justify-between rounded-2xl bg-teal-50 p-3 text-sm hover:bg-teal-100 dark:bg-teal-950/30">
