@@ -31,7 +31,7 @@ export interface Participacion {
   comparacion: { texto: string; promedio: number; unidades: number } | null;
   reglas: { tipo: string; puntos: number; texto: string }[];
 }
-interface Portal { nombre: string; administracion: string | null; lugares: Lugar[] }
+interface Portal { nombre: string; administracion: string | null; lugares: Lugar[]; marca?: { logo: string | null; color: string | null } }
 
 const OPCIONES = { skipAuth: true, omitCredentials: true, omitTenant: true, isWidgetRequest: false, omitEntityToken: true,
   omitChatSessionId: true, cache: 'no-store' as const };
@@ -173,12 +173,15 @@ export default function VecinoPortalPage() {
   ];
 
   return <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
-    <header className={`bg-gradient-to-br ${tipo.fondo} px-5 pb-16 pt-8 text-white`}>
+    <header className={`bg-gradient-to-br ${portal.marca?.color ? '' : tipo.fondo} px-5 pb-16 pt-8 text-white`}
+      style={portal.marca?.color ? { backgroundImage: `linear-gradient(135deg, ${portal.marca.color}, ${portal.marca.color}cc)` } : undefined}>
       <div className="mx-auto flex max-w-2xl items-center gap-4">
         <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-20 w-20 shrink-0 drop-shadow-xl"
           {...(reducir ? {} : { initial: { y: 30, opacity: 0, rotate: -8 }, animate: { y: 0, opacity: 1, rotate: 0 }, transition: { type: 'spring', stiffness: 160, damping: 12 } })} />
         <div className="min-w-0">
-          <p className="text-sm text-white/85">{portal.administracion ?? 'Tu administración'}</p>
+          <p className="flex items-center gap-2 text-sm text-white/85">
+            {portal.marca?.logo && <img src={portal.marca.logo} alt="" className="h-7 max-w-[7rem] rounded-md bg-white object-contain p-0.5" />}
+            {portal.administracion ?? 'Tu administración'}</p>
           <h1 className="text-2xl font-bold sm:text-3xl">Hola, {portal.nombre} 👋</h1>
           <p className="text-sm text-white/90">{lugar.comunidad} · {voc.Unidad} {lugar.unidad}</p>
         </div>

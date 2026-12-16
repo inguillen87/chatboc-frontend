@@ -22,6 +22,7 @@ import TableroComunidades, { type Tablero } from './TableroComunidades';
 import { VocabularioContext, vocabularioDe } from './vocabulario';
 import PedidosDeAlta from './PedidosDeAlta';
 import AnaliticaAdministracion from './AnaliticaAdministracion';
+import ParticipacionComunidades from './ParticipacionComunidades';
 import { Buscador, MasUsados, nombreArea, registrarUso, type Destino } from './Atajos';
 import type { Area } from './areas';
 import { useUser } from '@/hooks/useUser';
@@ -251,6 +252,7 @@ export default function ComunidadesPage() {
         </div>}
       </div>) : <><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
       <AnaliticaAdministracion onAbrir={irA} />
+      <ParticipacionComunidades onAbrir={irA} />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
