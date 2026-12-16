@@ -63,8 +63,10 @@ const T = {
   sinReservas: ['No tenés reservas. Pedí «reservar» por WhatsApp y elegís día y turno.',
     'Você não tem reservas. Peça «reservar» pelo WhatsApp e escolha dia e horário.', 'No bookings. Send «reservar» on WhatsApp to pick a day and slot.'],
   telefonosUtiles: ['Teléfonos útiles', 'Telefones úteis', 'Useful phones'],
-  enlacePersonal: ['Este enlace es personal. Dura dos semanas: pedí uno nuevo escribiendo «mi portal» por WhatsApp.',
-    'Este link é pessoal. Vale duas semanas: peça outro escrevendo «mi portal» no WhatsApp.', 'This link is personal and lasts two weeks: ask for a new one by sending «mi portal» on WhatsApp.'],
+  enlacePersonal: ['Este enlace es personal y se renueva cada vez que lo abrís: guardalo en la pantalla de inicio de tu teléfono.',
+    'Este link é pessoal e se renova cada vez que você abre: salve na tela inicial do celular.', 'This link is personal and renews every time you open it: add it to your phone home screen.'],
+  irAMiPortal: ['Abrir mi portal', 'Abrir meu portal', 'Open my portal'],
+  sinEnlace: ['Para entrar a tu portal, escribí «mi portal» al WhatsApp de tu administración.', 'Para entrar no seu portal, escreva «mi portal» no WhatsApp da sua administradora.', 'To open your portal, send «mi portal» to your property manager on WhatsApp.'],
   // Points
   avanceNivel: ['Avance al próximo nivel', 'Progresso até o próximo nível', 'Progress to next level'],
   faltan: ['Te faltan {n} puntos para ser «{s}».', 'Faltam {n} pontos para ser «{s}».', '{n} points to become «{s}».'],
