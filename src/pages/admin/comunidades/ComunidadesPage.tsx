@@ -24,6 +24,7 @@ import PedidosDeAlta from './PedidosDeAlta';
 import AnaliticaAdministracion from './AnaliticaAdministracion';
 import ParticipacionComunidades from './ParticipacionComunidades';
 import Vencimientos, { VencimientosTablero } from './Vencimientos';
+import Prioridades from './Prioridades';
 import { Buscador, MasUsados, nombreArea, registrarUso, type Destino } from './Atajos';
 import type { Area } from './areas';
 import { useUser } from '@/hooks/useUser';
@@ -252,7 +253,7 @@ export default function ComunidadesPage() {
           <p className="mt-1 text-muted-foreground">Copiá a esta organización el edificio, el barrio y el club de ejemplo para que la administración los recorra antes de cargar los suyos.</p>
           <Button className="mt-3" disabled={ocupado} onClick={() => void copiarEjemplo()}>Copiar comunidades de ejemplo</Button>
         </div>}
-      </div>) : <><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
+      </div>) : <><Prioridades onAbrir={irA} primera={comunidades[0]?.id} /><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
       <AnaliticaAdministracion onAbrir={irA} />
       <VencimientosTablero onAbrir={irA} />
       <ParticipacionComunidades onAbrir={irA} />
