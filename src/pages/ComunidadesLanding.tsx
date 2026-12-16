@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, MessageCircle, X } from 'lucide-react';
+import { Check, DoorOpen, MessageCircle, Package, Play, ShieldCheck, X } from 'lucide-react';
 
 const WHATSAPP = 'https://wa.me/5492613168608?text=' + encodeURIComponent('¡Hola! Administro consorcios/barrios y quiero ver Chatboc Comunidades.');
 const PISOS = 9;
@@ -60,7 +60,65 @@ const COMPARACION: [string, boolean | 'a veces', boolean][] = [
   ['Agenda que se suma al calendario del teléfono', false, true],
   ['Con tu marca: logo y colores de tu administración', 'a veces', true],
   ['Lista de prioridades que se arma sola', false, true],
+  ['Pase de visita con código, sin que la visita instale nada', 'a veces', true],
+  ['Paquetes que se entregan solo con el código del dueño', false, true],
 ];
+
+const PASOS_PORTERIA = [
+  { quien: 'Vecino', texto: 'Autoriza a Carla para hoy desde su portal o por WhatsApp.' },
+  { quien: 'Carla', texto: 'Recibe el mensaje con su código de 6 cifras.' },
+  { quien: 'Portería', texto: 'Escribe el código, toca «Dejar pasar» y queda registrado.' },
+];
+
+/** The gate, in three beats: the neighbour lets someone in, the visitor gets a code, the guard checks it. */
+function Porteria({ quieto }: { quieto: boolean | null }) {
+  const [paso, setPaso] = useState(quieto ? 2 : 0);
+  const [auto, setAuto] = useState(!quieto);
+  useEffect(() => {
+    if (!auto) return undefined;
+    const timer = window.setTimeout(() => setPaso((p) => (p + 1) % 3), paso === 2 ? 3600 : 2400);
+    return () => window.clearTimeout(timer);
+  }, [paso, auto]);
+  const codigo = ['4', '8', '2', '9', '1', '3'];
+  return <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+    <ol className="space-y-3">{PASOS_PORTERIA.map((p, i) => <li key={p.quien}>
+      <button type="button" onClick={() => { setAuto(false); setPaso(i); }} aria-pressed={paso === i}
+        className={`flex w-full items-start gap-4 rounded-3xl p-5 text-left transition-all duration-300 motion-reduce:transition-none ${paso === i
+          ? 'scale-[1.02] bg-white text-[#0B1B3A] shadow-xl' : 'bg-white/5 text-slate-300 hover:bg-white/10'}`}>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg font-black ${paso >= i ? 'bg-[#25D366] text-[#0B1B3A]' : 'bg-white/10'}`}>
+          {paso > i ? <Check className="h-5 w-5" aria-hidden="true" /> : i + 1}</span>
+        <span><span className="block text-lg font-bold">{p.quien}</span><span className="block">{p.texto}</span></span>
+      </button></li>)}</ol>
+    <div className="relative mx-auto h-[360px] w-full max-w-md" aria-live="polite">
+      {paso === 0 && <motion.div key="p0" initial={quieto ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+        className="absolute inset-0 m-auto h-fit rounded-[2rem] bg-white p-6 text-[#0B1B3A] shadow-2xl">
+        <p className="flex items-center gap-2 font-bold"><DoorOpen className="h-6 w-6 text-violet-600" aria-hidden="true" />Autorizar una visita</p>
+        <p className="mt-4 rounded-2xl border-2 border-violet-500 px-4 py-3 text-lg">Carla (amiga)</p>
+        <div className="mt-3 grid grid-cols-2 gap-2"><span className="rounded-xl bg-violet-600 py-2.5 text-center font-bold text-white">Hoy</span>
+          <span className="rounded-xl bg-slate-100 py-2.5 text-center font-bold">Mañana</span></div>
+        <motion.span initial={quieto ? false : { scale: 1 }} animate={quieto ? undefined : { scale: [1, 0.94, 1] }} transition={{ delay: 1.2, duration: 0.4 }}
+          className="mt-4 block rounded-2xl bg-violet-600 py-3.5 text-center text-lg font-bold text-white">Autorizar</motion.span>
+      </motion.div>}
+      {paso === 1 && <motion.div key="p1" initial={quieto ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+        className="absolute inset-0 m-auto h-fit rounded-[2rem] bg-[#E7FFDB] p-6 text-[#0B1B3A] shadow-2xl">
+        <p className="text-sm font-semibold text-emerald-700">WhatsApp</p>
+        <p className="mt-3 rounded-2xl rounded-tl-sm bg-white p-4 shadow">Hola Carla, ya te autoricé para entrar hoy a Barrio Los Álamos. En la entrada decí el código:</p>
+        <p className="mt-4 flex justify-center gap-1 font-mono text-3xl font-black sm:gap-1.5 sm:text-4xl" aria-label="4 8 2 9 1 3">
+          {codigo.map((n, i) => <motion.span key={i} initial={quieto ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.1 }}
+            className={`rounded-xl bg-white px-2 py-1 shadow sm:px-2.5 ${i === 3 ? 'ml-1.5' : ''}`}>{n}</motion.span>)}</p>
+      </motion.div>}
+      {paso === 2 && <motion.div key="p2" initial={quieto ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+        className="absolute inset-0 m-auto h-fit rounded-[2rem] bg-white p-6 text-[#0B1B3A] shadow-2xl">
+        <p className="flex items-center gap-2 font-bold"><ShieldCheck className="h-6 w-6 text-[#0B1B3A]" aria-hidden="true" />Portería · Visitas de hoy</p>
+        <div className="mt-4 flex gap-2"><span className="flex-1 rounded-2xl border-2 border-slate-200 py-3 text-center font-mono text-2xl font-black tracking-[0.3em]">482 913</span>
+          <span className="flex items-center rounded-2xl bg-violet-600 px-4 font-bold text-white">Dejar pasar</span></div>
+        <motion.p initial={quieto ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9, type: 'spring', stiffness: 260, damping: 16 }}
+          className="mt-4 rounded-2xl bg-emerald-100 p-4 text-center text-lg font-bold text-emerald-800">✅ Ingresó Carla · Lote 8</motion.p>
+        <p className="mt-3 flex items-center gap-2 text-sm text-slate-500"><Package className="h-4 w-4" aria-hidden="true" />Los paquetes se entregan igual: con el código de 4 cifras del dueño.</p>
+      </motion.div>}
+    </div>
+  </div>;
+}
 
 /** Chatboc Comunidades: the product page for property managers. */
 export default function ComunidadesLanding() {
@@ -78,6 +136,8 @@ export default function ComunidadesLanding() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 text-lg font-bold text-[#0B1B3A] shadow-lg transition hover:-translate-y-0.5 motion-reduce:transition-none">
               <MessageCircle className="h-5 w-5" aria-hidden="true" />Quiero verlo</a>
+            <a href="/?probar=comunidades" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-4 text-lg font-bold text-[#0B1B3A] shadow-lg transition hover:-translate-y-0.5 motion-reduce:transition-none">
+              <Play className="h-5 w-5 fill-current" aria-hidden="true" />Probar la demo</a>
             <a href="#como-funciona" className="inline-flex items-center rounded-2xl border border-white/25 px-6 py-4 text-lg font-semibold hover:bg-white/10">Cómo funciona</a>
           </div>
         </div>
@@ -93,6 +153,14 @@ export default function ComunidadesLanding() {
         <h3 className={`bg-gradient-to-br ${p.color} px-6 py-5 text-xl font-black text-white`}>{p.quien}</h3>
         <ul className="space-y-3 p-6">{p.puntos.map((punto) => <li key={punto} className="flex gap-2"><Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />{punto}</li>)}</ul>
       </motion.article>)}</div>
+    </section>
+
+    <section className="bg-[#0B1B3A] px-6 py-20 text-white">
+      <div className="mx-auto max-w-6xl">
+        <motion.h2 {...aparecer()} className="text-3xl font-black sm:text-4xl">La entrada, sin planillas ni llamadas.</motion.h2>
+        <motion.p {...aparecer(1)} className="mb-10 mt-3 max-w-2xl text-lg text-slate-300">El vecino autoriza, la visita recibe un código y portería lo valida. Queda todo registrado, y la visita no instala nada.</motion.p>
+        <Porteria quieto={quieto} />
+      </div>
     </section>
 
     <section className="bg-white px-6 py-20 dark:bg-slate-950">

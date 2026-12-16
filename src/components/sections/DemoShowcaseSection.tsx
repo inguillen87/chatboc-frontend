@@ -266,6 +266,17 @@ const DemoShowcaseSection = () => {
       sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     window.addEventListener("chatboc:probar-demo", onRequest);
+    // A link from another page (for example /comunidades) can ask for a sector with ?probar=<sector>.
+    try {
+      const pedido = new URLSearchParams(window.location.search).get("probar");
+      if (pedido && /^[a-z_-]{3,30}$/.test(pedido)) {
+        setTab(pedido);
+        setPendingSector(pedido as DemoSector);
+        window.setTimeout(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+      }
+    } catch {
+      /* no search params */
+    }
     return () => window.removeEventListener("chatboc:probar-demo", onRequest);
   }, []);
 
