@@ -1,5 +1,5 @@
-import React, { useEffect, useId, useState } from "react";
-import { Send } from "lucide-react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Check, Pause, Play, Send } from "lucide-react";
 
 import BrandBotAvatar, { type BrandBotState } from "@/components/chat/BrandBotAvatar";
 
@@ -35,6 +35,10 @@ interface DemoBrandIdentity {
     options: Array<{ label: string; followUp: string }>;
     statusLabel: string;
   };
+  /** What really happens in the platform after the chat, in order. */
+  behind: [string, string, string];
+  channels: string[];
+  cta: { label: string; href: string };
 }
 
 const DEMO_IDENTITIES: DemoBrandIdentity[] = [
@@ -83,6 +87,9 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
       ],
       statusLabel: "Reclamo con seguimiento en portal público",
     },
+    behind: ["Reclamo #4082 creado con ubicación y foto", "Asignado al área de Alumbrado Público", "El vecino recibe cada cambio por WhatsApp"],
+    channels: ["WhatsApp", "Web", "Voz"],
+    cta: { label: "Ver demo para municipios", href: "/demo" },
   },
   {
     id: "comercio-demo",
@@ -129,6 +136,9 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
       ],
       statusLabel: "Catálogo y carrito en CRM comercial",
     },
+    behind: ["Stock consultado en el catálogo", "Pedido prearmado en el CRM comercial", "Enlace de pago y seguimiento al cliente"],
+    channels: ["WhatsApp", "Web", "Catálogo"],
+    cta: { label: "Ver demo para comercios", href: "/demo" },
   },
   {
     id: "instituto-demo",
@@ -175,6 +185,9 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
       ],
       statusLabel: "Gestión escolar con derivación humana",
     },
+    behind: ["Solicitud validada con los datos del alumno", "Constancia generada y archivada", "Si hace falta, pasa a Secretaría con todo el contexto"],
+    channels: ["WhatsApp", "Web", "Portal de familias"],
+    cta: { label: "Ver demo para instituciones", href: "/demo" },
   },
   {
     id: "consorcio-demo",
@@ -221,6 +234,9 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
       ],
       statusLabel: "Cuenta de la unidad al día en el chat",
     },
+    behind: ["Saldo de la unidad leído de la liquidación", "Gastos del mes explicados con comprobantes", "Reclamo con foto y número de seguimiento"],
+    channels: ["WhatsApp", "Portal del vecino", "Panel"],
+    cta: { label: "Conocer Chatboc Comunidades", href: "/comunidades" },
   },
 ];
 
@@ -272,24 +288,134 @@ const getUserBubbleClasses = (kind: BubbleShape) => {
   }
 };
 
+/** When each step of the demo conversation appears, in ms from the brand change. */
+const PHASE_TIMES = [350, 1050, 2250, 2750, 3350, 3950, 4550];
+const LAST_PHASE = PHASE_TIMES.length;
+const ROTATE_MS = 10000;
+const TICK_MS = 100;
+
+const moodForPhase = (phase: number): BrandBotState => {
+  if (phase === 1) return "listening";
+  if (phase === 2) return "thinking";
+  if (phase === 3) return "speaking";
+  return "idle";
+};
+
+const SHOWCASE_STYLES = `
+@keyframes wl-rise { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes wl-pop { 0% { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes wl-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-4px); opacity: 1; } }
+@keyframes wl-glow { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(24px, -18px) scale(1.08); } }
+.wl-rise { animation: wl-rise .42s cubic-bezier(.2,.8,.2,1) both; }
+.wl-pop { animation: wl-pop .5s cubic-bezier(.2,.8,.2,1) both; }
+.wl-dot { animation: wl-dot 1.1s ease-in-out infinite; }
+.wl-glow { animation: wl-glow 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wl-rise, .wl-pop, .wl-dot, .wl-glow { animation: none !important; }
+}
+`;
+
+const TypingDots = ({ color }: { color: string }) => (
+  <span className="inline-flex items-center gap-1 px-1 py-1" aria-label="Escribiendo">
+    {[0, 1, 2].map((i) => (
+      <span
+        key={i}
+        className="wl-dot h-2 w-2 rounded-full"
+        style={{ backgroundColor: color, animationDelay: `${i * 0.15}s` }}
+      />
+    ))}
+  </span>
+);
+
 const WhiteLabelShowcaseSection = () => {
   const reduceMotion = usePrefersReducedMotion();
   const tabBaseId = useId().replace(/:/g, "");
   const [selectedId, setSelectedId] = useState<string>(DEMO_IDENTITIES[0].id);
-  const [botState, setBotState] = useState<BrandBotState>("idle");
+  const [phase, setPhase] = useState(0);
+  const [manualMood, setManualMood] = useState<BrandBotState | null>(null);
   const [selectedFollowUp, setSelectedFollowUp] = useState<string | null>(null);
+  const [followUpPending, setFollowUpPending] = useState(false);
+  const [rotating, setRotating] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const followTimer = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(typeof window === "undefined" || typeof window.IntersectionObserver !== "function");
+
+  // Nothing plays until the visitor reaches the section.
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof window.IntersectionObserver !== "function") return undefined;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const active = DEMO_IDENTITIES.find((item) => item.id === selectedId) ?? DEMO_IDENTITIES[0];
   const activeIndex = DEMO_IDENTITIES.findIndex((item) => item.id === active.id);
   const panelId = `${tabBaseId}-panel`;
+  const autoPlaying = rotating && !reduceMotion;
+  const shownPhase = reduceMotion ? LAST_PHASE : phase;
+  const botState: BrandBotState = followUpPending ? "thinking" : manualMood ?? moodForPhase(shownPhase);
+
+  // Play the conversation for the brand on screen.
+  useEffect(() => {
+    if (reduceMotion || !inView) return undefined;
+    setPhase(0);
+    const timers = PHASE_TIMES.map((ms, index) => window.setTimeout(() => setPhase(index + 1), ms));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [active.id, reduceMotion, inView]);
+
+  // Tour through the organizations until the visitor takes over; hovering or focusing pauses it.
+  useEffect(() => {
+    setElapsed(0);
+  }, [active.id]);
+  useEffect(() => {
+    if (!autoPlaying || hovered || !inView) return undefined;
+    const interval = window.setInterval(() => setElapsed((value) => value + TICK_MS), TICK_MS);
+    return () => window.clearInterval(interval);
+  }, [autoPlaying, hovered, inView, active.id]);
+  useEffect(() => {
+    if (!autoPlaying || elapsed < ROTATE_MS) return;
+    const next = DEMO_IDENTITIES[(activeIndex + 1) % DEMO_IDENTITIES.length];
+    setSelectedId(next.id);
+    setSelectedFollowUp(null);
+    setManualMood(null);
+  }, [autoPlaying, elapsed, activeIndex]);
+
+  useEffect(() => () => {
+    if (followTimer.current) window.clearTimeout(followTimer.current);
+  }, []);
 
   const selectBrand = (nextId: string, focusIndex?: number) => {
+    setRotating(false);
     setSelectedId(nextId);
     setSelectedFollowUp(null);
+    setFollowUpPending(false);
+    setManualMood(null);
     if (typeof focusIndex === "number") {
       document.getElementById(`${tabBaseId}-tab-${focusIndex}`)?.focus();
     }
   };
+
+  const pickOption = useCallback(
+    (followUp: string) => {
+      setRotating(false);
+      setManualMood(null);
+      if (followTimer.current) window.clearTimeout(followTimer.current);
+      if (reduceMotion) {
+        setSelectedFollowUp(followUp);
+        return;
+      }
+      setSelectedFollowUp(null);
+      setFollowUpPending(true);
+      followTimer.current = window.setTimeout(() => {
+        setFollowUpPending(false);
+        setSelectedFollowUp(followUp);
+      }, 800);
+    },
+    [reduceMotion],
+  );
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -307,32 +433,77 @@ const WhiteLabelShowcaseSection = () => {
     selectBrand(DEMO_IDENTITIES[nextIndex].id, nextIndex);
   };
 
+  const editorialBorder = active.bubbleStyle.kind === "editorial" ? { borderLeftColor: active.accentBg } : undefined;
+
   return (
     <section
+      ref={sectionRef}
       id="marca-blanca"
       aria-labelledby="whitelabel-title"
-      className="border-y border-border bg-muted/20 py-20 text-foreground dark:bg-muted/10 md:py-28"
+      className="relative overflow-hidden border-y border-border bg-muted/20 py-20 text-foreground dark:bg-muted/10 md:py-28"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(false);
+      }}
     >
-      <div className="container mx-auto px-4">
+      <style>{SHOWCASE_STYLES}</style>
+      {/* The section takes the colors of the organization on screen. */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div
+          className="wl-glow absolute -left-24 top-10 h-80 w-80 rounded-full opacity-[0.16] blur-3xl transition-colors duration-1000 dark:opacity-25"
+          style={{ backgroundColor: active.palette[0] }}
+        />
+        <div
+          className="wl-glow absolute -right-24 bottom-0 h-96 w-96 rounded-full opacity-[0.14] blur-3xl transition-colors duration-1000 dark:opacity-20"
+          style={{ backgroundColor: active.palette[1], animationDelay: "-7s" }}
+        />
+      </div>
+
+      <div className="container relative mx-auto px-4">
         <div className="mx-auto max-w-6xl">
-          <div className="max-w-3xl">
-            <div className="chatboc-section-kicker mb-4">Marca blanca</div>
-            <h2 id="whitelabel-title" className="chatboc-section-heading text-balance">
-              Un mismo motor, la identidad exacta de cada organización
-            </h2>
-            <p className="chatboc-section-copy mt-4 max-w-2xl">
-              Cambiá de ejemplo para ver cómo el widget adopta colores, tipografía, burbujas y mascota sin escribir
-              código.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="chatboc-section-kicker mb-4">Marca blanca</div>
+              <h2
+                id="whitelabel-title"
+                className="chatboc-section-heading text-balance"
+                data-guide-title="Tocá cada organización"
+              >
+                Un mismo motor, la identidad exacta de cada organización
+              </h2>
+              <p
+                className="chatboc-section-copy mt-4 max-w-2xl"
+                data-guide-copy="El chat cambia de colores, letra y mascota. Tocá una respuesta del chat para ver qué hace después."
+              >
+                Cada organización tiene su asistente, con sus colores, su letra y su mascota. Y del otro lado de cada
+                conversación, el trabajo queda hecho.
+              </p>
+            </div>
+            {!reduceMotion ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setRotating((value) => !value);
+                  setElapsed(0);
+                }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-4 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {rotating ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+                {rotating ? "Pausar recorrido" : "Recorrer solo"}
+              </button>
+            ) : null}
           </div>
 
           <div
-            className="mt-10 grid grid-cols-2 border-b border-border sm:grid-cols-4"
+            className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-4"
             role="tablist"
             aria-label="Identidades marca blanca de demostración"
           >
             {DEMO_IDENTITIES.map((brand, index) => {
               const isSelected = brand.id === active.id;
+              const progress = isSelected && autoPlaying ? Math.min(1, elapsed / ROTATE_MS) : isSelected ? 1 : 0;
               return (
                 <button
                   key={brand.id}
@@ -344,15 +515,16 @@ const WhiteLabelShowcaseSection = () => {
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => selectBrand(brand.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`relative -mb-px flex flex-col items-start border-b-2 px-3 py-4 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-4 ${
+                  className={`relative flex flex-col items-start overflow-hidden rounded-[12px] border px-3 py-3.5 text-left transition-all duration-300 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-4 ${
                     isSelected
-                      ? "border-foreground text-foreground"
-                      : "border-transparent text-slate-600 hover:border-border hover:text-foreground dark:text-muted-foreground"
+                      ? "border-transparent bg-card shadow-lg"
+                      : "border-border/70 bg-card/40 text-slate-600 hover:-translate-y-0.5 hover:bg-card/80 hover:text-foreground dark:text-muted-foreground"
                   }`}
+                  style={isSelected ? { boxShadow: `0 10px 30px -12px ${brand.accentBg}`, borderColor: brand.chipBorder } : undefined}
                 >
                   <span className="flex items-center gap-2">
                     <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${isSelected ? "wl-pop" : ""}`}
                       style={{ backgroundColor: brand.accentBg }}
                       aria-hidden="true"
                     />
@@ -361,6 +533,11 @@ const WhiteLabelShowcaseSection = () => {
                   <span className="mt-1 truncate pl-4 text-xs text-slate-600 dark:text-muted-foreground">
                     {brand.sector}
                   </span>
+                  <span
+                    className="absolute bottom-0 left-0 h-[3px] transition-[width] duration-100 ease-linear"
+                    style={{ width: `${progress * 100}%`, backgroundColor: brand.accentBg }}
+                    aria-hidden="true"
+                  />
                 </button>
               );
             })}
@@ -372,121 +549,123 @@ const WhiteLabelShowcaseSection = () => {
             aria-labelledby={`${tabBaseId}-tab-${activeIndex}`}
             className="mt-10 grid items-start gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14"
           >
-            {/* Left column: editorial specification list */}
-            <div>
-              <div className="pb-6">
-                <h3 className="chatboc-display text-2xl font-semibold text-foreground">{active.name}</h3>
-                <p className="mt-1 text-sm text-slate-600 dark:text-muted-foreground">{active.domain}</p>
-                <p className="mt-3 max-w-lg text-base leading-7 text-slate-600 dark:text-muted-foreground">
-                  {active.tagline}
-                </p>
+            {/* Left column: what the organization gets */}
+            <div key={`info-${active.id}`} className="wl-rise order-2 lg:order-1">
+              <h3
+                className="chatboc-display text-2xl font-semibold text-foreground"
+                style={{ fontFamily: active.typography.headingFamily, letterSpacing: active.typography.letterSpacing }}
+              >
+                {active.name}
+              </h3>
+              <p className="mt-1 text-sm text-slate-600 dark:text-muted-foreground">{active.domain}</p>
+              <p className="mt-3 max-w-lg text-base leading-7 text-slate-600 dark:text-muted-foreground">
+                {active.tagline}
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Canales">
+                {active.channels.map((channel, index) => (
+                  <li
+                    key={channel}
+                    className="wl-pop rounded-full border px-3 py-1 text-xs font-semibold text-foreground"
+                    style={{ borderColor: active.chipBorder, animationDelay: `${0.08 * index}s` }}
+                  >
+                    {channel}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-8 rounded-[16px] border border-border bg-card/70 p-5 backdrop-blur">
+                <h4 className="text-sm font-semibold text-foreground">Del otro lado del chat</h4>
+                <ol className="mt-4 space-y-3">
+                  {active.behind.map((step, index) => {
+                    const done = shownPhase >= 5 + index;
+                    return (
+                      <li key={step} className="flex items-start gap-3">
+                        <span
+                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300 ${done ? "wl-pop" : ""}`}
+                          style={
+                            done
+                              ? { backgroundColor: active.accentBg, borderColor: active.accentBg, color: active.accentText }
+                              : { borderColor: "hsl(var(--border))" }
+                          }
+                          aria-hidden="true"
+                        >
+                          {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
+                        </span>
+                        <span
+                          className={`text-sm leading-6 transition-colors duration-300 ${done ? "font-medium text-foreground" : "text-slate-500 dark:text-muted-foreground"}`}
+                        >
+                          {step}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
 
-              <dl className="divide-y divide-border border-y border-border">
-                <div className="grid gap-2 py-4 sm:grid-cols-[8.5rem_1fr] sm:items-center sm:gap-5">
-                  <dt className="text-sm font-medium text-slate-600 dark:text-muted-foreground">Paleta activa</dt>
-                  <dd className="flex flex-wrap items-center gap-3">
-                    {active.palette.map((color) => (
-                      <div key={color} className="flex items-center gap-1.5">
-                        <span
-                          className="h-6 w-6 rounded-[8px] border border-black/10 dark:border-white/15"
-                          style={{ backgroundColor: color }}
-                          title={color}
-                          aria-hidden="true"
-                        />
-                        <span className="font-mono text-xs text-slate-600 dark:text-muted-foreground">{color}</span>
-                      </div>
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                <div className="rounded-[12px] border border-border bg-card/70 p-3">
+                  <p className="text-xs text-slate-600 dark:text-muted-foreground">Colores</p>
+                  <div className="mt-2 flex -space-x-1.5" aria-label={`Paleta de ${active.name}`} role="img">
+                    {active.palette.map((color, index) => (
+                      <span
+                        key={color}
+                        className="wl-pop h-6 w-6 rounded-full border-2 border-card"
+                        style={{ backgroundColor: color, animationDelay: `${0.07 * index}s` }}
+                        title={color}
+                      />
                     ))}
-                  </dd>
+                  </div>
                 </div>
-
-                <div className="grid gap-2 py-4 sm:grid-cols-[8.5rem_1fr] sm:items-baseline sm:gap-5">
-                  <dt className="text-sm font-medium text-slate-600 dark:text-muted-foreground">Tipografía</dt>
-                  <dd className="flex items-baseline gap-3">
-                    <span
-                      className="text-2xl font-bold leading-none text-foreground"
-                      style={{
-                        fontFamily: active.typography.headingFamily,
-                        letterSpacing: active.typography.letterSpacing,
-                      }}
-                    >
-                      Aa
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{active.typography.label}</p>
-                      <p className="text-xs text-slate-600 dark:text-muted-foreground">{active.typography.specimen}</p>
-                    </div>
-                  </dd>
+                <div className="rounded-[12px] border border-border bg-card/70 p-3">
+                  <p className="text-xs text-slate-600 dark:text-muted-foreground">Letra</p>
+                  <p
+                    className="mt-1 text-2xl font-bold leading-none text-foreground"
+                    style={{ fontFamily: active.typography.headingFamily, letterSpacing: active.typography.letterSpacing }}
+                    title={active.typography.label}
+                  >
+                    Aa
+                  </p>
                 </div>
-
-                <div className="grid gap-2 py-4 sm:grid-cols-[8.5rem_1fr] sm:items-baseline sm:gap-5">
-                  <dt className="text-sm font-medium text-slate-600 dark:text-muted-foreground">Forma de burbuja</dt>
-                  <dd>
-                    <p className="text-sm font-semibold text-foreground">{active.bubbleStyle.label}</p>
-                    <p className="text-xs text-slate-600 dark:text-muted-foreground">{active.bubbleStyle.detail}</p>
-                  </dd>
+                <div className="rounded-[12px] border border-border bg-card/70 p-3">
+                  <p className="text-xs text-slate-600 dark:text-muted-foreground">Burbuja</p>
+                  <span
+                    className={`mt-2 block h-6 w-14 ${getUserBubbleClasses(active.bubbleStyle.kind)}`}
+                    style={{ backgroundColor: active.accentBg }}
+                    title={active.bubbleStyle.label}
+                    aria-label={active.bubbleStyle.label}
+                    role="img"
+                  />
                 </div>
+              </div>
 
-                <div className="grid gap-2 py-4 sm:grid-cols-[8.5rem_1fr] sm:items-center sm:gap-5">
-                  <dt className="text-sm font-medium text-slate-600 dark:text-muted-foreground">
-                    Estado de la mascota
-                  </dt>
-                  <dd>
-                    <div
-                      className="flex flex-wrap gap-1.5"
-                      role="group"
-                      aria-label="Probar estados de la mascota animada"
-                    >
-                      {BOT_STATES.map((item) => {
-                        const pressed = botState === item.value;
-                        return (
-                          <button
-                            key={item.value}
-                            type="button"
-                            aria-pressed={pressed}
-                            onClick={() => setBotState(item.value)}
-                            className={`rounded-[8px] border px-2.5 py-1.5 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                              pressed
-                                ? "border-transparent"
-                                : "border-border bg-card text-foreground hover:border-foreground/40"
-                            }`}
-                            style={pressed ? { backgroundColor: active.accentBg, color: active.accentText } : undefined}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="mt-4 text-xs leading-5 text-slate-600 dark:text-muted-foreground">
-                Cabecera con contraste AA, mascota generada desde tu paleta y soporte para claro, oscuro y movimiento
-                reducido.
-              </p>
+              <a
+                href={active.cta.href}
+                className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+                style={{ backgroundColor: active.accentBg, color: active.accentText }}
+              >
+                {active.cta.label}
+              </a>
             </div>
 
-            {/* Right column: floating widget mockup */}
-            <div className="relative mx-auto w-full max-w-[460px] lg:max-w-none">
+            {/* Right column: the assistant, live */}
+            <div className="relative order-1 mx-auto w-full max-w-[460px] lg:order-2 lg:max-w-none">
               <div
                 key={active.id}
                 data-testid="whitelabel-widget-preview"
                 data-brand-id={active.id}
                 data-bubble-style={active.bubbleStyle.kind}
-                className="overflow-hidden rounded-[12px] border border-border bg-card shadow-[0_14px_36px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.42)]"
+                className="wl-rise overflow-hidden rounded-[16px] border border-border bg-card shadow-[0_14px_36px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.42)]"
                 style={{
                   fontFamily: active.typography.fontFamily,
                   letterSpacing: active.typography.letterSpacing,
                 }}
               >
-                {/* Brand header */}
                 <div
                   className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5"
-                  style={{ backgroundColor: active.accentBg, color: active.accentText }}
+                  style={{ background: `linear-gradient(120deg, ${active.palette[0]}, ${active.palette[1]})`, color: active.accentText }}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] bg-black/20">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-black/20">
                       <BrandBotAvatar
                         palette={active.palette}
                         gradientStops={active.gradientStops}
@@ -503,102 +682,100 @@ const WhiteLabelShowcaseSection = () => {
                       >
                         {active.assistantName}
                       </p>
-                      <p className="truncate text-xs font-medium text-white/90">{active.name}, en línea</p>
+                      <p className="flex items-center gap-1.5 truncate text-xs font-medium text-white/90">
+                        <span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
+                        {botState === "thinking" ? "escribiendo…" : `${active.name}, en línea`}
+                      </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs font-medium text-white/90">{active.sector}</span>
+                  <span className="hidden shrink-0 text-xs font-medium text-white/90 sm:inline">{active.sector}</span>
                 </div>
 
-                {/* Conversation body */}
-                <div className="space-y-4 bg-background/70 p-4 sm:p-5">
-                  <div className="flex justify-end">
-                    <div
-                      className={`max-w-[84%] px-4 py-2.5 text-sm font-medium leading-6 ${getUserBubbleClasses(active.bubbleStyle.kind)}`}
-                      style={{ backgroundColor: active.accentBg, color: active.accentText }}
-                    >
-                      {active.conversation.userMessage}
-                    </div>
-                  </div>
-
-                  <div className="flex items-end gap-2.5">
-                    <div className="shrink-0 pb-0.5">
-                      <BrandBotAvatar
-                        palette={active.palette}
-                        gradientStops={active.gradientStops}
-                        state={botState}
-                        size={30}
-                        reducedMotion={reduceMotion}
-                        still
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-2.5">
+                <div className="min-h-[300px] space-y-4 bg-background/70 p-4 sm:p-5" aria-live="polite">
+                  {shownPhase >= 1 ? (
+                    <div className="wl-rise flex justify-end">
                       <div
-                        className={`relative px-4 py-3 text-sm leading-6 text-foreground ${getBotBubbleClasses(active.bubbleStyle.kind)}`}
-                        style={
-                          active.bubbleStyle.kind === "editorial"
-                            ? { borderLeftColor: active.accentBg }
-                            : undefined
-                        }
+                        className={`max-w-[84%] px-4 py-2.5 text-sm font-medium leading-6 ${getUserBubbleClasses(active.bubbleStyle.kind)}`}
+                        style={{ backgroundColor: active.accentBg, color: active.accentText }}
                       >
-                        {active.conversation.botReply}
+                        {active.conversation.userMessage}
                       </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {active.conversation.options.map((opt) => {
-                          const isPicked = selectedFollowUp === opt.followUp;
-                          return (
-                            <button
-                              key={opt.label}
-                              type="button"
-                              onClick={() => {
-                                setSelectedFollowUp(opt.followUp);
-                                setBotState("speaking");
-                              }}
-                              className="rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                              style={
-                                isPicked
-                                  ? {
-                                      backgroundColor: active.accentBg,
-                                      color: active.accentText,
-                                      borderColor: active.accentBg,
-                                    }
-                                  : {
-                                      borderColor: active.chipBorder,
-                                      color: "hsl(var(--foreground))",
-                                      backgroundColor: "hsl(var(--card))",
-                                    }
-                              }
-                            >
-                              {opt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {selectedFollowUp ? (
-                        <div
-                          className={`px-3.5 py-2.5 text-xs font-medium leading-5 text-foreground ${getBotBubbleClasses(active.bubbleStyle.kind)}`}
-                          style={
-                            active.bubbleStyle.kind === "editorial"
-                              ? { borderLeftColor: active.accentBg }
-                              : undefined
-                          }
-                          role="status"
-                        >
-                          {selectedFollowUp}
-                        </div>
-                      ) : null}
                     </div>
-                  </div>
+                  ) : null}
+
+                  {shownPhase >= 2 ? (
+                    <div className="flex items-end gap-2.5">
+                      <div className="shrink-0 pb-0.5">
+                        <BrandBotAvatar
+                          palette={active.palette}
+                          gradientStops={active.gradientStops}
+                          state={botState}
+                          size={30}
+                          reducedMotion={reduceMotion}
+                          still
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div
+                          className={`wl-rise relative px-4 py-3 text-sm leading-6 text-foreground ${getBotBubbleClasses(active.bubbleStyle.kind)}`}
+                          style={editorialBorder}
+                        >
+                          {shownPhase >= 3 ? active.conversation.botReply : <TypingDots color={active.accentBg} />}
+                        </div>
+
+                        {shownPhase >= 4 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {active.conversation.options.map((opt, index) => {
+                              const isPicked = selectedFollowUp === opt.followUp;
+                              return (
+                                <button
+                                  key={opt.label}
+                                  type="button"
+                                  onClick={() => pickOption(opt.followUp)}
+                                  className="wl-pop min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                  style={{
+                                    animationDelay: `${0.1 * index}s`,
+                                    ...(isPicked
+                                      ? { backgroundColor: active.accentBg, color: active.accentText, borderColor: active.accentBg }
+                                      : {
+                                          borderColor: active.chipBorder,
+                                          color: "hsl(var(--foreground))",
+                                          backgroundColor: "hsl(var(--card))",
+                                        }),
+                                  }}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+
+                        {followUpPending ? (
+                          <div className={`wl-rise inline-block px-3.5 py-2 ${getBotBubbleClasses(active.bubbleStyle.kind)}`} style={editorialBorder}>
+                            <TypingDots color={active.accentBg} />
+                          </div>
+                        ) : null}
+                        {selectedFollowUp ? (
+                          <div
+                            className={`wl-rise px-3.5 py-2.5 text-xs font-medium leading-5 text-foreground ${getBotBubbleClasses(active.bubbleStyle.kind)}`}
+                            style={editorialBorder}
+                            role="status"
+                          >
+                            {selectedFollowUp}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
 
-                {/* Mock composer footer */}
                 <div className="flex items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 sm:px-5">
                   <span className="truncate text-xs text-slate-600 dark:text-muted-foreground">
                     {active.conversation.statusLabel}
                   </span>
                   <span
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-white"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
                     style={{ backgroundColor: active.accentBg }}
                     aria-hidden="true"
                   >
@@ -607,13 +784,33 @@ const WhiteLabelShowcaseSection = () => {
                 </div>
               </div>
 
-              {/* Floating launcher preview */}
-              <div className="mt-4 flex items-center justify-end gap-3">
-                <span className="text-xs text-slate-600 dark:text-muted-foreground">
-                  Lanzador con la paleta de <strong className="font-semibold text-foreground">{active.name}</strong>
-                </span>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Probar estados de la mascota animada">
+                  <span className="mr-1 text-xs text-slate-600 dark:text-muted-foreground">La mascota:</span>
+                  {BOT_STATES.map((item) => {
+                    const pressed = botState === item.value;
+                    return (
+                      <button
+                        key={item.value}
+                        type="button"
+                        aria-pressed={pressed}
+                        onClick={() => {
+                          setRotating(false);
+                          setManualMood(item.value);
+                        }}
+                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                          pressed ? "border-transparent" : "border-border bg-card text-foreground hover:border-foreground/40"
+                        }`}
+                        style={pressed ? { backgroundColor: active.accentBg, color: active.accentText } : undefined}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
                 <div
                   className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card shadow-md"
+                  title={`Botón flotante de ${active.name}`}
                   aria-hidden="true"
                 >
                   <BrandBotAvatar
