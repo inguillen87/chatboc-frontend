@@ -100,6 +100,15 @@ function CuentasClaras({ base }: { base: string }) {
     setUrl(null);
     panel<{ url: string }>(`${base}/cuentas/enlace`).then((data) => setUrl(data.url)).catch(() => setAviso('No pudimos preparar el enlace.'));
   }, [base]);
+  const novedades = url ? url.replace('/cuentas/', '/novedades/') : null;
+  const compartirNovedades = async () => {
+    if (!novedades) return;
+    const texto = `📰 Novedades de la comunidad: gastos, obras, lo que viene y lo que se votó, en una sola página: ${novedades}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Novedades de la comunidad', text: texto }); return; }
+      await navigator.clipboard.writeText(texto); setAviso('Novedades copiadas. Pegalas en el grupo del edificio.');
+    } catch { /* the person closed the share sheet */ }
+  };
   const compartir = async () => {
     if (!url) return;
     const texto = `Acá están las cuentas del mes, cada gasto con su comprobante: ${url}`;
@@ -120,6 +129,10 @@ function CuentasClaras({ base }: { base: string }) {
           <Share2 className="mr-2 h-4 w-4" aria-hidden="true" />Compartir con los vecinos</Button>
         {url && <Button asChild size="lg" className="bg-white/15 text-white hover:bg-white/25">
           <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />Ver como vecino</a></Button>}
+        {novedades && <Button type="button" size="lg" onClick={() => void compartirNovedades()} className="bg-emerald-500 text-white hover:bg-emerald-600">
+          📰 Novedades del mes</Button>}
+        {novedades && <Button asChild size="lg" variant="ghost" className="text-white hover:bg-white/15">
+          <a href={novedades} target="_blank" rel="noopener noreferrer">Ver novedades</a></Button>}
       </div>
     </div>
     {aviso && <p role="status" className="mt-3 text-sm font-medium">{aviso}</p>}
