@@ -32,6 +32,7 @@ import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
 import EnlacePortal from './EnlacePortal';
 import InvitarPortal from './InvitarPortal';
+import RegistrosComunidad from './RegistrosComunidad';
 
 interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
@@ -365,6 +366,7 @@ export default function ComunidadesPage() {
       </>}
 
       <InvitarPortal key={detalle.id} comunidadId={detalle.id} comunidad={detalle.nombre} />
+      <RegistrosComunidad key={`r-${detalle.id}`} comunidadId={detalle.id} />
 
       <h3 className="mt-6 font-semibold">{vocabularioDe(detalle.tipo).Unidades} ({detalle.unidades.length})</h3>
       {(detalle.unidades_sin_personas ?? 0) > 0 && detalle.unidades.length > 0 && <p className="mt-1 text-sm text-muted-foreground">
