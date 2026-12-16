@@ -13,3 +13,14 @@ describe("ScrollMascotGuide route policy", () => {
     expect(shouldShowGuideForPath("/encuestas/consulta-ciudadana")).toBe(true);
   });
 });
+
+import { guideLead, GUIDE_LEADS } from "./ScrollMascotGuide";
+import { describe as d2, expect as e2, it as i2 } from "vitest";
+
+d2("guide leads", () => {
+  i2("greets first and then rotates without repeating neighbours", () => {
+    e2(guideLead(0)).toMatch(/Hola/);
+    e2(guideLead(GUIDE_LEADS.length)).toBe(guideLead(0));
+    e2(guideLead(1)).not.toBe(guideLead(2));
+  });
+});

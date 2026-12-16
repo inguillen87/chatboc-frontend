@@ -15,6 +15,7 @@ import { BrowserRouter, Routes, Route, matchPath, useLocation, useNavigate } fro
 
 // Páginas principales
 import Layout from "./components/layout/Layout";
+import ScrollMascotGuide from "@/components/guidance/ScrollMascotGuide";
 import NotFound from "./pages/NotFound";
 import routes from "./routesConfig";
 import AccessRoute from "@/components/access/AccessRoute";
@@ -570,6 +571,7 @@ function AppRoutes() {
           </React.Suspense>
         );
       })()}
+      {!ocultarWidgetGlobalEnApp ? <ScrollMascotGuide /> : null}
     </TokenRedirectWrapper>
     </TenantHostRouteBoundary>
   );
