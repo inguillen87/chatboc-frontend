@@ -41,9 +41,10 @@ export default function ParticipacionComunidades({ onAbrir }: { onAbrir: (id: nu
           <motion.span className={`block h-full rounded-full ${colorParticipacion(f.participacion_pct)}`} initial={reducir ? false : { width: 0 }}
             animate={{ width: `${Math.max(f.participacion_pct, 2)}%` }} transition={{ duration: 0.7, delay: 0.06 * i }} /></span>
         <span className="mt-1.5 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-          {[[f.votos, 'votos'], [f.avisos_leidos, 'avisos leídos'], [f.reclamos, 'reclamos'], [f.obras_en_curso, 'obras en curso'],
-            [f.publicaciones, 'en el mercado'], [f.recomendaciones, 'recomendaciones']].filter(([n]) => Number(n) > 0)
-            .map(([n, texto]) => <span key={String(texto)} className="rounded-full bg-muted px-2 py-0.5">{n} {texto}</span>)}
+          {([[f.votos, 'voto', 'votos'], [f.avisos_leidos, 'aviso leído', 'avisos leídos'], [f.reclamos, 'reclamo', 'reclamos'],
+            [f.obras_en_curso, 'obra en curso', 'obras en curso'], [f.publicaciones, 'en el mercado', 'en el mercado'],
+            [f.recomendaciones, 'recomendación', 'recomendaciones']] as [number, string, string][]).filter(([n]) => n > 0)
+            .map(([n, uno, varios]) => <span key={varios} className="rounded-full bg-muted px-2 py-0.5">{n} {n === 1 ? uno : varios}</span>)}
           {f.participacion_pct < 20 && <span className="rounded-full bg-rose-500/15 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-300">Mandales el portal</span>}
         </span>
       </button></li>)}</ul>
