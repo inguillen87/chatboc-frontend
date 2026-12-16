@@ -322,13 +322,14 @@ export default function ScrollMascotGuide() {
     if (!sections.length || !isPastHero) return;
 
     const isMobileViewport = window.matchMedia("(max-width: 768px)").matches;
-    // On a phone the bubble opens for a moment on each new section and folds back, so it never covers the page for long.
+    // The bubble opens for a moment on each new section and folds back, so it never covers the page for long
+    // (a bit longer on wide screens, where there is room to read it).
     setExpanded(true);
     setIsWinking(true);
     setHello(true);
     const winkTimer = window.setTimeout(() => setIsWinking(false), 720);
     const helloTimer = window.setTimeout(() => setHello(false), 950);
-    const foldTimer = isMobileViewport ? window.setTimeout(() => setExpanded(false), 4200) : 0;
+    const foldTimer = window.setTimeout(() => setExpanded(false), isMobileViewport ? 4200 : 7000);
 
     return () => {
       window.clearTimeout(winkTimer);
@@ -336,6 +337,18 @@ export default function ScrollMascotGuide() {
       window.clearTimeout(foldTimer);
     };
   }, [activeIndex, isPastHero, sections.length]);
+
+  // Using the page (a click or a tap outside the guide) folds the bubble so it never sits on top of what the person is doing.
+  React.useEffect(() => {
+    if (!expanded) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.(".chatboc-scroll-guide")) return;
+      setExpanded(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, [expanded]);
 
   if (!routeAllowsGuide || dismissed || sections.length < 1 || !isPastHero) return null;
 
