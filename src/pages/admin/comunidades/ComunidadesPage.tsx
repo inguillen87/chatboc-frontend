@@ -29,6 +29,7 @@ import { useUser } from '@/hooks/useUser';
 import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
 import EnlacePortal from './EnlacePortal';
+import InvitarPortal from './InvitarPortal';
 
 interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
@@ -358,6 +359,8 @@ export default function ComunidadesPage() {
             aria-label={`Dar de baja a ${persona.nombre}`}>Dar de baja</button>
         </li>)}</ul>
       </>}
+
+      <InvitarPortal key={detalle.id} comunidadId={detalle.id} comunidad={detalle.nombre} />
 
       <h3 className="mt-6 font-semibold">{vocabularioDe(detalle.tipo).Unidades} ({detalle.unidades.length})</h3>
       {(detalle.unidades_sin_personas ?? 0) > 0 && detalle.unidades.length > 0 && <p className="mt-1 text-sm text-muted-foreground">
