@@ -23,6 +23,7 @@ import { VocabularioContext, vocabularioDe } from './vocabulario';
 import PedidosDeAlta from './PedidosDeAlta';
 import AnaliticaAdministracion from './AnaliticaAdministracion';
 import ParticipacionComunidades from './ParticipacionComunidades';
+import Vencimientos, { VencimientosTablero } from './Vencimientos';
 import { Buscador, MasUsados, nombreArea, registrarUso, type Destino } from './Atajos';
 import type { Area } from './areas';
 import { useUser } from '@/hooks/useUser';
@@ -253,6 +254,7 @@ export default function ComunidadesPage() {
         </div>}
       </div>) : <><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
       <AnaliticaAdministracion onAbrir={irA} />
+      <VencimientosTablero onAbrir={irA} />
       <ParticipacionComunidades onAbrir={irA} />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
@@ -296,6 +298,7 @@ export default function ComunidadesPage() {
           <ComunidadResumen comunidadId={detalle.id} onIr={setPestana} estado={{
             reclamosAbiertos: fila?.reclamos_abiertos ?? 0, avisos: fila?.avisos_vigentes ?? 0, unidades: detalle.unidades.length,
             sinPersonas: detalle.unidades_sin_personas ?? 0, coeficientesCompletos: Math.abs(total - 100) < 0.000001 }} />
+          <Vencimientos comunidadId={detalle.id} />
         </TabsContent>
         <TabsContent value="expensas" className="mt-4">
           {detalle.unidades.length ? <ComunidadExpensas vista="liquidacion" comunidadId={detalle.id} nombre={detalle.nombre} onCambio={cargar} />
