@@ -21,7 +21,7 @@ export const ACCIONES: { area: Area; titulo: string; detalle: string }[] = [
   { area: 'expensas', titulo: 'Preparar el mes', detalle: 'Gastos y reparto' },
   { area: 'atencion', titulo: 'Publicar un aviso', detalle: 'Y ver quién lo leyó' },
   { area: 'facturas', titulo: 'Cargar una factura', detalle: 'Con foto, sin tipear' },
-  { area: 'vida', titulo: 'Reservas y votos', detalle: 'SUM, visitas, asambleas' },
+  { area: 'vida', titulo: 'Vida en común', detalle: 'Obras, votos, reservas, mercado y oficios' },
   { area: 'vecinos', titulo: 'Vecinos', detalle: 'Altas y teléfonos' },
 ];
 

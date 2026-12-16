@@ -6,7 +6,7 @@ import { AREAS, type Area } from './areas';
 export interface Destino { clave: string; titulo: string; detalle?: string; area?: Area; ir: () => void }
 
 const NOMBRES: Record<Area, string> = { resumen: 'Resumen', expensas: 'Expensas del mes', cobranza: 'Cobranza', facturas: 'Proveedores',
-  atencion: 'Reclamos y avisos', vida: 'Reservas y votos', consejo: 'Consejo y cuentas claras', vecinos: 'Unidades y vecinos' };
+  atencion: 'Reclamos y avisos', vida: 'Vida en común', consejo: 'Consejo y cuentas claras', vecinos: 'Unidades y vecinos' };
 export const nombreArea = (area: Area) => NOMBRES[area];
 
 const CLAVE = 'chatboc.comunidades.usos.v1';
