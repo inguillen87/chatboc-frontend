@@ -37,6 +37,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
   const [reserva, setReserva] = useState({ espacio_id: '', unidad: '', fecha: hoy(), turno: 'noche' });
   const [pregunta, setPregunta] = useState('');
   const [reglas, setReglas] = useState({ quorum_pct: '', mayoria: 'simple' });
+  const [opciones, setOpciones] = useState(['', '', '']);
   const [acta, setActa] = useState<number | null>(null);
 
   const cargar = useCallback(async () => {
@@ -96,8 +97,10 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
       <h3 id={`${id}-votaciones`} className="font-semibold">Votaciones</h3>
       <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
         event.preventDefault();
-        void operar(`${base}/votaciones`, { pregunta, mayoria: reglas.mayoria, ...(reglas.quorum_pct.trim() ? { quorum_pct: reglas.quorum_pct.trim() } : {}) },
-          'Votación abierta: los vecinos ya pueden votar desde el chat.', () => setPregunta(''));
+        const propias = opciones.map((o) => o.trim()).filter(Boolean);
+        void operar(`${base}/votaciones`, { pregunta, mayoria: reglas.mayoria, ...(reglas.quorum_pct.trim() ? { quorum_pct: reglas.quorum_pct.trim() } : {}),
+          ...(propias.length ? { opciones: propias } : {}) },
+          'Votación abierta: los vecinos ya pueden votar desde el chat y desde su portal.', () => { setPregunta(''); setOpciones(['', '', '']); });
       }}>
         <Input aria-label="Pregunta de la votación" required maxLength={300} value={pregunta} placeholder="¿Aprobamos pintar el frente?" onChange={(event) => setPregunta(event.target.value)} />
         <Button type="submit" variant="secondary" disabled={ocupado}>Abrir</Button>
@@ -109,7 +112,14 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
             <option value="simple">Mayoría simple</option><option value="dos_tercios">Dos tercios</option></select>
         </div>
       </form>
-      <p className="mt-1 text-xs text-muted-foreground">Opciones: a favor, en contra o abstención. Vota una vez cada unidad y pesa su coeficiente.</p>
+      <details className="mt-2 text-sm">
+        <summary className="cursor-pointer font-medium">Opciones propias (por ejemplo, para elegir un día o un color)</summary>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">{opciones.map((valor, i) =>
+          <Input key={i} aria-label={`Opción ${i + 1}`} maxLength={20} value={valor} placeholder={['Lunes 19 h', 'Martes 19 h', 'Jueves 19 h'][i]}
+            onChange={(event) => setOpciones(opciones.map((o, j) => (j === i ? event.target.value : o)))} />)}</div>
+        <p className="mt-1 text-xs text-muted-foreground">De 2 a 3 opciones de hasta 20 letras, para que entren como botones en WhatsApp. Vacías: a favor, en contra o abstención.</p>
+      </details>
+      <p className="mt-1 text-xs text-muted-foreground">Vota una vez cada unidad y pesa su coeficiente.</p>
       {!vida.votaciones.length ? <p className="mt-4 text-sm text-muted-foreground">Todavía no hubo votaciones.</p>
         : <ul className="mt-4 space-y-4">{vida.votaciones.map((item) => <li key={item.id} className="rounded-lg border border-border p-3">
           <div className="flex items-start justify-between gap-3">
@@ -143,5 +153,5 @@ const MENSAJES: Record<string, string> = {
   espacio_repetido: 'Ya hay un espacio con ese nombre.', espacio_campo_invalido: 'Escribí el nombre del espacio.',
   reserva_turno_ocupado: 'Ese turno ya está reservado. Elegí otro día u otro turno.',
   reserva_fecha_invalida: 'Elegí un día entre hoy y los próximos 90 días.', reserva_campo_invalido: 'Revisá los datos de la reserva.',
-  votacion_campo_invalido: 'Revisá la votación: escribí la pregunta y, si pusiste quórum, un número entre 1 y 100.', votacion_cerrada: 'Esa votación ya está cerrada.',
+  votacion_campo_invalido: 'Revisá la votación: escribí la pregunta; si pusiste quórum, un número entre 1 y 100; si pusiste opciones, 2 o 3 distintas de hasta 20 letras.', votacion_cerrada: 'Esa votación ya está cerrada.',
 };
