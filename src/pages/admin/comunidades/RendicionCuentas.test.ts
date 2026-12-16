@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { htmlParaImprimir, type Rendicion } from './RendicionCuentas';
+import { hoyLocal, htmlParaImprimir, type Rendicion } from './RendicionCuentas';
 
 const base: Rendicion = {
   comunidad: 'Torre <Clara>', moneda: 'ARS', desde: '2026-01-01', hasta: '2026-12-01',
@@ -18,5 +18,11 @@ describe('rendición para imprimir', () => {
     expect(html).toContain('U2');
     expect(html).not.toContain('U1 · Ana');
     expect(html).toContain('Efectivo (1)');
+  });
+});
+
+describe('fecha local', () => {
+  it('usa el día del reloj de la persona, no el de UTC', () => {
+    expect(hoyLocal(new Date(2026, 11, 15, 23, 30))).toBe('2026-12-15');
   });
 });

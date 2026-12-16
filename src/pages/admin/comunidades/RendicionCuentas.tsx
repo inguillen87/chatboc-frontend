@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero, periodoTexto, RUBROS } from './ComunidadExpensas';
-import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
+import { csv, descargar, hoyLocal, nombreArchivo, numeroPlanilla } from './planilla';
 
 export interface Rendicion {
   comunidad: string; moneda: string; desde: string; hasta: string;
@@ -19,6 +19,7 @@ export interface Rendicion {
 }
 
 const MEDIOS: Record<string, string> = { transferencia: 'Transferencia', efectivo: 'Efectivo', debito: 'Débito', tarjeta: 'Tarjeta', billetera: 'Billetera virtual', cheque: 'Cheque', otro: 'Otro' };
+export { hoyLocal } from './planilla';
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR');
 const esc = (texto: string) => texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -52,7 +53,7 @@ export default function RendicionCuentas({ comunidadId, organizacion }: { comuni
   const id = useId();
   const anio = new Date().getFullYear();
   const [desde, setDesde] = useState(`${anio}-01-01`);
-  const [hasta, setHasta] = useState(new Date().toISOString().slice(0, 10));
+  const [hasta, setHasta] = useState(hoyLocal());
   const [r, setR] = useState<Rendicion | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);

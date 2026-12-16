@@ -1,3 +1,4 @@
+import { hoyLocal } from './planilla';
 import React, { useCallback, useEffect, useId, useState } from 'react';
 import { useVocabulario } from './vocabulario';
 import ConciliacionBancaria from './ConciliacionBancaria';
@@ -312,11 +313,11 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           onChange={(e) => setBusqueda(e.target.value)} className="ml-auto h-9 w-full sm:w-56" />
       </div>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
-        <BotonPlanilla onClick={() => descargar(nombreArchivo('Cuenta corriente', nombre, new Date().toISOString().slice(0, 10)),
+        <BotonPlanilla onClick={() => descargar(nombreArchivo('Cuenta corriente', nombre, hoyLocal()),
           csv([voc.Unidad, 'Titular', 'Emitido', 'Pagado', 'Saldo', 'Vencido', 'Situación'], cuenta.unidades.map((f) => [
             f.unidad, f.titular, numeroPlanilla(f.emitido), numeroPlanilla(f.pagado), numeroPlanilla(f.saldo), numeroPlanilla(f.vencido), situacionDe(f)])))}>
           Descargar cuenta corriente</BotonPlanilla>
-        {cuenta.pagos.length > 0 && <BotonPlanilla onClick={() => descargar(nombreArchivo('Pagos', nombre, new Date().toISOString().slice(0, 10)),
+        {cuenta.pagos.length > 0 && <BotonPlanilla onClick={() => descargar(nombreArchivo('Pagos', nombre, hoyLocal()),
           csv(['Fecha', voc.Unidad, 'Importe', 'Medio', 'Referencia', 'Estado'], cuenta.pagos.map((p) => [
             p.fecha, p.unidad, numeroPlanilla(p.importe), MEDIOS[p.medio] ?? p.medio, p.referencia, p.estado === 'anulado' ? 'Anulado' : 'Registrado'])))}>
           Descargar pagos</BotonPlanilla>}

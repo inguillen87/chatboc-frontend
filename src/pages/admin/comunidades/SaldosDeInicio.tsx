@@ -1,3 +1,4 @@
+import { hoyLocal } from './planilla';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -59,7 +60,7 @@ export default function SaldosDeInicio({ comunidadId, moneda, unidades, onListo 
             placeholder={'1º A; 0\n3º B; 150.000,50\nLocal PB; -2.000'}
             className="mt-1 w-full rounded-md border border-input bg-background p-3 font-mono text-sm" /></div>
         <div><Label htmlFor={`${id}-fecha`}>Saldos al día</Label>
-          <Input id={`${id}-fecha`} type="date" value={fecha} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFecha(e.target.value)} />
+          <Input id={`${id}-fecha`} type="date" value={fecha} max={hoyLocal()} onChange={(e) => setFecha(e.target.value)} />
           <p className="mt-1 text-xs text-muted-foreground">Fecha de corte del sistema anterior. Lo adeudado cuenta como vencido desde ese día.</p></div>
       </div>
       {texto.trim() && <div className="rounded-md bg-muted/50 p-3 text-sm" aria-live="polite">
