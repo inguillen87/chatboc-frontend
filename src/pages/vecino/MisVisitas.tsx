@@ -110,8 +110,8 @@ export default function MisVisitas({ token, comunidadId, comunidad, visitas, opc
           {[[isoLocal(hoy), t('hoy')], [isoLocal(manana), t('manana')]].map(([valor, texto]) => <button key={valor} type="button" aria-pressed={form.fecha === valor}
             onClick={() => setForm({ ...form, fecha: valor })}
             className={`min-h-11 rounded-xl text-sm font-bold transition-all active:scale-95 ${form.fecha === valor ? 'bg-violet-600 text-white shadow' : 'bg-background'}`}>{texto}</button>)}
-          <input type="date" aria-label={t('otroDia')} min={isoLocal(hoy)} value={form.fecha} onChange={(e) => e.target.value && setForm({ ...form, fecha: e.target.value })}
-            className={`min-h-11 rounded-xl border px-2 text-sm ${![isoLocal(hoy), isoLocal(manana)].includes(form.fecha) ? 'border-violet-600 ring-2 ring-violet-600' : 'border-input'} bg-background`} />
+          <input type="date" aria-label={t('otroDia')} min={isoLocal(hoy)} value={[isoLocal(hoy), isoLocal(manana)].includes(form.fecha) ? '' : form.fecha} onChange={(e) => e.target.value && setForm({ ...form, fecha: e.target.value })}
+            className={`min-h-11 min-w-0 rounded-xl border px-1 text-xs ${![isoLocal(hoy), isoLocal(manana)].includes(form.fecha) ? 'border-violet-600 ring-2 ring-violet-600' : 'border-input'} bg-background`} />
         </div>
         <input aria-label={t('notaVisita')} maxLength={200} value={form.nota} placeholder={t('notaVisita')}
           onChange={(e) => setForm({ ...form, nota: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3" />
