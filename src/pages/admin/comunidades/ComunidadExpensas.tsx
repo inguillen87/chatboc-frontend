@@ -3,6 +3,7 @@ import { useVocabulario } from './vocabulario';
 import ConciliacionBancaria from './ConciliacionBancaria';
 import DatosParaElChat from './DatosParaElChat';
 import RecordatoriosCobranza from './RecordatoriosCobranza';
+import PlanesDePago from './PlanesDePago';
 import SaldosDeInicio from './SaldosDeInicio';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -347,6 +348,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         })}</tbody>
       </table></div>
 
+      <PlanesDePago comunidadId={comunidadId} moneda={moneda} deudores={cuenta.unidades.map((fila) => ({ unidad: fila.unidad, saldo: fila.saldo }))} onCambio={() => void cargar()} />
       <RecordatoriosCobranza key={cuenta.totales.a_cobrar} comunidadId={comunidadId} moneda={moneda} />
       <ConciliacionBancaria comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
       <DatosParaElChat comunidadId={comunidadId} />
