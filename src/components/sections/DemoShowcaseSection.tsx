@@ -156,40 +156,47 @@ const DemoRow = ({ item, sector, group }: { item: Rubro; sector: DemoSector; gro
   );
 };
 
+type Navigate = ReturnType<typeof useNavigate>;
+
+// Opens the published demo of a whole sector (also used by the buttons elsewhere on the landing).
+const startSectorDemo = async (group: DemoSectorGroup, sector: DemoSector, navigate: Navigate) => {
+  if (openInWidget(sector, typeof group.default_rubro === "string" ? group.default_rubro : null, group.label)) return;
+  const defaultRubro =
+    typeof group.default_rubro === "string"
+      ? group.default_rubro
+      : typeof group.default_rubro_slug === "string"
+        ? group.default_rubro_slug
+        : String(group.key);
+  const session = await createDemoSession({
+    sector,
+    pillar: sector,
+    rubro: defaultRubro,
+    rubro_slug: defaultRubro,
+    category_slug: defaultRubro,
+    tenant_slug: group.tenant_slug ?? group.demo_tenant_slug ?? group.default_tenant_slug ?? null,
+  });
+  const sessionId = session.chat_session_id || session.session_id;
+  if (!sessionId) throw new Error("missing_chat_session_id");
+  navigate(`/demo?session=${encodeURIComponent(sessionId)}`, {
+    state: {
+      demoSession: session,
+      sector,
+      rubroLabel: group.label || String(group.key),
+      rubroSlug: defaultRubro,
+    },
+  });
+};
+
 const PillarDemoRow = ({ sector, group }: { sector: DemoSector; group: DemoSectorGroup }) => {
   const navigate = useNavigate();
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const startDemo = async () => {
-    if (openInWidget(sector, typeof group.default_rubro === "string" ? group.default_rubro : null, group.label)) return;
     setStarting(true);
     setError(null);
     try {
-      const defaultRubro =
-        typeof group.default_rubro === "string"
-          ? group.default_rubro
-          : typeof group.default_rubro_slug === "string"
-            ? group.default_rubro_slug
-            : String(group.key);
-      const session = await createDemoSession({
-        sector,
-        pillar: sector,
-        rubro: defaultRubro,
-        rubro_slug: defaultRubro,
-        category_slug: defaultRubro,
-        tenant_slug: group.tenant_slug ?? group.demo_tenant_slug ?? group.default_tenant_slug ?? null,
-      });
-      const sessionId = session.chat_session_id || session.session_id;
-      if (!sessionId) throw new Error("missing_chat_session_id");
-      navigate(`/demo?session=${encodeURIComponent(sessionId)}`, {
-        state: {
-          demoSession: session,
-          sector,
-          rubroLabel: group.label || String(group.key),
-          rubroSlug: defaultRubro,
-        },
-      });
+      await startSectorDemo(group, sector, navigate);
     } catch {
       setError("No pudimos abrir la demo real. Probá de nuevo en unos minutos.");
     } finally {
@@ -240,6 +247,27 @@ const DemoShowcaseSection = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [attempt, setAttempt] = useState(0);
+  const [tab, setTab] = useState<string | undefined>(undefined);
+  const [pendingSector, setPendingSector] = useState<DemoSector | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const sectionRef = React.useRef<HTMLElement | null>(null);
+
+  // Buttons elsewhere on the landing ask for one sector's demo: open exactly that one.
+  useEffect(() => {
+    const onRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ sector?: DemoSector; handled?: boolean }>).detail;
+      if (!detail?.sector) return;
+      detail.handled = true;
+      setTab(detail.sector);
+      setOpenError(null);
+      setPendingSector(detail.sector);
+      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    window.addEventListener("chatboc:probar-demo", onRequest);
+    return () => window.removeEventListener("chatboc:probar-demo", onRequest);
+  }, []);
 
   // The first visit can reach a backend that is still waking up: retry quietly before showing an error.
   useEffect(() => {
@@ -291,8 +319,20 @@ const DemoShowcaseSection = () => {
   }, [catalog?.sector_groups]);
   const defaultValue = groups[0]?.key ? String(groups[0].key) : undefined;
 
+  useEffect(() => {
+    if (!pendingSector || loading) return;
+    const group = groups.find((item) => String(item.key) === pendingSector);
+    setPendingSector(null);
+    if (!group) return;
+    setOpening(group.label || String(group.key));
+    startSectorDemo(group, pendingSector, navigate)
+      .catch(() => setOpenError("No pudimos abrir esa demo. Elegila de la lista para probar de nuevo."))
+      .finally(() => setOpening(null));
+  }, [pendingSector, loading, groups, navigate]);
+
   return (
     <section
+      ref={sectionRef}
       id="demos"
       aria-labelledby="demos-title"
       className="border-t border-border bg-background py-20 text-foreground md:py-28"
@@ -336,8 +376,23 @@ const DemoShowcaseSection = () => {
             </div>
           ) : null}
 
+          {opening ? (
+            <div
+              role="status"
+              className="mt-10 flex items-center gap-3 rounded-[12px] border border-primary/40 bg-primary/10 px-5 py-4 text-sm font-semibold text-foreground"
+            >
+              <Loader2 className="h-5 w-5 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+              Abriendo la demo de {opening}…
+            </div>
+          ) : null}
+          {openError ? (
+            <p role="alert" className="mt-10 rounded-[12px] border border-border bg-card px-5 py-4 text-sm text-foreground">
+              {openError}
+            </p>
+          ) : null}
+
           {!loading && !loadError && groups.length > 0 ? (
-            <Tabs defaultValue={defaultValue} className="mt-10 w-full">
+            <Tabs value={tab ?? defaultValue} onValueChange={setTab} className="mt-10 w-full">
               <div className="overflow-x-auto border-b border-border">
                 <TabsList className="inline-flex h-auto w-auto justify-start gap-2 rounded-none bg-transparent p-0">
                   {groups.map((group) => (
