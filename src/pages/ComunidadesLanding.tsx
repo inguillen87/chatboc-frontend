@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, MessageCircle, X } from 'lucide-react';
 
@@ -18,6 +18,14 @@ const ETIQUETAS = ['¿Cuánto debo?', 'Pagado ✅', 'Reclamo #42', 'Voto: Sí', 
 
 function Edificio() {
   const quieto = useReducedMotion();
+  useEffect(() => {
+    const antes = document.title;
+    document.title = 'Chatboc Comunidades · Consorcios, barrios y clubes por WhatsApp';
+    const meta = document.querySelector('meta[name="description"]');
+    const antesDesc = meta?.getAttribute('content') ?? null;
+    meta?.setAttribute('content', 'Expensas claras, reclamos con foto, votaciones, paquetes y la comunidad del edificio, todo por WhatsApp y sin instalar apps.');
+    return () => { document.title = antes; if (meta && antesDesc !== null) meta.setAttribute('content', antesDesc); };
+  }, []);
   const lista = useMemo(() => ventanas(), []);
   return <div className="relative mx-auto w-full max-w-[340px]" aria-hidden="true">
     <svg viewBox="0 0 240 330" className="w-full drop-shadow-2xl">
