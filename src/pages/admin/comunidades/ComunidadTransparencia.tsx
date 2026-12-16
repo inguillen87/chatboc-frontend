@@ -5,12 +5,13 @@ import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero } from './ComunidadExpensas';
 import { ExternalLink, ReceiptText, Share2 } from 'lucide-react';
+import RendicionCuentas from './RendicionCuentas';
 
 interface Sancion { id: number; unidad: string | null; tipo: string; motivo: string; fecha: string; importe: string | null; estado: string; liquidada?: boolean }
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
 /** The council's link and the record of warnings and fines. */
-export default function ComunidadTransparencia({ comunidadId, unidades, moneda }: { comunidadId: number; unidades: string[]; moneda: string }) {
+export default function ComunidadTransparencia({ comunidadId, unidades, moneda, organizacion = null }: { comunidadId: number; unidades: string[]; moneda: string; organizacion?: string | null }) {
   const id = useId();
   const base = `/api/v1/comunidades/${comunidadId}`;
   const [sanciones, setSanciones] = useState<Sancion[] | null>(null);
@@ -36,6 +37,7 @@ export default function ComunidadTransparencia({ comunidadId, unidades, moneda }
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm lg:col-span-2">{estado}</p>}
 
     <CuentasClaras base={base} />
+    <RendicionCuentas comunidadId={comunidadId} organizacion={organizacion} />
 
     <section aria-labelledby={`${id}-consejo`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-consejo`} className="font-semibold">Vista del consejo de propietarios</h3>

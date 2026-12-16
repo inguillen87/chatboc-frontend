@@ -312,7 +312,7 @@ export default function ComunidadesPage() {
           <ComunidadVida comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} />
         </TabsContent>
         <TabsContent value="consejo" className="mt-4">
-          <ComunidadTransparencia comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} moneda={detalle.moneda} />
+          <ComunidadTransparencia organizacion={org?.nombre ?? null} comunidadId={detalle.id} unidades={detalle.unidades.map((unidad) => unidad.codigo)} moneda={detalle.moneda} />
         </TabsContent>
         <TabsContent value="vecinos" className="mt-4">
       <details className="rounded-lg border border-border bg-card p-5" open={!detalle.unidades.length}>
