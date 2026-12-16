@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { CalendarClock, CheckCircle2, CircleAlert } from 'lucide-react';
+import { CalendarClock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
@@ -87,7 +87,7 @@ export default function PlanesDePago({ comunidadId, moneda, deudores, onCambio }
             className={`h-2.5 flex-1 rounded-full ${c.estado === 'pagada' ? 'bg-emerald-500' : c.estado === 'vencida' ? 'bg-rose-500' : 'bg-muted'}`} />)}</div>
         <p className="mt-2 flex items-center gap-1.5 text-sm">
           {plan.estado === 'cumplido' ? <><CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />Plan cumplido</>
-            : plan.atrasado ? <><CircleAlert className="h-4 w-4 text-rose-600" aria-hidden="true" />Cuota atrasada · {plan.cuotas_pagadas} de {plan.cuotas} pagas</>
+            : plan.atrasado ? <><AlertCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />Cuota atrasada · {plan.cuotas_pagadas} de {plan.cuotas} pagas</>
             : <>{plan.cuotas_pagadas} de {plan.cuotas} pagas ({pct} %){plan.proxima ? ` · la ${plan.proxima.numero} vence el ${fechaCorta(plan.proxima.vence)}` : ''}</>}</p>
         {plan.estado === 'vigente' && <button type="button" className="mt-2 text-xs text-muted-foreground underline" disabled={ocupado} onClick={() => void anular(plan)}>Anular plan</button>}
       </li>;
