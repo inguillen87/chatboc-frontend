@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, Building2, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { Award, Building2, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
 import { vocabularioDe } from '@/pages/admin/comunidades/vocabulario';
+import { abrirFoto, COLOR_ESTADO } from '@/pages/admin/comunidades/ObrasComunidad';
+import type { Obra } from '@/pages/admin/comunidades/ObrasComunidad';
 
 export interface Lugar {
   comunidad_id: number; unidad_id: number; comunidad: string; tipo: string; moneda: string; unidad: string; rol: string;
@@ -160,10 +162,12 @@ export default function VecinoPortalPage() {
   const atajos: [string, string, typeof Building2, string, string | number | null][] = [
     ['cuenta', `Mis ${voc.expensas}`, Wallet, 'bg-emerald-500', null],
     ['puntos', 'Mis puntos', Sparkles, 'bg-orange-500', lugar.participacion ? lugar.participacion.total : null],
-    ['avisos', 'Avisos', Megaphone, 'bg-sky-500', lugar.avisos.filter((a) => !a.leido).length || null],
-    ['reclamos', 'Mis reclamos', Wrench, 'bg-amber-600', abiertos || null],
-    ['reservas', 'Reservas', CalendarDays, 'bg-violet-500', lugar.reservas.length || null],
     ['votaciones', 'Votar', Vote, 'bg-pink-500', lugar.votaciones.filter((v) => v.mi_voto == null).length || null],
+    ['avisos', 'Avisos', Megaphone, 'bg-sky-500', lugar.avisos.filter((a) => !a.leido).length || null],
+    ['obras', 'Obras', HardHat, 'bg-yellow-500', (lugar.obras ?? []).filter((o) => o.estado === 'en_curso').length || null],
+    ['reclamos', 'Reclamos', Wrench, 'bg-amber-600', abiertos || null],
+    ['reservas', 'Reservas', CalendarDays, 'bg-violet-500', lugar.reservas.length || null],
+    ['telefonos', 'Teléfonos', Phone, 'bg-teal-500', null],
   ];
 
   return <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
@@ -212,9 +216,9 @@ export default function VecinoPortalPage() {
 
       {aviso && <p role="status" className="rounded-2xl bg-emerald-600 p-3 text-center text-sm font-semibold text-white">{aviso}</p>}
 
-      <nav aria-label="Atajos" className="grid grid-cols-3 gap-3">{atajos.map(([ancla, texto, Icono, color, n], i) =>
-        <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} className="relative flex flex-col items-center gap-2 rounded-2xl bg-card p-3 text-center text-sm font-semibold shadow-sm hover:shadow-md">
-          <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-white ${color}`}><Icono className="h-6 w-6" aria-hidden="true" /></span>{texto}
+      <nav aria-label="Atajos" className="grid grid-cols-4 gap-2 sm:gap-3">{atajos.map(([ancla, texto, Icono, color, n], i) =>
+        <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} className="relative flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center text-xs font-semibold leading-tight shadow-sm hover:shadow-md sm:text-sm">
+          <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-white ${color}`}><Icono className="h-6 w-6" aria-hidden="true" /></span>{texto}
           {n ? <span className="absolute right-2 top-2 rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{n}</span> : null}</motion.a>)}</nav>
 
       {lugar.participacion && <MisPuntos p={lugar.participacion} reducir={reducir} />}
@@ -232,6 +236,30 @@ export default function VecinoPortalPage() {
             <p className="mt-2 text-xs text-muted-foreground">{v.mi_voto == null ? 'Todavía no votaste. Tu voto suma 20 puntos.' : 'Ya votaste: podés cambiarlo mientras siga abierta.'}
               {v.participacion_pct ? ` Participó el ${Number(v.participacion_pct).toLocaleString('es-AR')} % de la comunidad.` : ''}</p></li>)}</ul>}
       </Seccion>
+
+      {!!lugar.obras?.length && <Seccion id="obras" titulo="Obras" Icono={HardHat} color="bg-yellow-500">
+        <ul className="space-y-4">{lugar.obras.map((o) => <li key={o.id} className="rounded-2xl bg-yellow-50 p-4 dark:bg-yellow-950/30">
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-semibold">{o.titulo}</p>
+            <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold text-white ${COLOR_ESTADO[o.estado] ?? 'bg-slate-500'}`}>{o.estado_texto}</span>
+          </div>
+          {o.descripcion && <p className="mt-1 text-sm">{o.descripcion}</p>}
+          <div className="mt-3 flex items-center gap-3">
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-white dark:bg-black/30" role="progressbar" aria-valuenow={o.avance} aria-valuemin={0} aria-valuemax={100} aria-label={`Avance de ${o.titulo}`}>
+              <motion.div className={`h-full rounded-full ${COLOR_ESTADO[o.estado] ?? 'bg-slate-500'}`} initial={reducir ? false : { width: 0 }} animate={{ width: `${o.avance}%` }} transition={{ duration: 0.8 }} /></div>
+            <span className="text-sm font-bold tabular-nums">{o.avance} %</span>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{[o.proveedor, o.presupuesto ? `Presupuesto ${dinero(o.presupuesto, lugar.moneda)}` : null,
+            o.decidida_en ? `Se votó: «${o.decidida_en}»` : null, o.terminada_en ? `Terminada el ${fecha(o.terminada_en)}`
+              : o.fin_estimado ? `Fin estimado ${fecha(o.fin_estimado)}` : null].filter(Boolean).join(' · ')}</p>
+          {o.fotos.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{o.fotos.map((f) => <button key={f.n} type="button"
+            onClick={() => void abrirFoto(() => apiFetch<{ url: string }>(`/api/v1/comunidades/vecino/${encodeURIComponent(token)}/obras/${lugar.comunidad_id}/${o.id}/fotos/${f.n}`, OPCIONES))}
+            className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-sm dark:bg-slate-800">
+            <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />Foto {f.momento_texto.toLowerCase()}</button>)}</div>}
+          {o.novedades.length > 0 && <ol className="mt-3 space-y-2 border-l-2 border-yellow-400 pl-3 text-sm">{o.novedades.slice(0, 4).map((n, i) =>
+            <li key={i}><span className="text-xs text-muted-foreground">{fecha(n.fecha)} · {n.avance} %</span><span className="block">{n.texto}</span></li>)}</ol>}
+        </li>)}</ul>
+      </Seccion>}
 
       <div ref={avisosRef}><Seccion id="avisos" titulo="Avisos" Icono={Megaphone} color="bg-sky-500">
         {!lugar.avisos.length ? <p className="text-sm text-muted-foreground">No hay avisos vigentes.</p>

@@ -8,6 +8,7 @@ import { mensaje, panel } from './comunidadesApi';
 import ActaVotacion from './ActaVotacion';
 import VisitasDelDia from './VisitasDelDia';
 import PaquetesEntrada from './PaquetesEntrada';
+import ObrasComunidad from './ObrasComunidad';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
@@ -22,7 +23,7 @@ const dia = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-
 const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
 /** Life in common: bookings of shared spaces and votes weighted by coefficient. */
-export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: number; unidades: string[] }) {
+export default function ComunidadVida({ comunidadId, unidades, moneda }: { comunidadId: number; unidades: string[]; moneda?: string }) {
   const id = useId();
   const voc = useVocabulario();
   const base = `/api/v1/comunidades/${comunidadId}`;
@@ -54,6 +55,8 @@ export default function ComunidadVida({ comunidadId, unidades }: { comunidadId: 
 
   return <div className="grid gap-4 lg:grid-cols-2">
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm lg:col-span-2">{estado}</p>}
+
+    <ObrasComunidad comunidadId={comunidadId} moneda={moneda} votaciones={vida.votaciones.map((v) => ({ id: v.id, pregunta: v.pregunta }))} />
 
     <section aria-labelledby={`${id}-reservas`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-reservas`} className="font-semibold">Reservas de espacios</h3>
