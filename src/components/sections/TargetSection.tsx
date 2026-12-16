@@ -163,22 +163,22 @@ const TargetSection = () => {
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-muted-foreground">En desarrollo</p>
+            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Nuevo</p>
             <h3 id="comunidades-proximamente" className="mt-1 text-xl font-semibold text-foreground">
               Chatboc Comunidades: consorcios, barrios cerrados y clubes
             </h3>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-              Estamos construyendo una plataforma para administraciones: el vecino resuelve consultas, reclamos y
-              avisos por WhatsApp, sin instalar nada y con opciones accesibles, y la administración trabaja en un
-              panel con liquidación de expensas, cobranza y seguimiento de cada edificio.
+              Una plataforma para administraciones: el vecino resuelve consultas, reclamos, votaciones y pagos por
+              WhatsApp, sin instalar nada, y tiene su portal con cuentas claras; la administración trabaja en un
+              panel con expensas, cobranza, vencimientos y seguimiento de cada edificio.
             </p>
           </div>
           <Button
             variant="secondary"
             className="h-11 rounded-[8px] border border-border/70 bg-card px-5 font-semibold hover:bg-accent"
-            onClick={handleConsultingClick}
+            onClick={() => navigate("/comunidades")}
           >
-            Quiero enterarme
+            Conocer Comunidades
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </aside>
