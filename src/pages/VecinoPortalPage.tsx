@@ -11,6 +11,8 @@ import type { Obra } from '@/pages/admin/comunidades/ObrasComunidad';
 import MercadoVecinal from '@/pages/vecino/MercadoVecinal';
 import OficiosConfianza from '@/pages/vecino/OficiosConfianza';
 import Festejo from '@/pages/vecino/Festejo';
+import MiUnidad from '@/pages/vecino/MiUnidad';
+import type { Registro } from '@/pages/vecino/MiUnidad';
 import { fechaCorta, guardarIdioma, IDIOMAS, IdiomaContext, idiomaInicial, traducir, useT, VOCABULARIO } from '@/pages/vecino/idioma';
 import type { Idioma } from '@/pages/vecino/idioma';
 
@@ -353,6 +355,9 @@ export default function VecinoPortalPage() {
             <p className="mt-1 whitespace-pre-line text-sm">{a.cuerpo}</p>
             {a.publicado_en && <p className="mt-1 text-xs text-muted-foreground">{fecha(a.publicado_en)}</p>}</li>)}</ul>}
       </Seccion></div>
+
+      <MiUnidad key={`u-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} registros={lugar.registros ?? []}
+        opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, registros: lista })} />
 
       <Seccion id="documentos" titulo={t('documentos')} Icono={FolderOpen} color="bg-slate-600">
         {!lugar.documentos?.length ? <p className="text-sm text-muted-foreground">{t('sinDocumentos')}</p>
