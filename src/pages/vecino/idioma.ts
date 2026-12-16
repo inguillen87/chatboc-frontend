@@ -73,6 +73,8 @@ const T = {
   guardarEvento: ['Guardar', 'Salvar', 'Save'],
   documentos: ['Documentos', 'Documentos', 'Documents'],
   sinDocumentos: ['La administración todavía no subió documentos.', 'A administradora ainda não enviou documentos.', 'No documents yet.'],
+  paquetes: ['Paquetes en la entrada', 'Encomendas na portaria', 'Parcels at the entrance'],
+  codigoRetiro: ['Mostrá este código al retirarlo', 'Mostre este código ao retirar', 'Show this code to pick it up'],
   // Points
   avanceNivel: ['Avance al próximo nivel', 'Progresso até o próximo nível', 'Progress to next level'],
   faltan: ['Te faltan {n} puntos para ser «{s}».', 'Faltam {n} pontos para ser «{s}».', '{n} points to become «{s}».'],
