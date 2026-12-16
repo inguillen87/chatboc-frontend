@@ -1,5 +1,20 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Check, Pause, Play, Send } from "lucide-react";
+import {
+  Activity,
+  Camera,
+  Check,
+  Download,
+  Headset,
+  LayoutGrid,
+  MapPin,
+  Pause,
+  Play,
+  Receipt,
+  Send,
+  ShoppingCart,
+  type LucideIcon,
+} from "lucide-react";
+import WhiteLabelRichCard, { type RichCardKind } from "./WhiteLabelRichCards";
 
 import BrandBotAvatar, { type BrandBotState } from "@/components/chat/BrandBotAvatar";
 
@@ -32,13 +47,15 @@ interface DemoBrandIdentity {
   conversation: {
     userMessage: string;
     botReply: string;
-    options: Array<{ label: string; followUp: string }>;
+    options: Array<{ label: string; followUp: string; card: RichCardKind; icon: LucideIcon }>;
     statusLabel: string;
   };
   /** What really happens in the platform after the chat, in order. */
   behind: [string, string, string];
   channels: string[];
-  cta: { label: string; href: string };
+  /** Sector of the published demo that the main button opens. */
+  demoSector: "gobierno" | "empresas" | "educacion" | "comunidades";
+  cta: { label: string; href?: string };
 }
 
 const DEMO_IDENTITIES: DemoBrandIdentity[] = [
@@ -79,17 +96,22 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
         {
           label: "Compartir ubicación",
           followUp: "Ubicación asociada al reclamo #4082. Te avisamos cuando la cuadrilla tome el caso.",
+          card: "map",
+          icon: MapPin,
         },
         {
           label: "Ver estado",
           followUp: "Estado actual: en evaluación. Área asignada: Servicios Urbanos.",
+          card: "status",
+          icon: Activity,
         },
       ],
       statusLabel: "Reclamo con seguimiento en portal público",
     },
     behind: ["Reclamo #4082 creado con ubicación y foto", "Asignado al área de Alumbrado Público", "El vecino recibe cada cambio por WhatsApp"],
     channels: ["WhatsApp", "Web", "Voz"],
-    cta: { label: "Ver demo para municipios", href: "/demo" },
+    demoSector: "gobierno",
+    cta: { label: "Probar la demo de municipios" },
   },
   {
     id: "comercio-demo",
@@ -128,17 +150,22 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
         {
           label: "Confirmar pedido",
           followUp: "Pedido prearmado en el CRM comercial. Te compartimos el enlace de seguimiento.",
+          card: "order",
+          icon: ShoppingCart,
         },
         {
           label: "Ver catálogo",
           followUp: "Abrimos el catálogo filtrado por packs mayoristas con stock inmediato.",
+          card: "catalog",
+          icon: LayoutGrid,
         },
       ],
       statusLabel: "Catálogo y carrito en CRM comercial",
     },
     behind: ["Stock consultado en el catálogo", "Pedido prearmado en el CRM comercial", "Enlace de pago y seguimiento al cliente"],
     channels: ["WhatsApp", "Web", "Catálogo"],
-    cta: { label: "Ver demo para comercios", href: "/demo" },
+    demoSector: "empresas",
+    cta: { label: "Probar la demo de comercios" },
   },
   {
     id: "instituto-demo",
@@ -177,17 +204,22 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
         {
           label: "Descargar constancia",
           followUp: "Constancia generada y archivada en el historial familiar con fecha de emisión.",
+          card: "doc",
+          icon: Download,
         },
         {
           label: "Hablar con secretaría",
           followUp: "Derivamos el hilo al equipo escolar conservando todo el contexto.",
+          card: "human",
+          icon: Headset,
         },
       ],
       statusLabel: "Gestión escolar con derivación humana",
     },
     behind: ["Solicitud validada con los datos del alumno", "Constancia generada y archivada", "Si hace falta, pasa a Secretaría con todo el contexto"],
     channels: ["WhatsApp", "Web", "Portal de familias"],
-    cta: { label: "Ver demo para instituciones", href: "/demo" },
+    demoSector: "educacion",
+    cta: { label: "Probar la demo de colegios" },
   },
   {
     id: "consorcio-demo",
@@ -226,25 +258,30 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
         {
           label: "Ver el detalle",
           followUp: "Este mes lo que más pesó fueron los sueldos del personal y el abono de ascensores. Subió 8 % por el arreglo del ascensor.",
+          card: "expensas",
+          icon: Receipt,
         },
         {
           label: "Hacer un reclamo",
           followUp: "Contame qué pasa y mandame una foto si tenés. Te doy un número de seguimiento al instante.",
+          card: "reclamo",
+          icon: Camera,
         },
       ],
       statusLabel: "Cuenta de la unidad al día en el chat",
     },
     behind: ["Saldo de la unidad leído de la liquidación", "Gastos del mes explicados con comprobantes", "Reclamo con foto y número de seguimiento"],
     channels: ["WhatsApp", "Portal del vecino", "Panel"],
-    cta: { label: "Conocer Chatboc Comunidades", href: "/comunidades" },
+    demoSector: "comunidades",
+    cta: { label: "Probar la demo de consorcios", href: "/comunidades" },
   },
 ];
 
-const BOT_STATES: Array<{ value: BrandBotState; label: string }> = [
-  { value: "idle", label: "Reposo" },
-  { value: "listening", label: "Escuchando" },
-  { value: "thinking", label: "Pensando" },
-  { value: "speaking", label: "Hablando" },
+const BOT_STATES: Array<{ value: BrandBotState; label: string; emoji: string }> = [
+  { value: "idle", label: "Reposo", emoji: "😌" },
+  { value: "listening", label: "Escuchando", emoji: "👂" },
+  { value: "thinking", label: "Pensando", emoji: "🤔" },
+  { value: "speaking", label: "Hablando", emoji: "💬" },
 ];
 
 const usePrefersReducedMotion = () => {
@@ -333,7 +370,9 @@ const WhiteLabelShowcaseSection = () => {
   const [selectedId, setSelectedId] = useState<string>(DEMO_IDENTITIES[0].id);
   const [phase, setPhase] = useState(0);
   const [manualMood, setManualMood] = useState<BrandBotState | null>(null);
-  const [selectedFollowUp, setSelectedFollowUp] = useState<string | null>(null);
+  const [pickedLabel, setPickedLabel] = useState<string | null>(null);
+  const [answered, setAnswered] = useState(false);
+  const chatBodyRef = useRef<HTMLDivElement | null>(null);
   const [followUpPending, setFollowUpPending] = useState(false);
   const [rotating, setRotating] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -379,7 +418,8 @@ const WhiteLabelShowcaseSection = () => {
     if (!autoPlaying || elapsed < ROTATE_MS) return;
     const next = DEMO_IDENTITIES[(activeIndex + 1) % DEMO_IDENTITIES.length];
     setSelectedId(next.id);
-    setSelectedFollowUp(null);
+    setPickedLabel(null);
+    setAnswered(false);
     setManualMood(null);
   }, [autoPlaying, elapsed, activeIndex]);
 
@@ -390,7 +430,8 @@ const WhiteLabelShowcaseSection = () => {
   const selectBrand = (nextId: string, focusIndex?: number) => {
     setRotating(false);
     setSelectedId(nextId);
-    setSelectedFollowUp(null);
+    setPickedLabel(null);
+    setAnswered(false);
     setFollowUpPending(false);
     setManualMood(null);
     if (typeof focusIndex === "number") {
@@ -399,23 +440,40 @@ const WhiteLabelShowcaseSection = () => {
   };
 
   const pickOption = useCallback(
-    (followUp: string) => {
+    (label: string) => {
       setRotating(false);
       setManualMood(null);
+      setPickedLabel(label);
       if (followTimer.current) window.clearTimeout(followTimer.current);
       if (reduceMotion) {
-        setSelectedFollowUp(followUp);
+        setAnswered(true);
         return;
       }
-      setSelectedFollowUp(null);
+      setAnswered(false);
       setFollowUpPending(true);
       followTimer.current = window.setTimeout(() => {
         setFollowUpPending(false);
-        setSelectedFollowUp(followUp);
-      }, 800);
+        setAnswered(true);
+      }, 900);
     },
     [reduceMotion],
   );
+
+  // Keep the newest message in sight, like a real chat.
+  useEffect(() => {
+    const body = chatBodyRef.current;
+    if (!body || typeof body.scrollTo !== "function") return;
+    body.scrollTo({ top: body.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [shownPhase, pickedLabel, answered, followUpPending, reduceMotion]);
+
+  const picked = active.conversation.options.find((opt) => opt.label === pickedLabel) ?? null;
+
+  const openDemo = () => {
+    setRotating(false);
+    const detail = { sector: active.demoSector, handled: false };
+    window.dispatchEvent(new CustomEvent("chatboc:probar-demo", { detail }));
+    if (!detail.handled) window.location.assign(`/#demos`);
+  };
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -638,13 +696,25 @@ const WhiteLabelShowcaseSection = () => {
                 </div>
               </div>
 
-              <a
-                href={active.cta.href}
-                className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
-                style={{ backgroundColor: active.accentBg, color: active.accentText }}
-              >
-                {active.cta.label}
-              </a>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={openDemo}
+                  className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-bold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+                  style={{ backgroundColor: active.accentBg, color: active.accentText, boxShadow: `0 12px 28px -12px ${active.accentBg}` }}
+                >
+                  <Play className="h-4 w-4 fill-current transition-transform duration-200 group-hover/cta:scale-125 motion-reduce:transition-none" aria-hidden="true" />
+                  {active.cta.label}
+                </button>
+                {active.cta.href ? (
+                  <a
+                    href={active.cta.href}
+                    className="inline-flex min-h-12 items-center rounded-full border border-border px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    Conocer Comunidades
+                  </a>
+                ) : null}
+              </div>
             </div>
 
             {/* Right column: the assistant, live */}
@@ -691,7 +761,7 @@ const WhiteLabelShowcaseSection = () => {
                   <span className="hidden shrink-0 text-xs font-medium text-white/90 sm:inline">{active.sector}</span>
                 </div>
 
-                <div className="min-h-[300px] space-y-4 bg-background/70 p-4 sm:p-5" aria-live="polite">
+                <div ref={chatBodyRef} className="h-[360px] space-y-4 overflow-y-auto overscroll-contain bg-background/70 p-4 [scrollbar-width:thin] sm:p-5" aria-live="polite">
                   {shownPhase >= 1 ? (
                     <div className="wl-rise flex justify-end">
                       <div
@@ -726,13 +796,15 @@ const WhiteLabelShowcaseSection = () => {
                         {shownPhase >= 4 ? (
                           <div className="flex flex-wrap gap-2">
                             {active.conversation.options.map((opt, index) => {
-                              const isPicked = selectedFollowUp === opt.followUp;
+                              const isPicked = pickedLabel === opt.label;
+                              const invite = !pickedLabel && index === 0 && shownPhase >= LAST_PHASE;
+                              const Icon = opt.icon;
                               return (
                                 <button
                                   key={opt.label}
                                   type="button"
-                                  onClick={() => pickOption(opt.followUp)}
-                                  className="wl-pop min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                  onClick={() => pickOption(opt.label)}
+                                  className="wl-pop group/opt relative inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                   style={{
                                     animationDelay: `${0.1 * index}s`,
                                     ...(isPicked
@@ -741,29 +813,70 @@ const WhiteLabelShowcaseSection = () => {
                                           borderColor: active.chipBorder,
                                           color: "hsl(var(--foreground))",
                                           backgroundColor: "hsl(var(--card))",
+                                          boxShadow: `0 6px 18px -12px ${active.accentBg}`,
                                         }),
                                   }}
                                 >
+                                  {invite ? (
+                                    <span
+                                      className="pointer-events-none absolute inset-0 animate-ping rounded-full border-2 opacity-40 motion-reduce:hidden"
+                                      style={{ borderColor: active.accentBg, animationDuration: "1.8s" }}
+                                      aria-hidden="true"
+                                    />
+                                  ) : null}
+                                  <Icon
+                                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover/opt:scale-125 motion-reduce:transition-none"
+                                    style={isPicked ? undefined : { color: active.accentBg }}
+                                    aria-hidden="true"
+                                  />
                                   {opt.label}
                                 </button>
                               );
                             })}
                           </div>
                         ) : null}
+                      </div>
+                    </div>
+                  ) : null}
 
-                        {followUpPending ? (
-                          <div className={`wl-rise inline-block px-3.5 py-2 ${getBotBubbleClasses(active.bubbleStyle.kind)}`} style={editorialBorder}>
-                            <TypingDots color={active.accentBg} />
-                          </div>
-                        ) : null}
-                        {selectedFollowUp ? (
-                          <div
-                            className={`wl-rise px-3.5 py-2.5 text-xs font-medium leading-5 text-foreground ${getBotBubbleClasses(active.bubbleStyle.kind)}`}
-                            style={editorialBorder}
-                            role="status"
-                          >
-                            {selectedFollowUp}
-                          </div>
+                  {picked ? (
+                    <div key={`pick-${picked.label}`} className="wl-rise flex justify-end">
+                      <div
+                        className={`max-w-[84%] px-4 py-2.5 text-sm font-medium leading-6 ${getUserBubbleClasses(active.bubbleStyle.kind)}`}
+                        style={{ backgroundColor: active.accentBg, color: active.accentText }}
+                      >
+                        {picked.label}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {picked && (followUpPending || answered) ? (
+                    <div className="flex items-end gap-2.5">
+                      <div className="shrink-0 pb-0.5">
+                        <BrandBotAvatar
+                          palette={active.palette}
+                          gradientStops={active.gradientStops}
+                          state={botState}
+                          size={30}
+                          reducedMotion={reduceMotion}
+                          still
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div
+                          className={`wl-rise px-4 py-3 text-sm leading-6 text-foreground ${getBotBubbleClasses(active.bubbleStyle.kind)}`}
+                          style={editorialBorder}
+                          role={answered ? "status" : undefined}
+                        >
+                          {answered ? picked.followUp : <TypingDots color={active.accentBg} />}
+                        </div>
+                        {answered ? (
+                          <WhiteLabelRichCard
+                            kind={picked.card}
+                            accent={active.accentBg}
+                            accentText={active.accentText}
+                            soft={active.palette[3]}
+                          />
                         ) : null}
                       </div>
                     </div>
@@ -798,11 +911,12 @@ const WhiteLabelShowcaseSection = () => {
                           setRotating(false);
                           setManualMood(item.value);
                         }}
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                           pressed ? "border-transparent" : "border-border bg-card text-foreground hover:border-foreground/40"
                         }`}
                         style={pressed ? { backgroundColor: active.accentBg, color: active.accentText } : undefined}
                       >
+                        <span aria-hidden="true" className="mr-1">{item.emoji}</span>
                         {item.label}
                       </button>
                     );
