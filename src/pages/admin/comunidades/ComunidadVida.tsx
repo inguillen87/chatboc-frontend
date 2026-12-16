@@ -12,6 +12,7 @@ import ObrasComunidad from './ObrasComunidad';
 import AgendaDocumentos from './AgendaDocumentos';
 import MercadoModeracion from './MercadoModeracion';
 import OficiosModeracion from './OficiosModeracion';
+import PropuestasPanel from './PropuestasPanel';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
@@ -60,6 +61,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
   return <div className="grid gap-4 lg:grid-cols-2">
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm lg:col-span-2">{estado}</p>}
 
+    <PropuestasPanel comunidadId={comunidadId} />
     <AgendaDocumentos comunidadId={comunidadId} />
     <ObrasComunidad comunidadId={comunidadId} moneda={moneda} votaciones={vida.votaciones.map((v) => ({ id: v.id, pregunta: v.pregunta }))} />
     <MercadoModeracion comunidadId={comunidadId} moneda={moneda} />
