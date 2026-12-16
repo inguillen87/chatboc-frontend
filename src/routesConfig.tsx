@@ -70,6 +70,7 @@ const CuentasPage = React.lazy(() => import('@/pages/CuentasPage'));
 const VecinoPortalPage = React.lazy(() => import('@/pages/VecinoPortalPage'));
 const VecinoInicio = React.lazy(() => import('@/pages/vecino/VecinoInicio'));
 const NovedadesPage = React.lazy(() => import('@/pages/NovedadesPage'));
+const ComunidadesLanding = React.lazy(() => import('@/pages/ComunidadesLanding'));
 const CategoryManagementPage = React.lazy(() => import('@/pages/admin/CategoryManagementPage'));
 const CatalogManagementPage = React.lazy(() => import('@/pages/admin/CatalogManagementPage'));
 const VoucherCheckPage = React.lazy(() => import('@/pages/admin/VoucherCheckPage'));
@@ -771,6 +772,7 @@ const routes: RouteConfig[] = [
   { path: '/cuentas/:token', tenantHost: 'public', element: <CuentasPage />, allowGuest: true },
   { path: '/vecino', tenantHost: 'public', element: <VecinoInicio />, allowGuest: true },
   { path: '/novedades/:token', tenantHost: 'public', element: <NovedadesPage />, allowGuest: true },
+  { path: '/comunidades', tenantHost: 'public', element: <ComunidadesLanding />, allowGuest: true },
   { path: '/vecino/:token', tenantHost: 'public', element: <VecinoPortalPage />, allowGuest: true },
   {
     path: '/superadmin',
