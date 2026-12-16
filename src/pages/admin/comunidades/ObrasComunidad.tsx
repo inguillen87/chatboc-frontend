@@ -46,6 +46,7 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
   const foto = useRef<HTMLInputElement>(null);
   const [texto, setTexto] = useState('');
   const [avance, setAvance] = useState(obra.avance);
+  const [avisar, setAvisar] = useState(true);
   const [momento, setMomento] = useState(obra.avance === 0 ? 'antes' : obra.avance === 100 ? 'despues' : 'durante');
   const [ocupado, setOcupado] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
@@ -54,7 +55,7 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
   const contar = async (event: React.FormEvent) => {
     event.preventDefault(); setOcupado(true); setFallo(null);
     try {
-      await panel(`${base}/obras/${obra.id}/novedades`, { method: 'POST', body: { texto, avance } });
+      await panel(`${base}/obras/${obra.id}/novedades`, { method: 'POST', body: { texto, avance, avisar } });
       setTexto(''); alCambiar(avance === 100 ? '¡Obra terminada! Los vecinos ya la ven en su portal.' : 'Novedad publicada en el portal de los vecinos.');
     } catch (e) { setFallo(error(e)); } finally { setOcupado(false); }
   };
@@ -99,6 +100,8 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
         <input id={`${id}-avance`} type="range" min={0} max={100} step={5} value={avance} onChange={(e) => setAvance(Number(e.target.value))} className="flex-1 accent-amber-500" />
         <span className="w-12 text-right text-sm font-bold tabular-nums">{avance} %</span>
       </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} className="accent-amber-500" />
+        Publicarla también como aviso (la ven en el chat y en el portal)</label>
       <Button type="submit" disabled={ocupado} className="gap-2 bg-amber-500 text-white hover:bg-amber-600">
         <Megaphone className="h-4 w-4" aria-hidden="true" />{avance === 100 ? 'Publicar y dar por terminada' : 'Publicar novedad'}</Button>
     </form>}
