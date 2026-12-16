@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, BadgeCheck, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { Award, BadgeCheck, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
@@ -280,6 +280,13 @@ export default function VecinoPortalPage() {
         <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} className="relative flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center text-xs font-semibold leading-tight shadow-sm hover:shadow-md sm:text-sm">
           <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-white ${color}`}><Icono className="h-6 w-6" aria-hidden="true" /></span>{texto}
           {n ? <span className="absolute right-2 top-2 rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{n}</span> : null}</motion.a>)}</nav>
+
+      {!!lugar.paquetes?.length && <motion.section {...entrar(2)} id="paquetes" aria-labelledby="paquetes-t" className="rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 p-5 text-white shadow-sm">
+        <h2 id="paquetes-t" className="flex items-center gap-2 text-lg font-bold"><Package className="h-6 w-6" aria-hidden="true" />{t('paquetes')}</h2>
+        <ul className="mt-3 space-y-2">{lugar.paquetes.map((p) => <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/20 p-3">
+          <span className="min-w-0"><span className="block font-semibold">{p.descripcion}</span><span className="text-xs text-white/90">{t('codigoRetiro')}</span></span>
+          <span className="shrink-0 rounded-2xl bg-white px-4 py-2 font-mono text-3xl font-black tracking-[0.3em] text-orange-600 shadow" aria-label={p.codigo.split('').join(' ')}>{p.codigo}</span></li>)}</ul>
+      </motion.section>}
 
       {lugar.participacion && <MisPuntos p={lugar.participacion} reducir={reducir} />}
 
