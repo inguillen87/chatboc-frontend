@@ -3246,3 +3246,9 @@ html.a11y-bubble-left .tenant-accessibility-fab { left: auto; right: calc(1rem +
 .tenant-accessibility-fab:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
 .tenant-accessibility-fab:hover { background: hsl(var(--muted)); }
 @media (max-width: 480px) { .tenant-accessibility-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .tenant-accessibility-fab { padding: 0.5rem; min-width: 48px; justify-content: center; } }
+
+/* Conversa, the real portal: «Letra grande» also reaches what is outside the reading area —
+   the platform's top bar and its footer — so the whole page grows, not only the assistant. */
+html.a11y-large-text body header:not(.tenant-public-shell *):not(.institutional-assistant *),
+html.a11y-large-text body footer:not(.tenant-public-shell *):not(.institutional-assistant *) { zoom: 1.12; }
+html.a11y-large-text .tenant-accessibility-fab { zoom: 1.12; }

@@ -440,7 +440,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     else if(command.kind==='ask-again')focusComposer();
     else assistantRoot.current?.querySelector<HTMLButtonElement>('.institutional-assistant__reading article .institutional-response-audio button')?.click();
   };
-  const composer=knowledge?<form className="institutional-assistant__composer" onSubmit={event=>{
+  const composer=knowledge?<form className="institutional-assistant__composer" role="search" aria-label="Consultar al asistente" onSubmit={event=>{
     event.preventDefault();const submitter=(event.nativeEvent as SubmitEvent).submitter;
     const input=composerInput.current??event.currentTarget.querySelector('textarea');
     const origin=(submitter instanceof HTMLElement&&document.activeElement===submitter)?submitter

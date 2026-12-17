@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { PAGE_A11Y_MESSAGE, TenantAccessibilityBar, TenantAccessibilityProvider } from './TenantAccessibilityBar';
 
 const mount = () => render(<TenantAccessibilityProvider><TenantAccessibilityBar /></TenantAccessibilityProvider>);
@@ -34,7 +34,16 @@ describe('accessibility for the whole page', () => {
     expect(toggle).toHaveFocus();
   });
 
+  it('offers the bubble options only where there is a bubble', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: /^Accesibilidad/ }));
+    expect(screen.queryByRole('button', { name: 'A la izquierda' })).not.toBeInTheDocument();
+  });
+
   it('moves or hides the chat bubble and remembers it', () => {
+    const bubble = Object.assign(document.createElement('div'), { id: 'chatboc-widget-root' });
+    document.body.appendChild(bubble);
+    onTestFinished(() => bubble.remove());
     const view = mount();
     fireEvent.click(screen.getByRole('button', { name: /^Accesibilidad/ }));
     fireEvent.click(screen.getByRole('button', { name: 'A la izquierda' }));
