@@ -28,6 +28,7 @@ import type { Idioma } from '@/pages/vecino/idioma';
 
 export interface Lugar {
   comunidad_id: number; unidad_id: number; comunidad: string; tipo: string; moneda: string; unidad: string; rol: string;
+  whatsapp?: string | null;
   cuenta: { saldo: string; texto: string | null; explicada: string | null; como_pagar: string | null;
     plan: { cuotas: number; importe_cuota: string; cuotas_pagadas: number; atrasado: boolean; proxima: { numero: number; vence: string } | null } | null };
   cuentas_claras: string;
@@ -278,6 +279,10 @@ export default function VecinoPortalPage() {
             {portal.administracion ?? t('tuAdministracion')}</p>
           <h1 className="text-2xl font-bold sm:text-3xl">{t('hola', { n: portal.nombre })}</h1>
           <p className="text-sm text-white/90">{lugar.comunidad} · {voc.Unidad} {lugar.unidad}</p>
+          {/* The community's own WhatsApp line, when it has one: one tap to write to it. */}
+          {lugar.whatsapp && <a href={`https://wa.me/${lugar.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-emerald-700 shadow-sm hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Phone className="h-4 w-4" aria-hidden="true" />{t('whatsappComunidad', { c: lugar.comunidad })}</a>}
         </div>
         <div className="ml-auto flex shrink-0 self-start rounded-full bg-white/20 p-0.5 text-xs font-bold" role="group" aria-label="Idioma / Language">
           {IDIOMAS.map((i) => <button key={i.clave} type="button" aria-pressed={idioma === i.clave} onClick={() => cambiarIdioma(i.clave)}
