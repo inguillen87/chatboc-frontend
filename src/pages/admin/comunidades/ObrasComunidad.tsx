@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Camera, HardHat, ImageIcon, Loader2, Megaphone, Plus } from 'lucide-react';
+import { Camera, HardHat, ImageIcon, Loader2, Megaphone, Plus, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { dinero } from './ComunidadExpensas';
 import { mensaje, panel } from './comunidadesApi';
+import ComparadorPresupuestos from '@/pages/vecino/ComparadorPresupuestos';
+import type { Presupuesto } from '@/pages/vecino/ComparadorPresupuestos';
 
 export interface Obra {
   id: number; titulo: string; descripcion: string | null; estado: string; estado_texto: string; avance: number;
@@ -13,6 +15,7 @@ export interface Obra {
   inicio: string | null; fin_estimado: string | null; terminada_en: string | null;
   fotos: { n: number; momento: string; momento_texto: string; fecha: string }[];
   novedades: { fecha: string; texto: string; avance: number }[];
+  presupuestos?: Presupuesto[];
 }
 
 export const COLOR_ESTADO: Record<string, string> = {
@@ -26,6 +29,13 @@ const ERRORES: Record<string, string> = {
   obra_foto_invalida: 'Subí una foto JPG, PNG o WEBP de hasta 8 MB.',
   obra_fotos_completas: 'Esta obra ya tiene 12 fotos.',
   obra_novedades_completas: 'Esta obra ya tiene 40 novedades.',
+  presupuesto_campo_invalido: 'Revisá el proveedor y el importe (mayor a cero).',
+  presupuesto_demasiados: 'Se comparan hasta 3 presupuestos por obra.',
+  presupuesto_repetido: 'Ese proveedor ya está cargado en esta obra.',
+  presupuesto_faltan: 'Cargá al menos 2 presupuestos para abrir la votación.',
+  presupuesto_ya_elegido: 'Esta obra ya tiene un presupuesto elegido o una votación abierta.',
+  presupuesto_en_votacion: 'Hay una votación abierta entre estos presupuestos: ya no se pueden quitar.',
+  presupuesto_obra_en_marcha: 'Los presupuestos se cargan mientras la obra está planificada.',
   comprobante_no_disponible: 'No pudimos guardar la foto. Probá de nuevo en un momento.',
 };
 const error = (e: unknown) => ERRORES[(e as { body?: { reason_code?: string } })?.body?.reason_code ?? ''] ?? mensaje(e);
@@ -50,7 +60,16 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
   const [momento, setMomento] = useState(obra.avance === 0 ? 'antes' : obra.avance === 100 ? 'despues' : 'durante');
   const [ocupado, setOcupado] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
+  const [nuevo, setNuevo] = useState<null | { proveedor: string; importe: string; plazo: string; garantia: string; detalle: string }>(null);
   useEffect(() => setAvance(obra.avance), [obra.avance]);
+  const presupuestos = obra.presupuestos ?? [];
+  const elegido = presupuestos.some((p) => p.elegido);
+  const editable = obra.estado === 'planificada' && !elegido;
+  const presupuestar = async (path: string, body: unknown, listo: string) => {
+    setOcupado(true); setFallo(null);
+    try { await panel(`${base}/obras/${obra.id}/presupuestos${path}`, { method: 'POST', body }); setNuevo(null); alCambiar(listo); }
+    catch (e) { setFallo(error(e)); } finally { setOcupado(false); }
+  };
 
   const contar = async (event: React.FormEvent) => {
     event.preventDefault(); setOcupado(true); setFallo(null);
@@ -86,6 +105,29 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
         <div className={`h-full rounded-full ${COLOR_ESTADO[obra.estado] ?? 'bg-slate-500'} transition-all`} style={{ width: `${obra.avance}%` }} /></div>
       <span className="w-12 text-right text-sm font-bold tabular-nums">{obra.avance} %</span>
     </div>
+    <ComparadorPresupuestos presupuestos={presupuestos} moneda={moneda} acciones={editable ? (p) => <div className="mt-2 flex gap-3 text-xs">
+      <button type="button" disabled={ocupado} className="font-bold text-emerald-700 underline dark:text-emerald-300"
+        onClick={() => void presupuestar(`/${p.id}/elegir`, {}, `Elegiste a ${p.proveedor}: ya figura como proveedor de la obra.`)}>Elegir este</button>
+      {!obra.votacion_id && <button type="button" disabled={ocupado} className="text-muted-foreground underline"
+        onClick={() => void presupuestar(`/${p.id}/quitar`, {}, 'Presupuesto quitado.')}>Quitar</button>}
+    </div> : undefined} />
+    {editable && <div className="mt-3 flex flex-wrap gap-2">
+      {presupuestos.length < 3 && !obra.votacion_id && !nuevo && <Button type="button" variant="secondary" size="sm" className="gap-1.5"
+        onClick={() => setNuevo({ proveedor: '', importe: '', plazo: '', garantia: '', detalle: '' })}><Plus className="h-4 w-4" aria-hidden="true" />Cargar presupuesto</Button>}
+      {presupuestos.length >= 2 && !obra.votacion_id && <Button type="button" size="sm" disabled={ocupado} className="gap-1.5 bg-pink-600 text-white hover:bg-pink-700"
+        onClick={() => void presupuestar('/votar', {}, 'Votación abierta entre los proveedores: los vecinos ya pueden votar.')}><Scale className="h-4 w-4" aria-hidden="true" />Que voten los vecinos</Button>}
+    </div>}
+    {nuevo && <form className="mt-3 grid gap-2 rounded-xl bg-muted/50 p-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault();
+      void presupuestar('', { proveedor: nuevo.proveedor, importe: nuevo.importe, plazo_dias: nuevo.plazo ? Number(nuevo.plazo) : undefined,
+        garantia_meses: nuevo.garantia ? Number(nuevo.garantia) : undefined, detalle: nuevo.detalle || undefined }, 'Presupuesto cargado: los vecinos ven la comparación en su portal.'); }}>
+      <Input aria-label="Proveedor" required maxLength={120} placeholder="Proveedor" value={nuevo.proveedor} onChange={(e) => setNuevo({ ...nuevo, proveedor: e.target.value })} />
+      <Input aria-label="Importe" required inputMode="decimal" placeholder="Importe" value={nuevo.importe} onChange={(e) => setNuevo({ ...nuevo, importe: e.target.value })} />
+      <Input aria-label="Plazo en días" type="number" min={1} placeholder="Plazo en días (opcional)" value={nuevo.plazo} onChange={(e) => setNuevo({ ...nuevo, plazo: e.target.value })} />
+      <Input aria-label="Garantía en meses" type="number" min={1} placeholder="Garantía en meses (opcional)" value={nuevo.garantia} onChange={(e) => setNuevo({ ...nuevo, garantia: e.target.value })} />
+      <Input aria-label="Qué incluye" maxLength={300} placeholder="Qué incluye (opcional)" className="sm:col-span-2" value={nuevo.detalle} onChange={(e) => setNuevo({ ...nuevo, detalle: e.target.value })} />
+      <div className="flex gap-2 sm:col-span-2"><Button type="submit" size="sm" disabled={ocupado}>Guardar presupuesto</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setNuevo(null)}>Cancelar</Button></div>
+    </form>}
     {obra.fotos.length > 0 && <ul className="mt-3 flex flex-wrap gap-2" aria-label="Fotos">{obra.fotos.map((f) =>
       <li key={f.n}><button type="button" onClick={() => void abrirFoto(() => panel(`${base}/obras/${obra.id}/fotos/${f.n}`))}
         className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">
