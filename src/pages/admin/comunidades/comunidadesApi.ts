@@ -2,6 +2,10 @@ import { ApiError, apiFetch } from '@/utils/api';
 import { panelReadOptions } from '@/utils/panelReadOptions';
 
 const MENSAJES: Record<string, string> = {
+  flow_sin_whatsapp: 'Esta organización todavía no tiene un número de WhatsApp conectado con su cuenta de Meta.',
+  flow_sin_permiso_meta: 'Falta el permiso del servidor para administrar formularios en esa cuenta de Meta.',
+  flow_meta_rechazo: 'Meta encontró algo para corregir en el formulario. Ya quedó registrado el detalle para ajustarlo.',
+  flow_meta_error: 'Meta no respondió. Probá de nuevo en unos minutos.',
   comunidad_ya_tiene_numero: 'Esa comunidad ya tiene un número propio. Liberá ese número primero.',
   numero_no_encontrado: 'Ese número ya no está en la organización.',
   numero_campo_invalido: 'No se pudo guardar esa elección.',

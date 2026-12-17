@@ -10,7 +10,8 @@ interface Plantilla { nombre: string; titulo: string; momento: string; categoria
 interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; pantallas?: string[]; problemas: string[]; flow_json: unknown }
 interface Agenda { enabled: boolean; flow_id: string; draft: boolean; problema?: string | null }
 interface Publicacion { puede_publicar: boolean; motivo: string | null }
-interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[]; agenda?: Agenda; publicacion?: Publicacion }
+interface Formulario { clave: string; enabled: boolean; flow_id: string; problema: string | null }
+interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[]; agenda?: Agenda; publicacion?: Publicacion; formularios?: Record<string, Formulario> }
 
 /** Copy text to the clipboard; the caller shows the result. */
 const copiar = async (texto: string) => { try { await navigator.clipboard.writeText(texto); return true; } catch { return false; } };
@@ -109,6 +110,18 @@ export default function MensajesWhatsapp() {
   useEffect(() => { panel<Catalogo>('/api/v1/comunidades/whatsapp/catalogo').then(setCatalogo).catch((error) => setEstado(mensaje(error))); }, []);
 
   const avisar = async (texto: string, listo: string) => setEstado((await copiar(texto)) ? listo : 'No se pudo copiar. Probá de nuevo.');
+  const [publicando, setPublicando] = useState<string | null>(null);
+  // Payment, idea and vote are published like the agenda: one button, from the server.
+  const publicar = async (flow: Flow, formulario: Formulario) => {
+    if (!catalogo) return;
+    setPublicando(flow.nombre); setEstado(null);
+    try {
+      const r = await panel<Record<string, { enabled: boolean; flow_id: string }>>(`/api/v1/comunidades/whatsapp/flows/${formulario.clave}/publicar`, { method: 'POST', body: {} });
+      const hecho = r[formulario.clave];
+      setCatalogo({ ...catalogo, formularios: { ...catalogo.formularios, [flow.nombre]: { ...formulario, enabled: hecho.enabled, flow_id: hecho.flow_id, problema: null } } });
+      setEstado(`«${flow.titulo}» quedó publicado en Meta y activo en el chat.`);
+    } catch (error) { setEstado(mensaje(error)); } finally { setPublicando(null); }
+  };
 
   return <section aria-labelledby="mensajes-titulo" className="space-y-5">
     <header className="rounded-2xl border border-border bg-gradient-to-br from-emerald-500/10 via-card to-card p-6">
@@ -157,7 +170,19 @@ export default function MensajesWhatsapp() {
                 {f.problemas.length ? 'Revisar' : 'Listo'}</span>
             </div>
             <ul className="mt-4 flex flex-wrap gap-1.5">{f.campos.map((campo) => <li key={campo} className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs">{campo}</li>)}</ul>
-            <Button size="sm" className="mt-4" onClick={() => descargar(f.nombre, f.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el flow</Button>
+            {(() => {
+              const formulario = catalogo.formularios?.[f.nombre];
+              const puede = catalogo.publicacion?.puede_publicar === true;
+              return <div className="mt-4 flex flex-wrap items-center gap-2">
+                {formulario && (formulario.enabled
+                  ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCheck className="h-4 w-4" aria-hidden="true" />Activo en el chat</span>
+                  : <Button size="sm" disabled={!puede || publicando === f.nombre} onClick={() => void publicar(f, formulario)}>
+                      {publicando === f.nombre ? 'Publicando…' : 'Publicar en Meta y activar'}</Button>)}
+                <Button size="sm" variant="outline" onClick={() => descargar(f.nombre, f.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el flow</Button>
+                {formulario && !formulario.enabled && !puede && catalogo.publicacion?.motivo && <p className="basis-full text-xs text-muted-foreground">{catalogo.publicacion.motivo}</p>}
+                {formulario?.problema && <p className="basis-full text-xs text-destructive">Meta lo rechazó: {formulario.problema}</p>}
+              </div>;
+            })()}
           </li>)}</ul>}
   </section>;
 }
