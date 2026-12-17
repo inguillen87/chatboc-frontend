@@ -16,6 +16,8 @@ import MiUnidad from '@/pages/vecino/MiUnidad';
 import type { Registro } from '@/pages/vecino/MiUnidad';
 import MisVisitas from '@/pages/vecino/MisVisitas';
 import Propuestas from '@/pages/vecino/Propuestas';
+import Beneficios from '@/pages/vecino/Beneficios';
+import type { Beneficio, Canje } from '@/pages/vecino/Beneficios';
 import ComparadorPresupuestos from '@/pages/vecino/ComparadorPresupuestos';
 import type { Propuesta } from '@/pages/vecino/Propuestas';
 import type { Visita } from '@/pages/vecino/MisVisitas';
@@ -36,9 +38,13 @@ export interface Lugar {
   registros?: Registro[];
   visitas?: Visita[];
   propuestas?: Propuesta[];
+  beneficios?: Beneficio[];
+  canjes?: Canje[];
 }
 export interface Participacion {
   total: number;
+  disponibles?: number;
+  canjeados?: number;
   nivel: { nombre: string; emoji: string; siguiente: string | null; faltan: number; avance_pct: number };
   medallas: { id: string; emoji: string; titulo: string; como: string; ganada: boolean }[];
   movimientos: { fecha: string; tipo: string; puntos: number; texto: string }[];
@@ -345,6 +351,10 @@ export default function VecinoPortalPage() {
             <p className="mt-2 text-xs text-muted-foreground">{v.mi_voto == null ? t('noVotaste') : t('yaVotaste')}
               {v.participacion_pct ? t('participo', { p: Number(v.participacion_pct).toLocaleString('es-AR') }) : ''}</p></li>)}</ul>}
       </Seccion>
+
+      <Beneficios<Lugar> key={`b-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} beneficios={lugar.beneficios ?? []}
+        canjes={lugar.canjes ?? []} disponibles={lugar.participacion?.disponibles ?? lugar.participacion?.total ?? 0} opciones={OPCIONES} idioma={idioma}
+        onLugar={cambiarLugar} onFestejo={(texto) => setFestejo({ clave: Date.now(), texto })} />
 
       <Propuestas key={`p-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} propuestas={lugar.propuestas ?? []}
         opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, propuestas: lista })}
