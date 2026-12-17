@@ -220,6 +220,17 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
     return () => observer.disconnect();
   }, [embedded]);
 
+  // The bubble options only make sense where there is a bubble: a page that embeds this assistant
+  // next to the chat widget, or a page of the platform that shows the floating chat.
+  const [bubbleHere, setBubbleHere] = useState(embedded);
+  useEffect(() => {
+    if (embedded) return undefined;
+    const look = () => setBubbleHere(Boolean(document.querySelector('.chatboc-container.fixed, #chatboc-widget-root')));
+    look();
+    const timer = window.setTimeout(look, 2500);
+    return () => window.clearTimeout(timer);
+  }, [embedded, open]);
+
   const setBubble = (place: BubblePlace) => {
     setBubbleState(place);
     try { window.localStorage.setItem(BUBBLE_KEY, place); } catch { /* private mode */ }
@@ -382,7 +393,7 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
             ) : null}
           </div>
         </div>
-        <div role="group" aria-labelledby={`${panelId}-bubble`}>
+        <div role="group" aria-labelledby={`${panelId}-bubble`} hidden={!bubbleHere && bubble === 'right'}>
           <p id={`${panelId}-bubble`} className="mb-2 text-sm font-semibold text-foreground">Burbuja del chat</p>
           <div className="grid grid-cols-3 gap-2 sm:max-w-md">
             {([['right', 'A la derecha'], ['left', 'A la izquierda'], ['hidden', 'Oculta']] as const).map(([place, label]) => (
