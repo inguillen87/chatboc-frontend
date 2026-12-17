@@ -191,3 +191,10 @@ export async function changeWorkspace(workspace:KnowledgeWorkspace,operation:'im
   return parseWorkspace(await apiFetch(knowledgeEndpoint(workspace.tenant.slug,'admin'),{method:'PUT',tenantSlug:workspace.tenant.slug,singleAttempt:true,omitEntityToken:true,omitChatSessionId:true,isWidgetRequest:false,persistTenantSlug:false,
     headers:{'X-Chatboc-Knowledge':'1'},body:{operation,expected_revision:workspace.revision,...(bundle===undefined?{}:{bundle})}}),workspace.tenant.slug,'admin');
 }
+
+export interface KnowledgeNodeChange { title?:string; text?:string; actions?:Array<{code:string;label:string;target:string}> }
+/** A wording correction on what is stored: sources and every other topic stay as they are, and it stays as visible as it was. */
+export async function reviseWorkspace(workspace:KnowledgeWorkspace,changes:{version?:string;nodes:Record<string,KnowledgeNodeChange>}) {
+  return parseWorkspace(await apiFetch(knowledgeEndpoint(workspace.tenant.slug,'admin'),{method:'PUT',tenantSlug:workspace.tenant.slug,singleAttempt:true,omitEntityToken:true,omitChatSessionId:true,
+    headers:{'X-Chatboc-Knowledge':'1'},body:{operation:'revise',expected_revision:workspace.revision,changes}}),workspace.tenant.slug,'admin');
+}
