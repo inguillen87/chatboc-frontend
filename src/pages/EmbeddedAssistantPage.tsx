@@ -5,6 +5,7 @@ import { TenantAccessibilityBar, TenantAccessibilityProvider } from '@/component
 
 export const EMBED_PATH = /^\/iframe\/asistente\/([a-z0-9][a-z0-9-]{0,79})\/?$/;
 export const EMBED_HEIGHT_MESSAGE = 'chatboc:embed-height';
+export const EMBED_READY_MESSAGE = 'chatboc:embed-ready';
 
 /**
  * The organization's published assistant, alone, to embed inside a page of its
@@ -34,6 +35,18 @@ export default function EmbeddedAssistantPage({ tenantSlug }: { tenantSlug: stri
     observer.observe(element);
     report();
     return () => observer.disconnect();
+  }, [tenantSlug]);
+  useEffect(() => {
+    // The tab names the service, not the technology (UX review, 16/12: «Widget de chat · Chatboc»).
+    document.title = 'Atención ciudadana';
+    const onReady = (event: Event) => {
+      const name = String((event as CustomEvent<{ name?: string }>).detail?.name || '').trim().slice(0, 80);
+      if (!name) return;
+      document.title = `${name} · Atención ciudadana`;
+      if (window.parent !== window) window.parent.postMessage({ type: EMBED_READY_MESSAGE, tenant: tenantSlug, name }, '*');
+    };
+    window.addEventListener('chatboc:assistant-ready', onReady);
+    return () => window.removeEventListener('chatboc:assistant-ready', onReady);
   }, [tenantSlug]);
   return (
     <TenantAccessibilityProvider>
