@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Building2, CheckCircle2, Link2, Phone, Users } from 'lucide-react';
+import { Building2, CheckCircle2, Link2, Phone, QrCode, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import CartelWhatsapp from './CartelWhatsapp';
 import { mensaje, panel } from './comunidadesApi';
 
 interface Numero { id: number; telefono: string | null; nombre: string | null; estado: string; calidad: string | null; conectado: boolean;
@@ -17,6 +19,7 @@ export default function NumerosWhatsapp() {
   const [vista, setVista] = useState<Vista | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<number | null>(null);
+  const [cartel, setCartel] = useState<Numero | null>(null);
   const cargar = useCallback(() => panel<Vista>('/api/v1/comunidades/whatsapp/numeros').then(setVista).catch((error) => setEstado(mensaje(error))), []);
   useEffect(() => { void cargar(); }, [cargar]);
 
@@ -84,9 +87,12 @@ export default function NumerosWhatsapp() {
               {numero.comunidad_id === null ? 'Atiende a los vecinos de todas las comunidades.'
                 : `${numero.vecinos ?? 0} ${numero.vecinos === 1 ? 'vecino puede' : 'vecinos pueden'} escribirle con su número ya registrado.`}
             </p>
+            {numero.comunidad_id !== null && numero.telefono && <Button variant="secondary" className="self-start" onClick={() => setCartel(numero)}>
+              <QrCode className="mr-2 h-4 w-4" aria-hidden="true" />Cartel con QR para los vecinos</Button>}
           </li>)}
         </ul>}
 
+    {cartel && cartel.telefono && cartel.comunidad && <CartelWhatsapp comunidad={cartel.comunidad} telefono={cartel.telefono} alCerrar={() => setCartel(null)} />}
     {vista.sin_numero.length > 0 && <div className="rounded-2xl border border-border bg-card p-5">
       <h2 className="font-semibold">Comunidades sin número propio</h2>
       <p className="mt-1 text-sm text-muted-foreground">Las atiende el número de toda la administración, si hay uno. Con número propio, el vecino no tiene que decir de qué comunidad es.</p>

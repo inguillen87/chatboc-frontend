@@ -27,6 +27,13 @@ describe('un número de WhatsApp por comunidad', () => {
     expect(await screen.findByText('12 vecinos pueden escribirle con su número ya registrado.')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('ahora responde por Edificio Mirador (demo)');
     expect(screen.getByText('Comunidades sin número propio')).toBeInTheDocument();
+    // The poster for the lobby: the QR opens this community's own number.
+    fireEvent.click(screen.getByRole('button', { name: 'Cartel con QR para los vecinos' }));
+    expect(screen.getByRole('dialog', { name: 'Cartel para los vecinos' })).toHaveTextContent('Edificio Mirador (demo)');
+    expect(await screen.findByRole('img', { name: 'Código QR para escribir por WhatsApp' })).toBeInTheDocument();
+    expect(screen.getByText('https://wa.me/5491100000001?text=Hola')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('sin números, explica los tres pasos', async () => {
