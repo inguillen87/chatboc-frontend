@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { CheckCheck, Copy, Download, FileJson, MessageCircle, Workflow } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import AgendaFlowPreview from '@/components/comunidades/AgendaFlowPreview';
 import { mensaje, panel } from './comunidadesApi';
 
 interface Plantilla { nombre: string; titulo: string; momento: string; categoria: string; cuerpo: string; vista_previa: string; botones: string[]; problemas: string[]; meta: unknown }
-interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; problemas: string[]; flow_json: unknown }
-interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[] }
+interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; pantallas?: string[]; problemas: string[]; flow_json: unknown }
+interface Agenda { enabled: boolean; flow_id: string; draft: boolean }
+interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[]; agenda?: Agenda }
 
 /** Copy text to the clipboard; the caller shows the result. */
 const copiar = async (texto: string) => { try { await navigator.clipboard.writeText(texto); return true; } catch { return false; } };
@@ -26,6 +29,52 @@ function Burbuja({ texto, botones }: { texto: string; botones: string[] }) {
       {botones.map((boton) => <span key={boton} className="rounded-lg bg-[#202c33] py-1.5 text-center text-[13px] font-medium text-[#53bdeb]">{boton}</span>)}
     </div>}
   </div>;
+}
+
+/** The agenda Flow: what the neighbour sees, how to publish it in Meta, and where its id goes. */
+function AgendaDestacada({ flow, agenda, alGuardar }: { flow: Flow; agenda: Agenda; alGuardar: (a: Agenda, texto: string) => void }) {
+  const [id, setId] = useState(agenda.flow_id);
+  const [borrador, setBorrador] = useState(agenda.draft);
+  const [ocupado, setOcupado] = useState(false);
+  const [fallo, setFallo] = useState<string | null>(null);
+  const guardar = async (flowId: string) => {
+    setOcupado(true); setFallo(null);
+    try {
+      const r = await panel<{ agenda: Agenda }>('/api/v1/comunidades/whatsapp/flows/agenda', { method: 'POST', body: { flow_id: flowId, draft: borrador } });
+      setId(r.agenda.flow_id); alGuardar(r.agenda, r.agenda.enabled ? 'Agenda activada: «reservar», «viene una visita» o «anotarme» abren el formulario en WhatsApp.' : 'Agenda apagada: se sigue reservando por los pasos del chat.');
+    } catch (error) {
+      setFallo((error as { body?: { reason_code?: string } })?.body?.reason_code === 'flow_campo_invalido' ? 'El id de Meta son solo números (lo ves en WhatsApp Manager → Flows).' : mensaje(error));
+    } finally { setOcupado(false); }
+  };
+  return <li className="overflow-hidden rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-card to-card shadow-sm md:col-span-2">
+    <div className="grid gap-6 p-6 lg:grid-cols-[1fr_auto]">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">Nuevo</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${agenda.enabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>
+            {agenda.enabled ? (agenda.draft ? 'Activa en modo borrador' : 'Activa') : 'Lista para publicar en Meta'}</span>
+        </div>
+        <h2 className="mt-3 text-xl font-bold">{flow.titulo}</h2>
+        <p className="mt-1 max-w-xl text-sm text-muted-foreground">Un formulario nativo de WhatsApp de {flow.pantallas?.length ?? 4} pantallas. El vecino escribe «quiero reservar el SUM», toca «{flow.boton}» y elige todo sin salir del chat. La reserva, la inscripción o la visita quedan cargadas en el panel al instante.</p>
+        <ul className="mt-3 flex flex-wrap gap-1.5">{(flow.pantallas ?? []).map((pantalla) => <li key={pantalla} className="rounded-full border border-border bg-background px-2.5 py-1 text-xs">{pantalla}</li>)}</ul>
+        <ol className="mt-5 space-y-2 text-sm">
+          {['Descargá el formulario.', 'En WhatsApp Manager → Flows, creá uno nuevo, pegá el archivo y publicalo.', 'Pegá acá el id que te da Meta y activalo.'].map((texto, i) =>
+            <li key={texto} className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">{i + 1}</span>{texto}</li>)}
+        </ol>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => descargar(flow.nombre, flow.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el formulario</Button>
+          <Input aria-label="Id del Flow en Meta" inputMode="numeric" placeholder="Id del Flow en Meta" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} className="h-9 w-56 font-mono" />
+          <Button size="sm" variant="secondary" disabled={ocupado || id.length < 6} onClick={() => void guardar(id)}>{agenda.enabled ? 'Guardar' : 'Activar'}</Button>
+          {agenda.enabled && <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => void guardar('')}>Apagar</Button>}
+        </div>
+        <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />
+          Todavía está en borrador en Meta (solo lo pueden abrir los números de prueba)</label>
+        {fallo && <p role="alert" className="mt-2 text-sm text-destructive">{fallo}</p>}
+        <p className="mt-3 text-xs text-muted-foreground">Mientras esté apagada, el vecino reserva igual con los pasos del chat. La disponibilidad se vuelve a controlar al recibir el formulario.</p>
+      </div>
+      <div className="rounded-2xl bg-[#0B1B3A] p-4 text-white"><AgendaFlowPreview /></div>
+    </div>
+  </li>;
 }
 
 /**
@@ -73,7 +122,10 @@ export default function MensajesWhatsapp() {
                 <FileJson className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Copiar para Meta</Button>
             </div>
           </li>)}</ul>
-        : <ul className="grid gap-4 md:grid-cols-2">{catalogo.flows.map((f) => <li key={f.nombre} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        : <ul className="grid gap-4 md:grid-cols-2">{catalogo.flows.filter((f) => f.nombre === 'com_flow_agenda').map((f) =>
+            <AgendaDestacada key={f.nombre} flow={f} agenda={catalogo.agenda ?? { enabled: false, flow_id: '', draft: false }}
+              alGuardar={(agenda, texto) => { setCatalogo({ ...catalogo, agenda }); setEstado(texto); }} />)}
+          {catalogo.flows.filter((f) => f.nombre !== 'com_flow_agenda').map((f) => <li key={f.nombre} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-start gap-3">
               <span className="rounded-xl bg-sky-500/15 p-2 text-sky-600 dark:text-sky-400"><Workflow className="h-5 w-5" aria-hidden="true" /></span>
               <div className="min-w-0 flex-1"><h2 className="font-semibold">{f.titulo}</h2>

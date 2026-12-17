@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import AgendaFlowPreview from '@/components/comunidades/AgendaFlowPreview';
 import { Check, DoorOpen, MessageCircle, Package, Play, ShieldCheck, X } from 'lucide-react';
 import TableroEjemplo from './comunidades/TableroEjemplo';
 
@@ -162,6 +163,24 @@ export default function ComunidadesLanding() {
         <motion.h2 {...aparecer(1)} className="mt-2 text-3xl font-black sm:text-4xl">Mostrá cuánto participa tu comunidad.</motion.h2>
         <motion.p {...aparecer(2)} className="mb-8 mt-3 max-w-2xl text-lg text-slate-600 dark:text-slate-300">Vecinos activos, pago a término, votos y avisos leídos, mes a mes. Elegí una comunidad de ejemplo:</motion.p>
         <motion.div {...aparecer(3)}><TableroEjemplo /></motion.div>
+      </div>
+    </section>
+
+    <section id="agenda" className="bg-gradient-to-br from-[#075E54] to-[#0B1B3A] px-6 py-20 text-white">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <motion.h2 {...aparecer()} className="text-3xl font-black sm:text-4xl">Agendá sin salir de WhatsApp.</motion.h2>
+          <motion.p {...aparecer(1)} className="mt-3 max-w-xl text-lg text-emerald-50/90">El vecino escribe «quiero reservar el SUM» y se abre un formulario dentro del chat: elige el espacio, el día en un calendario y el turno. Sin enlaces, sin apps, sin escribir fechas.</motion.p>
+          <ul className="mt-8 space-y-4">{[
+            ['Espacios comunes', 'SUM, parrilla o cancha. Los días completos aparecen tachados y, si justo se ocupó, le dice qué turnos quedan.'],
+            ['Actividades y clases', 'Se anota o anota a alguien de su casa. Sin cupo, queda en lista de espera con su puesto.'],
+            ['Visitas', 'Carga quién viene y qué día, y recibe el código de 6 cifras para la entrada.'],
+          ].map(([titulo, texto], i) => <motion.li key={titulo} {...aparecer(i + 2)} className="flex gap-3">
+            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-[#0B1B3A]"><Check className="h-4 w-4" aria-hidden="true" /></span>
+            <span><span className="block text-lg font-bold">{titulo}</span><span className="block text-emerald-50/80">{texto}</span></span></motion.li>)}</ul>
+          <motion.p {...aparecer(5)} className="mt-6 text-sm text-emerald-50/70">Son formularios nativos de WhatsApp (WhatsApp Flows), con la marca de cada administración.</motion.p>
+        </div>
+        <AgendaFlowPreview />
       </div>
     </section>
 
