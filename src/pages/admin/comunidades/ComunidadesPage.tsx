@@ -23,6 +23,7 @@ import { VocabularioContext, vocabularioDe } from './vocabulario';
 import PedidosDeAlta from './PedidosDeAlta';
 import AnaliticaAdministracion from './AnaliticaAdministracion';
 import ParticipacionComunidades from './ParticipacionComunidades';
+import UsoPortal from './UsoPortal';
 import Vencimientos, { VencimientosTablero } from './Vencimientos';
 import Prioridades from './Prioridades';
 import { Buscador, MasUsados, nombreArea, registrarUso, type Destino } from './Atajos';
@@ -258,6 +259,7 @@ export default function ComunidadesPage() {
       <AnaliticaAdministracion onAbrir={irA} />
       <VencimientosTablero onAbrir={irA} />
       <ParticipacionComunidades onAbrir={irA} />
+      <UsoPortal />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
