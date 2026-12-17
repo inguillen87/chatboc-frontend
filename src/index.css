@@ -3252,3 +3252,11 @@ html.a11y-bubble-left .tenant-accessibility-fab { left: auto; right: calc(1rem +
 html.a11y-large-text body header:not(.tenant-public-shell *):not(.institutional-assistant *),
 html.a11y-large-text body footer:not(.tenant-public-shell *):not(.institutional-assistant *) { zoom: 1.12; }
 html.a11y-large-text .tenant-accessibility-fab { zoom: 1.12; }
+
+/* Comunidades: the WhatsApp poster prints alone, on one page. */
+@media print {
+  html.imprime-cartel body * { visibility: hidden !important; }
+  html.imprime-cartel .cartel-whatsapp, html.imprime-cartel .cartel-whatsapp * { visibility: visible !important; }
+  html.imprime-cartel .cartel-whatsapp { position: fixed; inset: 0; margin: auto; width: 100%; max-width: 180mm; height: fit-content; border: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html.imprime-cartel .cartel-no-imprime { display: none !important; }
+}
