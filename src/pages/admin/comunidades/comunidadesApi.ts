@@ -2,6 +2,9 @@ import { ApiError, apiFetch } from '@/utils/api';
 import { panelReadOptions } from '@/utils/panelReadOptions';
 
 const MENSAJES: Record<string, string> = {
+  comunidad_ya_tiene_numero: 'Esa comunidad ya tiene un número propio. Liberá ese número primero.',
+  numero_no_encontrado: 'Ese número ya no está en la organización.',
+  numero_campo_invalido: 'No se pudo guardar esa elección.',
   comunidades_no_habilitado: 'El módulo Comunidades todavía no está habilitado en la plataforma.',
   comunidades_permiso_requerido: 'Tu usuario no tiene permiso para esta acción.',
   comunidades_organizacion_requerida: 'Entrá con un usuario de la administración para ver sus comunidades.',
