@@ -7,8 +7,9 @@ import { mensaje, panel } from './comunidadesApi';
 
 interface Plantilla { nombre: string; titulo: string; momento: string; categoria: string; cuerpo: string; vista_previa: string; botones: string[]; problemas: string[]; meta: unknown }
 interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; pantallas?: string[]; problemas: string[]; flow_json: unknown }
-interface Agenda { enabled: boolean; flow_id: string; draft: boolean }
-interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[]; agenda?: Agenda }
+interface Agenda { enabled: boolean; flow_id: string; draft: boolean; problema?: string | null }
+interface Publicacion { puede_publicar: boolean; motivo: string | null }
+interface Catalogo { idioma: string; plantillas: Plantilla[]; flows: Flow[]; agenda?: Agenda; publicacion?: Publicacion }
 
 /** Copy text to the clipboard; the caller shows the result. */
 const copiar = async (texto: string) => { try { await navigator.clipboard.writeText(texto); return true; } catch { return false; } };
@@ -32,11 +33,25 @@ function Burbuja({ texto, botones }: { texto: string; botones: string[] }) {
 }
 
 /** The agenda Flow: what the neighbour sees, how to publish it in Meta, and where its id goes. */
-function AgendaDestacada({ flow, agenda, alGuardar }: { flow: Flow; agenda: Agenda; alGuardar: (a: Agenda, texto: string) => void }) {
+function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow; agenda: Agenda; publicacion: Publicacion; alGuardar: (a: Agenda, texto: string) => void }) {
   const [id, setId] = useState(agenda.flow_id);
   const [borrador, setBorrador] = useState(agenda.draft);
   const [ocupado, setOcupado] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
+  const publicar = async () => {
+    setOcupado(true); setFallo(null);
+    try {
+      const r = await panel<{ agenda: Agenda }>('/api/v1/comunidades/whatsapp/flows/agenda/publicar', { method: 'POST', body: {} });
+      setId(r.agenda.flow_id); alGuardar(r.agenda, 'Agenda publicada en Meta y activada: «reservar», «viene una visita» o «anotarme» ya abren el formulario en WhatsApp.');
+    } catch (error) {
+      const codigo = (error as { body?: { reason_code?: string } })?.body?.reason_code ?? '';
+      setFallo(({ flow_sin_whatsapp: 'Esta organización todavía no tiene un número de WhatsApp conectado con su cuenta de Meta.',
+        flow_sin_permiso_meta: 'Falta el permiso del servidor para administrar formularios en esa cuenta de Meta.',
+        flow_meta_rechazo: 'Meta encontró algo para corregir en el formulario. Ya quedó registrado el detalle para ajustarlo.',
+        flow_meta_error: 'Meta no respondió bien. Probá de nuevo en un momento: se retoma el mismo formulario, no se crea otro.' } as Record<string, string>)[codigo] ?? mensaje(error));
+    } finally { setOcupado(false); }
+  };
   const guardar = async (flowId: string) => {
     setOcupado(true); setFallo(null);
     try {
@@ -57,18 +72,23 @@ function AgendaDestacada({ flow, agenda, alGuardar }: { flow: Flow; agenda: Agen
         <h2 className="mt-3 text-xl font-bold">{flow.titulo}</h2>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">Un formulario nativo de WhatsApp de {flow.pantallas?.length ?? 4} pantallas. El vecino escribe «quiero reservar el SUM», toca «{flow.boton}» y elige todo sin salir del chat. La reserva, la inscripción o la visita quedan cargadas en el panel al instante.</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">{(flow.pantallas ?? []).map((pantalla) => <li key={pantalla} className="rounded-full border border-border bg-background px-2.5 py-1 text-xs">{pantalla}</li>)}</ul>
-        <ol className="mt-5 space-y-2 text-sm">
-          {['Descargá el formulario.', 'En WhatsApp Manager → Flows, creá uno nuevo, pegá el archivo y publicalo.', 'Pegá acá el id que te da Meta y activalo.'].map((texto, i) =>
-            <li key={texto} className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">{i + 1}</span>{texto}</li>)}
-        </ol>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={() => descargar(flow.nombre, flow.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el formulario</Button>
+        {!agenda.enabled && <div className="mt-5">
+          <Button size="lg" disabled={ocupado || !publicacion.puede_publicar} onClick={() => void publicar()}
+            className="h-12 bg-emerald-600 px-6 text-base font-bold text-white hover:bg-emerald-700">
+            <Workflow className="mr-2 h-5 w-5" aria-hidden="true" />{ocupado ? 'Publicando en Meta…' : 'Publicar en Meta y activar'}</Button>
+          {!publicacion.puede_publicar && publicacion.motivo && <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">{publicacion.motivo}</p>}
+          {agenda.problema && <p className="mt-2 text-sm text-destructive">Último intento: {agenda.problema}</p>}
+        </div>}
+        {agenda.enabled && <div className="mt-5 flex flex-wrap items-center gap-3">
+          <span className="font-mono text-xs text-muted-foreground">Flow en Meta: {agenda.flow_id}</span>
+          <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => void guardar('')}>Apagar</Button></div>}
+        <button type="button" className="mt-3 text-xs text-muted-foreground underline" aria-expanded={manual} onClick={() => setManual(!manual)}>Hacerlo a mano</button>
+        {manual && <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => descargar(flow.nombre, flow.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el formulario</Button>
           <Input aria-label="Id del Flow en Meta" inputMode="numeric" placeholder="Id del Flow en Meta" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} className="h-9 w-56 font-mono" />
-          <Button size="sm" variant="secondary" disabled={ocupado || id.length < 6} onClick={() => void guardar(id)}>{agenda.enabled ? 'Guardar' : 'Activar'}</Button>
-          {agenda.enabled && <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => void guardar('')}>Apagar</Button>}
-        </div>
-        <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />
-          Todavía está en borrador en Meta (solo lo pueden abrir los números de prueba)</label>
+          <Button size="sm" variant="secondary" disabled={ocupado || id.length < 6} onClick={() => void guardar(id)}>Guardar id</Button>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />En borrador</label>
+        </div>}
         {fallo && <p role="alert" className="mt-2 text-sm text-destructive">{fallo}</p>}
         <p className="mt-3 text-xs text-muted-foreground">Mientras esté apagada, el vecino reserva igual con los pasos del chat. La disponibilidad se vuelve a controlar al recibir el formulario.</p>
       </div>
@@ -124,6 +144,7 @@ export default function MensajesWhatsapp() {
           </li>)}</ul>
         : <ul className="grid gap-4 md:grid-cols-2">{catalogo.flows.filter((f) => f.nombre === 'com_flow_agenda').map((f) =>
             <AgendaDestacada key={f.nombre} flow={f} agenda={catalogo.agenda ?? { enabled: false, flow_id: '', draft: false }}
+              publicacion={catalogo.publicacion ?? { puede_publicar: false, motivo: null }}
               alGuardar={(agenda, texto) => { setCatalogo({ ...catalogo, agenda }); setEstado(texto); }} />)}
           {catalogo.flows.filter((f) => f.nombre !== 'com_flow_agenda').map((f) => <li key={f.nombre} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-start gap-3">
