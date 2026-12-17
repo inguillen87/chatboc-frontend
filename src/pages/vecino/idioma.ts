@@ -15,6 +15,7 @@ const T = {
     'Escreva «mi portal» no WhatsApp da sua administradora e receba um novo na hora.',
     'Send «mi portal» to your property manager on WhatsApp and you get a new one right away.'],
   tuAdministracion: ['Tu administración', 'Sua administradora', 'Your property manager'],
+  whatsappComunidad: ['WhatsApp de {c}', 'WhatsApp de {c}', 'WhatsApp of {c}'],
   hola: ['Hola, {n} 👋', 'Olá, {n} 👋', 'Hi, {n} 👋'],
   misLugares: ['Mis lugares', 'Meus lugares', 'My places'],
   paraPagar: ['Para pagar', 'A pagar', 'To pay'],
