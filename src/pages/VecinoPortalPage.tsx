@@ -15,6 +15,7 @@ import MiUnidad from '@/pages/vecino/MiUnidad';
 import type { Registro } from '@/pages/vecino/MiUnidad';
 import MisVisitas from '@/pages/vecino/MisVisitas';
 import Propuestas from '@/pages/vecino/Propuestas';
+import ComparadorPresupuestos from '@/pages/vecino/ComparadorPresupuestos';
 import type { Propuesta } from '@/pages/vecino/Propuestas';
 import type { Visita } from '@/pages/vecino/MisVisitas';
 import { fechaCorta, guardarIdioma, IDIOMAS, IdiomaContext, idiomaInicial, traducir, useT, VOCABULARIO } from '@/pages/vecino/idioma';
@@ -338,6 +339,7 @@ export default function VecinoPortalPage() {
             <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold text-white ${COLOR_ESTADO[o.estado] ?? 'bg-slate-500'}`}>{o.estado_texto}</span>
           </div>
           {o.descripcion && <p className="mt-1 text-sm">{o.descripcion}</p>}
+          <ComparadorPresupuestos presupuestos={o.presupuestos ?? []} moneda={lugar.moneda} idioma={idioma} />
           <div className="mt-3 flex items-center gap-3">
             <div className="h-3 flex-1 overflow-hidden rounded-full bg-white dark:bg-black/30" role="progressbar" aria-valuenow={o.avance} aria-valuemin={0} aria-valuemax={100} aria-label={t('avanceDe', { n: o.titulo })}>
               <motion.div className={`h-full rounded-full ${COLOR_ESTADO[o.estado] ?? 'bg-slate-500'}`} initial={reducir ? false : { width: 0 }} animate={{ width: `${o.avance}%` }} transition={{ duration: 0.8 }} /></div>
