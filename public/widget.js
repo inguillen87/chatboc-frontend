@@ -298,4 +298,28 @@
     applyDims(lastDims, lastOpen);
     applyClip(lastOpen);
   });
+
+  // Accessibility: the visitor can move the bubble to the other side or hide it when it
+  // covers content. The choice comes from the organization's own Chatboc assistant on this
+  // page (same Chatboc origin only) and is remembered on this device. Only a side travels.
+  const BUBBLE_KEY = "chatboc.bubble";
+  function placeBubble(place) {
+    if (place !== "left" && place !== "right" && place !== "hidden") return;
+    container.style.display = place === "hidden" ? "none" : "";
+    if (place !== "hidden") {
+      cfg.position = place;
+      const offset = place === "left" ? cfg.left : cfg.right;
+      container.style.left = place === "left" ? offset : "auto";
+      container.style.right = place === "right" ? offset : "auto";
+    }
+    try { window.localStorage.setItem(BUBBLE_KEY, place); } catch (err) { /* storage blocked */ }
+  }
+  try {
+    const saved = window.localStorage.getItem(BUBBLE_KEY);
+    if (saved && saved !== cfg.position) placeBubble(saved);
+  } catch (err) { /* storage blocked */ }
+  window.addEventListener("message", (event) => {
+    if (event.origin !== cfg.host || !event.data || event.data.type !== "chatboc:a11y" || !event.data.state) return;
+    placeBubble(event.data.state.bubble);
+  });
 })();

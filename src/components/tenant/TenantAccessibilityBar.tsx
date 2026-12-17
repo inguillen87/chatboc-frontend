@@ -4,10 +4,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Accessibility, BookOpenText, Check, ChevronDown, Eye, Focus, PauseCircle, RotateCcw, Rows3, Ruler, Shapes, Type, Volume2 } from 'lucide-react';
+import { Accessibility, BookOpenText, Check, ChevronDown, Eye, Focus, Link2, MousePointer2, PauseCircle, RectangleHorizontal, RotateCcw, Rows3, Ruler, Shapes, Type, Volume2 } from 'lucide-react';
 import { PICTOGRAM_CREDIT } from '@/components/knowledge/pictograms';
 
 import {
@@ -36,11 +38,31 @@ export const TENANT_READ_ALOUD_TARGET_ID = 'tenant-read-aloud-control';
  * a high-legibility typeface (Atkinson Hyperlegible Next, made by the Braille
  * Institute for low vision; OFL, served from this site) and a focus mode that hides
  * secondary content (attention: ADHD). */
-type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus' | 'pictos';
-const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus', 'pictos'];
+type ReadingAid = 'spacing' | 'ruler' | 'still' | 'legible' | 'focus' | 'pictos' | 'links' | 'cursor' | 'targets';
+const AIDS: ReadingAid[] = ['spacing', 'ruler', 'still', 'legible', 'focus', 'pictos', 'links', 'cursor', 'targets'];
 const AID_CLASS: Record<ReadingAid, string> = {
   spacing: 'a11y-spacing', ruler: 'a11y-ruler', still: 'a11y-still', legible: 'a11y-legible', focus: 'a11y-focus', pictos: 'a11y-pictos',
+  links: 'a11y-links', cursor: 'a11y-cursor', targets: 'a11y-targets',
 };
+
+/** The whole page, not only this block: when the assistant is embedded in an organization's
+ * page, its choices are told to that page (and to the chat bubble) so they can follow them.
+ * Only on/off values travel: no content, identity or conversation. */
+export const PAGE_A11Y_MESSAGE = 'chatboc:a11y';
+export const PAGE_A11Y_OPEN_MESSAGE = 'chatboc:a11y-open';
+export type BubblePlace = 'right' | 'left' | 'hidden';
+export type PageA11yState = { largeText: boolean; highContrast: boolean; bubble: BubblePlace } & Record<ReadingAid, boolean>;
+const BUBBLE_KEY = 'chatboc.a11y.bubble';
+const BUBBLE_CLASS: Record<BubblePlace, string | null> = { right: null, left: 'a11y-bubble-left', hidden: 'a11y-bubble-hidden' };
+const readBubble = (): BubblePlace => {
+  try {
+    const saved = window.localStorage.getItem(BUBBLE_KEY);
+    return saved === 'left' || saved === 'hidden' ? saved : 'right';
+  } catch { return 'right'; }
+};
+/** Alt + Shift + A. Never Ctrl + U (it opens the page source) nor a bare Alt + letter (browser menus). */
+export const isAccessibilityShortcut = (event: KeyboardEvent) =>
+  event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyA';
 const AID_EVENT = 'chatboc:a11y-aid';
 const aidKey = (aid: ReadingAid) => `chatboc.a11y.${aid}`;
 const readAid = (aid: ReadingAid) => {
@@ -127,7 +149,7 @@ const PROFILES: Profile[] = [
   { id: 'dyslexia', label: 'Dislexia', hint: 'Letra clara, espaciado y guía de lectura', aids: ['legible', 'spacing', 'ruler'] },
   { id: 'attention', label: 'Concentración (TDAH)', hint: 'Solo lo importante y sin animaciones', aids: ['focus', 'still'] },
   { id: 'understanding', label: 'Comprensión', hint: 'Pictogramas en las opciones, letra clara y espaciado', aids: ['pictos', 'legible', 'spacing'] },
-  { id: 'motor', label: 'Movilidad reducida', hint: 'Letra más grande y sin animaciones; dictá y se envía solo', largeText: true, aids: ['still'] },
+  { id: 'motor', label: 'Movilidad reducida', hint: 'Letra y botones más grandes, sin animaciones; dictá y se envía solo', largeText: true, aids: ['still', 'targets'] },
 ];
 const PANEL_KEY = 'chatboc.a11y.panel';
 
@@ -144,8 +166,66 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
   const legible = useReadingAid('legible');
   const focus = useReadingAid('focus');
   const pictos = useReadingAid('pictos');
-  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus, pictos };
+  const links = useReadingAid('links');
+  const cursor = useReadingAid('cursor');
+  const targets = useReadingAid('targets');
+  const aids: Record<ReadingAid, ReturnType<typeof useReadingAid>> = { spacing, ruler, still, legible, focus, pictos, links, cursor, targets };
   const panelId = 'tenant-accessibility-panel';
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [bubble, setBubbleState] = useState<BubblePlace>(() => (typeof window === 'undefined' ? 'right' : readBubble()));
+  const [outOfView, setOutOfView] = useState(false);
+  const embedded = typeof window !== 'undefined' && window.parent !== window;
+  const largeTextOn = Boolean(tenantAccessibility?.largeText);
+  const aidValues = AIDS.map((aid) => aids[aid][0]);
+
+  // The whole page follows: a class on the document here, and a message to the page that embeds this one.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('a11y-large-text', largeTextOn);
+    for (const place of ['left', 'hidden'] as const) root.classList.toggle(BUBBLE_CLASS[place]!, bubble === place);
+    if (!embedded) return;
+    const state = { largeText: largeTextOn, highContrast: preferences.highContrast, bubble } as PageA11yState;
+    AIDS.forEach((aid, index) => { state[aid] = aidValues[index]; });
+    window.parent.postMessage({ type: PAGE_A11Y_MESSAGE, state }, '*');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [largeTextOn, preferences.highContrast, bubble, embedded, ...aidValues]);
+
+  const openPanel = useCallback(() => {
+    setOpen(true);
+    try { window.localStorage.setItem(PANEL_KEY, '1'); } catch { /* private mode */ }
+    sectionRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' });
+    window.setTimeout(() => toggleRef.current?.focus(), 0);
+  }, []);
+
+  // A fixed way in: the keyboard shortcut anywhere on the page, and a request from the page that embeds this one.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (isAccessibilityShortcut(event)) { event.preventDefault(); openPanel(); }
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.source === window.parent && (event.data as { type?: string } | null)?.type === PAGE_A11Y_OPEN_MESSAGE) openPanel();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('message', onMessage);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('message', onMessage); };
+  }, [openPanel]);
+
+  // The floating button appears only when this block has scrolled out of sight.
+  useEffect(() => {
+    const element = sectionRef.current;
+    if (!element || embedded || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => setOutOfView(!entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [embedded]);
+
+  const setBubble = (place: BubblePlace) => {
+    setBubbleState(place);
+    try { window.localStorage.setItem(BUBBLE_KEY, place); } catch { /* private mode */ }
+    setNotice(place === 'hidden' ? 'Se ocultó la burbuja del chat. Podés volver a mostrarla desde acá.'
+      : `La burbuja del chat queda a la ${place === 'left' ? 'izquierda' : 'derecha'}.`);
+  };
 
   useEffect(() => {
     const synchronize = (event: Event) => {
@@ -195,8 +275,18 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
     tenantAccessibility.setLargeText(false);
     if (preferences.highContrast) setHighContrast(false);
     for (const aid of AIDS) aids[aid][1](false);
+    if (bubble !== 'right') setBubble('right');
     setNotice(message);
   }
+
+  // Esc closes the panel and gives the focus back to its button.
+  const onPanelKey = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Escape' || !open) return;
+    event.stopPropagation();
+    setOpen(false);
+    try { window.localStorage.setItem(PANEL_KEY, '0'); } catch { /* private mode */ }
+    toggleRef.current?.focus();
+  };
 
   const startReading = () => {
     const target = document.getElementById(TENANT_READ_ALOUD_TARGET_ID);
@@ -207,19 +297,23 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
     control.focus({ preventScroll: true });
   };
 
-  const active = [tenantAccessibility.largeText, preferences.highContrast, ...AIDS.map((aid) => aids[aid][0])].filter(Boolean).length;
+  const active = [tenantAccessibility.largeText, preferences.highContrast, bubble !== 'right', ...AIDS.map((aid) => aids[aid][0])].filter(Boolean).length;
 
   return (
     <section
-      className={cn('tenant-accessibility-bar border-y border-border/80 py-3', className)}
+      ref={sectionRef}
+      className={cn('tenant-accessibility-bar scroll-mt-4 border-y border-border/80 py-3', className)}
       aria-label="Accesibilidad"
+      onKeyDown={onPanelKey}
     >
       {/* One control before the content (screen-reader review, TDF): the aids open on demand. */}
       <button
         type="button"
         className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        ref={toggleRef}
         aria-expanded={open}
         aria-controls={panelId}
+        aria-keyshortcuts="Alt+Shift+A"
         onClick={toggleOpen}
       >
         <Accessibility className="h-5 w-5" aria-hidden="true" />
@@ -271,6 +365,9 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
             <AidButton state={aids.focus} icon={Focus} label="Modo concentración" />
             <AidButton state={aids.pictos} icon={Shapes} label="Pictogramas" />
             <AidButton state={aids.still} icon={PauseCircle} label="Sin animaciones" />
+            <AidButton state={aids.links} icon={Link2} label="Resaltar enlaces" />
+            <AidButton state={aids.cursor} icon={MousePointer2} label="Cursor grande" />
+            <AidButton state={aids.targets} icon={RectangleHorizontal} label="Botones grandes" />
             {tenantAccessibility.readAloudAvailable ? (
               <button type="button" className={AID_BUTTON_CLASS} aria-controls={TENANT_READ_ALOUD_TARGET_ID} onClick={startReading}>
                 <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -285,6 +382,19 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
             ) : null}
           </div>
         </div>
+        <div role="group" aria-labelledby={`${panelId}-bubble`}>
+          <p id={`${panelId}-bubble`} className="mb-2 text-sm font-semibold text-foreground">Burbuja del chat</p>
+          <div className="grid grid-cols-3 gap-2 sm:max-w-md">
+            {([['right', 'A la derecha'], ['left', 'A la izquierda'], ['hidden', 'Oculta']] as const).map(([place, label]) => (
+              <button key={place} type="button" className={AID_BUTTON_CLASS} aria-pressed={bubble === place} onClick={() => setBubble(place)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Atajo de teclado: <kbd className="rounded border border-border px-1">Alt</kbd> + <kbd className="rounded border border-border px-1">Mayús</kbd> + <kbd className="rounded border border-border px-1">A</kbd> abre este panel desde cualquier parte. <kbd className="rounded border border-border px-1">Esc</kbd> lo cierra.
+        </p>
         <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>
         {pictos[0] ? (
           <p className="text-xs text-muted-foreground">
@@ -295,6 +405,12 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
         ) : null}
       </div>
       {aids.ruler[0] ? <ReadingRuler /> : null}
+      {outOfView && !embedded ? (
+        <button type="button" className="tenant-accessibility-fab" onClick={openPanel} aria-keyshortcuts="Alt+Shift+A">
+          <Accessibility className="h-5 w-5" aria-hidden="true" />
+          <span>Accesibilidad</span>
+        </button>
+      ) : null}
     </section>
   );
 }

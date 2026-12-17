@@ -258,6 +258,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             ?'published':'unavailable',
         );
         setWorkspace(data);setLastUi(data.ui);setNodes(initialNodes);setPresentation(initialPresentation);setAsked('');setUncovered(false);
+        // The page that shows this assistant can name the service in its tab title.
+        if(mode==='public'&&typeof window!=='undefined')window.dispatchEvent(new CustomEvent('chatboc:assistant-ready',{detail:{name:data.tenant?.name??''}}));
       }
     }}
     catch(cause){if(active.current&&serial.current===seq){setError(true);setWorkspace(null);const status=cause&&typeof cause==='object'&&'status' in cause?cause.status:null;if(mode==='public')onPublicKnowledgeState?.(status===404?'unavailable':'error');setErrorStatus(status===401||status===403?status:null);}}
