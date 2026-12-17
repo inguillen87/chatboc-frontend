@@ -149,6 +149,8 @@ const PROFILES: Profile[] = [
   { id: 'dyslexia', label: 'Dislexia', hint: 'Letra clara, espaciado y guía de lectura', aids: ['legible', 'spacing', 'ruler'] },
   { id: 'attention', label: 'Concentración (TDAH)', hint: 'Solo lo importante y sin animaciones', aids: ['focus', 'still'] },
   { id: 'understanding', label: 'Comprensión', hint: 'Pictogramas en las opciones, letra clara y espaciado', aids: ['pictos', 'legible', 'spacing'] },
+  { id: 'deaf', label: 'Persona sorda o hipoacúsica', hint: 'Todo por escrito y con pictogramas; nada depende del audio', aids: ['pictos', 'legible'] },
+  { id: 'autism', label: 'Autismo (TEA)', hint: 'Sin animaciones, solo lo importante y con pictogramas', aids: ['still', 'focus', 'pictos'] },
   { id: 'motor', label: 'Movilidad reducida', hint: 'Letra y botones más grandes, sin animaciones; dictá y se envía solo', largeText: true, aids: ['still', 'targets'] },
 ];
 const PANEL_KEY = 'chatboc.a11y.panel';
@@ -406,6 +408,16 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
         <p className="text-xs text-muted-foreground">
           Atajo de teclado: <kbd className="rounded border border-border px-1">Alt</kbd> + <kbd className="rounded border border-border px-1">Mayús</kbd> + <kbd className="rounded border border-border px-1">A</kbd> abre este panel desde cualquier parte. <kbd className="rounded border border-border px-1">Esc</kbd> lo cierra.
         </p>
+        <details className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
+          <summary className="cursor-pointer font-semibold text-foreground">Accesibilidad de este sitio</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
+            <li>Se usa completo con teclado: Tab para avanzar, Enter para elegir y Esc para cerrar.</li>
+            <li>Funciona con lectores de pantalla (TalkBack, VoiceOver, NVDA) y con el zoom del navegador.</li>
+            <li>Podés escribir o dictar la consulta, y leer o escuchar cada respuesta.</li>
+            <li>Los ajustes quedan guardados solo en este dispositivo.</li>
+          </ul>
+          <p className="mt-2 text-muted-foreground">Si algo no te resulta accesible, contalo por el canal de contacto de esta organización: se corrige.</p>
+        </details>
         <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>
         {pictos[0] ? (
           <p className="text-xs text-muted-foreground">

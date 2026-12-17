@@ -21,6 +21,17 @@ describe('accessibility for the whole page', () => {
     expect(document.documentElement.className).not.toMatch(/a11y-(links|cursor|targets|large-text)/);
   });
 
+  it('has quick profiles for deaf people and for autism, and says what the site supports', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: /^Accesibilidad/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Persona sorda o hipoacúsica/ }));
+    expect(document.documentElement).toHaveClass('a11y-pictos', 'a11y-legible');
+    fireEvent.click(screen.getByRole('button', { name: /^Autismo \(TEA\)/ }));
+    expect(document.documentElement).toHaveClass('a11y-still', 'a11y-focus', 'a11y-pictos');
+    expect(document.documentElement).not.toHaveClass('a11y-legible');
+    expect(screen.getByText('Accesibilidad de este sitio')).toBeInTheDocument();
+  });
+
   it('opens with Alt + Shift + A from anywhere and closes with Esc, giving the focus back', () => {
     mount();
     const toggle = screen.getByRole('button', { name: /^Accesibilidad/ });
