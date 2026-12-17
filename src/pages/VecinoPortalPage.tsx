@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Award, BadgeCheck, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
+import Contador from '@/pages/admin/comunidades/Contador';
 import { vocabularioDe } from '@/pages/admin/comunidades/vocabulario';
 import { abrirFoto, COLOR_ESTADO } from '@/pages/admin/comunidades/ObrasComunidad';
 import type { Obra } from '@/pages/admin/comunidades/ObrasComunidad';
@@ -88,7 +89,7 @@ function MisPuntos({ p, reducir }: { p: Participacion; reducir: boolean | null }
         <p className="mt-1 text-sm text-white/90">{p.nivel.emoji} {p.nivel.nombre}</p>
       </div>
       <motion.p className="text-5xl font-black tabular-nums drop-shadow" key={p.total}
-        {...(reducir ? {} : { initial: { scale: 1.4, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: 'spring', stiffness: 220, damping: 14 } })}>{p.total}</motion.p>
+        {...(reducir ? {} : { initial: { scale: 1.25 }, animate: { scale: 1 }, transition: { type: 'spring', stiffness: 220, damping: 14 } })}><Contador valor={p.total} /></motion.p>
     </div>
     <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/30" role="progressbar" aria-valuenow={p.nivel.avance_pct} aria-valuemin={0} aria-valuemax={100} aria-label={t('avanceNivel')}>
       <motion.div className="h-full rounded-full bg-white" initial={reducir ? false : { width: 0 }} animate={{ width: `${p.nivel.avance_pct}%` }} transition={{ duration: 0.8 }} />
@@ -119,6 +120,29 @@ export const estadoCuenta = (saldo: string, idioma: Idioma = 'es') => {
   const n = Number(saldo);
   return n <= 0 ? { al_dia: true, titulo: traducir(idioma, n < 0 ? 'aFavor' : 'alDia') } : { al_dia: false, titulo: traducir(idioma, 'paraPagar') };
 };
+
+/** Press feedback for the big buttons: a small squeeze, never with reduced motion. */
+const TOQUE = 'transition active:scale-[0.97] motion-reduce:transition-none motion-reduce:transform-none';
+
+/** While the portal opens: the shape of what is coming, instead of a blank page. */
+export function EsqueletoPortal({ texto }: { texto: string }) {
+  const bloque = 'animate-pulse rounded-3xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-800';
+  return <main aria-busy="true" className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
+    <div className="bg-gradient-to-br from-slate-300 to-slate-200 px-5 pb-16 pt-8 dark:from-slate-800 dark:to-slate-700">
+      <div className="mx-auto flex max-w-2xl items-center gap-4">
+        <img src={CHATBOC_AGENT_AVATAR} alt="" className="h-20 w-20 shrink-0 animate-bounce motion-reduce:animate-none" />
+        <div className="flex-1 space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-white/60 motion-reduce:animate-none" />
+          <div className="h-7 w-48 animate-pulse rounded bg-white/70 motion-reduce:animate-none" /></div>
+      </div>
+    </div>
+    <div className="mx-auto -mt-10 max-w-2xl space-y-4 px-4">
+      <div className={`h-40 ${bloque}`} />
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">{Array.from({ length: 8 }, (_, i) => <div key={i} className={`h-20 ${bloque} rounded-2xl`} />)}</div>
+      <div className={`h-56 ${bloque}`} />
+      <p role="status" className="text-center text-sm text-muted-foreground">{texto}</p>
+    </div>
+  </main>;
+}
 
 function Seccion({ id, titulo, Icono, color, children }: { id: string; titulo: string; Icono: typeof Building2; color: string; children: React.ReactNode }) {
   return <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-24 rounded-3xl bg-card p-5 shadow-sm">
@@ -209,7 +233,7 @@ export default function VecinoPortalPage() {
     <img src={CHATBOC_AGENT_AVATAR} alt="" className="mx-auto h-32 w-32" />
     <h1 className="mt-4 text-xl font-bold">{fallo === 'vencido' ? t('vencido') : t('noAbre')}</h1>
     <p className="mt-2 text-muted-foreground">{t('pedirOtro')}</p></main>;
-  if (!portal) return <main className="mx-auto max-w-md px-6 py-16 text-center text-muted-foreground">{t('abriendo')}</main>;
+  if (!portal) return <EsqueletoPortal texto={t('abriendo')} />;
 
   const lugar = portal.lugares[Math.min(elegido, portal.lugares.length - 1)];
   const vocEs = vocabularioDe(lugar.tipo);
@@ -258,14 +282,17 @@ export default function VecinoPortalPage() {
         {portal.lugares.map((l, i) => {
           const t = TIPOS[l.tipo] ?? TIPOS.consorcio;
           return <button key={`${l.comunidad_id}-${l.unidad_id}`} type="button" aria-pressed={i === elegido} onClick={() => { setElegido(i); setPagar(false); }}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${i === elegido ? `${t.color} text-white` : 'bg-muted'}`}>
-            <t.Icono className="h-4 w-4" aria-hidden="true" /><span>{l.comunidad}<span className="block text-xs font-normal opacity-80">{unidadDe(l.tipo)} {l.unidad}</span></span></button>;
+            className={`relative flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors active:scale-[0.97] motion-reduce:transform-none ${i === elegido ? 'text-white' : 'bg-muted'}`}>
+            {i === elegido && <motion.span layoutId={reducir ? undefined : 'lugar-elegido'} className={`absolute inset-0 rounded-xl ${t.color}`} aria-hidden="true"
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+            <t.Icono className="relative h-4 w-4" aria-hidden="true" /><span className="relative">{l.comunidad}<span className="block text-xs font-normal opacity-80">{unidadDe(l.tipo)} {l.unidad}</span></span></button>;
         })}</nav>}
 
-      <motion.section {...entrar(0)} id="cuenta" aria-label={t('miCuenta')} className={`scroll-mt-24 rounded-3xl p-5 shadow-sm ${estado.al_dia ? 'bg-emerald-50 dark:bg-emerald-950/40' : 'bg-amber-50 dark:bg-amber-950/40'}`}>
+      <motion.section key={`cuenta-${elegido}`} {...entrar(0)} id="cuenta" aria-label={t('miCuenta')} className={`scroll-mt-24 rounded-3xl p-5 shadow-sm ${estado.al_dia ? 'bg-emerald-50 dark:bg-emerald-950/40' : 'bg-amber-50 dark:bg-amber-950/40'}`}>
         <p className="text-sm font-semibold text-muted-foreground">{estado.titulo}</p>
         <p className={`mt-1 text-4xl font-bold tabular-nums ${estado.al_dia ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-200'}`}>
-          {estado.al_dia && Number(lugar.cuenta.saldo) === 0 ? '✅' : dinero(String(Math.abs(Number(lugar.cuenta.saldo))), lugar.moneda)}</p>
+          {estado.al_dia && Number(lugar.cuenta.saldo) === 0 ? <motion.span className="inline-block" {...(reducir ? {} : { initial: { scale: 0, rotate: -30 }, animate: { scale: 1, rotate: 0 }, transition: { type: 'spring', stiffness: 260, damping: 12, delay: 0.2 } })}>✅</motion.span>
+            : <Contador valor={Math.abs(Number(lugar.cuenta.saldo))} formato={(n) => dinero(n.toFixed(2), lugar.moneda)} />}</p>
         {idioma === 'es' && lugar.cuenta.texto && <p className="mt-2 whitespace-pre-line text-sm">{lugar.cuenta.texto.split('\n').slice(1).join('\n')}</p>}
         {lugar.cuenta.plan && <div className="mt-3 rounded-2xl bg-white/70 p-3 text-sm dark:bg-black/20">
           <p className="font-semibold">{t('planCuotas', { c: lugar.cuenta.plan.cuotas, i: dinero(lugar.cuenta.plan.importe_cuota, lugar.moneda) })}</p>
@@ -274,12 +301,15 @@ export default function VecinoPortalPage() {
           <p className="mt-1">{t('pagas', { n: lugar.cuenta.plan.cuotas_pagadas })}{lugar.cuenta.plan.proxima ? t('proximaVence', { f: fecha(lugar.cuenta.plan.proxima.vence) }) : ''}</p></div>}
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {lugar.cuenta.como_pagar && <button type="button" onClick={() => setPagar((v) => !v)} aria-expanded={pagar}
-            className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700">
-            <Wallet className="h-5 w-5" aria-hidden="true" />{t('comoPagar')}<ChevronDown className={`h-4 w-4 transition ${pagar ? 'rotate-180' : ''}`} aria-hidden="true" /></button>}
-          <a href={`/cuentas/${lugar.cuentas_claras}`} className="flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 font-bold text-white hover:bg-indigo-700">
+            className={`flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700 ${TOQUE}`}>
+            <Wallet className="h-5 w-5" aria-hidden="true" />{t('comoPagar')}<ChevronDown className={`h-4 w-4 transition-transform duration-300 motion-reduce:transition-none ${pagar ? 'rotate-180' : ''}`} aria-hidden="true" /></button>}
+          <a href={`/cuentas/${lugar.cuentas_claras}`} className={`flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 font-bold text-white hover:bg-indigo-700 ${TOQUE}`}>
             <ReceiptText className="h-5 w-5" aria-hidden="true" />{t('enQueSeGasto')}</a>
         </div>
-        {pagar && lugar.cuenta.como_pagar && <p className="mt-3 whitespace-pre-line rounded-2xl bg-white/80 p-4 text-sm dark:bg-black/30">{lugar.cuenta.como_pagar}</p>}
+        <AnimatePresence initial={false}>{pagar && lugar.cuenta.como_pagar && <motion.div key="pagar" className="overflow-hidden"
+          initial={reducir ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reducir ? undefined : { height: 0, opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
+          <p className="mt-3 whitespace-pre-line rounded-2xl bg-white/80 p-4 text-sm dark:bg-black/30">{lugar.cuenta.como_pagar}</p></motion.div>}</AnimatePresence>
         {idioma === 'es' && lugar.cuenta.explicada && <details className="mt-3 text-sm"><summary className="cursor-pointer font-semibold">Tu {voc.expensa} explicada</summary>
           <p className="mt-2 whitespace-pre-line">{lugar.cuenta.explicada}</p></details>}
       </motion.section>
@@ -287,9 +317,11 @@ export default function VecinoPortalPage() {
       {aviso && <p role="status" className="rounded-2xl bg-emerald-600 p-3 text-center text-sm font-semibold text-white">{aviso}</p>}
 
       <nav aria-label={t('atajos')} className="grid grid-cols-4 gap-2 sm:gap-3">{atajos.map(([ancla, texto, Icono, color, n], i) =>
-        <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} className="relative flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center text-xs font-semibold leading-tight shadow-sm hover:shadow-md sm:text-sm">
+        <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} {...(reducir ? {} : { whileHover: { y: -3 }, whileTap: { scale: 0.92 } })}
+          className="relative flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center text-xs font-semibold leading-tight shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-sm">
           <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-white ${color}`}><Icono className="h-6 w-6" aria-hidden="true" /></span>{texto}
-          {n ? <span className="absolute right-2 top-2 rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{n}</span> : null}</motion.a>)}</nav>
+          {n ? <motion.span className="absolute right-2 top-2 rounded-full bg-rose-600 px-1.5 text-xs font-bold text-white"
+            {...(reducir ? {} : { initial: { scale: 0 }, animate: { scale: 1 }, transition: { type: 'spring', stiffness: 400, damping: 15, delay: 0.3 + 0.04 * i } })}>{n}</motion.span> : null}</motion.a>)}</nav>
 
       {!!lugar.paquetes?.length && <motion.section {...entrar(2)} id="paquetes" aria-labelledby="paquetes-t" className="rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 p-5 text-white shadow-sm">
         <h2 id="paquetes-t" className="flex items-center gap-2 text-lg font-bold"><Package className="h-6 w-6" aria-hidden="true" />{t('paquetes')}</h2>
