@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, DoorOpen, MessageCircle, Package, Play, ShieldCheck, X } from 'lucide-react';
+import TableroEjemplo from './comunidades/TableroEjemplo';
 
 const WHATSAPP = 'https://wa.me/5492613168608?text=' + encodeURIComponent('¡Hola! Administro consorcios/barrios y quiero ver Chatboc Comunidades.');
 const PISOS = 9;
@@ -153,6 +154,15 @@ export default function ComunidadesLanding() {
         <h3 className={`bg-gradient-to-br ${p.color} px-6 py-5 text-xl font-black text-white`}>{p.quien}</h3>
         <ul className="space-y-3 p-6">{p.puntos.map((punto) => <li key={punto} className="flex gap-2"><Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />{punto}</li>)}</ul>
       </motion.article>)}</div>
+    </section>
+
+    <section id="tablero" className="bg-gradient-to-b from-[#EAF4FF] to-[#F7F9FC] px-6 py-20 dark:from-slate-950 dark:to-[#0B1B3A]">
+      <div className="mx-auto max-w-6xl">
+        <motion.p {...aparecer()} className="font-semibold text-[#3BA9FF]">Para la asamblea y el consejo</motion.p>
+        <motion.h2 {...aparecer(1)} className="mt-2 text-3xl font-black sm:text-4xl">Mostrá cuánto participa tu comunidad.</motion.h2>
+        <motion.p {...aparecer(2)} className="mb-8 mt-3 max-w-2xl text-lg text-slate-600 dark:text-slate-300">Vecinos activos, pago a término, votos y avisos leídos, mes a mes. Elegí una comunidad de ejemplo:</motion.p>
+        <motion.div {...aparecer(3)}><TableroEjemplo /></motion.div>
+      </div>
     </section>
 
     <section className="bg-[#0B1B3A] px-6 py-20 text-white">
