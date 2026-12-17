@@ -487,6 +487,17 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       <div className="institutional-assistant__conversation">
         {mode==='public'?composer:null}
         {mode==='public'?utilities:null}
+        {/* Three numbered steps, like a good public guide: how to ask, in the order things happen. */}
+        {servicesLayout&&initialMenu&&knowledge?<details className="institutional-assistant__howto" data-a11y-secondary>
+          <summary>¿Cómo se usa?</summary>
+          <ol>
+            {(localities.length>0?['Elegí tu ciudad: te mostramos primero lo de tu ciudad.']:[]).concat([
+              'Elegí un tema, o escribí o dictá tu consulta con tus palabras.',
+              'Leé la respuesta o tocá Escuchar. Cada respuesta muestra sus fuentes.',
+            ]).map(step=><li key={step}>{step}</li>)}
+          </ol>
+          <p>No hace falta registrarse ni dar datos personales.</p>
+        </details>:null}
         <div className="institutional-assistant__topline"><button type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>knowledge&&navigate(knowledge.start,undefined,event.currentTarget,mode==='public'?'initial-menu':'answer')}><ArrowLeft size={15} aria-hidden="true"/>{ui.home}</button><span>{ui.evidence}</span></div>
         {/* The city comes first: answers depend on it, so it is chosen before asking. */}
         {mode==='public'&&initialMenu&&!busy?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
