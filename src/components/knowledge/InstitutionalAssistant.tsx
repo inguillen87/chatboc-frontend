@@ -1,3 +1,4 @@
+import {InstitutionalHowItWorks,InstitutionalPlacesMap} from './InstitutionalHomeSections';
 import {pictogramFor} from './pictograms';
 import {isInternalSource} from './internalSources';
 import {voiceCommand,type VoiceAction} from './voiceCommands';
@@ -260,7 +261,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
         );
         setWorkspace(data);setLastUi(data.ui);setNodes(initialNodes);setPresentation(initialPresentation);setAsked('');setUncovered(false);
         // The page that shows this assistant can name the service in its tab title.
-        if(mode==='public'&&typeof window!=='undefined')window.dispatchEvent(new CustomEvent('chatboc:assistant-ready',{detail:{name:data.tenant?.name??''}}));
+        if(mode==='public'&&typeof window!=='undefined')window.dispatchEvent(new CustomEvent('chatboc:assistant-ready',{detail:{name:data.tenant?.name??'',localities:data.knowledge?.localities??[],topics:data.knowledge?.topics??[]}}));
       }
     }}
     catch(cause){if(active.current&&serial.current===seq){setError(true);setWorkspace(null);const status=cause&&typeof cause==='object'&&'status' in cause?cause.status:null;if(mode==='public')onPublicKnowledgeState?.(status===404?'unavailable':'error');setErrorStatus(status===401||status===403?status:null);}}
@@ -441,6 +442,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     else if(command.kind==='ask-again')focusComposer();
     else assistantRoot.current?.querySelector<HTMLButtonElement>('.institutional-assistant__reading article .institutional-response-audio button')?.click();
   };
+  const hero=mode==='public'&&servicesLayout&&initialMenu&&Boolean(knowledge);
   const composer=knowledge?<form className="institutional-assistant__composer" role="search" aria-label="Consultar al asistente" onSubmit={event=>{
     event.preventDefault();const submitter=(event.nativeEvent as SubmitEvent).submitter;
     const input=composerInput.current??event.currentTarget.querySelector('textarea');
@@ -486,22 +488,24 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           {knowledge?<button type="button" disabled={busy||error||Boolean(pending)} onClick={event=>openReview({operation:workspace.visibility==='public'?'retire':'publish'},event.currentTarget)}>{workspace.visibility==='public'?ui.retire:ui.publish}</button>:null}</div>:null}
       </aside>:null}
       <div className="institutional-assistant__conversation">
-        {mode==='public'?composer:null}
+        {/* Home of the published assistant: the question it answers, in large type, and the search
+            right beside it with the city. Asking stays the first thing in reading order. */}
+        {hero?<div className="institutional-hero">
+          <div className="institutional-hero__copy">
+            <p className="institutional-hero__kicker">{workspace.tenant.name}</p>
+            <p className="institutional-hero__title">¿Qué trámite o información <span>estás buscando?</span></p>
+            <p className="institutional-hero__lead">Escribí o dictá tu consulta, o elegí un tema. Cada respuesta sale de información publicada y muestra sus fuentes.</p>
+          </div>
+          <div className="institutional-hero__card">
+            <p className="institutional-hero__card-title">Búsqueda rápida</p>
+            {composer}
+            {!busy?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
+          </div>
+        </div>:mode==='public'?composer:null}
         {mode==='public'?utilities:null}
-        {/* Three numbered steps, like a good public guide: how to ask, in the order things happen. */}
-        {servicesLayout&&initialMenu&&knowledge?<details className="institutional-assistant__howto" data-a11y-secondary>
-          <summary>¿Cómo se usa?</summary>
-          <ol>
-            {(localities.length>0?['Elegí tu ciudad: te mostramos primero lo de tu ciudad.']:[]).concat([
-              'Elegí un tema, o escribí o dictá tu consulta con tus palabras.',
-              'Leé la respuesta o tocá Escuchar. Cada respuesta muestra sus fuentes.',
-            ]).map(step=><li key={step}>{step}</li>)}
-          </ol>
-          <p>No hace falta registrarse ni dar datos personales.</p>
-        </details>:null}
         <div className="institutional-assistant__topline"><button type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>knowledge&&navigate(knowledge.start,undefined,event.currentTarget,mode==='public'?'initial-menu':'answer')}><ArrowLeft size={15} aria-hidden="true"/>{ui.home}</button><span>{ui.evidence}</span></div>
         {/* The city comes first: answers depend on it, so it is chosen before asking. */}
-        {mode==='public'&&initialMenu&&!busy?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
+        {mode==='public'&&initialMenu&&!busy&&!hero?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
         {mode!=='public'&&servicesLayout&&initialMenu?composer:null}
         {mode==='public'&&knowledge&&current!==knowledge.start&&context.length>0?<details key={current} className="institutional-assistant__topic-index"><summary>{ui.topics}</summary>{topicNavigation}</details>:null}
         <div ref={reading} className="institutional-assistant__reading" aria-label={ui.answer} role="region" tabIndex={0} aria-busy={busy}>
@@ -559,6 +563,9 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
                   <Printer size={17} aria-hidden="true"/><span>{shareLabels.print}</span>
                 </button>
               </div>:null}
+            {hero&&index===0?<InstitutionalPlacesMap localities={localities} value={locality} disabled={busy||Boolean(pending)}
+              onOpen={(place,origin)=>{chooseLocality(place.label);void navigate(place.target,undefined,origin);}}/>:null}
+            {hero&&index===0?<InstitutionalHowItWorks/>:null}
             {node.links.length>0?<div className="institutional-assistant__links">{node.links.map(link=><a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<ChevronRight size={15} aria-hidden="true"/></a>)}</div>:null}
             {mode==='public'&&workspace?node.sources.filter(isHandoutSource).map(source=>
               <InstitutionalDocumentDownload key={source.id} workspace={workspace} source={source} mode={mode} disabled={busy||Boolean(pending)}/>):null}

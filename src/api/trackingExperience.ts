@@ -112,3 +112,21 @@ export async function sendClaimSatisfaction({
     pin,
   });
 }
+
+/** Cancels an open claim for whoever holds its PIN. Nothing but the PIN travels. */
+export async function cancelClaim({ endpoint, pin }: { endpoint: string; pin: string }): Promise<TrackingRecord> {
+  if (!/^\/api\/public\/tracking\/claims\/\d{1,10}\/cancel$/.test(endpoint)) throw new Error("cancel_endpoint_invalid");
+  return apiFetch<TrackingRecord>(endpoint, {
+    method: "POST",
+    body: {},
+    skipAuth: true,
+    omitCredentials: true,
+    isWidgetRequest: true,
+    omitEntityToken: true,
+    omitChatSessionId: true,
+    omitTenant: true,
+    suppressPanel401Redirect: true,
+    singleAttempt: true,
+    pin,
+  });
+}
