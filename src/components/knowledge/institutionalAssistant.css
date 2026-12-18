@@ -577,6 +577,5 @@ html.a11y-still .institutional-places__road, html.a11y-still .institutional-plac
 /* Seen on the published portal with «letra grande»: the hero question fell back to body size
    because a paragraph rule won. Tied to the hero so it keeps its size in every mode. */
 .institutional-assistant .institutional-hero p.institutional-hero__title { font-size:clamp(1.9rem,4.6vw,3.1rem); line-height:1.08; font-weight:750; }
-.institutional-assistant .institutional-hero p.institutional-hero__lead { font-size:1.1em; line-height:1.55; }
 /* Pictogram images (the «pictogramas» aid) sit on the same coloured tile as the emoji. */
 .institutional-assistant--services .institutional-assistant__choices button .institutional-assistant__picto { padding:.2rem; border-radius:.8rem; background:#fff; box-shadow:0 0 0 2px color-mix(in srgb,var(--topic-hue) 45%,transparent); }
