@@ -1,5 +1,5 @@
-import React,{useId,useState} from 'react';
-import {ArrowRight,MapPin,MessageSquareText,MousePointerClick,ShieldCheck} from 'lucide-react';
+import React,{useId,useRef,useState} from 'react';
+import {ArrowRight,MapPin,MessageSquareText,MousePointerClick,Navigation,ShieldCheck} from 'lucide-react';
 import type {KnowledgeLocality} from './InstitutionalLocality';
 
 /** Argentine side of Isla Grande de Tierra del Fuego, as [lng,lat]: a schematic outline, not a survey. */
@@ -14,15 +14,23 @@ const insideTdf=(place:KnowledgeLocality)=>typeof place.lat==='number'&&typeof p
 
 const WIDTH=520,HEIGHT=330,PAD=34;
 
+/** Directions to a place in the person's own maps app; coordinates only, nothing about them. */
+const directions=(place:KnowledgeLocality)=>typeof place.lat==='number'&&typeof place.lng==='number'
+  ?`https://www.google.com/maps/dir/?api=1&destination=${place.lat.toFixed(5)},${place.lng.toFixed(5)}`:null;
+
 /**
- * Where the offices are, as a picture and as plain buttons. The picture is decorative for
- * assistive technology: the same places follow as a list, so nothing depends on seeing it.
+ * Where the offices are, as a live picture and as plain controls. Pointing at a city (on the
+ * map or in the list) lights up both; a click on a pin opens that city's contacts, and each
+ * city has «Cómo llegar». The picture stays out of the accessibility tree: every action it
+ * offers is also a button or a link beside it, so nothing depends on seeing or on a mouse.
  */
 export function InstitutionalPlacesMap({localities,value,disabled,onOpen}:{
   localities:KnowledgeLocality[];value:string|null;disabled?:boolean;
   onOpen:(place:KnowledgeLocality,origin:HTMLElement)=>void;
 }) {
   const headingId=useId();
+  const [active,setActive]=useState<string|null>(null);
+  const buttons=useRef(new Map<string,HTMLButtonElement>());
   const located=localities.filter(place=>typeof place.lat==='number'&&typeof place.lng==='number');
   if(localities.length<2)return null;
   const outline=located.length===localities.length&&located.every(insideTdf);
@@ -35,30 +43,47 @@ export function InstitutionalPlacesMap({localities,value,disabled,onOpen}:{
   const offsetX=(WIDTH-spanX*scale)/2,offsetY=(HEIGHT-spanY*scale)/2;
   const project=([lng,lat]:[number,number])=>[offsetX+(lng-minLng)*squeeze*scale,offsetY+(maxLat-lat)*scale] as const;
   const path=(shape:Array<[number,number]>)=>shape.map((point,index)=>`${index?'L':'M'}${project(point).map(n=>n.toFixed(1)).join(' ')}`).join(' ')+' Z';
+  // The road that joins the cities, north to south: a line through them, not a surveyed route.
+  const road=[...located].sort((first,second)=>second.lat!-first.lat!).map((place,index)=>`${index?'L':'M'}${project([place.lng!,place.lat!]).map(n=>n.toFixed(1)).join(' ')}`).join(' ');
+  const lit=active??value;
+  const open=(place:KnowledgeLocality)=>{const origin=buttons.current.get(place.label);if(origin&&!disabled)onOpen(place,origin);};
   return <section className="institutional-places" aria-labelledby={headingId} data-a11y-secondary="">
     <div className="institutional-places__copy">
       <h4 id={headingId}>Oficinas por ciudad</h4>
       <p>Elegí tu ciudad para ver direcciones, teléfonos y horarios de atención.</p>
       <ul>
-        {localities.map(place=><li key={place.label}>
+        {localities.map(place=><li key={place.label} data-lit={lit===place.label||undefined}
+          onMouseEnter={()=>setActive(place.label)} onMouseLeave={()=>setActive(null)}
+          onFocus={()=>setActive(place.label)} onBlur={()=>setActive(null)}>
           <button type="button" disabled={disabled} aria-current={value===place.label?'true':undefined}
+            ref={element=>{if(element)buttons.current.set(place.label,element);else buttons.current.delete(place.label);}}
             onClick={event=>onOpen(place,event.currentTarget)}>
             <MapPin size={20} aria-hidden="true"/><span>Contactos de {place.label}</span><ArrowRight size={18} aria-hidden="true"/>
           </button>
+          {directions(place)?<a className="institutional-places__route" href={directions(place)!} target="_blank" rel="noopener noreferrer"
+            aria-label={`Cómo llegar a ${place.label} (abre Google Maps en otra pestaña)`}>
+            <Navigation size={18} aria-hidden="true"/><span>Cómo llegar</span>
+          </a>:null}
         </li>)}
       </ul>
-      <p className="institutional-places__note">El mapa muestra {localities.length} ciudades. La misma información está en los botones de arriba.</p>
+      <p className="institutional-places__note">El mapa muestra {localities.length} ciudades. Tocá una ciudad en el mapa o usá los botones: hacen lo mismo.</p>
     </div>
     {located.length>=2?<svg className="institutional-places__map" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true" focusable="false">
       {outline?<path className="institutional-places__land" d={path(TDF_OUTLINE)}/>:null}
       {outline?<path className="institutional-places__lake" d={path(TDF_LAKE)}/>:null}
+      <path className="institutional-places__road" d={road}/>
       {located.map((place,index)=>{
         const [x,y]=project([place.lng!,place.lat!]);
         const left=x>WIDTH*.62;
-        return <g key={place.label} className="institutional-places__pin" data-current={value===place.label||undefined} data-tone={index%4}>
+        return <g key={place.label} className="institutional-places__pin" data-lit={lit===place.label||undefined}
+          data-current={value===place.label||undefined} style={{'--pin-delay':`${index*.18}s`} as React.CSSProperties}
+          onMouseEnter={()=>setActive(place.label)} onMouseLeave={()=>setActive(null)} onClick={()=>open(place)}>
+          <circle cx={x} cy={y} r={30} className="institutional-places__hit"/>
+          <circle cx={x} cy={y} r={13} className="institutional-places__pulse"/>
           <circle cx={x} cy={y} r={13} className="institutional-places__halo"/>
-          <circle cx={x} cy={y} r={7}/>
-          <text x={x+(left?-18:18)} y={y+6} textAnchor={left?'end':'start'}>{place.label}</text>
+          <circle cx={x} cy={y} r={7} className="institutional-places__dot"/>
+          <text x={x+(left?-20:20)} y={y+6} textAnchor={left?'end':'start'}>{place.label}</text>
+          {value===place.label?<text className="institutional-places__here" x={x+(left?-20:20)} y={y+26} textAnchor={left?'end':'start'}>Tu ciudad</text>:null}
         </g>;
       })}
     </svg>:null}
