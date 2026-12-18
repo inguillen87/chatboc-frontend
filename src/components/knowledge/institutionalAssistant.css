@@ -465,3 +465,8 @@ html.a11y-contrast .institutional-steps, html.a11y-high-contrast .institutional-
 .dark .institutional-topic-picker select, .dark .institutional-topic-picker button { background:#141b26; }
 /* The size line of a download met 4.0:1 on its tinted card; body colour meets AA. */
 .institutional-assistant__handout small { color:hsl(var(--foreground)); opacity:.9; }
+
+/* Measured on the published portal (18/12): «Opciones: grupo 1 de 2» met 4.0:1 on the tinted
+   ground, and «Cambiar» (city) was 40 px tall. Body colour and the 44 px floor. */
+.institutional-assistant .institutional-choices__status { color:hsl(var(--foreground)); }
+.institutional-locality button { min-height:44px; }
