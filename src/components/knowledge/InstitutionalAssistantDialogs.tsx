@@ -1,5 +1,5 @@
 import {isInternalSource} from './internalSources';
-import React,{useLayoutEffect,useRef,useState} from 'react';
+import React,{useId,useLayoutEffect,useRef,useState} from 'react';
 import {BookOpen,FileText,X} from 'lucide-react';
 import {Dialog,DialogClose,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {knowledgeSourceExternalUrl,knowledgeSourceOriginalAllowed,type KnowledgeWorkspace,type KnowledgeSource} from './institutionalAssistantContract';
@@ -113,10 +113,7 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
        shown.filter(source=>!isHandoutSource(source)&&source.source_authority!=='official_norm')
         .sort((a,b)=>Number(a.review_status!=='reviewed')-Number(b.review_status!=='reviewed'))],
      ];
-     return groups.filter(([,items])=>items.length>0).map(([label,items])=><section key={label} className="institutional-assistant-dialog__group" aria-label={label}>
-      <h3 className="institutional-assistant-dialog__group-title">{label}</h3>
-      {items.map(source=>renderSource(source,'h4'))}
-     </section>);
+     return <PublicSourceGroups groups={groups.filter(([,items])=>items.length>0)} renderSource={source=>renderSource(source,'h4')} openSourceId={highlightedSourceId??null}/>;
     })()}
    </div>
    <footer className="institutional-assistant-dialog__footer">
@@ -124,6 +121,35 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
    </footer>
   </DialogContent>
  </Dialog>;
+}
+const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
+/**
+ * Public documents: a search box with a result count and «Limpiar», and each group folded
+ * with its count (screen-reader review, TDF: the list was long and had to be walked whole).
+ * The first group starts open; searching opens every group that has a match.
+ */
+function PublicSourceGroups({groups,renderSource,openSourceId}:{groups:[string,KnowledgeSource[]][];renderSource:(source:KnowledgeSource)=>React.ReactNode;openSourceId:string|null}) {
+ const [query,setQuery]=useState('');
+ const inputId=useId();
+ const needle=plain(query.trim());
+ const filtered=groups.map(([label,items])=>[label,needle?items.filter(source=>plain(source.title).includes(needle)):items] as [string,KnowledgeSource[]]);
+ const total=groups.reduce((sum,[,items])=>sum+items.length,0),found=filtered.reduce((sum,[,items])=>sum+items.length,0);
+ return <>
+  {total>6?<div className="institutional-sources-filter" role="search" aria-label="Buscar en documentos y fuentes">
+   <label htmlFor={inputId}>Buscar por nombre</label>
+   <div>
+    <input id={inputId} type="search" autoComplete="off" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Por ejemplo: RUPE, CUD, módulo"/>
+    {query?<button type="button" onClick={()=>setQuery('')}>Limpiar</button>:null}
+   </div>
+   <p role="status" aria-live="polite">{needle?(found===0?'Ningún documento coincide. Probá con otra palabra.':`${found} de ${total} documentos`):`${total} documentos en ${groups.length} grupos`}</p>
+  </div>:null}
+  {filtered.filter(([,items])=>items.length>0).map(([label,items],index)=><section key={`${label}:${needle?'q':'all'}`} className="institutional-assistant-dialog__group" aria-label={label}>
+   <details open={total<=6||Boolean(needle)||(openSourceId?items.some(source=>source.id===openSourceId):index===0)}>
+    <summary><h3 className="institutional-assistant-dialog__group-title">{label}</h3><span className="institutional-assistant-dialog__group-count">{items.length}<span className="sr-only"> documentos</span></span></summary>
+    {items.map(source=>renderSource(source))}
+   </details>
+  </section>)}
+ </>;
 }
 // This is an informational preview of an untrusted JSON file, not a schema,
 // permission or editorial approval check. The server still validates the import.
