@@ -4,7 +4,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {workspace,source} from '../../../tests/fixtures/institutional-assistant.synthetic';
 import type {KnowledgeSource} from './institutionalAssistantContract';
 vi.mock('@/utils/api',()=>({apiFetch:vi.fn()}));
-import {KnowledgeSourceDialog} from './InstitutionalAssistantDialogs';
+import {KnowledgeSourceDialog,sourceGroupsByTopic} from './InstitutionalAssistantDialogs';
 
 afterEach(cleanup);
 
@@ -58,5 +58,30 @@ describe('public sources: search and folded groups',()=>{
     expect(screen.getByRole('status')).toHaveTextContent('Ningún documento coincide');
     fireEvent.click(screen.getByRole('button',{name:'Limpiar'}));
     expect(screen.getByRole('heading',{level:4,name:'RUPE mayores'})).toBeInTheDocument();
+  });
+});
+
+describe('public sources grouped by the topic that cites them',()=>{
+  const topics=[{id:'cud',label:'🪪 Certificados: CUD y CMO'},{id:'modulo',label:'🥫 Módulo Alimentario'}];
+  const list=[make('a','Requisitos CUD'),make('b','Tarjeta y Módulo'),make('c','Direcciones útiles')];
+
+  it('uses menu order, reads titles without the pictogram and lists each document once',()=>{
+    const groups=sourceGroupsByTopic(list,topics,{a:['cud'],b:['modulo','cud']},'Para descargar')!;
+    expect(groups.map(([label,items])=>[label,items.map(item=>item.id)])).toEqual([
+      ['Para descargar',[]],['Certificados: CUD y CMO',['a','b']],['Módulo Alimentario',[]],['Otra información',['c']]]);
+  });
+
+  it('keeps the older groups when the content does not say',()=>{
+    expect(sourceGroupsByTopic(list,topics,undefined,'Para descargar')).toBeNull();
+    expect(sourceGroupsByTopic(list,topics,{zzz:['nope']},'Para descargar')).toBeNull();
+  });
+
+  it('shows the topic groups in the dialog',()=>{
+    const value=workspace({visibility:'public',can_edit:false});
+    value.knowledge!.sources=list;value.knowledge!.topics=topics;value.knowledge!.source_topics={a:['cud'],b:['modulo']};
+    render(<KnowledgeSourceDialog workspace={value} open mode="public" onOpenChange={()=>{}} restoreFocus={()=>{}}/>);
+    expect(screen.getByRole('heading',{level:3,name:'Módulo Alimentario'})).toBeInTheDocument();
+    expect(within(screen.getByRole('region',{name:'Módulo Alimentario'})).getByRole('heading',{level:4,name:'Tarjeta y Módulo'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading',{level:3,name:'Información de referencia'})).not.toBeInTheDocument();
   });
 });

@@ -49,7 +49,7 @@ export interface KnowledgeWorkspace {
   ui:Record<string,string>;
   audio_reading?:InstitutionalAudioReading;
   easy_read?:InstitutionalEasyReadCopy;
-  knowledge:null|{start:string;node_count:number;version:string;topics:Array<{id:string;label:string}>;localities?:Array<{label:string;target:string;lat?:number;lng?:number}>;sources:KnowledgeSource[];initial:KnowledgeNode};
+  knowledge:null|{start:string;node_count:number;version:string;topics:Array<{id:string;label:string}>;localities?:Array<{label:string;target:string;lat?:number;lng?:number}>;source_topics?:unknown;sources:KnowledgeSource[];initial:KnowledgeNode};
 }
 interface KnowledgeAnswerBase { tenant:{id:number;slug:string}; revision:string; text:string; business_writes_performed:false }
 export interface KnowledgeCanonicalAnswer extends KnowledgeAnswerBase { result_type?:undefined; nodes:KnowledgeNode[]; easy_read_requested?:boolean }

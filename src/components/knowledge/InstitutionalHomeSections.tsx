@@ -1,4 +1,4 @@
-import React,{useId} from 'react';
+import React,{useId,useState} from 'react';
 import {ArrowRight,MapPin,MessageSquareText,MousePointerClick,ShieldCheck} from 'lucide-react';
 import type {KnowledgeLocality} from './InstitutionalLocality';
 
@@ -86,4 +86,30 @@ export function InstitutionalHowItWorks() {
     </ol>
     <p className="institutional-steps__note">No hace falta registrarse ni dar datos personales.</p>
   </section>;
+}
+
+/**
+ * Topic as a filter of the quick search: one list instead of tabbing through every card.
+ * Choosing does nothing by itself; «Ver tema» opens it (WCAG 3.2.2, no change on input).
+ */
+export function InstitutionalTopicPicker({topics,disabled,onOpen}:{
+  topics:Array<{id:string;label:string}>;disabled?:boolean;onOpen:(id:string,origin:HTMLElement)=>void;
+}) {
+  const selectId=useId();
+  const [topic,setTopic]=useState('');
+  if(topics.length<2)return null;
+  return <form className="institutional-topic-picker" onSubmit={event=>{
+    event.preventDefault();
+    const origin=(event.nativeEvent as SubmitEvent).submitter;
+    if(topic)onOpen(topic,origin instanceof HTMLElement?origin:event.currentTarget);
+  }}>
+    <label htmlFor={selectId}>O elegí un tema</label>
+    <div>
+      <select id={selectId} value={topic} disabled={disabled} onChange={event=>setTopic(event.target.value)}>
+        <option value="">Todos los temas</option>
+        {topics.map(item=><option key={item.id} value={item.id}>{item.label.replace(/^[^\p{L}\p{N}¿¡]+/u,'').trim()||item.label}</option>)}
+      </select>
+      <button type="submit" disabled={disabled||!topic}>Ver tema<ArrowRight size={18} aria-hidden="true"/></button>
+    </div>
+  </form>;
 }
