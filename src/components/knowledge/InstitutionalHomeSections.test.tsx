@@ -1,7 +1,7 @@
 import React from 'react';
 import {fireEvent,render,screen,within} from '@testing-library/react';
 import {describe,expect,it,vi} from 'vitest';
-import {InstitutionalHowItWorks,InstitutionalPlacesMap} from './InstitutionalHomeSections';
+import {InstitutionalHowItWorks,InstitutionalPlacesMap,InstitutionalTopicPicker} from './InstitutionalHomeSections';
 
 const places=[
   {label:'Ushuaia',target:'contact-ushuaia',lat:-54.8019,lng:-68.303},
@@ -40,5 +40,17 @@ describe('home sections of the published assistant',()=>{
     const region=screen.getByRole('region',{name:'Cómo funciona'});
     expect(within(region).getAllByRole('listitem')).toHaveLength(3);
     expect(region).toHaveTextContent('No hace falta registrarse ni dar datos personales.');
+  });
+
+  it('opens a topic only when «Ver tema» is pressed, never on choosing',()=>{
+    const onOpen=vi.fn();
+    render(<InstitutionalTopicPicker onOpen={onOpen} topics={[{id:'cud',label:'🪪 Certificados: CUD y CMO'},{id:'rupe',label:'💳 Pensión RUPE'}]}/>);
+    const list=screen.getByRole('combobox',{name:'O elegí un tema'});
+    expect(within(list).getAllByRole('option').map(option=>option.textContent)).toEqual(['Todos los temas','Certificados: CUD y CMO','Pensión RUPE']);
+    expect(screen.getByRole('button',{name:'Ver tema'})).toBeDisabled();
+    fireEvent.change(list,{target:{value:'rupe'}});
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:'Ver tema'}));
+    expect(onOpen).toHaveBeenCalledWith('rupe',expect.any(HTMLElement));
   });
 });

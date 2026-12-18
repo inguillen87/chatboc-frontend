@@ -106,13 +106,16 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
      // Internal working material (a project plan, notes of messages received) is not
      // information for people and is never shown here.
      const shown=sources.filter(source=>!isInternalSource(source));
-     const groups:[string,KnowledgeSource[]][]=[
+     const byKind:[string,KnowledgeSource[]][]=[
       [typeof ui.sources_download==='string'&&ui.sources_download.trim()?ui.sources_download:'Para descargar',shown.filter(isHandoutSource)],
       [typeof ui.sources_norms==='string'&&ui.sources_norms.trim()?ui.sources_norms:'Normas',shown.filter(source=>!isHandoutSource(source)&&source.source_authority==='official_norm')],
       [typeof ui.sources_reference==='string'&&ui.sources_reference.trim()?ui.sources_reference:'Información de referencia',
        shown.filter(source=>!isHandoutSource(source)&&source.source_authority!=='official_norm')
         .sort((a,b)=>Number(a.review_status!=='reviewed')-Number(b.review_status!=='reviewed'))],
      ];
+     // When the content says which topics cite each document, group by topic: people look
+     // for «Módulo Alimentario», not for «información de referencia» (screen-reader review, TDF).
+     const groups=sourceGroupsByTopic(shown,workspace.knowledge?.topics??[],workspace.knowledge?.source_topics,byKind[0][0])??byKind;
      return <PublicSourceGroups groups={groups.filter(([,items])=>items.length>0)} renderSource={source=>renderSource(source,'h4')} openSourceId={highlightedSourceId??null}/>;
     })()}
    </div>
@@ -121,6 +124,29 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
    </footer>
   </DialogContent>
  </Dialog>;
+}
+/** Leading pictogram and spaces off a topic label: the group title is read aloud. */
+const topicTitle=(label:string)=>label.replace(/^[^\p{L}\p{N}¿¡]+/u,'').trim()||label;
+/**
+ * Documents grouped by the topic that cites them, in menu order. Handouts keep their own
+ * first group; a document cited by several topics appears once, under the first. Returns
+ * null when the content does not say (older bundles), so the caller keeps its groups.
+ */
+export function sourceGroupsByTopic(shown:KnowledgeSource[],topics:Array<{id:string;label:string}>,map:unknown,handoutLabel:string):[string,KnowledgeSource[]][]|null {
+ if(!map||typeof map!=='object'||Array.isArray(map))return null;
+ const owners=map as Record<string,unknown>;
+ const topicOf=(source:KnowledgeSource)=>{
+  const list=owners[source.id];
+  return Array.isArray(list)?topics.find(topic=>list.includes(topic.id))?.id??null:null;
+ };
+ const rest=shown.filter(source=>!isHandoutSource(source));
+ const assigned=new Map(rest.map(source=>[source.id,topicOf(source)]));
+ if(![...assigned.values()].some(Boolean))return null;
+ return [
+  [handoutLabel,shown.filter(isHandoutSource)] as [string,KnowledgeSource[]],
+  ...topics.map(topic=>[topicTitle(topic.label),rest.filter(source=>assigned.get(source.id)===topic.id)] as [string,KnowledgeSource[]]),
+  ['Otra información',rest.filter(source=>!assigned.get(source.id))] as [string,KnowledgeSource[]],
+ ];
 }
 const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
 /**

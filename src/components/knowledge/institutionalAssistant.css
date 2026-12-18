@@ -453,3 +453,15 @@ html.a11y-contrast .institutional-steps, html.a11y-high-contrast .institutional-
 .institutional-assistant-dialog__group summary .institutional-assistant-dialog__group-title { margin:0; }
 .institutional-assistant-dialog__group details[open]>summary { margin-bottom:12px; }
 .institutional-assistant-dialog__group-count { min-width:2rem; padding:.1rem .55rem; border-radius:999px; text-align:center; font-weight:700; font-size:.95em; color:hsl(var(--background)); background:hsl(var(--foreground)); }
+
+/* Topic filter of the quick search. */
+.institutional-topic-picker { display:grid; gap:.4rem; padding:.9rem 0; border-top:1px solid hsl(var(--border)); }
+.institutional-topic-picker label { font-weight:650; }
+.institutional-topic-picker>div { display:flex; flex-wrap:wrap; gap:.5rem; }
+.institutional-topic-picker select { flex:1 1 12rem; min-width:0; min-height:52px; padding:.5rem .8rem; border:2px solid var(--institutional-control-border,hsl(var(--border))); border-radius:.75rem; font-size:1em; color:hsl(var(--foreground)); background:hsl(var(--background)); }
+.institutional-topic-picker button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:52px; padding:.5rem 1.1rem; border:2px solid hsl(var(--foreground)); border-radius:.75rem; font-weight:700; color:hsl(var(--foreground)); background:hsl(var(--background)); }
+.institutional-topic-picker button:disabled { opacity:1; color:hsl(var(--muted-foreground)); border-color:hsl(var(--border)); }
+.institutional-topic-picker :is(select,button):focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+.dark .institutional-topic-picker select, .dark .institutional-topic-picker button { background:#141b26; }
+/* The size line of a download met 4.0:1 on its tinted card; body colour meets AA. */
+.institutional-assistant__handout small { color:hsl(var(--foreground)); opacity:.9; }

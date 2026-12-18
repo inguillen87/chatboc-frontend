@@ -1,4 +1,4 @@
-import {InstitutionalHowItWorks,InstitutionalPlacesMap} from './InstitutionalHomeSections';
+import {InstitutionalHowItWorks,InstitutionalPlacesMap,InstitutionalTopicPicker} from './InstitutionalHomeSections';
 import {pictogramFor} from './pictograms';
 import {isInternalSource} from './internalSources';
 import {voiceCommand,type VoiceAction} from './voiceCommands';
@@ -443,7 +443,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     else assistantRoot.current?.querySelector<HTMLButtonElement>('.institutional-assistant__reading article .institutional-response-audio button')?.click();
   };
   const hero=mode==='public'&&servicesLayout&&initialMenu&&Boolean(knowledge);
-  const composer=knowledge?<form className="institutional-assistant__composer" role="search" aria-label="Consultar al asistente" onSubmit={event=>{
+  const composer=knowledge?<form className="institutional-assistant__composer" id="consulta" role="search" aria-label="Consultar al asistente" onSubmit={event=>{
     event.preventDefault();const submitter=(event.nativeEvent as SubmitEvent).submitter;
     const input=composerInput.current??event.currentTarget.querySelector('textarea');
     const origin=(submitter instanceof HTMLElement&&document.activeElement===submitter)?submitter
@@ -499,6 +499,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           <div className="institutional-hero__card">
             <p className="institutional-hero__card-title">Búsqueda rápida</p>
             {composer}
+            <InstitutionalTopicPicker topics={knowledge?.topics??[]} disabled={busy||Boolean(pending)} onOpen={(id,origin)=>void navigate(id,undefined,origin)}/>
             {!busy?<InstitutionalLocality localities={localities} value={locality} disabled={Boolean(pending)} onChange={chooseLocality}/>:null}
           </div>
         </div>:mode==='public'?composer:null}
