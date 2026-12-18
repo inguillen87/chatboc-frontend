@@ -345,3 +345,97 @@ html.dark ::highlight(chatboc-reading-word) { background-color: hsl(45 100% 55%)
 .institutional-assistant__howto summary:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: .25rem; }
 .institutional-assistant__howto ol { margin: .5rem 0 .25rem; padding-left: 1.5rem; list-style: decimal; display: grid; gap: .25rem; }
 .institutional-assistant__howto p { color: hsl(var(--muted-foreground)); margin: .25rem 0; }
+
+/* Home of the published assistant (TDF review, 17/12): the question in large type and the
+   search card beside it, as in a good accessible directory. Dark ground + white text keeps
+   contrast above 7:1 whatever the tenant palette; brand colours only tint the glow and the
+   highlighted words. */
+.institutional-hero { position:relative; isolation:isolate; display:grid; gap:1.5rem; align-items:center; margin-bottom:1.5rem; padding:clamp(1.25rem,4vw,2.75rem); border-radius:1.5rem; color:#fff; background:#20262e; overflow:hidden; }
+.institutional-hero::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.75; pointer-events:none;
+  background:
+    radial-gradient(38rem 22rem at 0% 0%, var(--brand-accent-1,#2563eb) 0%, transparent 60%),
+    radial-gradient(30rem 20rem at 100% 0%, var(--brand-accent-2,#7c3aed) 0%, transparent 62%),
+    radial-gradient(30rem 18rem at 100% 100%, var(--brand-accent-4,#0ea5e9) 0%, transparent 60%),
+    radial-gradient(26rem 16rem at 0% 100%, var(--brand-accent-3,#16a34a) 0%, transparent 62%); }
+.institutional-hero::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(100deg,rgba(21,26,33,.9) 0%,rgba(21,26,33,.72) 50%,rgba(21,26,33,.4) 100%); pointer-events:none; }
+@media(min-width:900px){ .institutional-hero { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:2.25rem; } }
+.institutional-hero__kicker { display:none; margin:0 0 .9rem; padding:.3rem .8rem; border-radius:999px; font-size:.95em; font-weight:650; color:#fff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); }
+.institutional-hero__title { margin:0; font-size:clamp(1.9rem,4.6vw,3.1rem); line-height:1.08; font-weight:750; letter-spacing:-.02em; text-wrap:balance; color:#fff; }
+.institutional-hero__title span { color:#ffc56b; }
+.institutional-hero__lead { margin:1rem 0 0; max-width:34rem; font-size:1.1em; line-height:1.55; color:#eef1f5; }
+.institutional-hero__card { min-width:0; padding:clamp(1rem,2.5vw,1.5rem); border-radius:1.15rem; color:hsl(var(--foreground)); background:hsl(var(--background)); box-shadow:0 18px 40px -18px rgba(0,0,0,.55); }
+.institutional-hero__card-title { margin:0 0 .35rem; font-size:1.25em; font-weight:700; }
+.institutional-assistant--services .institutional-hero__card .institutional-assistant__composer { margin:0; padding:.35rem 0 .9rem; border:0; }
+.institutional-hero__card .institutional-locality { margin:0; padding:.9rem 0 0; border:0; border-top:1px solid hsl(var(--border)); border-radius:0; background:transparent; box-shadow:none; }
+html.a11y-contrast .institutional-hero, html.a11y-high-contrast .institutional-hero { background:#000; }
+html.a11y-contrast .institutional-hero::before, html.a11y-high-contrast .institutional-hero::before, html.a11y-contrast .institutional-hero::after, html.a11y-high-contrast .institutional-hero::after { display:none; }
+@media(forced-colors:active){ .institutional-hero { border:1px solid CanvasText; } .institutional-hero::before, .institutional-hero::after { display:none; } }
+@media print{ .institutional-hero { color:#000; background:none; padding:0; } .institutional-hero::before, .institutional-hero::after { display:none; } .institutional-hero__title, .institutional-hero__title span, .institutional-hero__lead, .institutional-hero__kicker { color:#000; } }
+
+/* In the search card the box takes the full width and the two buttons sit under it: in a
+   narrow column they used to squeeze the text to one word per line. */
+.institutional-hero__card .institutional-assistant__composer>div { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.6rem; padding:.7rem; }
+.institutional-hero__card .institutional-assistant__composer>div>svg:first-child { flex:none; margin-top:.5rem; }
+.institutional-hero__card .institutional-assistant__composer textarea { flex:1 1 calc(100% - 2.5rem); min-width:0; min-height:3.4rem; }
+.institutional-hero__card .institutional-assistant__composer>div>:not(svg):not(textarea) { flex:1 1 9rem; }
+.institutional-hero__card .institutional-assistant__composer>div button { width:100%; justify-content:center; min-height:52px; font-size:1.05em; white-space:nowrap; }
+.institutional-hero__card .institutional-assistant__composer>div button span { position:static !important; width:auto !important; height:auto !important; clip:auto !important; overflow:visible !important; }
+
+/* Topics on the home: large cards with the pictogram on a tinted tile. */
+.institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics h4 { font-size:1.45em; font-weight:700; margin-bottom:.75rem; }
+.institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices { gap:.85rem; }
+.institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous]) { min-height:76px; padding:.9rem 1rem .9rem 1.25rem; border-radius:1rem; font-size:1.08em; font-weight:650; box-shadow:0 1px 2px rgba(15,23,42,.06); transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous]):hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(15,23,42,.35); border-color:hsl(var(--foreground)/.55); }
+html.a11y-still .institutional-assistant__choices button { transition:none !important; transform:none !important; }
+@media(prefers-reduced-motion:reduce){ .institutional-assistant__choices button { transition:none !important; transform:none !important; } }
+@media(min-width:980px){ .institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* Offices by city: schematic map + the same places as buttons. */
+.institutional-places { display:grid; gap:1.25rem; align-items:center; margin-top:2.25rem; padding:clamp(1rem,3vw,1.75rem); border:1px solid hsl(var(--border)); border-radius:1.25rem; background:hsl(var(--muted)/.35); }
+@media(min-width:820px){ .institutional-places { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); } }
+.institutional-places h4, .institutional-steps h4 { margin:0; font-size:1.45em; font-weight:700; line-height:1.25; }
+.institutional-places__copy>p { margin:.4rem 0 1rem; max-width:48ch; color:hsl(var(--muted-foreground)); }
+.institutional-places ul { display:grid; gap:.6rem; margin:0; padding:0; list-style:none; }
+.institutional-places li button { display:flex; align-items:center; gap:.7rem; width:100%; min-height:56px; padding:.7rem 1rem; border:1px solid var(--institutional-control-border,hsl(var(--border))); border-radius:.9rem; font-size:1.05em; font-weight:650; text-align:left; color:hsl(var(--foreground)); background:hsl(var(--background)); }
+.institutional-places li button span { flex:1; min-width:0; }
+.institutional-places li button:hover:not(:disabled), .institutional-places li button[aria-current] { border-color:hsl(var(--foreground)); box-shadow:inset 4px 0 0 var(--brand-accent-2,hsl(var(--primary))); }
+.institutional-places li button:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+.institutional-places .institutional-places__note { margin:1rem 0 0; font-size:.95em; }
+.institutional-places__map { width:100%; height:auto; border-radius:1rem; background:#dcebf5; }
+.institutional-places__land { fill:#f4f1e6; stroke:#5c6b63; stroke-width:1.5; stroke-linejoin:round; }
+.institutional-places__lake { fill:#9cc9e6; }
+.institutional-places__pin circle { fill:#c2410c; stroke:#fff; stroke-width:2.5; }
+.institutional-places__pin .institutional-places__halo { fill:#c2410c; opacity:.22; stroke:none; }
+.institutional-places__pin[data-current] .institutional-places__halo { opacity:.45; }
+.institutional-places__pin text { font-size:19px; font-weight:700; fill:#1f2933; paint-order:stroke; stroke:#f4f1e6; stroke-width:5px; stroke-linejoin:round; }
+.dark .institutional-places__map { background:#16324a; }
+
+/* How it works: three steps in order on the dark ground of the hero. */
+.institutional-steps { margin-top:2.25rem; padding:clamp(1.25rem,4vw,2.25rem); border-radius:1.5rem; color:#fff; background:#20262e; }
+.institutional-steps h4 { color:#fff; }
+.institutional-steps ol { display:grid; gap:1rem; margin:1.1rem 0 0; padding:0; list-style:none; }
+@media(min-width:760px){ .institutional-steps ol { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.institutional-steps li { position:relative; padding:1.1rem 1.15rem 1.2rem; border:1px solid rgba(255,255,255,.22); border-radius:1.1rem; background:rgba(255,255,255,.07); }
+.institutional-steps li svg { color:#ffc56b; }
+.institutional-steps__number { position:absolute; top:.8rem; right:1rem; font-size:1.6em; font-weight:750; line-height:1; color:rgba(255,255,255,.55); font-variant-numeric:tabular-nums; }
+.institutional-steps li p { margin:.3rem 0 0; line-height:1.5; color:#e6eaef; }
+.institutional-steps li .institutional-steps__title { margin-top:.7rem; font-size:1.12em; font-weight:700; color:#fff; }
+.institutional-steps__note { margin:1.1rem 0 0; color:#e6eaef; }
+html.a11y-contrast .institutional-steps, html.a11y-high-contrast .institutional-steps { background:#000; }
+@media(forced-colors:active){ .institutional-steps { border:1px solid CanvasText; } }
+@media print{ .institutional-places, .institutional-steps { display:none; } }
+
+/* Dark mode of the home: deep blue-greys instead of flat black, and a night map. */
+.dark .institutional-hero { background:#141b26; box-shadow:0 0 0 1px rgba(255,255,255,.1); }
+.dark .institutional-hero__card { background:#1b2432; color:#f3f5f8; box-shadow:0 18px 40px -18px #000, 0 0 0 1px rgba(255,255,255,.12); }
+.dark .institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous]) { background:#1b2432; }
+.dark .institutional-places { background:#141b26; border-color:rgba(255,255,255,.14); }
+.dark .institutional-places li button { background:#1b2432; }
+.dark .institutional-places__map { background:#0f2236; }
+.dark .institutional-places__land { fill:#27405a; stroke:#8fb0cc; }
+.dark .institutional-places__lake { fill:#0f2236; }
+.dark .institutional-places__pin circle { fill:#ffb454; stroke:#0f2236; }
+.dark .institutional-places__pin .institutional-places__halo { fill:#ffb454; }
+.dark .institutional-places__pin text { fill:#fff; stroke:#0f2236; }
+.dark .institutional-steps { background:#141b26; box-shadow:0 0 0 1px rgba(255,255,255,.1); }
+.institutional-steps { margin-bottom:1.5rem; }

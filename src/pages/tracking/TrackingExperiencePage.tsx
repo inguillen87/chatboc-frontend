@@ -46,6 +46,7 @@ import {
 } from "@/utils/attachment";
 
 import { ClaimSatisfaction, parseClaimSatisfaction } from "@/components/tracking/ClaimSatisfaction";
+import { ClaimCancel, parseClaimCancellation } from "@/components/tracking/ClaimCancel";
 const TrackingMap = React.lazy(() => import("@/components/ui/TrackingMap"));
 
 type AnyRecord = Record<string, any>;
@@ -1104,6 +1105,10 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
             ) : null}
             {kind === "claim" && pin && parseClaimSatisfaction(payload?.satisfaction)
               ? <ClaimSatisfaction state={parseClaimSatisfaction(payload?.satisfaction)!} pin={pin} />
+              : null}
+            {kind === "claim" && pin && parseClaimCancellation(payload?.cancellation)
+              ? <ClaimCancel state={parseClaimCancellation(payload?.cancellation)!} pin={pin}
+                  onCancelled={() => { void loadRef.current?.({ background: true }); }} />
               : null}
           </div> : null}
 
