@@ -470,3 +470,113 @@ html.a11y-contrast .institutional-steps, html.a11y-high-contrast .institutional-
    ground, and «Cambiar» (city) was 40 px tall. Body colour and the 44 px floor. */
 .institutional-assistant .institutional-choices__status { color:hsl(var(--foreground)); }
 .institutional-locality button { min-height:44px; }
+
+/* ── Colour pass (18/12): the look of the accessible directory the TDF team took as reference.
+   Blue-to-violet hero with warm highlighted words, a colour per topic on its pictogram tile,
+   an indigo band for the steps. Every pair below was checked for AA: white on the darkest and
+   lightest stop of each gradient is above 5.5:1; tile colours never carry text. */
+.institutional-hero { background:linear-gradient(120deg,#1e40af 0%,#4338ca 48%,#6d28d9 100%); box-shadow:0 24px 48px -28px rgba(67,56,202,.7); }
+.institutional-hero::before { opacity:.55; background:
+    radial-gradient(26rem 16rem at 8% 0%, rgba(56,189,248,.55) 0%, transparent 62%),
+    radial-gradient(24rem 18rem at 100% 100%, rgba(244,114,182,.45) 0%, transparent 62%); }
+.institutional-hero::after { background:linear-gradient(100deg,rgba(30,27,75,.38) 0%,rgba(30,27,75,.12) 60%,transparent 100%); }
+.institutional-hero__title span { color:#fde68a; }
+.institutional-hero__lead { color:#f1f5ff; }
+.institutional-hero__card { border-radius:1.25rem; box-shadow:0 22px 44px -20px rgba(30,27,75,.65); }
+.institutional-hero__card-title { display:flex; align-items:center; gap:.5rem; }
+.institutional-hero__card-title::before { content:""; width:.7rem; height:.7rem; border-radius:999px; background:linear-gradient(135deg,#f59e0b,#ef4444); }
+
+.institutional-assistant--services { --topic-hue:#2563eb; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+1) { --topic-hue:#2563eb; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+2) { --topic-hue:#7c3aed; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+3) { --topic-hue:#059669; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+4) { --topic-hue:#d97706; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+5) { --topic-hue:#e11d48; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+6) { --topic-hue:#0891b2; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+7) { --topic-hue:#ea580c; }
+.institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+8) { --topic-hue:#4f46e5; }
+.institutional-assistant--services .institutional-assistant__choices button .institutional-assistant__pictogram { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:.8rem; font-size:1.35rem; line-height:1; background:color-mix(in srgb,var(--topic-hue) 14%,hsl(var(--background))); box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--topic-hue) 38%,transparent); }
+.institutional-assistant--services .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous])>svg:last-child { width:1.9rem; height:1.9rem; padding:.35rem; border-radius:999px; color:var(--topic-hue); background:color-mix(in srgb,var(--topic-hue) 12%,transparent); }
+.institutional-assistant--services .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous]):hover:not(:disabled) { border-color:var(--topic-hue); background:color-mix(in srgb,var(--topic-hue) 6%,hsl(var(--background))); }
+.institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices button .institutional-assistant__pictogram { width:3.25rem; height:3.25rem; border-radius:1rem; font-size:1.7rem; }
+html.a11y-contrast .institutional-assistant--services .institutional-assistant__choices button, html.a11y-high-contrast .institutional-assistant--services .institutional-assistant__choices button { --topic-hue:currentColor; }
+
+.institutional-places { background:linear-gradient(180deg,#eef2ff 0%,#f5f3ff 100%); border-color:#c7d2fe; }
+.institutional-places li button { border-left:5px solid #4f46e5; }
+.institutional-places li button svg:first-child { color:#4f46e5; }
+.institutional-places li button:hover:not(:disabled), .institutional-places li button[aria-current] { box-shadow:none; border-color:#4338ca; background:#eef2ff; }
+.institutional-places__map { background:linear-gradient(180deg,#dbeafe,#e0e7ff); box-shadow:inset 0 0 0 1px #c7d2fe; }
+.institutional-places__land { fill:#fefce8; stroke:#4f46e5; stroke-width:2; }
+.institutional-places__lake { fill:#93c5fd; }
+.institutional-places__pin circle { fill:#e11d48; }
+.institutional-places__pin .institutional-places__halo { fill:#e11d48; }
+.institutional-places__pin text { fill:#1e1b4b; stroke:#fefce8; }
+
+.institutional-steps { background:linear-gradient(120deg,#1e3a8a 0%,#3730a3 55%,#5b21b6 100%); }
+.institutional-steps li { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.28); }
+.institutional-steps li svg { color:#fde68a; }
+.institutional-steps__number { color:rgba(255,255,255,.7); }
+.institutional-topic-picker button:not(:disabled) { color:#fff; border-color:#4338ca; background:linear-gradient(135deg,#4338ca,#6d28d9); }
+.institutional-topic-picker button:not(:disabled):hover { background:linear-gradient(135deg,#3730a3,#5b21b6); }
+
+/* Dark: the same hues over deep navy, lighter tints so tiles and borders stay visible. */
+.dark .institutional-hero { background:linear-gradient(120deg,#172554 0%,#312e81 50%,#4c1d95 100%); box-shadow:0 0 0 1px rgba(165,180,252,.25), 0 24px 48px -28px #000; }
+.dark .institutional-hero__card { background:#111827; box-shadow:0 22px 44px -20px #000, 0 0 0 1px rgba(165,180,252,.28); }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+1) { --topic-hue:#60a5fa; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+2) { --topic-hue:#a78bfa; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+3) { --topic-hue:#34d399; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+4) { --topic-hue:#fbbf24; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+5) { --topic-hue:#fb7185; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+6) { --topic-hue:#22d3ee; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+7) { --topic-hue:#fb923c; }
+.dark .institutional-assistant--services .institutional-assistant__choices button:nth-child(8n+8) { --topic-hue:#818cf8; }
+.dark .institutional-assistant--services .institutional-assistant__choices button .institutional-assistant__pictogram { background:color-mix(in srgb,var(--topic-hue) 22%,#111827); }
+.dark .institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topics .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous]) { background:#111827; }
+.dark .institutional-places { background:linear-gradient(180deg,#111827,#1e1b4b); border-color:rgba(165,180,252,.3); }
+.dark .institutional-places li button { background:#111827; border-left-color:#818cf8; }
+.dark .institutional-places li button svg:first-child { color:#a5b4fc; }
+.dark .institutional-places li button:hover:not(:disabled), .dark .institutional-places li button[aria-current] { background:#1e1b4b; border-color:#a5b4fc; }
+.dark .institutional-places__map { background:linear-gradient(180deg,#0f172a,#1e1b4b); box-shadow:inset 0 0 0 1px rgba(165,180,252,.3); }
+.dark .institutional-places__land { fill:#312e81; stroke:#a5b4fc; }
+.dark .institutional-places__lake { fill:#0f172a; }
+.dark .institutional-places__pin circle, .dark .institutional-places__pin .institutional-places__halo { fill:#fbbf24; }
+.dark .institutional-places__pin circle { stroke:#0f172a; }
+.dark .institutional-places__pin text { fill:#fff; stroke:#1e1b4b; }
+.dark .institutional-steps { background:linear-gradient(120deg,#172554 0%,#312e81 55%,#4c1d95 100%); box-shadow:0 0 0 1px rgba(165,180,252,.25); }
+.dark .institutional-topic-picker select { background:#0f172a; }
+
+/* Live map (18/12): pins drop in, the current one pulses, the road draws itself, and pointing
+   at a city lights its pin and its row together. All motion stops with «sin animaciones» or
+   the system's reduced-motion setting; nothing here is needed to use the section. */
+.institutional-places li { display:flex; flex-wrap:wrap; gap:.5rem; }
+.institutional-places li>button { flex:1 1 13rem; width:auto; transition:transform .15s ease, background-color .15s ease, border-color .15s ease; }
+.institutional-places li[data-lit]>button { border-color:#4338ca; background:#eef2ff; transform:translateX(3px); }
+.institutional-places__route { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:56px; padding:.5rem .95rem; border-radius:.9rem; font-weight:700; color:#fff; background:linear-gradient(135deg,#4338ca,#6d28d9); text-decoration:none; }
+.institutional-places__route:hover { background:linear-gradient(135deg,#3730a3,#5b21b6); }
+.institutional-places__route:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+.institutional-places__road { fill:none; stroke:#4f46e5; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:2 9; opacity:.75; animation:institutional-road 1.6s linear infinite; }
+.institutional-places__pin { cursor:pointer; }
+.institutional-places__pin .institutional-places__hit { fill:transparent; stroke:none; }
+.institutional-places__pin .institutional-places__dot, .institutional-places__pin .institutional-places__halo { transform-box:fill-box; transform-origin:center; transition:transform .2s ease; animation:institutional-pin-in .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay:var(--pin-delay,0s); }
+.institutional-places__pin .institutional-places__pulse { fill:none; stroke:#e11d48; stroke-width:2.5; opacity:0; transform-box:fill-box; transform-origin:center; }
+.institutional-places__pin[data-lit] .institutional-places__pulse, .institutional-places__pin[data-current] .institutional-places__pulse { animation:institutional-pin-pulse 1.6s ease-out infinite; }
+.institutional-places__pin[data-lit] .institutional-places__dot { transform:scale(1.45); }
+.institutional-places__pin[data-lit] .institutional-places__halo { transform:scale(1.5); opacity:.4; }
+.institutional-places__pin[data-lit] text { font-size:21px; }
+.institutional-places__pin text.institutional-places__here { font-size:14px; font-weight:700; fill:#be123c; }
+.dark .institutional-places li[data-lit]>button { background:#1e1b4b; border-color:#a5b4fc; }
+.dark .institutional-places__road { stroke:#a5b4fc; }
+.dark .institutional-places__pin .institutional-places__pulse { stroke:#fbbf24; }
+.dark .institutional-places__pin text.institutional-places__here { fill:#fde68a; }
+@keyframes institutional-road { to { stroke-dashoffset:-22; } }
+@keyframes institutional-pin-in { from { transform:translateY(-18px) scale(.3); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes institutional-pin-pulse { 0% { transform:scale(.8); opacity:.9; } 100% { transform:scale(2.6); opacity:0; } }
+html.a11y-still .institutional-places__road, html.a11y-still .institutional-places__pin *, html.a11y-still .institutional-places li>button { animation:none !important; transition:none !important; transform:none !important; }
+@media(prefers-reduced-motion:reduce){ .institutional-places__road, .institutional-places__pin *, .institutional-places li>button { animation:none !important; transition:none !important; transform:none !important; } }
+
+/* Seen on the published portal with «letra grande»: the hero question fell back to body size
+   because a paragraph rule won. Tied to the hero so it keeps its size in every mode. */
+.institutional-assistant .institutional-hero p.institutional-hero__title { font-size:clamp(1.9rem,4.6vw,3.1rem); line-height:1.08; font-weight:750; }
+.institutional-assistant .institutional-hero p.institutional-hero__lead { font-size:1.1em; line-height:1.55; }
+/* Pictogram images (the «pictogramas» aid) sit on the same coloured tile as the emoji. */
+.institutional-assistant--services .institutional-assistant__choices button .institutional-assistant__picto { padding:.2rem; border-radius:.8rem; background:#fff; box-shadow:0 0 0 2px color-mix(in srgb,var(--topic-hue) 45%,transparent); }

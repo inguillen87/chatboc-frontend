@@ -19,6 +19,16 @@ describe('home sections of the published assistant',()=>{
     expect(within(region).getByRole('button',{name:'Contactos de Tolhuin'})).toHaveAttribute('aria-current','true');
     expect(container.querySelector('svg.institutional-places__map')).toHaveAttribute('aria-hidden','true');
     expect(region).toHaveTextContent('El mapa muestra 3 ciudades.');
+    // Every city can be reached: directions open the person's maps app, in another tab.
+    const route=within(region).getByRole('link',{name:'Cómo llegar a Ushuaia (abre Google Maps en otra pestaña)'});
+    expect(route).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=-54.80190,-68.30300');
+    expect(route).toHaveAttribute('rel','noopener noreferrer');
+    // A click on a pin does what its button does, and pointing at one lights up the other.
+    const pins=container.querySelectorAll('.institutional-places__pin');
+    fireEvent.mouseEnter(pins[0]);
+    expect(within(region).getByRole('button',{name:'Contactos de Ushuaia'}).closest('li')).toHaveAttribute('data-lit','true');
+    fireEvent.click(pins[0]);
+    expect(onOpen).toHaveBeenLastCalledWith(places[0],within(region).getByRole('button',{name:'Contactos de Ushuaia'}));
     fireEvent.click(within(region).getByRole('button',{name:'Contactos de Río Grande'}));
     expect(onOpen).toHaveBeenCalledWith(places[1],expect.any(HTMLElement));
   });
