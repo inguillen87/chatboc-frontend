@@ -129,7 +129,7 @@ export function KnowledgeSourceDialog({workspace,open,onOpenChange,restoreFocus,
 const topicTitle=(label:string)=>label.replace(/^[^\p{L}\p{N}¿¡]+/u,'').trim()||label;
 /**
  * Documents grouped by the topic that cites them, in menu order. Handouts keep their own
- * first group; a document cited by several topics appears once, under the first. Returns
+ * first group; a document cited by several topics appears once, under its main one. Returns
  * null when the content does not say (older bundles), so the caller keeps its groups.
  */
 export function sourceGroupsByTopic(shown:KnowledgeSource[],topics:Array<{id:string;label:string}>,map:unknown,handoutLabel:string):[string,KnowledgeSource[]][]|null {
@@ -137,7 +137,8 @@ export function sourceGroupsByTopic(shown:KnowledgeSource[],topics:Array<{id:str
  const owners=map as Record<string,unknown>;
  const topicOf=(source:KnowledgeSource)=>{
   const list=owners[source.id];
-  return Array.isArray(list)?topics.find(topic=>list.includes(topic.id))?.id??null:null;
+  // The content lists first the topic that cites the document most.
+  return Array.isArray(list)?(list.find(id=>topics.some(topic=>topic.id===id)) as string|undefined)??null:null;
  };
  const rest=shown.filter(source=>!isHandoutSource(source));
  const assigned=new Map(rest.map(source=>[source.id,topicOf(source)]));

@@ -68,7 +68,7 @@ describe('public sources grouped by the topic that cites them',()=>{
   it('uses menu order, reads titles without the pictogram and lists each document once',()=>{
     const groups=sourceGroupsByTopic(list,topics,{a:['cud'],b:['modulo','cud']},'Para descargar')!;
     expect(groups.map(([label,items])=>[label,items.map(item=>item.id)])).toEqual([
-      ['Para descargar',[]],['Certificados: CUD y CMO',['a','b']],['Módulo Alimentario',[]],['Otra información',['c']]]);
+      ['Para descargar',[]],['Certificados: CUD y CMO',['a']],['Módulo Alimentario',['b']],['Otra información',['c']]]);
   });
 
   it('keeps the older groups when the content does not say',()=>{
