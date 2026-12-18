@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import AgendaFlowPreview from '@/components/comunidades/AgendaFlowPreview';
 import { mensaje, panel } from './comunidadesApi';
 import NumerosWhatsapp from './NumerosWhatsapp';
+import AvisosAutomaticos from './AvisosAutomaticos';
 
 interface Plantilla { nombre: string; titulo: string; momento: string; categoria: string; cuerpo: string; vista_previa: string; botones: string[]; problemas: string[]; meta: unknown }
 interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; pantallas?: string[]; problemas: string[]; flow_json: unknown }
@@ -106,7 +107,7 @@ function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow;
 export default function MensajesWhatsapp() {
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
-  const [vista, setVista] = useState<'plantillas' | 'flows' | 'numeros'>('plantillas');
+  const [vista, setVista] = useState<'plantillas' | 'flows' | 'numeros' | 'avisos'>('plantillas');
   useEffect(() => { panel<Catalogo>('/api/v1/comunidades/whatsapp/catalogo').then(setCatalogo).catch((error) => setEstado(mensaje(error))); }, []);
 
   const avisar = async (texto: string, listo: string) => setEstado((await copiar(texto)) ? listo : 'No se pudo copiar. Probá de nuevo.');
@@ -133,14 +134,15 @@ export default function MensajesWhatsapp() {
             Cada botón lleva al vecino al paso justo de la conversación. Cuando conectes el número, se envían a revisión tal cual.</p>
         </div>
       </div>
-      <div role="tablist" aria-label="Tipo de mensaje" className="mt-5 inline-flex rounded-xl border border-border bg-background p-1">
-        {([['plantillas', `Plantillas${catalogo ? ` (${catalogo.plantillas.length})` : ''}`], ['flows', `Formularios${catalogo ? ` (${catalogo.flows.length})` : ''}`], ['numeros', 'Números por comunidad']] as const).map(([clave, texto]) =>
+      <div role="tablist" aria-label="Tipo de mensaje" className="mt-5 inline-flex max-w-full flex-wrap rounded-xl border border-border bg-background p-1">
+        {([['plantillas', `Plantillas${catalogo ? ` (${catalogo.plantillas.length})` : ''}`], ['flows', `Formularios${catalogo ? ` (${catalogo.flows.length})` : ''}`], ['numeros', 'Números por comunidad'], ['avisos', 'Avisos automáticos']] as const).map(([clave, texto]) =>
           <button key={clave} role="tab" type="button" aria-selected={vista === clave} onClick={() => setVista(clave)}
             className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${vista === clave ? 'bg-emerald-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'}`}>{texto}</button>)}
       </div>
     </header>
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
     {vista === 'numeros' ? <NumerosWhatsapp />
+      : vista === 'avisos' ? <AvisosAutomaticos />
       : !catalogo ? <p className="text-sm text-muted-foreground">{estado ? '' : 'Cargando mensajes…'}</p>
       : vista === 'plantillas'
         ? <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{catalogo.plantillas.map((p) => <li key={p.nombre}
