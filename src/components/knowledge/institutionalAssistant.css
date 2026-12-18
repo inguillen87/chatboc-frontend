@@ -439,3 +439,17 @@ html.a11y-contrast .institutional-steps, html.a11y-high-contrast .institutional-
 .dark .institutional-places__pin text { fill:#fff; stroke:#0f2236; }
 .dark .institutional-steps { background:#141b26; box-shadow:0 0 0 1px rgba(255,255,255,.1); }
 .institutional-steps { margin-bottom:1.5rem; }
+
+/* Documents and sources: search with count, folded groups. */
+.institutional-sources-filter { display:grid; gap:.4rem; margin-bottom:1rem; padding:.9rem 1rem; border:1px solid hsl(var(--border)); border-radius:.9rem; background:hsl(var(--muted)/.4); }
+.institutional-sources-filter label { font-weight:650; }
+.institutional-sources-filter>div { display:flex; flex-wrap:wrap; gap:.5rem; }
+.institutional-sources-filter input { flex:1 1 12rem; min-height:48px; padding:.5rem .8rem; border:2px solid var(--institutional-control-border,hsl(var(--border))); border-radius:.7rem; font-size:1em; color:hsl(var(--foreground)); background:hsl(var(--background)); }
+.institutional-sources-filter input:focus-visible, .institutional-sources-filter button:focus-visible, .institutional-assistant-dialog__group summary:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+.institutional-sources-filter button { min-height:48px; padding:.5rem 1rem; border:1px solid hsl(var(--border)); border-radius:.7rem; font-weight:650; background:hsl(var(--background)); }
+.institutional-sources-filter p { margin:0; font-size:.95em; color:hsl(var(--muted-foreground)); }
+.institutional-assistant-dialog__group>details { display:grid; gap:12px; }
+.institutional-assistant-dialog__group summary { display:flex; align-items:center; justify-content:space-between; gap:.75rem; min-height:48px; padding:.5rem .9rem; border:1px solid hsl(var(--border)); border-radius:.8rem; cursor:pointer; background:hsl(var(--muted)/.35); }
+.institutional-assistant-dialog__group summary .institutional-assistant-dialog__group-title { margin:0; }
+.institutional-assistant-dialog__group details[open]>summary { margin-bottom:12px; }
+.institutional-assistant-dialog__group-count { min-width:2rem; padding:.1rem .55rem; border-radius:999px; text-align:center; font-weight:700; font-size:.95em; color:hsl(var(--background)); background:hsl(var(--foreground)); }
