@@ -8,6 +8,14 @@ const MENSAJES: Record<string, string> = {
   flow_meta_error: 'Meta no respondió. Probá de nuevo en unos minutos.',
   comunidad_ya_tiene_numero: 'Esa comunidad ya tiene un número propio. Liberá ese número primero.',
   numero_no_encontrado: 'Ese número ya no está en la organización.',
+  gestion_campo_invalido: 'Revisá los datos de la gestión.',
+  gestion_unidad_no_encontrada: 'Esa unidad no existe en esta comunidad.',
+  gestion_compromiso_pasado: 'La fecha del compromiso ya pasó. Elegí una fecha desde hoy.',
+  gestion_compromiso_sin_promesa: 'Para cargar un compromiso, elegí «Se comprometió a pagar».',
+  pregunta_campo_invalido: 'Completá la pregunta (hasta 200 letras) y la respuesta (hasta 800).',
+  pregunta_sin_palabras: 'Escribí la pregunta con palabras, por ejemplo «¿Cuál es el horario de la pileta?».',
+  pregunta_limite: 'Ya hay 60 preguntas en esta comunidad. Quitá alguna para agregar otra.',
+  pregunta_no_encontrada: 'Esa pregunta ya no está.',
   numero_campo_invalido: 'No se pudo guardar esa elección.',
   comunidades_no_habilitado: 'El módulo Comunidades todavía no está habilitado en la plataforma.',
   comunidades_permiso_requerido: 'Tu usuario no tiene permiso para esta acción.',
@@ -75,6 +83,6 @@ export const ruta = (path: string) => {
 };
 
 /** Panel session only: no widget tenant, visitor token or chat session travels with these calls. */
-export const panel = <T,>(path: string, init: { method?: 'POST'; body?: unknown } = {}) =>
+export const panel = <T,>(path: string, init: { method?: 'POST' | 'PUT' | 'DELETE'; body?: unknown } = {}) =>
   apiFetch<T>(ruta(path), { ...panelReadOptions(), cache: 'no-store', ...init });
 
