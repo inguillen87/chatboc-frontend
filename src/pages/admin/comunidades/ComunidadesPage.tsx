@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ComunidadExpensas from './ComunidadExpensas';
 import ComunidadResumen from './ComunidadResumen';
 import { AREAS } from './areas';
-import EquipoComunidades from './EquipoComunidades';
+import EquipoYHistorial from './EquipoYHistorial';
 import ComunidadFacturas from './ComunidadFacturas';
 import ComunidadVida from './ComunidadVida';
 import ComunidadTransparencia from './ComunidadTransparencia';
@@ -205,7 +205,7 @@ export default function ComunidadesPage() {
     onInicio={() => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(false); setAviso(null); void cargar(); }}
     onAbrir={(id) => { setEquipo(false); setMensajes(false); abrir(id); }}
     onNueva={() => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(true); setAviso(null); }}>
-    {equipo ? <EquipoComunidades /> : mensajes ? <MensajesWhatsapp /> : <>
+    {equipo ? <EquipoYHistorial /> : mensajes ? <MensajesWhatsapp /> : <>
     {!detalle && <header className="mb-5">
       <h1 className="text-2xl font-semibold text-foreground">{saludo}</h1>
       <p className="mt-1 text-sm text-muted-foreground">

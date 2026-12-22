@@ -42,6 +42,9 @@ export function AccessSupportCard({ tenantSlug }: { tenantSlug: string }) {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [issued, setIssued] = useState<IssuedLink | null>(null);
   const [message, setMessage] = useState('');
+  const [editing, setEditing] = useState<number | null>(null);
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const sequence = useRef(0);
   const linkFieldId = useId();
   const base = `/api/admin/tenants/${encodeURIComponent(tenantSlug)}/access-support`;
@@ -94,6 +97,41 @@ export function AccessSupportCard({ tenantSlug }: { tenantSlug: string }) {
     }
   };
 
+  /** Sets the mailbox the person signs in with. The password is not touched. */
+  const saveEmail = async (user: AccessSupportUser) => {
+    setBusyId(user.id);
+    setMessage('');
+    try {
+      await apiFetch(`${base}/users/${user.id}/email`, { method: 'POST', cache: 'no-store', body: { email: email.trim(), ...(name.trim() ? { name: name.trim() } : {}) } });
+      setEditing(null);
+      await load();
+      setMessage('Correo de acceso actualizado. Ahora podés enviarle el enlace.');
+    } catch (error) {
+      const code = (error as { body?: { reason_code?: string } })?.body?.reason_code;
+      setMessage(code === 'access_email_taken' ? 'Ese correo ya lo usa otra cuenta.' : 'No se pudo guardar. Revisá el correo.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  /** Mails the one-time link straight to the person: nobody here sees it. */
+  const mail = async (user: AccessSupportUser) => {
+    setBusyId(user.id);
+    setIssued(null);
+    setMessage('');
+    try {
+      const data = await apiFetch<{ sent?: unknown; expires_in_minutes?: unknown }>(`${base}/users/${user.id}/send-link`, { method: 'POST', cache: 'no-store' });
+      if (data?.sent !== true) throw new Error('not_sent');
+      setMessage(`Enlace enviado a ${user.email}. Sirve una sola vez y vence en ${typeof data.expires_in_minutes === 'number' ? data.expires_in_minutes : 60} minutos.`);
+    } catch (error) {
+      const code = (error as { body?: { reason_code?: string } })?.body?.reason_code;
+      setMessage(code === 'access_email_placeholder' ? 'Primero cargá el correo real de la persona.'
+        : 'No se pudo enviar el correo. Generá el enlace y enviáselo vos.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const copy = async () => {
     if (!issued) return;
     try {
@@ -142,6 +180,15 @@ export function AccessSupportCard({ tenantSlug }: { tenantSlug: string }) {
                   {blocked ? (
                     <p className="text-xs text-muted-foreground">{blocked}</p>
                   ) : (
+                    <div className="flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={busyId !== null}
+                      onClick={() => { setEditing(editing === user.id ? null : user.id); setEmail(user.email.endsWith('.chatboc.local') ? '' : user.email); setName(user.name || ''); }}>
+                      Cambiar correo
+                    </Button>
+                    <Button type="button" size="sm" className="min-h-11" disabled={busyId !== null || user.email.endsWith('.chatboc.local')}
+                      onClick={() => void mail(user)}>
+                      Enviar enlace por correo
+                    </Button>
                     <Button
                       type="button"
                       size="sm"
@@ -152,8 +199,22 @@ export function AccessSupportCard({ tenantSlug }: { tenantSlug: string }) {
                     >
                       {busyId === user.id ? 'Generando…' : 'Generar enlace de acceso'}
                     </Button>
+                    </div>
                   )}
                 </div>
+                {editing === user.id ? (
+                  <form className="grid gap-2 rounded-md border border-border bg-muted/30 p-3 sm:grid-cols-[1fr_1fr_auto]"
+                    onSubmit={(event) => { event.preventDefault(); void saveEmail(user); }}>
+                    <div><label htmlFor={`${linkFieldId}-n${user.id}`} className="text-sm font-medium">Nombre</label>
+                      <input id={`${linkFieldId}-n${user.id}`} value={name} onChange={(event) => setName(event.target.value)} maxLength={120}
+                        className="mt-1 min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" /></div>
+                    <div><label htmlFor={`${linkFieldId}-e${user.id}`} className="text-sm font-medium">Correo con el que va a ingresar</label>
+                      <input id={`${linkFieldId}-e${user.id}`} type="email" required value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254}
+                        autoComplete="off" className="mt-1 min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" /></div>
+                    <Button type="submit" size="sm" className="min-h-11 self-end" disabled={busyId !== null || !email.trim()}>Guardar</Button>
+                    <p className="text-xs text-muted-foreground sm:col-span-3">No cambia la contraseña: la persona la elige con el enlace.</p>
+                  </form>
+                ) : null}
                 {issued?.userId === user.id ? (
                   <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
                     <label htmlFor={linkFieldId} className="text-sm font-medium">
