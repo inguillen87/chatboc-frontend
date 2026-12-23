@@ -34,6 +34,7 @@ import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
 import EnlacePortal from './EnlacePortal';
 import InvitarPortal from './InvitarPortal';
+import CierreDelMes from './CierreDelMes';
 import PrimerosPasos from './PrimerosPasos';
 import RegistrosComunidad from './RegistrosComunidad';
 
@@ -229,6 +230,7 @@ export default function ComunidadesPage() {
           <Button className="mt-3" disabled={ocupado} onClick={() => void copiarEjemplo()}>Copiar comunidades de ejemplo</Button>
         </div>}
       </div>) : <><Prioridades onAbrir={irA} primera={comunidades[0]?.id} /><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
+      <CierreDelMes onAbrir={irA} />
       <AnaliticaAdministracion onAbrir={irA} />
       <VencimientosTablero onAbrir={irA} />
       <ParticipacionComunidades onAbrir={irA} />
@@ -280,6 +282,7 @@ export default function ComunidadesPage() {
           <ComunidadResumen comunidadId={detalle.id} onIr={setPestana} estado={{
             reclamosAbiertos: fila?.reclamos_abiertos ?? 0, avisos: fila?.avisos_vigentes ?? 0, unidades: detalle.unidades.length,
             sinPersonas: detalle.unidades_sin_personas ?? 0, coeficientesCompletos: Math.abs(total - 100) < 0.000001 }} />
+          <CierreDelMes key={`cierre-${detalle.id}`} comunidadId={detalle.id} />
           <Vencimientos comunidadId={detalle.id} />
         </TabsContent>
         <TabsContent value="expensas" className="mt-4">
