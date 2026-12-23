@@ -74,7 +74,7 @@ export default function DemoPropia() {
       <section aria-labelledby={`${id}-panel`} className="grid content-start gap-4">
         <h2 id={`${id}-panel`} className="text-xl font-bold">Lo que ve la administración</h2>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">{cajas.map(([texto, valor, Icono]) => <div key={texto} className="rounded-2xl bg-white p-3 last:col-span-2 sm:last:col-span-1 shadow-sm dark:bg-slate-900 sm:p-4"><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{texto}</dt>
-          <dd className="text-2xl font-black tabular-nums sm:text-3xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.25 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
+          <dd className="text-2xl font-black tabular-nums sm:text-xl xl:text-3xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.1 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
         <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6">
           <p className="mb-3 font-semibold">Tocá {estado.tipo === 'consorcio' ? 'una ventana' : `un ${voz.unidad}`} y hablá como ese vecino.</p>
           <div className={estado.tipo === 'consorcio' ? 'grid gap-2' : 'flex flex-wrap gap-2'}>{pisos.map((piso) => <div key={piso || 'todas'} className={estado.tipo === 'consorcio' ? 'grid gap-2' : 'contents'}
