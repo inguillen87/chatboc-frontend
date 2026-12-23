@@ -55,7 +55,7 @@ interface DemoBrandIdentity {
   channels: string[];
   /** Sector of the published demo that the main button opens. */
   demoSector: "gobierno" | "empresas" | "educacion" | "comunidades";
-  cta: { label: string; href?: string };
+  cta: { label: string; href?: string; hrefLabel?: string };
 }
 
 const DEMO_IDENTITIES: DemoBrandIdentity[] = [
@@ -111,7 +111,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     behind: ["Reclamo #4082 creado con ubicación y foto", "Asignado al área de Alumbrado Público", "El vecino recibe cada cambio por WhatsApp"],
     channels: ["WhatsApp", "Web", "Voz"],
     demoSector: "gobierno",
-    cta: { label: "Mirá tu ciudad funcionando", href: "/municipios/probar" },
+    cta: { label: "Probar la demo de municipios", href: "/municipios/probar", hrefLabel: "Mirá tu ciudad funcionando" },
   },
   {
     id: "comercio-demo",
@@ -711,7 +711,7 @@ const WhiteLabelShowcaseSection = () => {
                     href={active.cta.href}
                     className="inline-flex min-h-12 items-center rounded-full border border-border px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    Conocer Comunidades
+                    {active.cta.hrefLabel ?? "Conocer Comunidades"}
                   </a>
                 ) : null}
               </div>
