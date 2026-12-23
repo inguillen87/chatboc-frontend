@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ESTADOS, TIPOS, elegirPuntos, type Ciudad, type EstadoReclamo, type Punto, type Reclamo, type TipoReclamo } from './demoCiudad';
+import { ESTADOS, TIPOS, elegirPuntos, esCalle, type Ciudad, type EstadoReclamo, type Punto, type Reclamo, type TipoReclamo } from './demoCiudad';
 
 const COLOR: Record<EstadoReclamo, string> = { nuevo: '#b91c1c', en_camino: '#b45309', resuelto: '#047857' };
 const SIGNO: Record<TipoReclamo, string> = { luz: '💡', bache: '🚧', basura: '🗑️', arbol: '🌳' };
@@ -32,14 +32,15 @@ export default function MapaCiudad({ ciudad, reclamos, elegido, onElegir, quieto
       m.once('idle', () => {
         if (!vivo) return;
         listo = true;
-        const calles = m.getStyle().layers.filter((capa) => (capa as { 'source-layer'?: string })['source-layer'] === 'transportation' && capa.type === 'line').map((capa) => capa.id);
+        const capas = (nombres: RegExp, tipo: string) => m.getStyle().layers.filter((capa) => capa.type === tipo && nombres.test(String((capa as { 'source-layer'?: string })['source-layer'] ?? ''))).map((capa) => capa.id);
+        const calles = capas(/^(transportation|roads)$/, 'line'), agua = capas(/^(water|ocean)$/, 'fill');
         const esquinas: Punto[] = [];
         for (const calle of calles.length ? m.queryRenderedFeatures({ layers: calles }) : []) {
-          if (!/^(primary|secondary|tertiary|minor|residential|street)$/.test(String(calle.properties?.class ?? ''))) continue;
+          if (!esCalle(calle.properties)) continue;
           const lineas = calle.geometry.type === 'LineString' ? [calle.geometry.coordinates] : calle.geometry.type === 'MultiLineString' ? calle.geometry.coordinates : [];
           for (const linea of lineas) if (linea.length) esquinas.push(linea[Math.floor(linea.length / 2)] as Punto);
         }
-        setPuntos(elegirPuntos(centro, esquinas, LUGARES));
+        setPuntos(elegirPuntos(centro, esquinas, LUGARES, (p) => !agua.length || !m.queryRenderedFeatures(m.project(p), { layers: agua }).length));
       });
       m.on('error', () => { if (vivo && !listo) setFallo(true); });
     } catch { setFallo(true); }

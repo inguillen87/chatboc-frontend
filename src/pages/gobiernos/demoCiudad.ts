@@ -49,15 +49,20 @@ export const contar = (lista: Reclamo[]) => ({ nuevo: lista.filter((r) => r.esta
 const metros = (a: Punto, b: Punto) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), (a[1] - b[1]) * 110540);
 
 /** Places for the examples: corners of real streets near the centre, apart from each other. Around the centre when there are none. */
-export function elegirPuntos(centro: Punto, esquinas: Punto[], cantidad: number): Punto[] {
-  const elegidos: Punto[] = [], cerca = esquinas.filter((p) => metros(centro, p) < 1300);
+export function elegirPuntos(centro: Punto, esquinas: Punto[], cantidad: number, enTierra: (p: Punto) => boolean = () => true): Punto[] {
+  const elegidos: Punto[] = [], cerca = esquinas.filter((p) => metros(centro, p) < 1300 && enTierra(p));
   for (let separacion = 260; separacion >= 60 && elegidos.length < cantidad; separacion /= 2) for (let i = 0; i < cerca.length && elegidos.length < cantidad; i += 1) {
     const candidato = cerca[(i * 37) % cerca.length];
     if (elegidos.every((p) => metros(p, candidato) > separacion)) elegidos.push(candidato);
   }
-  for (let i = elegidos.length; i < cantidad; i += 1) {
-    const angulo = i * 2.39996, radio = 150 + 700 * Math.sqrt((i + 1) / cantidad);
-    elegidos.push([centro[0] + radio * Math.cos(angulo) / (111320 * Math.cos(centro[1] * Math.PI / 180)), centro[1] + radio * Math.sin(angulo) / 110540]);
+  for (let i = 0; i < 400 && elegidos.length < cantidad; i += 1) {
+    const angulo = i * 2.39996, radio = 120 + 900 * Math.sqrt((i % 120 + 1) / 120);
+    const candidato: Punto = [centro[0] + radio * Math.cos(angulo) / (111320 * Math.cos(centro[1] * Math.PI / 180)), centro[1] + radio * Math.sin(angulo) / 110540];
+    if (enTierra(candidato)) elegidos.push(candidato);
   }
-  return elegidos;
+  return elegidos.length ? elegidos : [centro];
 }
+
+/** Streets a car uses, in the two ways map providers name them (OpenMapTiles and Protomaps). */
+export const esCalle = (propiedades: Record<string, unknown> | null | undefined) =>
+  /^(primary|secondary|tertiary|minor|residential|street|major_road|medium_road|minor_road)$/.test(String(propiedades?.class ?? propiedades?.kind ?? ''));

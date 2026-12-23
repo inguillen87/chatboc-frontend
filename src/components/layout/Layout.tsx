@@ -32,6 +32,8 @@ const Layout = () => {
   const isPublicSurveyExperience = /^\/e\/[^/]+$/i.test(normalizedPath);
   const isDemoExperience = normalizedPath === '/demo';
   const isLandingExperience = normalizedPath === '/' && !hostBinding;
+  // Product pages that paint their own background from edge to edge.
+  const isFullBleedPage = !hostBinding && ['/comunidades', '/comunidades/probar', '/municipios/probar'].includes(normalizedPath);
   const isTenantPublicPortal = isTenantShellManagedPath(location.pathname) ||
     Boolean(hostBinding && normalizedPath === '/');
   const isFocusedPublicExperience = isDemoExperience || isPublicSurveyExperience;
@@ -116,7 +118,7 @@ const Layout = () => {
                 ? 'mx-auto w-full max-w-[96rem] flex-1 px-4 py-3 sm:py-5 md:px-8 xl:px-12'
               : isPublicSurveyExperience
                 ? 'mx-auto w-full max-w-[96rem] flex-1 px-4 py-3 sm:py-5 md:px-8 xl:px-12'
-              : isLandingExperience
+              : isLandingExperience || isFullBleedPage
                 ? 'w-full flex-1 pt-20'
               : isTenantStorefrontPath(location.pathname)
                 ? 'flex-1 pt-[4.75rem] px-4 sm:px-6 md:px-8 lg:px-16 max-w-7xl mx-auto w-full'
