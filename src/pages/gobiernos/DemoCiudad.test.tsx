@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DemoCiudad from './DemoCiudad';
-import { avanzar, elegirPuntos, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
+import { avanzar, elegirPuntos, esCalle, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
 
 vi.mock('./MapaCiudad', () => ({ default: ({ reclamos }: { reclamos: unknown[] }) => <div data-testid="mapa">{reclamos.length}</div> }));
 const localidad = (nombre: string, provincia: string, lat = -34.5, lon = -60.9) => ({ nombre, provincia: { nombre: provincia }, departamento: { nombre }, centroide: { lat, lon } });
@@ -56,5 +56,11 @@ describe('demo with the visitor’s own town', () => {
     const puntos = elegirPuntos(centro, calles, 24);
     expect(puntos).toHaveLength(24); expect(puntos.every((p) => calles.includes(p))).toBe(true); expect(new Set(puntos.map(String)).size).toBe(24);
     expect(elegirPuntos(centro, [], 24)).toHaveLength(24);
+    // By the sea: nothing in the water, with streets or without them.
+    const alNorte = (p: Punto) => p[1] > centro[1];
+    expect(elegirPuntos(centro, calles, 24, alNorte).every(alNorte)).toBe(true);
+    expect(elegirPuntos(centro, [], 24, alNorte).filter(alNorte)).toHaveLength(24);
+    expect(elegirPuntos(centro, [], 24, () => false)).toEqual([centro]);
+    expect([{ class: 'minor' }, { kind: 'minor_road' }, { kind: 'path' }, { kind: 'rail' }, null].map(esCalle)).toEqual([true, true, false, false, false]);
   });
 });
