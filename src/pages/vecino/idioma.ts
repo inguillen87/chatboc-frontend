@@ -267,6 +267,6 @@ export function guardarIdioma(idioma: Idioma) {
 
 /** Unit and bill words per kind of community, beyond Spanish. */
 export const VOCABULARIO: Record<Exclude<Idioma, 'es'>, Record<string, { Unidad: string; expensas: string }>> = {
-  pt: { consorcio: { Unidad: 'Unidade', expensas: 'condomínio' }, barrio_cerrado: { Unidad: 'Lote', expensas: 'taxas' }, club: { Unidad: 'Sócio', expensas: 'mensalidades' } },
-  en: { consorcio: { Unidad: 'Unit', expensas: 'dues' }, barrio_cerrado: { Unidad: 'Lot', expensas: 'dues' }, club: { Unidad: 'Member', expensas: 'fees' } },
+  pt: { consorcio: { Unidad: 'Unidade', expensas: 'condomínio' }, barrio_cerrado: { Unidad: 'Lote', expensas: 'taxas' }, complejo: { Unidad: 'Duplex', expensas: 'condomínio' }, club: { Unidad: 'Sócio', expensas: 'mensalidades' } },
+  en: { consorcio: { Unidad: 'Unit', expensas: 'dues' }, barrio_cerrado: { Unidad: 'Lot', expensas: 'dues' }, complejo: { Unidad: 'Duplex', expensas: 'dues' }, club: { Unidad: 'Member', expensas: 'fees' } },
 };

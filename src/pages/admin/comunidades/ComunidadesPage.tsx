@@ -49,6 +49,7 @@ interface Detalle extends Omit<Comunidad, 'unidades' | 'coeficiente_total' | 'pe
 const TIPOS: Record<string, { label: string; unidad: string }> = {
   consorcio: { label: 'Consorcio o edificio', unidad: 'departamentos' },
   barrio_cerrado: { label: 'Barrio cerrado o country', unidad: 'lotes' },
+  complejo: { label: 'Complejo de dúplex o casas', unidad: 'dúplex' },
   club: { label: 'Club o asociación', unidad: 'socios' },
 };
 
@@ -58,7 +59,7 @@ const porcentaje = (value: string | null) => value === null ? 'Sin definir'
 type Pestana = 'resumen' | 'expensas' | 'cobranza' | 'facturas' | 'atencion' | 'vida' | 'consejo' | 'vecinos';
 
 const EJEMPLO = 'administracion-aurora-demo';
-const TONO: Record<string, string> = { consorcio: 'border-l-sky-500', barrio_cerrado: 'border-l-emerald-500', club: 'border-l-violet-500' };
+const TONO: Record<string, string> = { consorcio: 'border-l-sky-500', barrio_cerrado: 'border-l-emerald-500', complejo: 'border-l-amber-500', club: 'border-l-violet-500' };
 
 export default function ComunidadesPage() {
   const formId = useId();

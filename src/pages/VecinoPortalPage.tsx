@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Award, BadgeCheck, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { Award, BadgeCheck, Home, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
@@ -62,6 +62,7 @@ const OPCIONES = { skipAuth: true, omitCredentials: true, omitTenant: true, isWi
 const TIPOS: Record<string, { Icono: typeof Building2; color: string; fondo: string }> = {
   consorcio: { Icono: Building2, color: 'bg-sky-500', fondo: 'from-sky-500 to-indigo-600' },
   barrio_cerrado: { Icono: Trees, color: 'bg-emerald-500', fondo: 'from-emerald-500 to-teal-600' },
+  complejo: { Icono: Home, color: 'bg-amber-500', fondo: 'from-amber-500 to-orange-600' },
   club: { Icono: Trophy, color: 'bg-violet-500', fondo: 'from-violet-500 to-fuchsia-600' },
 };
 

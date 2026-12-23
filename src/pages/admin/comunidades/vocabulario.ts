@@ -14,6 +14,7 @@ const EDIFICIO: Vocabulario = {
 export const VOCABULARIOS: Record<string, Vocabulario> = {
   consorcio: EDIFICIO,
   barrio_cerrado: { ...EDIFICIO, unidad: 'lote', Unidad: 'Lote', unidades: 'lotes', Unidades: 'Lotes', lugar: 'el barrio' },
+  complejo: { ...EDIFICIO, unidad: 'dúplex', Unidad: 'Dúplex', unidades: 'dúplex', Unidades: 'Dúplex', lugar: 'el complejo' },
   club: {
     unidad: 'socio', Unidad: 'Socio', unidades: 'socios', Unidades: 'Socios', lugar: 'el club', vecinos: 'titulares',
     expensa: 'cuota', Expensa: 'Cuota', expensas: 'cuotas', Expensas: 'Cuotas',
