@@ -486,7 +486,9 @@ function AppRoutes() {
     // The organization's own pages already show the assistant inline; the floating
     // launcher stays for when the assistant is embedded in other sites.
     || isTenantShellManagedPath(location.pathname)
-    || isOwnDomainHome(location.pathname, window.location.hostname);
+    || isOwnDomainHome(location.pathname, window.location.hostname)
+    // These demos already are a conversation on screen: the launcher covered their buttons.
+    || /^\/(comunidades|municipios)\/probar\/?$/.test(location.pathname);
 
   // Evita que el widget global quede montado en rutas de integración
   React.useEffect(() => {
