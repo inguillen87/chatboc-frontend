@@ -71,6 +71,7 @@ const VecinoPortalPage = React.lazy(() => import('@/pages/VecinoPortalPage'));
 const VecinoInicio = React.lazy(() => import('@/pages/vecino/VecinoInicio'));
 const NovedadesPage = React.lazy(() => import('@/pages/NovedadesPage'));
 const ComunidadesLanding = React.lazy(() => import('@/pages/ComunidadesLanding'));
+const DemoCiudad = React.lazy(() => import('@/pages/gobiernos/DemoCiudad'));
 const DemoPropia = React.lazy(() => import('@/pages/comunidades/DemoPropia'));
 const CategoryManagementPage = React.lazy(() => import('@/pages/admin/CategoryManagementPage'));
 const CatalogManagementPage = React.lazy(() => import('@/pages/admin/CatalogManagementPage'));
@@ -585,6 +586,7 @@ const routes: RouteConfig[] = [
   { path: '/sectores', element: <Navigate to="/demo" replace /> },
   { path: '/pymes', element: <Navigate to="/demo?sector=empresas" replace /> },
   { path: '/empresas', element: <Navigate to="/demo?sector=empresas" replace /> },
+  { path: '/municipios/probar', tenantHost: 'public', element: <DemoCiudad />, allowGuest: true },
   { path: '/municipios', element: <Navigate to="/demo?sector=gobierno" replace /> },
   { path: '/gobiernos', element: <Navigate to="/demo?sector=gobierno" replace /> },
   { path: '/colegios', element: <Navigate to="/demo?sector=educacion" replace /> },

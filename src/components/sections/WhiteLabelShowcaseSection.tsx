@@ -111,7 +111,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     behind: ["Reclamo #4082 creado con ubicación y foto", "Asignado al área de Alumbrado Público", "El vecino recibe cada cambio por WhatsApp"],
     channels: ["WhatsApp", "Web", "Voz"],
     demoSector: "gobierno",
-    cta: { label: "Probar la demo de municipios" },
+    cta: { label: "Mirá tu ciudad funcionando", href: "/municipios/probar" },
   },
   {
     id: "comercio-demo",
