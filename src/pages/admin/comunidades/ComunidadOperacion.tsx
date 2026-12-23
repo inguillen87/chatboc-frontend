@@ -8,7 +8,10 @@ import { fecha } from './TableroComunidades';
 import LecturasAviso from './LecturasAviso';
 
 interface Reclamo { ticket_id: number; nro_ticket: string; asunto: string | null; categoria: string | null; estado: string | null; abierto: boolean; unidad: string | null; fecha: string | null }
-interface Aviso { id: number; titulo: string; cuerpo: string; publicado_en: string | null; leido_por?: number; unidades?: number }
+interface Aviso { id: number; titulo: string; cuerpo: string; publicado_en: string | null; leido_por?: number; unidades?: number;
+  destinatarios?: string; destinatarios_texto?: string }
+const PARA = [['todos', 'Todos'], ['propietarios', 'Solo propietarios'], ['inquilinos', 'Solo inquilinos']] as const;
+const AVISO_VACIO = { titulo: '', cuerpo: '', destinatarios: 'todos' };
 
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
@@ -23,7 +26,7 @@ export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: 
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [reclamo, setReclamo] = useState({ asunto: '', categoria: 'Otro', unidad: '', descripcion: '' });
-  const [aviso, setAviso] = useState({ titulo: '', cuerpo: '' });
+  const [aviso, setAviso] = useState(AVISO_VACIO);
   const [abierto, setAbierto] = useState<'reclamo' | 'aviso' | null>(null);
 
   const cargar = useCallback(async () => {
@@ -50,7 +53,7 @@ export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: 
   };
   const publicar = (event: React.FormEvent) => {
     event.preventDefault();
-    void enviar(`${base}/avisos`, aviso, 'Aviso publicado.', () => setAviso({ titulo: '', cuerpo: '' }));
+    void enviar(`${base}/avisos`, aviso, aviso.destinatarios === 'todos' ? 'Aviso publicado.' : `Aviso publicado ${aviso.destinatarios === 'propietarios' ? 'solo para propietarios' : 'solo para inquilinos'}.`, () => setAviso(AVISO_VACIO));
   };
 
   if (!disponible) return <p className="mt-5 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
@@ -107,6 +110,12 @@ export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: 
         <div><Label htmlFor={`${id}-cuerpo`}>Texto</Label>
           <Textarea id={`${id}-cuerpo`} required rows={4} maxLength={4000} value={aviso.cuerpo}
             onChange={(event) => setAviso({ ...aviso, cuerpo: event.target.value })} /></div>
+        <fieldset><legend className="text-sm font-medium">¿Para quién es?</legend>
+          <div className="mt-1 flex flex-wrap gap-2">{PARA.map(([clave, texto]) => <label key={clave}
+            className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium focus-within:ring-2 focus-within:ring-ring ${aviso.destinatarios === clave ? 'border-primary bg-primary/10' : 'border-border'}`}>
+            <input type="radio" name={`${id}-para`} className="h-4 w-4" checked={aviso.destinatarios === clave} onChange={() => setAviso({ ...aviso, destinatarios: clave })} />{texto}</label>)}</div>
+          {aviso.destinatarios !== 'todos' && <p className="mt-2 text-xs text-muted-foreground">Lo ve solo quien está cargado con ese rol y entra con su teléfono o su portal personal. No aparece en el enlace de cuentas claras.</p>}
+        </fieldset>
         <div className="flex gap-2"><Button type="submit" disabled={ocupado}>{ocupado ? 'Publicando…' : 'Publicar aviso'}</Button>
           <Button type="button" variant="secondary" onClick={() => setAbierto(null)}>Cancelar</Button></div>
       </form>}
@@ -114,6 +123,7 @@ export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: 
         : !avisos.length ? <p className="mt-3 text-sm text-muted-foreground">No hay avisos vigentes.</p>
         : <ul className="mt-3 divide-y divide-border">{avisos.map((item) => <li key={item.id} className="py-2 text-sm">
           <span className="font-medium">{item.titulo}</span>
+          {item.destinatarios && item.destinatarios !== 'todos' && <span className="ml-2 rounded-full bg-violet-500/15 px-2.5 py-0.5 text-xs font-semibold text-violet-800 dark:text-violet-200">{item.destinatarios_texto}</span>}
           {fecha(item.publicado_en) && <span className="text-muted-foreground"> · {fecha(item.publicado_en)}</span>}
           <p className="mt-1 whitespace-pre-line text-muted-foreground">{item.cuerpo}</p>
           {typeof item.leido_por === 'number' && <LecturasAviso base={base} avisoId={item.id} leido={item.leido_por} total={item.unidades ?? 0} />}
