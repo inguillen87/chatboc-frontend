@@ -4,10 +4,11 @@ import { TICKET_DESK_PATH } from '@/utils/backofficeRoutes';
 import { BarChart3, Building2, Home, Inbox, LayoutGrid, MessageCircle, Plus, Trees, Trophy, UsersRound, Vote } from 'lucide-react';
 
 export interface ItemComunidad { id: number; nombre: string; tipo: string; reclamos?: number }
-const ICONOS: Record<string, React.ComponentType<{ className?: string }>> = { consorcio: Building2, barrio_cerrado: Trees, club: Trophy };
+const ICONOS: Record<string, React.ComponentType<{ className?: string }>> = { consorcio: Building2, barrio_cerrado: Trees, complejo: Home, club: Trophy };
 // Same colours as the community cards: buildings sky, gated communities green, clubs violet.
 const TONOS: Record<string, string> = {
   consorcio: 'bg-sky-500/15 text-sky-600 dark:text-sky-300', barrio_cerrado: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+  complejo: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
   club: 'bg-violet-500/15 text-violet-600 dark:text-violet-300' };
 const Chip = ({ className, children }: { className: string; children: React.ReactNode }) =>
   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${className}`}>{children}</span>;

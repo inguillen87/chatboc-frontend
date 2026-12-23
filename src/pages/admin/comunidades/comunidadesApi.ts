@@ -8,6 +8,7 @@ const MENSAJES: Record<string, string> = {
   flow_meta_error: 'Meta no respondió. Probá de nuevo en unos minutos.',
   comunidad_ya_tiene_numero: 'Esa comunidad ya tiene un número propio. Liberá ese número primero.',
   numero_no_encontrado: 'Ese número ya no está en la organización.',
+  libro_periodo_invalido: 'Revisá los meses: «desde» no puede ser posterior a «hasta».',
   gestion_campo_invalido: 'Revisá los datos de la gestión.',
   gestion_unidad_no_encontrada: 'Esa unidad no existe en esta comunidad.',
   gestion_compromiso_pasado: 'La fecha del compromiso ya pasó. Elegí una fecha desde hoy.',
