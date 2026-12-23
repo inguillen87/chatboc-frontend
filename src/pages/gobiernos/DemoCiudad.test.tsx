@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DemoCiudad from './DemoCiudad';
-import { avanzar, elegirPuntos, esCalle, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
+import { avanzar, buscarCiudades, elegirPuntos, esCalle, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
 
 vi.mock('./MapaCiudad', () => ({ default: ({ reclamos }: { reclamos: unknown[] }) => <div data-testid="mapa">{reclamos.length}</div> }));
 const localidad = (nombre: string, provincia: string, lat = -34.5, lon = -60.9) => ({ nombre, provincia: { nombre: provincia }, departamento: { nombre }, centroide: { lat, lon } });
@@ -41,6 +41,15 @@ describe('demo with the visitor’s own town', () => {
     red.mockRejectedValue(new Error('red')); buscar('zzzz');
     expect(await screen.findByText(/no responde/)).toBeInTheDocument();
     red.mockClear(); buscar('ab'); expect(red).not.toHaveBeenCalled();
+  });
+
+  it('asks the census register for a town the first one lacks', async () => {
+    const red = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => ({ ok: true, json: async () => String(url).includes('localidades-censales')
+      ? { localidades_censales: [localidad('Tolhuin', 'Tierra del Fuego'), localidad('Otra', 'Chaco')] } : { localidades: [] } }) as Response);
+    expect((await buscarCiudades('tolhuin')).map((c) => c.nombre)).toEqual(['Tolhuin']);
+    await buscarCiudades('CABA'); expect(String(red.mock.calls[2][0])).toContain('nombre=Ciudad+de+Buenos+Aires');
+    red.mockResolvedValue({ ok: true, json: async () => ({ localidades: [localidad('Junín de los Andes', 'Neuquén'), localidad('Junín', 'Mendoza')] }) } as Response);
+    red.mockClear(); expect((await buscarCiudades('junin'))[0].nombre).toBe('Junín'); expect(red).toHaveBeenCalledTimes(1);
   });
 
   it('drops repeated or incomplete places and keeps claims moving one way', () => {
