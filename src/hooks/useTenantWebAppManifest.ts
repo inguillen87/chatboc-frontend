@@ -10,20 +10,21 @@ type TenantAppIdentity = {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/** Short name for the home-screen label: the organization's first words, ≤ 12 chars. */
+/** Short name for the home-screen label: the organization's first words, about 12 chars. */
 export function tenantShortName(name: string): string {
   const full = name.replace(/\s+/g, ' ').trim();
   if (full.length <= 12) return full;
   // «Municipalidad de Junín» reads best as «Junín» under the icon.
   const clean = full.replace(/^(municipalidad|municipio|gobierno|provincia|ciudad)( de( la)?)? /i, '') || full;
-  if (clean.length <= 12) return clean;
+  // Launchers trim a slightly long label better than a cut name reads: «Tierra del Fuego», never «Tierra del».
+  if (clean.length <= 16) return clean;
   const words = clean.split(' ');
   let out = '';
   for (const word of words) {
     if ((out ? `${out} ${word}` : word).length > 12) break;
     out = out ? `${out} ${word}` : word;
   }
-  return out || clean.slice(0, 12);
+  return out.replace(/( (de|del|la|las|los|el|y|e))+$/i, '') || clean.slice(0, 12);
 }
 
 export function buildTenantWebAppManifest(identity: TenantAppIdentity, origin: string) {

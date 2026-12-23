@@ -34,6 +34,7 @@ import { parseUnidades } from './unidadesTexto';
 import { parsePersonas, ROLES } from './personasTexto';
 import EnlacePortal from './EnlacePortal';
 import InvitarPortal from './InvitarPortal';
+import PrimerosPasos from './PrimerosPasos';
 import RegistrosComunidad from './RegistrosComunidad';
 
 interface Comunidad {
@@ -77,7 +78,7 @@ export default function ComunidadesPage() {
   const [creando, setCreando] = useState(false);
   const [mensajes, setMensajes] = useState(false);
   const [equipo, setEquipo] = useState(false);
-  const [nueva, setNueva] = useState({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' });
+  const [guiada, setGuiada] = useState<{ id: number; nombre: string; tipo: string } | null>(null);
   // Platform support works on a named organization (?tenant_slug=); only then the example can be copied.
   const soporte = typeof window !== 'undefined' && !!new URLSearchParams(window.location.search).get('tenant_slug')
     && new URLSearchParams(window.location.search).get('tenant_slug') !== EJEMPLO;
@@ -119,19 +120,6 @@ export default function ComunidadesPage() {
       const data = await panel<{ comunidad: Detalle }>(`/api/v1/comunidades/${id}`);
       setDetalle(data.comunidad); setTexto(''); setErroresTexto([]); setTextoPersonas(''); setErroresPersonas([]);
     } catch (error) { setAviso(mensaje(error)); }
-  };
-
-  const crear = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setOcupado(true); setAviso(null);
-    try {
-      const body: Record<string, string> = { nombre: nueva.nombre, tipo: nueva.tipo };
-      if (nueva.direccion.trim()) body.direccion = nueva.direccion;
-      if (nueva.localidad.trim()) body.localidad = nueva.localidad;
-      const data = await panel<{ comunidad: { id: number } }>('/api/v1/comunidades', { method: 'POST', body });
-      setNueva({ nombre: '', tipo: 'consorcio', direccion: '', localidad: '' }); setCreando(false);
-      await cargar(); await abrir(data.comunidad.id);
-    } catch (error) { setAviso(mensaje(error)); } finally { setOcupado(false); }
   };
 
   const guardarUnidades = async () => {
@@ -206,7 +194,7 @@ export default function ComunidadesPage() {
     comunidades={(comunidades ?? []).map((item) => ({ id: item.id, nombre: item.nombre, tipo: item.tipo, reclamos: filaDe(item.id)?.reclamos_abiertos }))}
     onInicio={() => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(false); setAviso(null); void cargar(); }}
     onAbrir={(id) => { setEquipo(false); setMensajes(false); abrir(id); }}
-    onNueva={() => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(true); setAviso(null); }}>
+    onNueva={() => { setEquipo(false); setMensajes(false); setDetalle(null); setGuiada(null); setCreando(true); setAviso(null); }}>
     {equipo ? <EquipoYHistorial /> : mensajes ? <MensajesWhatsapp /> : <>
     {!detalle && <header className="mb-5">
       <h1 className="text-2xl font-semibold text-foreground">{saludo}</h1>
@@ -221,37 +209,20 @@ export default function ComunidadesPage() {
 
     {aviso && <p role="status" className="mb-4 rounded-md border border-border bg-card p-3 text-sm">{aviso}</p>}
 
-    {creando && !detalle && <form onSubmit={crear} className="mb-6 grid gap-4 rounded-lg border border-border bg-card p-5 sm:grid-cols-2">
-      <div className="sm:col-span-2"><Label htmlFor={`${formId}-nombre`}>Nombre</Label>
-        <Input id={`${formId}-nombre`} required maxLength={200} value={nueva.nombre} placeholder="Edificio Mirador"
-          onChange={(event) => setNueva({ ...nueva, nombre: event.target.value })} /></div>
-      <div><Label htmlFor={`${formId}-tipo`}>Tipo</Label>
-        <select id={`${formId}-tipo`} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-          value={nueva.tipo} onChange={(event) => setNueva({ ...nueva, tipo: event.target.value })}>
-          {Object.entries(TIPOS).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
-        </select></div>
-      <div><Label htmlFor={`${formId}-localidad`}>Localidad (opcional)</Label>
-        <Input id={`${formId}-localidad`} maxLength={120} value={nueva.localidad}
-          onChange={(event) => setNueva({ ...nueva, localidad: event.target.value })} /></div>
-      <div className="sm:col-span-2"><Label htmlFor={`${formId}-direccion`}>Dirección (opcional)</Label>
-        <Input id={`${formId}-direccion`} maxLength={300} value={nueva.direccion}
-          onChange={(event) => setNueva({ ...nueva, direccion: event.target.value })} /></div>
-      <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" disabled={ocupado}>{ocupado ? 'Creando…' : 'Crear comunidad'}</Button>
-        <Button type="button" variant="secondary" onClick={() => setCreando(false)}>Cancelar</Button>
-      </div>
-    </form>}
+    {creando && !detalle && <PrimerosPasos key={guiada?.id ?? 'nueva'} existente={guiada} onCambio={cargar}
+      onCancelar={() => setCreando(false)} onTerminar={(id, area) => { setCreando(false); setGuiada(null); void abrir(id, area); }} />}
 
-    {!detalle && (fallo ? <div role="alert" className="rounded-lg border border-border bg-card p-5">
+    {!detalle && !creando && (fallo ? <div role="alert" className="rounded-lg border border-border bg-card p-5">
         <p className="font-medium">No pudimos leer tus comunidades</p>
         <p className="mt-1 text-sm text-muted-foreground">{fallo}</p>
         <Button className="mt-3" variant="secondary" onClick={() => { setFallo(null); void cargar(); }}>Reintentar</Button>
       </div>
       : comunidades === null ? <p className="text-sm text-muted-foreground">Cargando comunidades…</p>
-      : !comunidades.length ? (!creando && <div className="rounded-lg border border-dashed border-border p-8 text-center">
+      : !comunidades.length ? (<div className="rounded-2xl border border-dashed border-border p-8 text-center">
         <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <p className="mt-3 font-medium">Todavía no cargaste ninguna comunidad</p>
-        <p className="mt-1 text-sm text-muted-foreground">Empezá por un edificio: después le sumás sus unidades.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Son tres pasos cortos. Si ya tenés una planilla con unidades y vecinos, la leemos por vos.</p>
+        <Button size="lg" className="mt-4" onClick={() => { setGuiada(null); setCreando(true); }}><Plus className="mr-2 h-5 w-5" aria-hidden="true" />Cargar mi primera comunidad</Button>
         {soporte && <div className="mx-auto mt-5 max-w-md rounded-lg bg-muted/50 p-4 text-left text-sm">
           <p className="font-medium">Soporte de plataforma</p>
           <p className="mt-1 text-muted-foreground">Copiá a esta organización el edificio, el barrio y el club de ejemplo para que la administración los recorra antes de cargar los suyos.</p>
@@ -288,6 +259,11 @@ export default function ComunidadesPage() {
       <p className="text-sm text-muted-foreground">
         {TIPOS[detalle.tipo]?.label ?? detalle.tipo}{detalle.direccion ? ` · ${detalle.direccion}` : ''}{detalle.localidad ? ` · ${detalle.localidad}` : ''}
       </p>
+
+      {!detalle.unidades.length && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-600/40 bg-sky-500/10 p-4">
+        <p className="font-semibold">Falta cargar {vocabularioDe(detalle.tipo).unidades}. Lo armamos solo o lo traés de tu Excel.</p>
+        <Button size="lg" onClick={() => { setGuiada({ id: detalle.id, nombre: detalle.nombre, tipo: detalle.tipo }); setDetalle(null); setCreando(true); }}>Seguir la carga guiada</Button>
+      </div>}
 
       <Tabs value={pestana} onValueChange={(value) => { setPestana(value as Pestana); registrarUso(`c:${detalle.id}:${value}`); }} className="mt-5">
         <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none]">
