@@ -138,8 +138,8 @@ export default function ComunidadesLanding() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 text-lg font-bold text-[#0B1B3A] shadow-lg transition hover:-translate-y-0.5 motion-reduce:transition-none">
               <MessageCircle className="h-5 w-5" aria-hidden="true" />Quiero verlo</a>
-            <a href="/?probar=comunidades" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-4 text-lg font-bold text-[#0B1B3A] shadow-lg transition hover:-translate-y-0.5 motion-reduce:transition-none">
-              <Play className="h-5 w-5 fill-current" aria-hidden="true" />Probar la demo</a>
+            <a href="/comunidades/probar" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-4 text-lg font-bold text-[#0B1B3A] shadow-lg transition hover:-translate-y-0.5 motion-reduce:transition-none">
+              <Play className="h-5 w-5 fill-current" aria-hidden="true" />Mirá tu edificio funcionando</a>
             <a href="#como-funciona" className="inline-flex items-center rounded-2xl border border-white/25 px-6 py-4 text-lg font-semibold hover:bg-white/10">Cómo funciona</a>
           </div>
         </div>
