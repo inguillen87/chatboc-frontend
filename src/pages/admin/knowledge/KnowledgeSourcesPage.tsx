@@ -32,7 +32,7 @@ export const KnowledgeSourcesPage:React.FC=()=>{
   if(invalidExplicit||!requested.valid||(!isSuperadmin&&tenantSlug!==sessionTenant))return <Navigate to="/403" replace state={{reason:'tenant',from:'/admin/knowledge'}}/>;
   if(!tenantSlug)return <ViewState status="empty" title="Elegí una organización desde el directorio"/>;
   return <section className="mx-auto w-full max-w-6xl py-6">
-    <InstitutionalAssistant tenantSlug={tenantSlug} sessionKey={`${user.id}:${captureChatbocSessionRevision()}`}
+    <InstitutionalAssistant showBoard tenantSlug={tenantSlug} sessionKey={`${user.id}:${captureChatbocSessionRevision()}`}
       adminLogo={shell.active&&shell.identity?.tenantSlug===tenantSlug?brand?.logo?.mark||shell.identity?.logoUrl||null:null}/>
   </section>;
 };

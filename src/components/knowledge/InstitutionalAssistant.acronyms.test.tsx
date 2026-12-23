@@ -39,4 +39,15 @@ describe('acronyms in the public assistant',()=>{
     await screen.findByText(/respuesta publicada en el documento de prueba/);
     expect(screen.queryByTestId('institutional-acronyms')).toBeNull();
   });
+
+  it('keeps a topic card short and explains its acronym in a small line below',async()=>{
+    const base=published('Siglas');
+    const initial=base.knowledge!.initial;
+    const label='🪪 Certificados: CUD';
+    mocks.fetch.mockResolvedValue({...base,knowledge:{...base.knowledge!,initial:{...initial,acronyms:[CUD],
+      actions:initial.actions.map((action,index)=>index?action:{...action,label})}}});
+    render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
+    const card=await screen.findByRole('button',{name:'Certificados: CUD CUD: Certificado Único de Discapacidad'});
+    expect(card.querySelector('small')).toHaveTextContent(/^CUD: Certificado Único de Discapacidad$/);
+  });
 });
