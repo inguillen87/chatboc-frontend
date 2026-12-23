@@ -60,7 +60,7 @@ export default function DemoCiudad() {
     <form onSubmit={(e) => void buscar(e)} role="search" className="mt-8 rounded-3xl bg-white p-6 text-[#0B1B3A] shadow-2xl sm:p-8">
       <label htmlFor={`${id}-ciudad`} className="text-lg font-bold">¿Cuál es tu localidad?</label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id={`${id}-ciudad`} autoComplete="address-level2" maxLength={80} value={texto} placeholder="Junín" onChange={(e) => { setTexto(e.target.value); setAviso(''); }}
-        className="h-14 min-w-0 flex-1 rounded-2xl border-2 border-slate-400 bg-white px-4 text-lg placeholder:text-slate-500 focus-visible:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700" />
+        className="h-14 w-full min-w-0 shrink-0 rounded-2xl sm:w-auto sm:flex-1 sm:shrink border-2 border-slate-400 bg-white px-4 text-lg placeholder:text-slate-500 focus-visible:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700" />
         <button type="submit" disabled={buscando} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#FFB547] px-6 text-xl font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
           {buscando ? <Loader2 className="h-6 w-6 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="h-6 w-6" aria-hidden="true" />}{buscando ? 'Buscando' : 'Buscar'}</button></div>
       <p role="status" className="mt-4 min-h-6 font-semibold">{aviso}</p>
