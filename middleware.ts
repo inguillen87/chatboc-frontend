@@ -1,10 +1,12 @@
 import { next, rewrite } from '@vercel/functions';
 
+import { tenantPreviewResponse } from './src/tenantLinkPreview.js';
 import { resolveFaroTdfDestination } from './src/vercelFaroRouting.js';
 
-export default function middleware(request: Request) {
+export default async function middleware(request: Request) {
   const destination = resolveFaroTdfDestination(request.url);
-  return destination ? rewrite(destination) : next();
+  if (destination) return rewrite(destination);
+  return (await tenantPreviewResponse(request)) ?? next();
 }
 
 export const config = {
