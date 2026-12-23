@@ -141,3 +141,12 @@ export function publishUnboundDeploymentHost(hostname: string) {
 export function readActiveTenantHostRuntime(hostname?: string | null): TenantHostBinding | null {
   return runtimeBinding && normalizeTenantHostname(hostname) === runtimeBinding.host && runtimeBinding.binding.valid_until > Date.now() / 1000 ? runtimeBinding : null;
 }
+
+/**
+ * On an organization's own domain «/» is that organization's page, not Chatboc's landing: it must look
+ * exactly like its /t/<slug> page, without Chatboc's floating launcher or its guide robot.
+ */
+export function isOwnDomainHome(pathname: string, hostname?: string | null): boolean {
+  const binding = readActiveTenantHostRuntime(hostname);
+  return Boolean(binding) && pathname === '/';
+}
