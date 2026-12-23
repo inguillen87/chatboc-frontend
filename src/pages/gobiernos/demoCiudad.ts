@@ -10,14 +10,27 @@ export const TIPOS: Record<TipoReclamo, { titulo: string; area: string; dice: st
 };
 export const ESTADOS: Record<EstadoReclamo, string> = { nuevo: 'Nuevo', en_camino: 'En camino', resuelto: 'Resuelto' };
 
-/** Localities of the whole country, from the national government's public service. Only the typed name travels. */
+const plano = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const CAPITAL = /^(caba|capital federal|ciudad autonoma de buenos aires|buenos aires)$/;
+
+/**
+ * Localities of the whole country, from the national government's public service. Only the typed name travels.
+ * No single register has them all (Tolhuin is only in the census one), so the second is asked when the first lacks the name.
+ */
 export async function buscarCiudades(texto: string, signal?: AbortSignal): Promise<Ciudad[]> {
-  const nombre = texto.trim();
-  if (nombre.length < 3) return [];
-  const query = new URLSearchParams({ nombre, max: '12', campos: 'nombre,provincia.nombre,departamento.nombre,centroide.lat,centroide.lon' });
-  const respuesta = await fetch(`https://apis.datos.gob.ar/georef/api/localidades?${query}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!respuesta.ok) throw new Error('ciudades_no_disponibles');
-  return leerCiudades(await respuesta.json());
+  if (texto.trim().length < 3) return [];
+  const nombre = CAPITAL.test(plano(texto)) ? 'Ciudad de Buenos Aires' : texto.trim(), buscado = plano(nombre);
+  const pedir = async (registro: string) => {
+    const query = new URLSearchParams({ nombre, max: '12', campos: 'nombre,provincia.nombre,departamento.nombre,centroide.lat,centroide.lon' });
+    const respuesta = await fetch(`https://apis.datos.gob.ar/georef/api/${registro}?${query}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!respuesta.ok) throw new Error('ciudades_no_disponibles');
+    const datos = await respuesta.json() as Record<string, unknown> | null;
+    return leerCiudades({ localidades: datos?.localidades ?? datos?.localidades_censales });
+  };
+  const primeras = await pedir('localidades');
+  const calza = (c: Ciudad) => plano(c.nombre).startsWith(buscado);
+  const otras = primeras.some(calza) ? [] : (await pedir('localidades-censales').catch(() => [])).filter(calza);
+  return [...otras, ...primeras].sort((a, b) => Number(plano(b.nombre) === buscado) - Number(plano(a.nombre) === buscado)).slice(0, 6);
 }
 
 export function leerCiudades(datos: unknown): Ciudad[] {
@@ -34,7 +47,7 @@ export function leerCiudades(datos: unknown): Ciudad[] {
     if (vistas.has(clave)) continue;
     vistas.add(clave); ciudades.push({ nombre: l.nombre, provincia, departamento, lat, lng });
   }
-  return ciudades.slice(0, 6);
+  return ciudades;
 }
 
 const EJEMPLO: [TipoReclamo, EstadoReclamo][] = [['luz', 'nuevo'], ['bache', 'en_camino'], ['basura', 'resuelto'], ['bache', 'nuevo'], ['arbol', 'en_camino'], ['luz', 'resuelto'], ['basura', 'nuevo'], ['luz', 'resuelto'], ['bache', 'resuelto']];
