@@ -3,12 +3,13 @@ import { ArrowDownCircle, ArrowUpCircle, Download, FileCheck2, PiggyBank, Scale 
 import { Button } from '@/components/ui/button';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero } from './ComunidadExpensas';
+import FondoReserva, { type FondoVista } from './FondoReserva';
 import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
 
 export interface Movimiento { clave: string; fecha: string; periodo: string; tipo: 'ingreso' | 'egreso'; concepto: string; detalle: string | null;
   rubro: string | null; comprobante: string | null; comprobante_url: string | null; archivo?: boolean; estado: string; cuenta: boolean; importe: string }
 interface Fondo { periodo: string; aporte: string; acumulado: string }
-interface Vista { moneda: string; movimientos: Movimiento[]; fondo_de_reserva: Fondo[];
+interface Vista { moneda: string; movimientos: Movimiento[]; fondo_de_reserva: Fondo[]; fondo?: FondoVista;
   totales: { ingresos: string; egresos: string; resultado: string; egresos_con_comprobante: number; egresos_cantidad: number } }
 
 const dia = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -79,17 +80,19 @@ export default function LibroMovimientos({ comunidadId, comunidad }: { comunidad
               <p className="min-w-0"><span className="block break-words text-xl font-bold leading-tight">{n}</span><span className="text-xs text-muted-foreground">{e}</span></p></li>)}
         </ul>
 
-        {vista.fondo_de_reserva.length > 0 && <section aria-labelledby={`${id}-f`} className="rounded-xl border border-border bg-card p-4">
+        <section aria-labelledby={`${id}-f`} className="rounded-xl border border-border bg-card p-4">
           <h4 id={`${id}-f`} className="flex items-center gap-2 font-semibold"><PiggyBank className="h-5 w-5 text-violet-600 dark:text-violet-300" aria-hidden="true" />
-            Fondo de reserva: lo aportado en cada período</h4>
-          <p className="mt-1 text-sm text-muted-foreground">Suma lo que cada liquidación emitida destinó al fondo. No descuenta lo que se haya usado.</p>
-          <ol className="mt-3 flex items-end gap-2 overflow-x-auto pb-1">
-            {vista.fondo_de_reserva.map((f) => <li key={f.periodo} className="flex min-w-[4.5rem] flex-1 flex-col items-center gap-1 text-center">
-              <span className="text-xs font-semibold">{dinero(f.acumulado, vista.moneda).replace(/,00$/, '')}</span>
-              <span aria-hidden="true" className="w-full rounded-t-md bg-gradient-to-t from-violet-600 to-fuchsia-500" style={{ height: `${Math.max(6, Math.round(Number(f.acumulado) * 96 / tope))}px` }} />
-              <span className="text-xs text-muted-foreground">{mes(f.periodo)}<span className="sr-only">: aporte de {dinero(f.aporte, vista.moneda)}</span></span></li>)}
-          </ol>
-        </section>}
+            Fondo de reserva</h4>
+          {vista.fondo && <FondoReserva comunidadId={comunidadId} fondo={vista.fondo} moneda={vista.moneda} onCambio={(fondo) => setVista({ ...vista, fondo })} />}
+          {vista.fondo_de_reserva.length > 0 && <>
+            <p className="mt-4 text-sm font-medium">Lo aportado en cada período, sumado</p>
+            <ol className="mt-2 flex items-end gap-2 overflow-x-auto pb-1">
+              {vista.fondo_de_reserva.map((f) => <li key={f.periodo} className="flex min-w-[4.5rem] flex-1 flex-col items-center gap-1 text-center">
+                <span className="text-xs font-semibold">{dinero(f.acumulado, vista.moneda).replace(/,00$/, '')}</span>
+                <span aria-hidden="true" className="w-full rounded-t-md bg-gradient-to-t from-violet-600 to-fuchsia-500" style={{ height: `${Math.max(6, Math.round(Number(f.acumulado) * 96 / tope))}px` }} />
+                <span className="text-xs text-muted-foreground">{mes(f.periodo)}<span className="sr-only">: aporte de {dinero(f.aporte, vista.moneda)}</span></span></li>)}
+            </ol></>}
+        </section>
 
         <div role="group" aria-label="Qué movimientos ver" className="flex flex-wrap gap-2">
           {([['todo', 'Todos'], ['ingreso', 'Ingresos'], ['egreso', 'Gastos']] as const).map(([clave, texto]) =>

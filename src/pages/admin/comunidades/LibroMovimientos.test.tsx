@@ -32,7 +32,7 @@ describe('LibroMovimientos', () => {
     expect(screen.getByRole('link', { name: /FC-A 0001-00000042/ })).toHaveAttribute('href', 'https://archivos.example/fc42.pdf');
     expect(screen.getByText('Sin comprobante')).toBeInTheDocument();
     expect(screen.getByText('1 de 1')).toBeInTheDocument();
-    expect(screen.getByText(/No descuenta lo que se haya usado/)).toBeInTheDocument();
+    expect(screen.getByText('Lo aportado en cada período, sumado')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Ingresos' }));
     expect(screen.queryByText('Limpieza de tanques')).not.toBeInTheDocument();
     expect(screen.getByText('Pago de expensas · 3B')).toBeInTheDocument();
