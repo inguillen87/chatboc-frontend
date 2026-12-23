@@ -60,20 +60,32 @@ export function linkInstitutionalContacts(text:string):React.ReactNode[] {
 
 /** Both institutional surfaces retain backend copy and render it as safe text. */
 export {readInstitutionalLargeText,rememberInstitutionalLargeText} from '@/components/chat/AccessibilityToggle';
+const lastText=(block:TextBlock)=>block.kind==='paragraph'?block.text:block.items[block.items.length-1].text;
+const blocksLength=(blocks:TextBlock[])=>blocks.reduce((sum,block)=>sum+(block.kind==='paragraph'?block.text.length:(block.items as {text:string}[]).reduce((n,item)=>n+item.text.length,0)),0);
+/** How many blocks open the answer: «prepará lo siguiente:» without its list says nothing, so what it announces goes with it. */
+function leadLength(blocks:TextBlock[]) {
+  let count=1;
+  while(count<blocks.length&&/:\s*$/.test(lastText(blocks[count-1])))count+=1;
+  return count;
+}
+
 /**
  * Summary first: long answers show their first block and a «Ver más» control
  * that reveals the rest in place (no page change, focus stays on the control).
+ * A short remainder is not worth a tap: the answer is shown whole.
  */
 export function InstitutionalTextBlocks({text,summary=false}:{text:string;summary?:boolean}) {
   const blocks=textBlocks(text);
   const [expanded,setExpanded]=React.useState(false);
   const restId=useId();
-  const collapsible=summary&&blocks.length>2&&text.length>420;
+  const lead=leadLength(blocks);
+  const rest=blocks.slice(lead);
+  const collapsible=summary&&blocks.length>2&&text.length>420&&blocksLength(rest)>200;
   const render=(list:TextBlock[],offset=0)=>list.map((block,i)=>renderBlock(block,i+offset));
   if(!collapsible)return <>{render(blocks)}</>;
   return <>
-    {render(blocks.slice(0,1))}
-    <div id={restId} hidden={!expanded}>{render(blocks.slice(1),1)}</div>
+    {render(blocks.slice(0,lead))}
+    <div id={restId} hidden={!expanded}>{render(rest,lead)}</div>
     <button type="button" className="institutional-text__more" aria-expanded={expanded} aria-controls={restId}
       onClick={()=>setExpanded(value=>!value)}>{expanded?'Ver menos':'Ver más'}<ChevronRight size={16} aria-hidden="true"
       style={{transform:expanded?'rotate(-90deg)':'rotate(90deg)'}}/></button>

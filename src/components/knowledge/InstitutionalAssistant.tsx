@@ -65,6 +65,17 @@ function expandAcronyms(text:string,acronyms:{acronym:string;expansion:string}[]
   return result;
 }
 
+/**
+ * On the full page the answer opens at the top, under the fixed header: «nearest» left its title at the
+ * bottom edge, with the search still filling the screen. Already in the upper half, it stays put.
+ * Inside the chat panel only the panel moves, as before.
+ */
+function showAnswer(target:HTMLElement,onPage:boolean) {
+  const top=target.getBoundingClientRect().top;
+  if(onPage&&top>=88&&top<=window.innerHeight*.45)return;
+  target.scrollIntoView?.({block:onPage?'start':'nearest',behavior:'auto'});
+}
+
 export default function InstitutionalAssistant(props:Props) {
   if(!props.tenantSlug||(props.mode!=='public'&&!props.sessionKey))return null;
   return <AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/>;
@@ -145,7 +156,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       const target=heading.current?.isConnected?heading.current:fallbackToPage?pageHeading.current:null;
       if(!target?.isConnected)return;
       if(reading.current)reading.current.scrollTop=0;
-      target.focus({preventScroll:true});target.scrollIntoView?.({block:'nearest',behavior:'auto'});
+      target.focus({preventScroll:true});showAnswer(target,servicesLayout);
     });
   };
   const restoreReviewFocus=()=>{
