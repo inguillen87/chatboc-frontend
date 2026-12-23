@@ -11,6 +11,7 @@ import ComunidadResumen from './ComunidadResumen';
 import { AREAS } from './areas';
 import EquipoYHistorial from './EquipoYHistorial';
 import ComunidadFacturas from './ComunidadFacturas';
+import PersonalComunidad from './PersonalComunidad';
 import ComunidadVida from './ComunidadVida';
 import ComunidadTransparencia from './ComunidadTransparencia';
 import MensajesWhatsapp from './MensajesWhatsapp';
@@ -291,7 +292,7 @@ export default function ComunidadesPage() {
       <Tabs value={pestana} onValueChange={(value) => { setPestana(value as Pestana); registrarUso(`c:${detalle.id}:${value}`); }} className="mt-5">
         <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none]">
           {([['resumen', 'Resumen'], ['expensas', `${vocabularioDe(detalle.tipo).Expensas} del mes`], ['cobranza', 'Cobranza'],
-             ['atencion', 'Reclamos y avisos'], ['vida', 'Vida en común'], ['facturas', 'Proveedores'],
+             ['atencion', 'Reclamos y avisos'], ['vida', 'Vida en común'], ['facturas', 'Proveedores y personal'],
              ['vecinos', `${vocabularioDe(detalle.tipo).Unidades} y ${vocabularioDe(detalle.tipo).vecinos}`], ['consejo', 'Consejo']] as [Pestana, string][])
             .map(([valor, texto]) => { const area = AREAS[valor]; const Icono = area.icono; return (
               <TabsTrigger key={valor} value={valor}
@@ -319,6 +320,7 @@ export default function ComunidadesPage() {
         </TabsContent>
         <TabsContent value="facturas" className="mt-4">
           <ComunidadFacturas comunidadId={detalle.id} moneda={detalle.moneda} />
+          <PersonalComunidad comunidadId={detalle.id} />
         </TabsContent>
         <TabsContent value="vida" className="mt-4">
           <ComunidadVida comunidadId={detalle.id} moneda={detalle.moneda} unidades={detalle.unidades.map((unidad) => unidad.codigo)} />
