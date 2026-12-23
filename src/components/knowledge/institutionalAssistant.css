@@ -582,3 +582,61 @@ html.a11y-still .institutional-places__road, html.a11y-still .institutional-plac
 
 /* The question starts at the top, next to the search: centred on a tall card it fell below the first screen. */
 @media(min-width:900px){ .institutional-hero { align-items:start; } .institutional-hero>:first-child:not(.institutional-hero__card) { padding-top:clamp(.5rem,2vw,1.5rem); } }
+
+/* What an acronym means, small, under the short title of a topic card. */
+.institutional-assistant__meaning { display:block; margin-top:.2rem; font-size:.86rem; font-weight:400; line-height:1.35; color:hsl(var(--muted-foreground)); }
+.institutional-assistant__meaning>span { display:block; }
+
+/* Board of consultations for the institution's team. One hue: every chart here is a single series. */
+.institutional-board { --board-mark:#2563eb; --board-track:#e2e8f0; --board-lead:#1e3a8a; display:grid; gap:18px; min-width:0; }
+.dark .institutional-board { --board-mark:#60a5fa; --board-track:#334155; --board-lead:#1e3a8a; }
+.institutional-assistant__metrics-panel .institutional-board h3 { font-size:1.6em; font-weight:750; line-height:1.2; }
+.institutional-board h4 { font-size:1.1em; margin-bottom:10px; }
+.institutional-board__head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:14px; }
+.institutional-board__tools { display:flex; flex-wrap:wrap; gap:8px; }
+.institutional-board button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--institutional-control-border); border-radius:12px; font-weight:650; background:hsl(var(--background)); color:hsl(var(--foreground)); }
+.institutional-board button:focus-visible, .institutional-board summary:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+.institutional-board__periods { display:flex; gap:4px; }
+.institutional-board__periods button[aria-pressed="true"] { background:#1e3a8a; border-color:#1e3a8a; color:#fff; }
+.dark .institutional-board__periods button[aria-pressed="true"] { border-color:#93c5fd; }
+.institutional-board__tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:12px; margin:0; }
+.institutional-board__tiles>div, .institutional-board__card { min-width:0; padding:18px; border:1px solid hsl(var(--border)); border-radius:18px; background:hsl(var(--background)); }
+.institutional-board__tiles dt { font-weight:650; }
+.institutional-board__tiles dd { margin:0; line-height:1.4; }
+.institutional-board__tiles dt+dd { margin:4px 0; font-size:2.6em; font-weight:750; line-height:1.1; }
+.institutional-board__tiles>div[data-lead] { background:var(--board-lead); border-color:var(--board-lead); color:#fff; }
+.institutional-board__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.institutional-board__card--wide { grid-column:1/-1; }
+.institutional-board__readout { min-height:1.6em; }
+.institutional-board__readout strong { font-size:1.3em; }
+.institutional-board__columns { display:flex; height:150px; border-bottom:1px solid hsl(var(--border)); }
+.institutional-board__columns>span { flex:1 1 0; display:flex; align-items:end; justify-content:center; padding-inline:1px; min-width:0; }
+.institutional-board__columns i { display:block; width:100%; max-width:24px; border-radius:4px 4px 0 0; background:var(--board-mark); opacity:.55; transform-origin:bottom; animation:institutional-board-grow .5s ease-out; transition:opacity .15s; }
+.institutional-board__columns>span[data-lit] i { opacity:1; }
+.institutional-board__axis { display:flex; justify-content:space-between; margin-top:6px; font-size:.9em; }
+.institutional-board__bars { display:grid; gap:14px; margin:0; padding:0; list-style:none; }
+.institutional-board__bars li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; }
+.institutional-board__bars li>span { display:flex; align-items:center; gap:8px; min-width:0; overflow-wrap:anywhere; }
+.institutional-board__bars li>i { grid-column:1/-1; height:10px; border-radius:0 4px 4px 0; background:var(--board-track); overflow:hidden; }
+.institutional-board__bars li>i>i { display:block; height:100%; border-radius:inherit; background:var(--board-mark); }
+.institutional-board__improve ol { display:grid; gap:10px; margin:12px 0 0; padding:0; list-style:none; }
+.institutional-board__improve li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; padding:14px 16px; border-radius:14px; border-left:5px solid #b45309; background:#fffbeb; color:#451a03; }
+.dark .institutional-board__improve li { border-left-color:#fbbf24; background:#2b2110; color:#fef3c7; }
+.institutional-board__improve li>div { flex:1 1 14rem; min-width:0; overflow-wrap:anywhere; }
+.institutional-board__improve li p { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:4px; }
+.institutional-board__improve li p span, .institutional-board__fine { display:inline-flex; align-items:center; gap:6px; }
+.institutional-board__details summary { min-height:44px; display:flex; align-items:center; font-weight:650; cursor:pointer; text-decoration:underline; }
+.institutional-board__details { display:grid; gap:16px; }
+.institutional-assistant__metrics[data-board="true"] { border-top:0; border-bottom:1px solid hsl(var(--border)); }
+@keyframes institutional-board-grow { from { transform:scaleY(0); } }
+html.a11y-still .institutional-board i { animation:none !important; transition:none !important; }
+@media(prefers-reduced-motion:reduce){ .institutional-board i { animation:none !important; transition:none !important; } }
+@media(max-width:720px){ .institutional-board__grid { grid-template-columns:minmax(0,1fr); } .institutional-board__tools, .institutional-board__periods { width:100%; } .institutional-board__tools button { flex:1 1 auto; padding-inline:10px; } }
+@media(forced-colors:active){ .institutional-board i i, .institutional-board__columns i { background:Highlight; forced-color-adjust:none; opacity:1; } }
+@media print {
+ html.printing-board body * { visibility:hidden !important; }
+ html.printing-board .institutional-assistant__metrics { display:block !important; position:absolute; inset:0 0 auto 0; border:0 !important; }
+ html.printing-board .institutional-board, html.printing-board .institutional-board * { visibility:visible !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+ html.printing-board .institutional-board__tools { display:none !important; }
+ html.printing-board .institutional-board__card, html.printing-board .institutional-board__improve li { break-inside:avoid; }
+}

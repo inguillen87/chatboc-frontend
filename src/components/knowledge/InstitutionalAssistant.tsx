@@ -29,7 +29,7 @@ import {TENANT_READ_ALOUD_TARGET_ID,useTenantAccessibility} from '@/components/t
 import './institutionalAssistant.css';
 export interface PublicKnowledgeAvailability {tenantSlug:string;tenantId:number;revision:string}
 export type PublicKnowledgeLoadState='loading'|'published'|'unavailable'|'error';
-interface Props {tenantSlug:string;sessionKey?:string;mode?:'admin'|'public';publicIdentity?:PublishedTenantIdentity|null;publicLayout?:'reader'|'services';adminLogo?:string|null;onPublicKnowledgeAvailability?:(value:PublicKnowledgeAvailability|null)=>void;onPublicKnowledgeState?:(value:PublicKnowledgeLoadState)=>void}
+interface Props {tenantSlug:string;sessionKey?:string;mode?:'admin'|'public';publicIdentity?:PublishedTenantIdentity|null;publicLayout?:'reader'|'services';adminLogo?:string|null;/** The institution's own page opens with the board of consultations. */showBoard?:boolean;onPublicKnowledgeAvailability?:(value:PublicKnowledgeAvailability|null)=>void;onPublicKnowledgeState?:(value:PublicKnowledgeLoadState)=>void}
 function InstitutionalIdentityMark({logo,name}:{logo:string|null;name:string}) {
   const [failed,setFailed]=useState(false);
   return <div className="institutional-assistant__mark" aria-hidden="true">
@@ -56,13 +56,14 @@ function AnswerFooter({node,logo,organization,mode,contactTopic,onContact,disabl
   </footer>;
 }
 
-function expandAcronyms(text:string,acronyms:{acronym:string;expansion:string}[]):string{
-  let result=text;
-  for(const {acronym,expansion} of acronyms){
-    if(result.includes(`(${acronym})`))continue;
-    result=result.replace(new RegExp(`(^|[^A-Za-zÁÉÍÓÚÑáéíóúñ])${acronym}(?![A-Za-zÁÉÍÓÚÑáéíóúñ])`),`$1${expansion.trim()} (${acronym})`);
-  }
-  return result;
+/** What the acronyms of a card mean, for the small line under its short title. */
+function cardAcronyms(text:string,acronyms:{acronym:string;expansion:string}[]) {
+  const seen=new Set<string>();
+  return acronyms.filter(({acronym,expansion})=>{
+    if(seen.has(acronym)||text.includes(expansion.trim()))return false;
+    if(!new RegExp(`(^|[^A-Za-zÁÉÍÓÚÑáéíóúñ])${acronym}(?![A-Za-zÁÉÍÓÚÑáéíóúñ])`).test(text))return false;
+    seen.add(acronym);return true;
+  });
 }
 
 /**
@@ -80,7 +81,7 @@ export default function InstitutionalAssistant(props:Props) {
   if(!props.tenantSlug||(props.mode!=='public'&&!props.sessionKey))return null;
   return <AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/>;
 }
-function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='reader',adminLogo,onPublicKnowledgeAvailability,onPublicKnowledgeState}:Props){
+function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='reader',adminLogo,showBoard=false,onPublicKnowledgeAvailability,onPublicKnowledgeState}:Props){
   const tenantAccessibility=useTenantAccessibility();
   const servicesLayout=mode==='public'&&publicLayout==='services';
   const [workspace,setWorkspace]=useState<KnowledgeWorkspace|null>(null),[nodes,setNodes]=useState<KnowledgeNode[]>([]);
@@ -428,8 +429,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     disabled={Boolean(pending)||showSources} className="institutional-assistant__choices"
     renderChoice={action=>{
       const label=institutionalChoiceLabel(action.label);
-      // People read full names first; the acronym stays in parentheses.
-      const words=mode==='public'?expandAcronyms(label.words,nodes.flatMap(node=>readKnowledgeAcronyms(node.acronyms))):label.words;
+      // A short title to scan; what each acronym means stays readable right below it.
+      const meanings=mode==='public'?cardAcronyms(label.words,nodes.flatMap(node=>readKnowledgeAcronyms(node.acronyms))):[];
       let renderedChoice:HTMLButtonElement|null=null;
       return <button type="button" key={`${action.target}:${action.label}`} disabled={Boolean(pending)} ref={element=>{
         const request=requestFocus.current;
@@ -441,7 +442,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           {/* Public cards hide the shortcut number visually (still typed in the chat). */}
           {mode==='public'?null:<><span className="inline-flex min-w-[1.5em] shrink-0 justify-center font-semibold tabular-nums">{action.code}</span>{' '}</>}
           {pictogramFor(label.emoji)?<img src={pictogramFor(label.emoji)!} alt="" aria-hidden="true" loading="lazy" className="institutional-assistant__picto shrink-0"/>:null}
-          {label.emoji?<><span aria-hidden="true" className="institutional-assistant__pictogram shrink-0">{label.emoji}</span>{' '}</>:null}<span>{words}</span>{mentionsLocality(label.words,locality)?<span className="institutional-assistant__your-place">Tu ciudad</span>:null}
+          {label.emoji?<><span aria-hidden="true" className="institutional-assistant__pictogram shrink-0">{label.emoji}</span>{' '}</>:null}<span className="min-w-0">{label.words}{meanings.length?<>{' '}<small className="institutional-assistant__meaning">{meanings.map(({acronym,expansion})=>
+            <span key={acronym}>{acronym}: {expansion.trim()}</span>)}</small></>:null}</span>{mentionsLocality(label.words,locality)?<span className="institutional-assistant__your-place">Tu ciudad</span>:null}
         </span><ChevronRight size={16} aria-hidden="true"/>
       </button>;
     }}/>:null;
@@ -484,12 +486,15 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {emptyHint?<p id={`knowledge-question-hint-${questionId}`} role="status" className="mt-2 text-base">Escribí tu consulta (o tocá Dictar) y después Consultar.</p>:null}</form>:null;
   const utilities=<div className="institutional-assistant__utilities">{!servicesLayout?<button type="button" aria-label={ui.large_text} aria-pressed={large} onClick={()=>{rememberInstitutionalLargeText(!large);setLocalLarge(!large);}}><Type size={19} aria-hidden="true"/><span>{ui.large_text}</span></button>:null}
         <button ref={sourcesTrigger} type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(null);changeSources(true);}} aria-label={ui.sources} aria-haspopup="dialog" aria-expanded={showSources}><BookOpen size={17} aria-hidden="true"/><span>{ui.sources}</span></button></div>;
+  const metricsPanel=mode==='admin'&&typeof ui.question_metrics==='string'&&ui.question_metrics.trim()?<KnowledgeQuestionMetricsPanel workspace={workspace}
+    label={ui.question_metrics} startOpen={showBoard} onOpenNode={(id,origin)=>void navigate(id,undefined,origin)}/>:null;
   return <section ref={assistantRoot} className={`institutional-assistant${mode==='public'?' institutional-assistant--public':''}${servicesLayout?' institutional-assistant--services':''}${large?' institutional-assistant--large':''}${initialMenu?' institutional-assistant--initial-menu':''}`} data-testid="institutional-assistant" data-institutional-presentation={presentation} aria-label={ui.heading}>
     <header className="institutional-assistant__header">
       <div className="institutional-assistant__identity"><InstitutionalIdentityMark key={`${workspace.tenant.id}:${headerLogo??''}`} logo={headerLogo} name={workspace.tenant.name}/>
         <div><p>{workspace.tenant.name}</p><h2 ref={pageHeading} tabIndex={-1}>{ui.heading}</h2></div></div>
       {mode!=='public'?utilities:null}
     </header>
+    {showBoard?metricsPanel:null}
     <div className="institutional-assistant__body">
       {mode==='admin'?<aside className="institutional-assistant__sidebar"><p className="institutional-assistant__eyebrow">{ui.topics}</p>
         {topicNavigation}
@@ -608,7 +613,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {mode==='admin'&&workspace.can_edit&&nodes.length===1&&!busy&&!pending?<KnowledgeAnswerEditor key={`${workspace.revision}:${nodes[0].id}`} workspace={workspace} node={nodes[0]}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&BATTERY_UI_KEYS.every(key=>typeof ui[key]==='string'&&ui[key].trim())?<KnowledgeTestBatteryPanel workspace={workspace}/>:null}
-    {mode==='admin'&&typeof ui.question_metrics==='string'&&ui.question_metrics.trim()?<KnowledgeQuestionMetricsPanel workspace={workspace} label={ui.question_metrics}/>:null}
+    {showBoard?null:metricsPanel}
     <KnowledgeSourceDialog key={`${workspace.tenant.id}:${workspace.revision}`} workspace={workspace} open={showSources} onOpenChange={changeSources} mode={mode} highlightedSourceId={highlightedSourceId} largeText={large}
       restoreFocus={()=>{const target=sourcesReturnFocus.current?.isConnected?sourcesReturnFocus.current:sourcesTrigger.current;if(active.current&&target?.isConnected)target.focus({preventScroll:true});}}/>
     <KnowledgeReviewDialog workspace={workspace} pending={pending} onCancel={cancelReview} onConfirm={()=>void confirm()} restoreFocus={restoreReviewFocus} largeText={large}/>
