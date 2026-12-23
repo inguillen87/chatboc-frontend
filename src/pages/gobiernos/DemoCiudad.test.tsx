@@ -1,0 +1,60 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import DemoCiudad from './DemoCiudad';
+import { avanzar, elegirPuntos, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
+
+vi.mock('./MapaCiudad', () => ({ default: ({ reclamos }: { reclamos: unknown[] }) => <div data-testid="mapa">{reclamos.length}</div> }));
+const localidad = (nombre: string, provincia: string, lat = -34.5, lon = -60.9) => ({ nombre, provincia: { nombre: provincia }, departamento: { nombre }, centroide: { lat, lon } });
+const responder = (...localidades: unknown[]) => vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ localidades }) } as Response);
+const buscar = (texto: string) => { fireEvent.change(screen.getByLabelText('¿Cuál es tu localidad?'), { target: { value: texto } }); fireEvent.click(screen.getByRole('button', { name: 'Buscar' })); };
+
+describe('demo with the visitor’s own town', () => {
+  beforeEach(() => { window.scrollTo = vi.fn(); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('lets them choose between towns with the same name', async () => {
+    const red = responder(localidad('Junín', 'Buenos Aires'), localidad('Junín', 'Mendoza', -33.1, -68.4));
+    render(<DemoCiudad />); buscar('junin');
+    fireEvent.click(await screen.findByRole('button', { name: /Junín\s*Mendoza/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Junín' })).toHaveFocus();
+    expect(String(red.mock.calls[0][0])).toMatch(/^https:\/\/apis\.datos\.gob\.ar\/georef\/api\/localidades\?nombre=junin&/);
+    expect(screen.getByRole('link', { name: /Escribinos/ })).toHaveAttribute('href', expect.stringContaining(encodeURIComponent('Junín, Mendoza')));
+  });
+
+  it('takes a claim from the phone to the crew and its news back to the phone', async () => {
+    responder(localidad('Ushuaia', 'Tierra del Fuego, Antártida e Islas del Atlántico Sur'));
+    render(<DemoCiudad />); buscar('Ushuaia');
+    await waitFor(() => expect(screen.getByTestId('mapa')).toHaveTextContent('9'));
+    expect(screen.getByText(/^Tierra del Fuego\. Reclamos de ejemplo/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bache' }));
+    expect(screen.getByTestId('mapa')).toHaveTextContent('10');
+    fireEvent.click(screen.getByRole('button', { name: 'Mandar cuadrilla, reclamo 10' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar resuelto, reclamo 10' }));
+    const log = within(screen.getByRole('log'));
+    expect(log.getByText(/cuadrilla de Obras va en camino/)).toBeInTheDocument(); expect(log.getByText(/Reclamo 10: ¡resuelto!/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /reclamo 10$/ })).toBeNull();
+  });
+
+  it('says so when the town is not found or the public service is down', async () => {
+    const red = responder(); render(<DemoCiudad />); buscar('zzzz');
+    expect(await screen.findByText(/No la encontramos/)).toBeInTheDocument();
+    red.mockRejectedValue(new Error('red')); buscar('zzzz');
+    expect(await screen.findByText(/no responde/)).toBeInTheDocument();
+    red.mockClear(); buscar('ab'); expect(red).not.toHaveBeenCalled();
+  });
+
+  it('drops repeated or incomplete places and keeps claims moving one way', () => {
+    expect(leerCiudades({ localidades: [localidad('San Martín', 'Mendoza'), localidad('San Martín', 'Mendoza', -33), { nombre: 'x' }, null] })).toHaveLength(1);
+    expect(leerCiudades(null)).toEqual([]);
+    const lista = sumarReclamo(reclamosDeEjemplo(), 'luz');
+    expect(lista[9]).toEqual({ id: 10, tipo: 'luz', estado: 'nuevo', propio: true });
+    expect(avanzar(avanzar(avanzar(lista, 10), 10), 10)[9].estado).toBe('resuelto');
+  });
+
+  it('puts the examples on real streets, apart, and always finds enough places', () => {
+    const centro: Punto = [-60.946, -34.594], calles: Punto[] = Array.from({ length: 400 }, (_, i) => [centro[0] + (i % 20 - 10) * 0.0011, centro[1] + (Math.floor(i / 20) - 10) * 0.0009]);
+    const puntos = elegirPuntos(centro, calles, 24);
+    expect(puntos).toHaveLength(24); expect(puntos.every((p) => calles.includes(p))).toBe(true); expect(new Set(puntos.map(String)).size).toBe(24);
+    expect(elegirPuntos(centro, [], 24)).toHaveLength(24);
+  });
+});

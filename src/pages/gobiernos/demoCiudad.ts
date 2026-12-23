@@ -1,0 +1,63 @@
+export interface Ciudad { nombre: string; provincia: string; departamento: string; lat: number; lng: number }
+export type EstadoReclamo = 'nuevo' | 'en_camino' | 'resuelto';
+export type TipoReclamo = 'bache' | 'luz' | 'basura' | 'arbol';
+export interface Reclamo { id: number; tipo: TipoReclamo; estado: EstadoReclamo; propio: boolean }
+export type Punto = [lng: number, lat: number];
+
+export const TIPOS: Record<TipoReclamo, { titulo: string; area: string; dice: string }> = {
+  luz: { titulo: 'Luz quemada', area: 'Alumbrado', dice: 'No anda la luz de mi cuadra' }, bache: { titulo: 'Bache', area: 'Obras', dice: 'Hay un bache enorme en mi calle' },
+  basura: { titulo: 'Basura', area: 'Higiene urbana', dice: 'Hace días que no pasa el camión' }, arbol: { titulo: 'Árbol caído', area: 'Espacios verdes', dice: 'Se cayó un árbol en la vereda' },
+};
+export const ESTADOS: Record<EstadoReclamo, string> = { nuevo: 'Nuevo', en_camino: 'En camino', resuelto: 'Resuelto' };
+
+/** Localities of the whole country, from the national government's public service. Only the typed name travels. */
+export async function buscarCiudades(texto: string, signal?: AbortSignal): Promise<Ciudad[]> {
+  const nombre = texto.trim();
+  if (nombre.length < 3) return [];
+  const query = new URLSearchParams({ nombre, max: '12', campos: 'nombre,provincia.nombre,departamento.nombre,centroide.lat,centroide.lon' });
+  const respuesta = await fetch(`https://apis.datos.gob.ar/georef/api/localidades?${query}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!respuesta.ok) throw new Error('ciudades_no_disponibles');
+  return leerCiudades(await respuesta.json());
+}
+
+export function leerCiudades(datos: unknown): Ciudad[] {
+  const lista = (datos as { localidades?: unknown[] } | null)?.localidades;
+  if (!Array.isArray(lista)) return [];
+  const vistas = new Set<string>(), ciudades: Ciudad[] = [];
+  for (const cruda of lista) {
+    const l = cruda as { nombre?: unknown; provincia?: { nombre?: unknown }; departamento?: { nombre?: unknown }; centroide?: { lat?: unknown; lon?: unknown } };
+    const lat = l?.centroide?.lat, lng = l?.centroide?.lon;
+    if (typeof l?.nombre !== 'string' || typeof l.provincia?.nombre !== 'string' || typeof lat !== 'number' || typeof lng !== 'number') continue;
+    const provincia = l.provincia.nombre.replace(/, Antártida.*$/, ''), departamento = typeof l.departamento?.nombre === 'string' ? l.departamento.nombre : '';
+    // The register lists some places twice, as a town and as part of a larger one.
+    const clave = `${l.nombre}|${provincia}|${departamento}`.toLocaleLowerCase('es');
+    if (vistas.has(clave)) continue;
+    vistas.add(clave); ciudades.push({ nombre: l.nombre, provincia, departamento, lat, lng });
+  }
+  return ciudades.slice(0, 6);
+}
+
+const EJEMPLO: [TipoReclamo, EstadoReclamo][] = [['luz', 'nuevo'], ['bache', 'en_camino'], ['basura', 'resuelto'], ['bache', 'nuevo'], ['arbol', 'en_camino'], ['luz', 'resuelto'], ['basura', 'nuevo'], ['luz', 'resuelto'], ['bache', 'resuelto']];
+export const reclamosDeEjemplo = (): Reclamo[] => EJEMPLO.map(([tipo, estado], i) => ({ id: i + 1, tipo, estado, propio: false }));
+
+export const sumarReclamo = (lista: Reclamo[], tipo: TipoReclamo): Reclamo[] =>
+  [...lista, { id: Math.max(0, ...lista.map((r) => r.id)) + 1, tipo, estado: 'nuevo', propio: true }];
+export const avanzar = (lista: Reclamo[], id: number): Reclamo[] =>
+  lista.map((r) => r.id !== id || r.estado === 'resuelto' ? r : { ...r, estado: r.estado === 'nuevo' ? 'en_camino' : 'resuelto' });
+export const contar = (lista: Reclamo[]) => ({ nuevo: lista.filter((r) => r.estado === 'nuevo').length, en_camino: lista.filter((r) => r.estado === 'en_camino').length, resuelto: lista.filter((r) => r.estado === 'resuelto').length });
+
+const metros = (a: Punto, b: Punto) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), (a[1] - b[1]) * 110540);
+
+/** Places for the examples: corners of real streets near the centre, apart from each other. Around the centre when there are none. */
+export function elegirPuntos(centro: Punto, esquinas: Punto[], cantidad: number): Punto[] {
+  const elegidos: Punto[] = [], cerca = esquinas.filter((p) => metros(centro, p) < 1300);
+  for (let separacion = 260; separacion >= 60 && elegidos.length < cantidad; separacion /= 2) for (let i = 0; i < cerca.length && elegidos.length < cantidad; i += 1) {
+    const candidato = cerca[(i * 37) % cerca.length];
+    if (elegidos.every((p) => metros(p, candidato) > separacion)) elegidos.push(candidato);
+  }
+  for (let i = elegidos.length; i < cantidad; i += 1) {
+    const angulo = i * 2.39996, radio = 150 + 700 * Math.sqrt((i + 1) / cantidad);
+    elegidos.push([centro[0] + radio * Math.cos(angulo) / (111320 * Math.cos(centro[1] * Math.PI / 180)), centro[1] + radio * Math.sin(angulo) / 110540]);
+  }
+  return elegidos;
+}
