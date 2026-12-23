@@ -20,6 +20,7 @@ interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
 interface Votacion {
   id: number; pregunta: string; estado: string; unidades_que_votaron: number; unidades_total: number; participacion_pct: string;
+  cierra_el?: string | null; plazo_vencido?: boolean;
   quorum_pct?: string | null; quorum_alcanzado?: boolean; mayoria_texto?: string; ganadora?: string | null; resultado_valido?: boolean | null;
   opciones: { indice: number; texto: string; unidades: number; coeficiente: string }[];
 }
@@ -40,7 +41,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
   const [espacio, setEspacio] = useState('');
   const [reserva, setReserva] = useState({ espacio_id: '', unidad: '', fecha: hoy(), turno: 'noche' });
   const [pregunta, setPregunta] = useState('');
-  const [reglas, setReglas] = useState({ quorum_pct: '', mayoria: 'simple' });
+  const [reglas, setReglas] = useState({ quorum_pct: '', mayoria: 'simple', cierra_el: '' });
   const [opciones, setOpciones] = useState(['', '', '']);
   const [acta, setActa] = useState<number | null>(null);
 
@@ -107,8 +108,11 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
         event.preventDefault();
         const propias = opciones.map((o) => o.trim()).filter(Boolean);
         void operar(`${base}/votaciones`, { pregunta, mayoria: reglas.mayoria, ...(reglas.quorum_pct.trim() ? { quorum_pct: reglas.quorum_pct.trim() } : {}),
+          ...(reglas.cierra_el ? { cierra_el: reglas.cierra_el } : {}),
           ...(propias.length ? { opciones: propias } : {}) },
-          'Votación abierta: los vecinos ya pueden votar desde el chat y desde su portal.', () => { setPregunta(''); setOpciones(['', '', '']); });
+          reglas.cierra_el ? 'Votación abierta: ya se puede votar, y a los propietarios con teléfono les queda el aviso por WhatsApp.'
+            : 'Votación abierta: los vecinos ya pueden votar desde el chat y desde su portal.',
+          () => { setPregunta(''); setOpciones(['', '', '']); setReglas({ ...reglas, cierra_el: '' }); });
       }}>
         <Input aria-label="Pregunta de la votación" required maxLength={300} value={pregunta} placeholder="¿Aprobamos pintar el frente?" onChange={(event) => setPregunta(event.target.value)} />
         <Button type="submit" variant="secondary" disabled={ocupado}>Abrir</Button>
@@ -118,6 +122,8 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
           <select aria-label="Mayoría necesaria" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={reglas.mayoria}
             onChange={(event) => setReglas({ ...reglas, mayoria: event.target.value })}>
             <option value="simple">Mayoría simple</option><option value="dos_tercios">Dos tercios</option></select>
+          <label className="flex items-center gap-2 text-sm">Último día para votar (opcional)
+            <Input type="date" className="w-44" value={reglas.cierra_el} onChange={(event) => setReglas({ ...reglas, cierra_el: event.target.value })} /></label>
         </div>
       </form>
       <details className="mt-2 text-sm">
@@ -131,7 +137,9 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
       {!vida.votaciones.length ? <p className="mt-4 text-sm text-muted-foreground">Todavía no hubo votaciones.</p>
         : <ul className="mt-4 space-y-4">{vida.votaciones.map((item) => <li key={item.id} className="rounded-lg border border-border p-3">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-medium">{item.pregunta}</p>
+            <p className="text-sm font-medium">{item.pregunta}
+              {item.cierra_el && item.estado === 'abierta' && <span className={`ml-2 rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.plazo_vencido ? 'bg-amber-500/20 text-amber-900 dark:text-amber-200' : 'bg-sky-500/15 text-sky-800 dark:text-sky-200'}`}>
+                {item.plazo_vencido ? 'Terminó el plazo: cerrala para dejar el resultado' : `Se vota hasta el ${new Date(`${item.cierra_el}T12:00:00`).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}`}</span>}</p>
             {item.estado === 'abierta' ? <button type="button" className="shrink-0 text-xs underline" disabled={ocupado}
               onClick={() => void operar(`${base}/votaciones/${item.id}/cerrar`, {}, 'Votación cerrada.')}>Cerrar</button>
               : <span className="shrink-0 text-xs text-muted-foreground">Cerrada</span>}
@@ -161,5 +169,5 @@ const MENSAJES: Record<string, string> = {
   espacio_repetido: 'Ya hay un espacio con ese nombre.', espacio_campo_invalido: 'Escribí el nombre del espacio.',
   reserva_turno_ocupado: 'Ese turno ya está reservado. Elegí otro día u otro turno.',
   reserva_fecha_invalida: 'Elegí un día entre hoy y los próximos 90 días.', reserva_campo_invalido: 'Revisá los datos de la reserva.',
-  votacion_campo_invalido: 'Revisá la votación: escribí la pregunta; si pusiste quórum, un número entre 1 y 100; si pusiste opciones, 2 o 3 distintas de hasta 20 letras.', votacion_cerrada: 'Esa votación ya está cerrada.',
+  votacion_campo_invalido: 'Revisá la votación: escribí la pregunta; si pusiste quórum, un número entre 1 y 100; si pusiste opciones, 2 o 3 distintas de hasta 20 letras.', votacion_cierre_invalido: 'El último día para votar tiene que ser de hoy en adelante y dentro de los próximos 90 días.', votacion_cerrada: 'Esa votación ya está cerrada.',
 };
