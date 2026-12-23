@@ -120,12 +120,15 @@ export function AccessSupportCard({ tenantSlug }: { tenantSlug: string }) {
     setIssued(null);
     setMessage('');
     try {
-      const data = await apiFetch<{ sent?: unknown; expires_in_minutes?: unknown }>(`${base}/users/${user.id}/send-link`, { method: 'POST', cache: 'no-store' });
+      const data = await apiFetch<{ sent?: unknown; via?: unknown; expires_in_minutes?: unknown }>(`${base}/users/${user.id}/send-link`, { method: 'POST', cache: 'no-store' });
       if (data?.sent !== true) throw new Error('not_sent');
-      setMessage(`Enlace enviado a ${user.email}. Sirve una sola vez y vence en ${typeof data.expires_in_minutes === 'number' ? data.expires_in_minutes : 60} minutos.`);
+      setMessage(data.via === 'invitation'
+        ? `Invitación enviada a ${user.email}. Tiene 7 días para aceptarla y elegir su contraseña.`
+        : `Enlace enviado a ${user.email}. Sirve una sola vez y vence en ${typeof data.expires_in_minutes === 'number' ? data.expires_in_minutes : 60} minutos.`);
     } catch (error) {
       const code = (error as { body?: { reason_code?: string } })?.body?.reason_code;
       setMessage(code === 'access_email_placeholder' ? 'Primero cargá el correo real de la persona.'
+        : code === 'access_already_registered' ? `${user.email} ya tiene su cuenta creada: entra desde chatboc.ar/login con ese correo (o con Google).`
         : 'No se pudo enviar el correo. Generá el enlace y enviáselo vos.');
     } finally {
       setBusyId(null);

@@ -14,6 +14,8 @@ const clerkMocks = vi.hoisted(() => ({
   signedIn: false,
   session: null as { id: string } | null,
   signOut: vi.fn(),
+  loaded: false,
+  openSignUp: vi.fn(),
   logoutChatbocSession: vi.fn(),
   signInAuthenticateWithRedirect: vi.fn(),
   signUpAuthenticateWithRedirect: vi.fn(),
@@ -39,6 +41,8 @@ vi.mock('@clerk/clerk-react', () => ({
   useClerk: () => ({
     get session() { return clerkMocks.session; },
     signOut: clerkMocks.signOut,
+    get loaded() { return clerkMocks.loaded; },
+    openSignUp: clerkMocks.openSignUp,
     client: {
       signIn: { authenticateWithRedirect: clerkMocks.signInAuthenticateWithRedirect },
       signUp: { authenticateWithRedirect: clerkMocks.signUpAuthenticateWithRedirect },
@@ -72,6 +76,7 @@ const renderWithRuntime = (
   );
 
 describe('ClerkAuthButtons', () => {
+  const home = `${window.location.pathname}${window.location.search}`;
   beforeEach(() => {
     safeSessionStorage.clear();
     registerActiveClerkIdentity('',null);
@@ -84,6 +89,26 @@ describe('ClerkAuthButtons', () => {
     clerkMocks.logoutChatbocSession.mockReset().mockResolvedValue(undefined);
     clerkMocks.signInAuthenticateWithRedirect.mockReset();
     clerkMocks.signUpAuthenticateWithRedirect.mockReset();
+    clerkMocks.loaded = false;
+    clerkMocks.openSignUp.mockReset();
+  });
+
+  it('opens the sign-up once when an emailed invitation lands with its ticket', () => {
+    clerkMocks.loaded = true;
+    window.history.replaceState({}, '', '/login?__clerk_ticket=synthetic&__clerk_status=sign_up');
+    const view = renderWithRuntime({}, { mode: 'login' });
+    view.rerender(<></>);
+    window.history.replaceState({}, '', home);
+    expect(clerkMocks.openSignUp).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the sign-up closed without a ticket, or where sign-up is not offered', () => {
+    clerkMocks.loaded = true;
+    renderWithRuntime({}, { mode: 'login' });
+    window.history.replaceState({}, '', '/login?__clerk_ticket=synthetic');
+    renderWithRuntime({}, { mode: 'login', allowSignUp: false });
+    window.history.replaceState({}, '', home);
+    expect(clerkMocks.openSignUp).not.toHaveBeenCalled();
   });
 
   it('offers normal sign-in when the SDK still reports the locally retired session',()=>{
