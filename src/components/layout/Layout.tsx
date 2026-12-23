@@ -118,7 +118,9 @@ const Layout = () => {
                 ? 'mx-auto w-full max-w-[96rem] flex-1 px-4 py-3 sm:py-5 md:px-8 xl:px-12'
               : isPublicSurveyExperience
                 ? 'mx-auto w-full max-w-[96rem] flex-1 px-4 py-3 sm:py-5 md:px-8 xl:px-12'
-              : isLandingExperience || isFullBleedPage
+              : isFullBleedPage
+                ? 'w-full flex-1 pt-[3.8rem]'
+              : isLandingExperience
                 ? 'w-full flex-1 pt-20'
               : isTenantStorefrontPath(location.pathname)
                 ? 'flex-1 pt-[4.75rem] px-4 sm:px-6 md:px-8 lg:px-16 max-w-7xl mx-auto w-full'
@@ -128,7 +130,7 @@ const Layout = () => {
         {/* Inside main, below the fixed navbar: before it, the notice sat hidden
             behind the bar and only showed up as unexplained empty space. */}
         {!hostBinding && !isViewportWorkspace && !isFocusedPublicExperience ? (
-          <div className="mb-3 overflow-hidden rounded-lg"><DemoModeBanner /></div>
+          <div className={`mb-3 overflow-hidden rounded-lg${isFullBleedPage ? ' empty:hidden' : ''}`}><DemoModeBanner /></div>
         ) : null}
         <Outlet />
       </main>
