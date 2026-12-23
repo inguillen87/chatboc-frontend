@@ -579,3 +579,6 @@ html.a11y-still .institutional-places__road, html.a11y-still .institutional-plac
 .institutional-assistant .institutional-hero p.institutional-hero__title { font-size:clamp(1.9rem,4.6vw,3.1rem); line-height:1.08; font-weight:750; }
 /* Pictogram images (the «pictogramas» aid) sit on the same coloured tile as the emoji. */
 .institutional-assistant--services .institutional-assistant__choices button .institutional-assistant__picto { padding:.2rem; border-radius:.8rem; background:#fff; box-shadow:0 0 0 2px color-mix(in srgb,var(--topic-hue) 45%,transparent); }
+
+/* The question starts at the top, next to the search: centred on a tall card it fell below the first screen. */
+@media(min-width:900px){ .institutional-hero { align-items:start; } .institutional-hero>:first-child:not(.institutional-hero__card) { padding-top:clamp(.5rem,2vw,1.5rem); } }
