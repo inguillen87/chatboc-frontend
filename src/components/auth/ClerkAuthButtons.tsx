@@ -132,6 +132,17 @@ const ClerkAuthButtonsInner: React.FC<ClerkAuthButtonsProps & { clerkRuntime: Cl
     });
   }, [authIntent, returnTo, tenantSlug]);
 
+  // An emailed invitation lands here with its ticket: open the sign-up so the person only
+  // chooses a password. The ticket stays in the address for Clerk to read; we never touch it.
+  const invitationOpened = React.useRef(false);
+  React.useEffect(() => {
+    if (invitationOpened.current || disabled || !allowSignUp || !clerk.loaded || clerk.session) return;
+    if (!new URLSearchParams(window.location.search).has('__clerk_ticket')) return;
+    invitationOpened.current = true;
+    rememberAuthContext();
+    clerk.openSignUp();
+  }, [allowSignUp, clerk, clerk.loaded, clerk.session, disabled, rememberAuthContext]);
+
   const runOAuthRedirect = async (provider: ClerkOAuthProvider) => {
     if (disabled || oauthPending.current) return;
     const strategy = OAUTH_STRATEGY_BY_PROVIDER[provider];
