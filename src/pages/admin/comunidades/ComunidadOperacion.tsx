@@ -22,7 +22,7 @@ export const atajosDeMomento = (ahora: Date): [string, string][] => {
   const lunes = new Date(ahora); lunes.setDate(ahora.getDate() + (((8 - ahora.getDay()) % 7) || 7)); lunes.setHours(9, 0, 0, 0);
   return lunes.getTime() === manana.getTime() ? [['Mañana a las 9', paraCampo(manana)]] : [['Mañana a las 9', paraCampo(manana)], ['El lunes a las 9', paraCampo(lunes)]];
 };
-const cuandoSale = (iso: string) => new Date(iso).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const cuandoSale = (iso: string) => new Date(iso).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: false });
 
 const selectClass = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
