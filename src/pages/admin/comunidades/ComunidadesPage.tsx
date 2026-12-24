@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
-import { Building2, ChevronLeft, Plus } from 'lucide-react';
+import { AlarmClock, BarChart3, Building2, CalendarCheck, ChevronLeft, Plus, Smartphone, Vote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,6 +36,7 @@ import EnlacePortal from './EnlacePortal';
 import InvitarPortal from './InvitarPortal';
 import CierreDelMes from './CierreDelMes';
 import PrimerosPasos from './PrimerosPasos';
+import SeccionesInicio from './SeccionesInicio';
 import RegistrosComunidad from './RegistrosComunidad';
 
 interface Comunidad {
@@ -230,11 +231,13 @@ export default function ComunidadesPage() {
           <Button className="mt-3" disabled={ocupado} onClick={() => void copiarEjemplo()}>Copiar comunidades de ejemplo</Button>
         </div>}
       </div>) : <><Prioridades onAbrir={irA} primera={comunidades[0]?.id} /><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
-      <CierreDelMes onAbrir={irA} />
-      <AnaliticaAdministracion onAbrir={irA} />
-      <VencimientosTablero onAbrir={irA} />
-      <ParticipacionComunidades onAbrir={irA} />
-      <UsoPortal />
+      <SeccionesInicio secciones={[
+        { id: 'cierre', titulo: 'Cierre del mes', icono: CalendarCheck, tono: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', contenido: <CierreDelMes onAbrir={irA} /> },
+        { id: 'numeros', titulo: 'Morosidad y cobranza', icono: BarChart3, tono: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', contenido: <AnaliticaAdministracion onAbrir={irA} /> },
+        { id: 'vencimientos', titulo: 'Vencimientos', icono: AlarmClock, tono: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', contenido: <VencimientosTablero onAbrir={irA} /> },
+        { id: 'participacion', titulo: 'Participación', icono: Vote, tono: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', contenido: <ParticipacionComunidades onAbrir={irA} /> },
+        { id: 'portal', titulo: 'Uso del portal', icono: Smartphone, tono: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', contenido: <UsoPortal /> },
+      ]} />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
