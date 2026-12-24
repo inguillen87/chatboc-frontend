@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 
 export interface SeccionInicio { id: string; titulo: string; icono: LucideIcon; tono: string; contenido: React.ReactNode }
 const ANGOSTO = '(max-width: 767px)';
@@ -29,12 +29,11 @@ export default function SeccionesInicio({ secciones }: { secciones: SeccionInici
   const actual = secciones.find((seccion) => seccion.id === abierta);
   return <section aria-labelledby={`${id}-t`} className="mt-8">
     <h2 id={`${id}-t`} className="text-lg font-semibold">Más para mirar</h2>
-    <ul className="mt-3 grid grid-cols-2 gap-2">{secciones.map(({ id: clave, titulo, icono: Icono, tono }) => { const activa = clave === abierta; return <li key={clave}>
+    <ul className="mt-3 grid grid-cols-2 gap-2">{secciones.map(({ id: clave, titulo, icono: Icono, tono }) => { const activa = clave === abierta; return <li key={clave} className="last:odd:col-span-2">
       <button type="button" aria-expanded={activa} aria-controls={`${id}-panel`} onClick={() => setAbierta(activa ? null : clave)}
-        className={`flex min-h-[4.5rem] w-full items-center gap-2 rounded-2xl border p-3 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${activa ? 'border-primary bg-muted' : 'border-border bg-card'}`}>
+        className={`flex min-h-[4.5rem] w-full items-center gap-2 rounded-2xl border p-3 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${activa ? 'border-primary bg-muted ring-1 ring-primary' : 'border-border bg-card'}`}>
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tono}`}><Icono className="h-5 w-5" aria-hidden="true" /></span>
-        <span className="min-w-0 flex-1">{titulo}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${activa ? 'rotate-180' : ''}`} aria-hidden="true" /></button></li>; })}</ul>
+        <span className="min-w-0 flex-1 leading-tight">{titulo}</span></button></li>; })}</ul>
     <div id={`${id}-panel`} ref={panel} className="scroll-mt-20">{actual && <div key={actual.id} className="mt-2">
       {actual.contenido}
       {/* A report with nothing to show draws nothing: say so instead of leaving a gap. It waits, so a report that is loading does not flash it. */}
