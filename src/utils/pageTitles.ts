@@ -83,6 +83,8 @@ export function isSelfManagedMetadataPath(pathname: string): boolean {
     normalized === '/encuestas' ||
     normalized === '/noticias/encuestas' ||
     /^\/e\/[^/]+$/.test(normalized) ||
+    // A neighbour's portal is titled after their community and administration, once it loads.
+    /^\/vecino\/[^/]+$/.test(normalized) ||
     /^\/encuestas\/[^/]+\/qr$/.test(normalized) ||
     isDisabilityAIAgentDemoPath(normalized)
   );

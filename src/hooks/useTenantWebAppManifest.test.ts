@@ -15,4 +15,18 @@ describe('organization app manifest', () => {
     expect(tenantShortName('Tierra del Fuego')).toBe('Tierra del Fuego');
     expect(tenantShortName('Asociación de Vecinos Unidos')).toBe('Asociación');
   });
+
+  it('lets a neighbour portal install under its administration, starting where no personal link is written', () => {
+    const manifest = buildTenantWebAppManifest({ slug: 'vecino', id: '/vecino', name: 'Administración Sintética', startPath: '/vecino',
+      description: 'Tu portal en Administración Sintética.', themeColor: '#123456' }, 'https://app.example.test');
+    expect(manifest).toMatchObject({ id: '/vecino', name: 'Administración Sintética', start_url: 'https://app.example.test/vecino',
+      scope: 'https://app.example.test/vecino/', description: 'Tu portal en Administración Sintética.', theme_color: '#123456' });
+    expect(JSON.stringify(manifest)).not.toMatch(/vecino\/[A-Za-z0-9_-]{8,}/);
+  });
+
+  it('names an administration by what people call it', () => {
+    expect(tenantShortName('GESINT – Gestión Integral de Consorcios')).toBe('GESINT');
+    expect(tenantShortName('Administración Aurora (demo)')).toBe('Aurora');
+    expect(tenantShortName('Administración de Consorcios del Sur')).toBe('Consorcios');
+  });
 });

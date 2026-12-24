@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Award, BadgeCheck, Home, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
+import { useTenantWebAppManifest } from '@/hooks/useTenantWebAppManifest';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero } from '@/pages/admin/comunidades/ComunidadExpensas';
 import Contador from '@/pages/admin/comunidades/Contador';
@@ -239,6 +240,20 @@ export default function VecinoPortalPage() {
       })
       .catch((error: { status?: number }) => setFallo(error?.status === 410 ? 'vencido' : 'otro'));
   }, [token, idioma]);
+
+  // The tab and the home-screen icon carry the administration's name, logo and colour, not the platform's.
+  // The app starts at /vecino, which opens the latest personal link kept on this phone: no link is written into it.
+  const marcaDe = portal ? (portal.administracion?.trim() || portal.lugares[0]?.comunidad || null) : null;
+  useTenantWebAppManifest(React.useMemo(() => marcaDe ? { slug: 'vecino', id: '/vecino', name: marcaDe, logoUrl: portal?.marca?.logo ?? null,
+    themeColor: portal?.marca?.color ?? null, startPath: '/vecino', description: `Tu portal en ${marcaDe}.` } : null,
+  [marcaDe, portal?.marca?.logo, portal?.marca?.color]));
+  const comunidadActual = portal?.lugares[Math.min(elegido, (portal?.lugares.length ?? 1) - 1)]?.comunidad ?? null;
+  useEffect(() => {
+    if (!marcaDe) return;
+    const anterior = document.title;
+    document.title = comunidadActual && comunidadActual !== marcaDe ? `${comunidadActual} · ${marcaDe}` : marcaDe;
+    return () => { document.title = anterior; };
+  }, [marcaDe, comunidadActual]);
 
   if (fallo) return <main className="mx-auto max-w-md px-6 py-16 text-center">
     <img src={CHATBOC_AGENT_AVATAR} alt="" className="mx-auto h-32 w-32" />
