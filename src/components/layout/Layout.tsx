@@ -101,7 +101,8 @@ const Layout = () => {
         </style>
       ) : null}
       {/* These workspaces scroll inside main, so reserve the navbar's actual height in the flex shell. */}
-      {!isFocusedPublicExperience ? <Navbar inFlow={isViewportWorkspace} /> : null}
+      {/* A neighbour's portal carries the administration's name and colour, not the platform's sales bar. */}
+      {!isFocusedPublicExperience && !isNeighbourPortal ? <Navbar inFlow={isViewportWorkspace} /> : null}
       {isViewportWorkspace ? (
         <div className="shrink-0">
           <DemoModeBanner />
@@ -121,6 +122,8 @@ const Layout = () => {
                 ? 'mx-auto w-full max-w-[96rem] flex-1 px-4 py-3 sm:py-5 md:px-8 xl:px-12'
               : isPublicSurveyExperience
                 ? 'mx-auto w-full max-w-[96rem] flex-1 px-4 py-3 sm:py-5 md:px-8 xl:px-12'
+              : isNeighbourPortal
+                ? 'w-full flex-1'
               : isFullBleedPage
                 ? 'w-full flex-1 pt-[3.8rem]'
               : isLandingExperience
@@ -143,7 +146,7 @@ const Layout = () => {
           {/* The organization's pages keep the content clear: no floating tab. */}
           {/* Restored on the portal with its label: the NVDA review missed «Volver arriba» (TDF, 9/12). */}
           <ScrollToTopButton showLabel={isTenantPublicPortal} />
-          <Footer />
+          {isNeighbourPortal ? null : <Footer />}
         </>
       ) : null}
     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tenantHostPayload } from '@/test/fixtures/tenantHost';
 import { safeLocalStorage } from '@/utils/safeLocalStorage';
@@ -151,9 +151,11 @@ describe('real App/router/catalog on a verified customer domain', () => {
     expect(state.profileMounts).not.toHaveBeenCalled();
     expect(usePanelSessionStore.getState().user).toMatchObject({ tenant_slug: slug });
   });
-  it('keeps an anonymous public customer home and its widget available', async () => {
+  // On its own domain the organization's home already shows the assistant inline: no floating launcher on top of it (#2212).
+  it('keeps an anonymous public customer home available, without the floating launcher over it', async () => {
     mount('/'); await screen.findByRole('heading', { name: 'Customer public portal probe' });
-    expect(await screen.findByTestId('widget-probe')).toBeInTheDocument();
+    await waitFor(() => expect(reads.some(path => path.startsWith('/api/public/host-resolution?host=atencion.example.test'))).toBe(true));
+    expect(screen.queryByTestId('widget-probe')).toBeNull();
     expect(reads.some(path => path.startsWith('/api/public/host-resolution?host=atencion.example.test'))).toBe(true);
     expect(usePanelSessionStore.getState().authToken).toBeNull();
   });
