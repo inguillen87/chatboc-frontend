@@ -160,7 +160,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         <dt className="text-sm font-medium text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-nowrap text-[clamp(0.95rem,4.2vw,1.5rem)] font-bold tabular-nums sm:text-2xl">{value}</dd>
       </div>)}</dl>}
 
-    {vista === 'liquidacion' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
+    {vista === 'liquidacion' && <div className="mt-4 rounded-lg border border-border bg-card p-3 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><Label htmlFor={`${id}-periodos`}>Período</Label>
           <select id={`${id}-periodos`} className={`${selectClass} min-w-56`} value={liquidacion?.id ?? ''}
@@ -231,13 +231,13 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
                 <Comprobante url={item.comprobante_url} guardado={item.con_comprobante} ruta={`/api/v1/comunidades/${comunidadId}/gastos/${item.id}/comprobante`}
                   puedeAdjuntar etiqueta={item.concepto} alCambiar={() => void abrir(liquidacion.id)} /></td>
               <td className="hidden p-3 sm:table-cell">{RUBROS[item.rubro] ?? item.rubro}</td>
-              <td className="whitespace-nowrap p-2 text-right align-top font-medium tabular-nums sm:p-3 sm:align-middle sm:font-normal">{dinero(item.importe, moneda)}</td>
+              <td className="whitespace-nowrap p-2 text-right align-top text-[0.8125rem] font-medium tabular-nums sm:p-3 sm:align-middle sm:text-sm sm:font-normal">{dinero(item.importe, moneda)}</td>
               {borrador && <td className="p-2 text-right align-top sm:p-3 sm:align-middle"><button type="button" className="min-h-9 text-xs underline sm:min-h-0" disabled={ocupado}
                 aria-label={`Quitar el gasto ${item.concepto}`}
                 onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/gastos/${item.id}/quitar`, {}, 'Gasto quitado.')}>Quitar</button></td>}
             </tr>)}</tbody>
             <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-2 font-semibold sm:hidden">Total del período</td><td className="hidden p-3 font-semibold sm:table-cell" colSpan={2}>Total del período</td>
-              <td className="whitespace-nowrap p-2 text-right font-semibold tabular-nums sm:p-3">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
+              <td className="whitespace-nowrap p-2 text-right text-[0.8125rem] font-semibold tabular-nums sm:p-3 sm:text-sm">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
           </table></div></>}
 
         {liquidacion.aviso === 'coeficientes_incompletos' && <p role="alert" className="mt-3 text-sm">
@@ -254,7 +254,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             <tbody>{liquidacion.cargos.map((cargo) => <tr key={cargo.unidad_id} className="border-t border-border">
               <td className="p-2 sm:p-3">{cargo.unidad}<span className="block text-xs text-muted-foreground sm:hidden">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</span></td>
               <td className="hidden p-3 text-right tabular-nums sm:table-cell">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</td>
-              <td className="whitespace-nowrap p-2 text-right tabular-nums sm:p-3">{dinero(cargo.importe, moneda)}</td>
+              <td className="whitespace-nowrap p-2 text-right text-[0.8125rem] tabular-nums sm:p-3 sm:text-sm">{dinero(cargo.importe, moneda)}</td>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{dinero(cargo.interes ?? '0', moneda)}</td>}
               {Number(liquidacion.multas_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{Number(cargo.multas ?? 0) > 0 ? dinero(cargo.multas ?? '0', moneda) : '—'}</td>}
               {!borrador && <td className="p-2 text-right sm:p-3"><button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:min-h-0"
@@ -289,7 +289,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
     </div>}
     <ReciboPago comunidadId={comunidadId} pagoId={recibo} onCerrar={() => setRecibo(null)} />
 
-    {vista === 'cobranza' && <div className="mt-4 rounded-2xl border border-border border-t-4 border-t-emerald-500 bg-card p-5">
+    {vista === 'cobranza' && <div className="mt-4 rounded-2xl border border-border border-t-4 border-t-emerald-500 bg-card p-3 sm:p-5">
       <h4 className="font-semibold">Registrar un pago</h4>
       <form ref={formPago} className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] sm:items-end" onSubmit={(event) => {
         event.preventDefault();

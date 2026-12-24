@@ -364,9 +364,10 @@ export default function ComunidadesPage() {
           <thead className="bg-muted/50 text-left"><tr>
             <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="hidden p-3 font-semibold sm:table-cell">Piso</th>
             <th scope="col" className="p-3 font-semibold">Personas</th>
-            <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th></tr></thead>
+            <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Coeficiente</th></tr></thead>
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
             <td className="p-3 align-top">{unidad.codigo}{unidad.piso != null && unidad.piso !== '' && <span className="block text-xs text-muted-foreground sm:hidden">Piso {unidad.piso}</span>}
+              <span className="block text-xs text-muted-foreground sm:hidden">{porcentaje(unidad.coeficiente)}</span>
               <button type="button" className="mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
                 aria-label={`Probar la conversación de la unidad ${unidad.codigo}`}>Probar el chat</button></td><td className="hidden p-3 align-top sm:table-cell">{unidad.piso ?? '—'}</td>
             <td className="p-3 align-top">{unidad.personas?.length ? <ul className="space-y-1">{unidad.personas.map((persona) => <li key={persona.id}>
@@ -375,8 +376,8 @@ export default function ComunidadesPage() {
                 aria-label={`Dar de baja a ${persona.nombre} de la unidad ${unidad.codigo}`}>Dar de baja</button>
               <EnlacePortal comunidadId={detalle.id} persona={persona} />
             </li>)}</ul> : <span className="text-muted-foreground">Sin cargar</span>}</td>
-            <td className="p-3 text-right align-top tabular-nums">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
-          <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={3}>Total</td>
+            <td className="hidden p-3 text-right align-top tabular-nums sm:table-cell">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
+          <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold sm:hidden">Total</td><td className="hidden p-3 font-semibold sm:table-cell" colSpan={3}>Total</td>
             <td className="p-3 text-right font-semibold tabular-nums">{porcentaje(String(total))}</td></tr></tfoot>
         </table></div>}
       {detalle.unidades.length > 0 && Math.abs(total - 100) > 0.000001 && <p className="mt-2 text-sm text-muted-foreground">
