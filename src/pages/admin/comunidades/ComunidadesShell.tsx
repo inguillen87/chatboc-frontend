@@ -50,9 +50,9 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
         {comunidades.map((comunidad) => {
           const Icono = ICONOS[comunidad.tipo] ?? Building2;
           return <li key={comunidad.id} className="shrink-0 lg:shrink">
-            <button type="button" className={item(activa === comunidad.id)} aria-current={activa === comunidad.id ? 'page' : undefined} onClick={() => onAbrir(comunidad.id)}>
+            <button type="button" className={`${item(activa === comunidad.id)} max-lg:w-auto max-lg:border max-lg:border-border/70`} aria-current={activa === comunidad.id ? 'page' : undefined} onClick={() => onAbrir(comunidad.id)}>
               <Chip className={TONOS[comunidad.tipo] ?? TONOS.consorcio}><Icono className="h-4 w-4" aria-hidden="true" /></Chip>
-              <span className="min-w-0 flex-1 truncate max-lg:max-w-[11rem]">{comunidad.nombre}</span>
+              <span className="min-w-0 flex-1 truncate max-lg:max-w-[9rem]">{comunidad.nombre}</span>
               {!!comunidad.reclamos && <span className="rounded-full bg-orange-500 px-1.5 text-xs font-semibold tabular-nums text-white"
                 aria-label={`${comunidad.reclamos} reclamos abiertos`}>{comunidad.reclamos}</span>}
             </button></li>;
