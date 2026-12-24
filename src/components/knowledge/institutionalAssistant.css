@@ -625,6 +625,16 @@ html.a11y-still .institutional-places__road, html.a11y-still .institutional-plac
 .institutional-board__improve li>div { flex:1 1 14rem; min-width:0; overflow-wrap:anywhere; }
 .institutional-board__improve li p { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:4px; }
 .institutional-board__improve li p span, .institutional-board__fine { display:inline-flex; align-items:center; gap:6px; }
+.institutional-board__notices { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; }
+.institutional-board__notices>div { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-width:0; }
+.institutional-board__notices>div:first-child { flex:1 1 16rem; flex-wrap:nowrap; }
+.institutional-board__notices svg { flex-shrink:0; }
+.institutional-board__notices svg[data-on] { color:#047857; }
+.dark .institutional-board__notices svg[data-on] { color:#6ee7b7; }
+.institutional-board__notices button[data-primary] { background:var(--board-lead); border-color:var(--board-lead); color:#fff; }
+.institutional-board__notices button:disabled { opacity:.6; }
+.institutional-board__notices>p { width:100%; margin:0; font-weight:650; }
+.institutional-board__notices>p:empty { display:none; }
 .institutional-board__details summary { min-height:44px; display:flex; align-items:center; font-weight:650; cursor:pointer; text-decoration:underline; }
 .institutional-board__details { display:grid; gap:16px; }
 .institutional-assistant__metrics[data-board="true"] { border-top:0; border-bottom:1px solid hsl(var(--border)); }
@@ -637,6 +647,6 @@ html.a11y-still .institutional-board i { animation:none !important; transition:n
  html.printing-board body * { visibility:hidden !important; }
  html.printing-board .institutional-assistant__metrics { display:block !important; position:absolute; inset:0 0 auto 0; border:0 !important; }
  html.printing-board .institutional-board, html.printing-board .institutional-board * { visibility:visible !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
- html.printing-board .institutional-board__tools { display:none !important; }
+ html.printing-board .institutional-board__tools, html.printing-board .institutional-board__notices { display:none !important; }
  html.printing-board .institutional-board__card, html.printing-board .institutional-board__improve li { break-inside:avoid; }
 }

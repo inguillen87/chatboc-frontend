@@ -77,33 +77,47 @@
   });
 })();
 
-/* Notices for the platform team. A notice carries no text: the sentence is fixed here, and tapping it opens the panel. */
-(function platformNotices() {
+/* Notices to a device. One without text is the platform team's «someone asked to be called»; one with text was sealed
+   by the server for this browser, and may only open a page of this same site. */
+(function deviceNotices() {
   var panel = '/superadmin?section=demos';
+  var icon = '/favicon/favicon-192x192.png';
 
-  self.addEventListener('push', function showPlatformNotice(event) {
+  function sealedNotice(event) {
+    try {
+      var notice = event.data ? event.data.json() : null;
+      if (notice && typeof notice.t === 'string' && typeof notice.b === 'string' && typeof notice.u === 'string'
+        && /^\/[A-Za-z0-9_\-/?=&.]{0,200}$/.test(notice.u) && notice.u.charAt(1) !== '/') return notice;
+    } catch (error) { /* unreadable: fall back to the fixed sentence */ }
+    return null;
+  }
+
+  self.addEventListener('push', function showNotice(event) {
+    var notice = sealedNotice(event);
     event.waitUntil(
-      self.registration.showNotification('Chatboc: pidieron que los llamen', {
-        body: 'Alguien dejó su número en una demo. Tocá para ver quién es.',
-        icon: '/favicon/favicon-192x192.png',
-        badge: '/favicon/favicon-192x192.png',
-        tag: 'chatboc-demo-contacto',
+      self.registration.showNotification(notice ? notice.t.slice(0, 120) : 'Chatboc: pidieron que los llamen', {
+        body: notice ? notice.b.slice(0, 300) : 'Alguien dejó su número en una demo. Tocá para ver quién es.',
+        icon: icon,
+        badge: icon,
+        tag: notice && typeof notice.g === 'string' ? notice.g.slice(0, 60) : 'chatboc-demo-contacto',
         renotify: true,
-        data: { url: panel },
+        data: { url: notice ? notice.u : panel },
       }),
     );
   });
 
   self.addEventListener('notificationclick', function openPanel(event) {
+    var target = (event.notification.data && event.notification.data.url) || panel;
+    var area = target.split('?')[0];
     event.notification.close();
     event.waitUntil(
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function focusOrOpen(windows) {
         for (var i = 0; i < windows.length; i += 1) {
-          if (windows[i].url.indexOf('/superadmin') !== -1 && 'focus' in windows[i]) {
-            return windows[i].navigate ? windows[i].navigate(panel).then(function focus(w) { return (w || windows[i]).focus(); }) : windows[i].focus();
+          if (new URL(windows[i].url).pathname.indexOf(area) === 0 && 'focus' in windows[i]) {
+            return windows[i].navigate ? windows[i].navigate(target).then(function focus(w) { return (w || windows[i]).focus(); }) : windows[i].focus();
           }
         }
-        return self.clients.openWindow(panel);
+        return self.clients.openWindow(target);
       }),
     );
   });
