@@ -40,6 +40,7 @@ const MENSAJES: Record<string, string> = {
   reclamo_persona_desconocida: 'Esa persona no pertenece a la unidad elegida.',
   reclamo_no_creado: 'No pudimos registrar el reclamo. Probá de nuevo en un momento.',
   aviso_campo_invalido: 'El aviso necesita un título y un texto (hasta 4000 caracteres).',
+  aviso_fecha_invalida: 'Elegí un día y una hora que todavía no pasaron, dentro de los próximos tres meses.',
   aviso_no_encontrado: 'No encontramos ese aviso.',
   importe_invalido: 'Escribí un importe mayor que cero, con hasta dos decimales.',
   liquidacion_periodo_invalido: 'Elegí el mes a liquidar.',
