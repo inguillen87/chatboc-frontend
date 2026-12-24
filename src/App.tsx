@@ -1,6 +1,6 @@
 // src/App.tsx
 
-import { isTenantShellManagedPath } from '@/utils/pageTitles';
+import { isTenantShellManagedPath, isNeighbourPagePath } from '@/utils/pageTitles';
 import { isOwnDomainHome } from '@/utils/tenantHostBinding';
 import React from "react";
 import { Toaster } from "@/components/ui/sonner";
@@ -490,7 +490,7 @@ function AppRoutes() {
     // These demos already are a conversation on screen: the launcher covered their buttons.
     || /^\/(comunidades|municipios|comercios|colegios)\/probar\/?$/.test(location.pathname)
     // A neighbour's own portal: the platform's sales assistant has nothing to do there, and it covered the buttons.
-    || /^\/vecino\/[^/]+\/?$/.test(location.pathname);
+    || isNeighbourPagePath(location.pathname);
 
   // Evita que el widget global quede montado en rutas de integración
   React.useEffect(() => {

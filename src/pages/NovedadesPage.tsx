@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarDays, HardHat, HeartHandshake, Megaphone, ReceiptText, Store, Vote, Wallet } from 'lucide-react';
+import PieVecino, { useTituloDeComunidad } from '@/pages/vecino/PieVecino';
 import { apiFetch } from '@/utils/api';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
@@ -51,6 +52,7 @@ export default function NovedadesPage() {
       .then((d) => setDatos(d.novedades)).catch(() => setFallo(true));
   }, [token]);
 
+  useTituloDeComunidad(datos?.comunidad, 'Novedades');
   if (fallo) return <main className="mx-auto max-w-md px-6 py-16 text-center"><img src={CHATBOC_AGENT_AVATAR} alt="" className="mx-auto h-28 w-28" />
     <h1 className="mt-4 text-xl font-bold">No encontramos estas novedades</h1><p className="mt-2 text-muted-foreground">Pedile el enlace a tu administración.</p></main>;
   if (!datos) return <main className="mx-auto max-w-md px-6 py-16 text-center text-muted-foreground">Cargando las novedades…</main>;
@@ -60,11 +62,11 @@ export default function NovedadesPage() {
   let i = 0;
   return <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
     <header className="bg-gradient-to-br from-indigo-600 via-sky-600 to-emerald-500 px-5 pb-20 pt-10 text-white">
-      <div className="mx-auto flex max-w-2xl items-center gap-4">
-        <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-20 w-20 shrink-0 drop-shadow-xl"
+      <div className="mx-auto flex max-w-2xl items-center gap-3 sm:gap-4">
+        <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-14 w-14 shrink-0 drop-shadow-xl sm:h-20 sm:w-20"
           {...(quieto ? {} : { initial: { scale: 0.5, rotate: -15, opacity: 0 }, animate: { scale: 1, rotate: 0, opacity: 1 }, transition: { type: 'spring', stiffness: 170, damping: 12 } })} />
         <div><p className="text-sm text-white/85">Novedades de la comunidad</p>
-          <h1 className="text-3xl font-black leading-tight">{datos.comunidad}</h1>
+          <h1 className="text-2xl font-black leading-tight sm:text-3xl">{datos.comunidad}</h1>
           {g && <p className="text-white/90">{periodoTexto(g.periodo)}</p>}</div>
       </div>
     </header>
@@ -131,6 +133,7 @@ export default function NovedadesPage() {
 
       <p className="rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-600 p-5 text-center font-semibold text-white">
         ¿Querés votar, ver tu cuenta o usar el mercado vecinal? Escribí «mi portal» al WhatsApp de tu administración.</p>
+      <PieVecino />
     </div>
   </main>;
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Progress } from '@/components/ui/progress';
+import PieVecino, { useTituloDeComunidad } from '@/pages/vecino/PieVecino';
 import { apiFetch } from '@/utils/api';
 import { VerComprobantePublico } from '@/pages/CuentasPage';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
@@ -30,6 +31,7 @@ export default function ConsejoPage() {
       .then((data) => setConsejo(data.consejo)).catch(() => setFallo(true));
   }, [token]);
 
+  useTituloDeComunidad(consejo?.comunidad, 'Consejo');
   if (fallo) return <main className="mx-auto max-w-xl px-4 py-16 text-center">
     <h1 className="text-xl font-semibold">Este enlace ya no está disponible</h1>
     <p className="mt-2 text-sm text-muted-foreground">Pedile a la administración un enlace nuevo para el consejo.</p></main>;
@@ -39,6 +41,11 @@ export default function ConsejoPage() {
   const pct = consejo.cobranza.cobranza_pct ? Number(consejo.cobranza.cobranza_pct) : null;
   const rubros = (consejo.mes?.por_rubro ?? []).map((item, index) => ({ nombre: RUBROS[item.rubro] ?? item.rubro, valor: Number(item.importe), color: COLORES[index % COLORES.length] }));
   const tarjeta = 'rounded-xl border border-border bg-card p-5';
+  const comprobanteDe = (gasto: NonNullable<Consejo['mes']>['gastos'][number]) => gasto.comprobante_url
+    ? <a className="underline" href={gasto.comprobante_url} target="_blank" rel="noopener noreferrer">{gasto.comprobante || 'Ver comprobante'}</a>
+    : gasto.con_comprobante && gasto.id && consejo.cuentas_token ? <span className="flex flex-wrap items-center gap-2">{gasto.comprobante}
+      <VerComprobantePublico token={consejo.cuentas_token} gastoId={gasto.id} /></span>
+    : gasto.comprobante || <span className="text-muted-foreground">Sin cargar</span>;
 
   return <main className="mx-auto w-full max-w-5xl px-4 py-8">
     <p className="text-sm text-muted-foreground">Consejo de propietarios</p>
@@ -80,16 +87,16 @@ export default function ConsejoPage() {
       <h2 id="consejo-gastos" className="font-semibold">Cada gasto, con su comprobante</h2>
       <div className="mt-3 overflow-x-auto"><table className="w-full text-sm">
         <thead className="text-left"><tr className="border-b border-border"><th scope="col" className="py-2 font-semibold">Gasto</th>
-          <th scope="col" className="py-2 font-semibold">Rubro</th><th scope="col" className="py-2 font-semibold">Comprobante</th>
+          <th scope="col" className="hidden py-2 font-semibold sm:table-cell">Rubro</th><th scope="col" className="hidden py-2 font-semibold sm:table-cell">Comprobante</th>
           <th scope="col" className="py-2 text-right font-semibold">Importe</th></tr></thead>
         <tbody>{consejo.mes.gastos.map((gasto, index) => <tr key={index} className="border-b border-border/60">
-          <td className="py-2">{gasto.concepto}{gasto.proveedor ? <span className="block text-muted-foreground">{gasto.proveedor}</span> : null}</td>
-          <td className="py-2">{RUBROS[gasto.rubro] ?? gasto.rubro}</td>
-          <td className="py-2">{gasto.comprobante_url ? <a className="underline" href={gasto.comprobante_url} target="_blank" rel="noopener noreferrer">{gasto.comprobante || 'Ver comprobante'}</a>
-            : gasto.con_comprobante && gasto.id && consejo.cuentas_token ? <span className="flex flex-wrap items-center gap-2">{gasto.comprobante}
-              <VerComprobantePublico token={consejo.cuentas_token} gastoId={gasto.id} /></span>
-            : gasto.comprobante || <span className="text-muted-foreground">Sin cargar</span>}</td>
-          <td className="py-2 text-right tabular-nums">{dinero(gasto.importe, m)}</td></tr>)}</tbody>
+          {/* On a phone the category and the receipt go under the expense, so the amount stays on screen. */}
+          <td className="py-2 pr-2">{gasto.concepto}{gasto.proveedor ? <span className="block text-muted-foreground">{gasto.proveedor}</span> : null}
+            <span className="block text-xs text-muted-foreground sm:hidden">{RUBROS[gasto.rubro] ?? gasto.rubro}</span>
+            <span className="block text-xs sm:hidden">{comprobanteDe(gasto)}</span></td>
+          <td className="hidden py-2 sm:table-cell">{RUBROS[gasto.rubro] ?? gasto.rubro}</td>
+          <td className="hidden py-2 sm:table-cell">{comprobanteDe(gasto)}</td>
+          <td className="whitespace-nowrap py-2 text-right align-top tabular-nums sm:align-middle">{dinero(gasto.importe, m)}</td></tr>)}</tbody>
       </table></div>
     </section>}
 
@@ -110,5 +117,6 @@ export default function ConsejoPage() {
           {consejo.avisos.map((item, index) => <li key={`a${index}`}><p className="font-medium">{item.titulo}</p><p className="whitespace-pre-line text-muted-foreground">{item.cuerpo}</p></li>)}</ul>
       </section>
     </div>
+    <PieVecino className="mt-8" />
   </main>;
 }

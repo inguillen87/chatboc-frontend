@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { CheckCircle2, FileText, Loader2, ReceiptText, TrendingDown, TrendingUp } from 'lucide-react';
+import PieVecino, { useTituloDeComunidad } from '@/pages/vecino/PieVecino';
 import { apiFetch } from '@/utils/api';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
 
@@ -73,6 +74,7 @@ export default function CuentasPage() {
       .catch(() => setFallo(true)).finally(() => setCargando(false));
   }, [token, periodo]);
 
+  useTituloDeComunidad(cuentas?.comunidad, 'Cuentas claras');
   if (fallo && !cuentas) return <main className="mx-auto max-w-xl px-4 py-16 text-center">
     <h1 className="text-xl font-semibold">No pudimos abrir estas cuentas</h1>
     <p className="mt-2 text-sm text-muted-foreground">Revisá que el enlace esté completo o pedile uno nuevo a la administración.</p></main>;
@@ -172,6 +174,7 @@ export default function CuentasPage() {
       </section>}
 
       <p className="px-1 text-center text-xs text-muted-foreground">Información de solo lectura. No muestra datos personales ni la deuda de ninguna unidad.</p>
+      <PieVecino />
     </div>
   </main>;
 }

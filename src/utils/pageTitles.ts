@@ -77,14 +77,19 @@ export function isTenantStorefrontPath(pathname: string): boolean {
   return /^\/(?:market(?:\/(?!blueprint(?:\/|$))[^/]+)*|product\/[^/]+|cart|checkout)\/?$/.test(rest);
 }
 
+/** What a neighbour opens with a personal or shared link: their portal, the council's page, the open accounts, the news. */
+export function isNeighbourPagePath(pathname: string): boolean {
+  return /^\/(vecino|consejo|cuentas|novedades)\/[^/]+\/?$/i.test(pathname);
+}
+
 export function isSelfManagedMetadataPath(pathname: string): boolean {
   const normalized = normalizePathname(pathname).toLowerCase();
   return (
     normalized === '/encuestas' ||
     normalized === '/noticias/encuestas' ||
     /^\/e\/[^/]+$/.test(normalized) ||
-    // A neighbour's portal is titled after their community and administration, once it loads.
-    /^\/vecino\/[^/]+$/.test(normalized) ||
+    // A neighbour's pages are titled after their community, once they load.
+    isNeighbourPagePath(normalized) ||
     /^\/encuestas\/[^/]+\/qr$/.test(normalized) ||
     isDisabilityAIAgentDemoPath(normalized)
   );

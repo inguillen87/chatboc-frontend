@@ -18,7 +18,7 @@ import { isDisabilityAIAgentDemoPath } from '@/config/publicPresentationRoutes';
 import { useUser } from '@/hooks/useUser';
 import { useTenant } from '@/context/TenantContext';
 import { safeLocalStorage } from '@/utils/safeLocalStorage';
-import { isTenantShellManagedPath } from '@/utils/pageTitles';
+import { isTenantShellManagedPath, isNeighbourPagePath } from '@/utils/pageTitles';
 import { TENANT_ROUTE_PREFIXES } from '@/utils/tenantPaths';
 
 const DOCK_HIDDEN_SEGMENTS = new Set(["iframe", "integracion"]);
@@ -100,7 +100,7 @@ export function AppAccessibility() {
     Boolean(hostBinding && normalizedPathname === '/');
   const portalRoute = isPortalRoute(location.pathname);
   // A neighbour's portal has no top bar: the control stays in its corner instead of the bar's slot.
-  const neighbourPortal = /^\/vecino\/[^/]+\/?$/i.test(location.pathname);
+  const neighbourPortal = isNeighbourPagePath(location.pathname);
 
   useEffect(() => {
     applyAccessibilityPrefs(readAccessibilityPrefs());
