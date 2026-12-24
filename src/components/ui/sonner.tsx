@@ -48,9 +48,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
           classNames: {
             toast:
               'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
-            description: 'group-[.toast]:text-muted-foreground',
-            actionButton: 'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
-            cancelButton: 'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
+            // The library's own light colours win otherwise: dark grey on dark, unreadable at night.
+            description: 'group-[.toast]:!text-muted-foreground',
+            actionButton: 'group-[.toast]:!bg-primary group-[.toast]:!text-primary-foreground group-[.toast]:!min-h-9',
+            cancelButton: 'group-[.toast]:!bg-muted group-[.toast]:!text-foreground group-[.toast]:!min-h-9',
           },
         }}
         {...props}
