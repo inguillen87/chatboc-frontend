@@ -1,18 +1,21 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, CircleDot, Loader2, MapPin, MessageCircle, Search, Truck, type LucideIcon } from 'lucide-react';
+import { enlaceDemo, textoDemo } from '@/demoLinks';
+import CompartirDemo from '../demos/CompartirDemo';
+import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
 import { ESTADOS, TIPOS, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
 
 const MapaCiudad = React.lazy(() => import('./MapaCiudad'));
 const NUMERO = '5492613168608';
 const ICONO: Record<EstadoReclamo, LucideIcon> = { nuevo: CircleDot, en_camino: Truck, resuelto: CheckCircle2 };
 const FONDO: Record<EstadoReclamo, string> = { nuevo: 'bg-red-100 text-red-950', en_camino: 'bg-amber-100 text-amber-950', resuelto: 'bg-emerald-100 text-emerald-950' };
-interface Globo { de: 'vecino' | 'chat'; texto: string }
+const datosDe = (c: Ciudad) => ({ ciudad: c.nombre, provincia: c.provincia, departamento: c.departamento === c.nombre ? '' : c.departamento });
 
 /** «Mirá tu ciudad funcionando»: a claim travels from the neighbour's phone to the map, and its news travel back. */
 export default function DemoCiudad() {
   const id = useId(), quieto = useReducedMotion() ?? false;
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(() => typeof window === 'undefined' ? '' : textoDemo(new URLSearchParams(window.location.search).get('ciudad')));
   const [opciones, setOpciones] = useState<Ciudad[] | null>(null);
   const [aviso, setAviso] = useState('');
   const [buscando, setBuscando] = useState(false);
@@ -21,7 +24,7 @@ export default function DemoCiudad() {
   const [elegido, setElegido] = useState<number | null>(null);
   const [charla, setCharla] = useState<Globo[]>([]);
   const [oscuro, setOscuro] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
-  const titulo = useRef<HTMLHeadingElement>(null), log = useRef<HTMLDivElement>(null), pedido = useRef<AbortController | null>(null);
+  const titulo = useRef<HTMLHeadingElement>(null), pedido = useRef<AbortController | null>(null);
   useEffect(() => { const antes = document.title; document.title = 'Mirá tu ciudad funcionando · Chatboc'; return () => { document.title = antes; pedido.current?.abort(); }; }, []);
   useEffect(() => {
     const mirar = new MutationObserver(() => setOscuro(document.documentElement.classList.contains('dark')));
@@ -29,21 +32,25 @@ export default function DemoCiudad() {
     return () => mirar.disconnect();
   }, []);
   useEffect(() => { if (ciudad) titulo.current?.focus(); }, [ciudad]);
-  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [charla]);
 
-  const abrir = (nueva: Ciudad) => { setCiudad(nueva); setReclamos(reclamosDeEjemplo()); setElegido(null); setCharla([]); window.scrollTo({ top: 0 }); };
-  const buscar = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const abrir = (nueva: Ciudad) => { setCiudad(nueva); setReclamos(reclamosDeEjemplo()); setElegido(null); setCharla([]); window.scrollTo({ top: 0 });
+    window.history.replaceState(window.history.state, '', enlaceDemo('/municipios/probar', datosDe(nueva), window.location.origin)); };
+  const buscar = async (event?: React.FormEvent) => {
+    event?.preventDefault();
     if (texto.trim().length < 3) { setAviso('Escribí al menos tres letras.'); return; }
     pedido.current?.abort(); const control = new AbortController(); pedido.current = control;
     setBuscando(true); setAviso(''); setOpciones(null);
     try {
       const lista = await buscarCiudades(texto, control.signal);
       if (pedido.current !== control) return;
-      if (lista.length === 1) abrir(lista[0]); else { setOpciones(lista); setAviso(lista.length ? `Encontramos ${lista.length}. ¿Cuál es?` : 'No la encontramos. Probá con el nombre completo de la localidad.'); }
+      // A shared link names the province too: it opens that town, not another with the same name.
+      const query = event ? null : new URLSearchParams(window.location.search), provincia = query?.get('provincia'), departamento = query?.get('departamento');
+      const pedida = provincia ? lista.find((c) => c.nombre === query!.get('ciudad') && c.provincia === provincia && (!departamento || c.departamento === departamento)) : undefined;
+      if (pedida || lista.length === 1) abrir(pedida ?? lista[0]); else { setOpciones(lista); setAviso(lista.length ? `Encontramos ${lista.length}. ¿Cuál es?` : 'No la encontramos. Probá con el nombre completo de la localidad.'); }
     } catch { if (pedido.current === control) setAviso('El buscador de localidades no responde. Probá de nuevo en un momento.'); }
     finally { if (pedido.current === control) setBuscando(false); }
   };
+  useEffect(() => { if (texto) void buscar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const reclamar = (tipo: TipoReclamo) => {
     const lista = sumarReclamo(reclamos, tipo), nuevo = lista[lista.length - 1];
     setReclamos(lista); setElegido(nuevo.id);
@@ -74,17 +81,11 @@ export default function DemoCiudad() {
   return <main className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{ciudad.nombre}</h1>
       <p className="mt-1 text-slate-600 dark:text-slate-300">{ciudad.provincia}. Reclamos de ejemplo; no es un sitio oficial.</p></div>
-      <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setCiudad(null); setOpciones(null); setAviso(''); }}>Cambiar de ciudad</button></div>
+      <div className="flex flex-wrap items-start gap-2"><CompartirDemo url={enlaceDemo('/municipios/probar', datosDe(ciudad))} nombre={ciudad.nombre} /><button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setCiudad(null); setTexto(''); setOpciones(null); setAviso(''); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar de ciudad</button></div></div>
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.5fr]">
       <section aria-labelledby={`${id}-chat`} className="lg:sticky lg:top-24 lg:self-start"><h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">1. El vecino escribe</h2>
-        <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-8 border-[#0B1B3A] bg-[#ECE5DD] text-[#0B1B3A] shadow-2xl dark:border-slate-600">
-          <p className="bg-[#0B4F46] px-4 py-3 font-bold text-white">Asistente de {ciudad.nombre}<span className="block text-sm font-normal">Conversación de ejemplo</span></p>
-          <div ref={log} role="log" aria-label="Conversación de ejemplo" tabIndex={0} className="flex h-64 flex-col gap-2 overflow-y-auto p-3">
-            <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">¡Hola! ¿Qué querés avisar?</p>
-            {charla.map((g, i) => <motion.p key={i} initial={quieto ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: g.de === 'chat' && !quieto ? 0.45 : 0 }}
-              className={`max-w-[85%] rounded-2xl px-3 py-2 shadow-sm ${g.de === 'vecino' ? 'self-end rounded-tr-sm bg-[#D9FDD3]' : 'self-start rounded-tl-sm bg-white'}`}><span className="sr-only">{g.de === 'vecino' ? 'Vecino: ' : 'Asistente: '}</span>{g.texto}</motion.p>)}</div>
-          <div className="grid grid-cols-2 gap-2 bg-white p-3">{(Object.keys(TIPOS) as TipoReclamo[]).map((tipo) => <button key={tipo} type="button" disabled={reclamos.length >= 24} onClick={() => reclamar(tipo)}
-            className="min-h-12 rounded-xl border-2 border-[#0B4F46] px-2 font-bold text-[#0B4F46] hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:border-slate-300 disabled:text-slate-500">{TIPOS[tipo].titulo}</button>)}</div></div></section>
+        <TelefonoDemo titulo={`Asistente de ${ciudad.nombre}`} detalle="Conversación de ejemplo" saludo="¡Hola! ¿Qué querés avisar?" charla={charla}
+          botones={(Object.keys(TIPOS) as TipoReclamo[]).map((tipo) => ({ texto: TIPOS[tipo].titulo, usada: reclamos.length >= 24, ir: () => reclamar(tipo) }))} /></section>
       <section aria-labelledby={`${id}-mapa`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-mapa`} className="text-xl font-bold">2. El municipio lo ve y responde</h2>
         <dl className="grid grid-cols-3 gap-2 sm:gap-3">{(Object.keys(ESTADOS) as EstadoReclamo[]).map((estado) => { const Icono = ICONO[estado]; return <div key={estado} className={`rounded-2xl p-3 sm:p-4 ${FONDO[estado]}`}><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{{ nuevo: 'Nuevos', en_camino: 'En camino', resuelto: 'Resueltos' }[estado]}</dt>
           <dd className="text-3xl font-black tabular-nums"><motion.span key={numeros[estado]} className="inline-block" initial={quieto ? false : { scale: 1.3 }} animate={{ scale: 1 }}>{numeros[estado]}</motion.span></dd></div>; })}</dl>

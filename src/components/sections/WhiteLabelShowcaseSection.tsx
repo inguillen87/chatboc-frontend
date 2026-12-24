@@ -165,7 +165,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     behind: ["Stock consultado en el catálogo", "Pedido prearmado en el CRM comercial", "Enlace de pago y seguimiento al cliente"],
     channels: ["WhatsApp", "Web", "Catálogo"],
     demoSector: "empresas",
-    cta: { label: "Probar la demo de comercios" },
+    cta: { label: "Probar la demo de comercios", href: "/comercios/probar", hrefLabel: "Mirá tu comercio funcionando" },
   },
   {
     id: "instituto-demo",

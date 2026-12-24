@@ -1,6 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, Building2, CalendarCheck, Check, Home, MessageCircle, Trees, Trophy, Wallet, type LucideIcon } from 'lucide-react';
+import { enlaceDemo, textoDemo } from '@/demoLinks';
+import CompartirDemo from '../demos/CompartirDemo';
+import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
 import { vocabularioDe } from '@/pages/admin/comunidades/vocabulario';
 import { TOPE, aplicar, armarDemo, cuentas, mensajeInteres, pesos, type Accion, type EstadoDemo, type TipoDemo } from './demoPropia';
 
@@ -8,30 +11,40 @@ const NUMERO = '5492613168608';
 const TIPOS: { clave: TipoDemo; titulo: string; ejemplo: string; icono: LucideIcon }[] = [
   { clave: 'consorcio', titulo: 'Edificio', ejemplo: 'Edificio Mirador', icono: Building2 }, { clave: 'barrio_cerrado', titulo: 'Barrio cerrado', ejemplo: 'Barrio Los Álamos', icono: Trees },
   { clave: 'complejo', titulo: 'Complejo', ejemplo: 'Complejo Las Acacias', icono: Home }, { clave: 'club', titulo: 'Club', ejemplo: 'Club del Parque', icono: Trophy }];
-interface Globo { de: 'vecino' | 'chat'; texto: string }
+
+/** «?nombre=…&tipo=…» opens the demo already set up for one client. */
+function pedidoDelEnlace() {
+  const base = { tipo: 'consorcio' as TipoDemo, nombre: '', pisos: '6', porPiso: '4', total: '20' };
+  if (typeof window === 'undefined') return { pedido: base, armado: false };
+  const query = new URLSearchParams(window.location.search), numero = (clave: string, defecto: string) => /^\d{1,3}$/.test(query.get(clave) ?? '') ? query.get(clave)! : defecto;
+  const nombre = textoDemo(query.get('nombre')), tipo = TIPOS.find((t) => t.clave === query.get('tipo'))?.clave ?? base.tipo;
+  return { pedido: { tipo, nombre, pisos: numero('pisos', '6'), porPiso: numero('porPiso', '4'), total: numero('total', '20') }, armado: !!nombre };
+}
+const armar = (p: ReturnType<typeof pedidoDelEnlace>['pedido']) => armarDemo({ ...p, nombre: textoDemo(p.nombre), pisos: Number(p.pisos), porPiso: Number(p.porPiso), total: Number(p.total) });
+const inicial = (e: EstadoDemo) => (e.unidades.find((u) => u.debe) ?? e.unidades[0]).codigo;
 
 /** «Mirá tu edificio funcionando»: the visitor's own community, with example data and nothing stored or sent. */
 export default function DemoPropia() {
   const id = useId(), quieto = useReducedMotion();
-  const [pedido, setPedido] = useState({ tipo: 'consorcio' as TipoDemo, nombre: '', pisos: '6', porPiso: '4', total: '20' });
-  const [estado, setEstado] = useState<EstadoDemo | null>(null);
-  const [elegida, setElegida] = useState('');
+  const [pedido, setPedido] = useState(() => pedidoDelEnlace().pedido);
+  const [estado, setEstado] = useState<EstadoDemo | null>(() => { const e = pedidoDelEnlace(); return e.armado ? armar(e.pedido) : null; });
+  const [elegida, setElegida] = useState(() => estado ? inicial(estado) : '');
   const [charla, setCharla] = useState<Globo[]>([]);
-  const titulo = useRef<HTMLHeadingElement>(null), telefono = useRef<HTMLElement>(null), final = useRef<HTMLDivElement>(null);
+  const titulo = useRef<HTMLHeadingElement>(null), telefono = useRef<HTMLElement>(null);
   useEffect(() => {
     const antes = document.title; document.title = 'Mirá tu edificio funcionando · Chatboc Comunidades';
     return () => { document.title = antes; };
   }, []);
   useEffect(() => { if (estado) titulo.current?.focus(); }, [estado?.nombre, estado?.unidades.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const caja = final.current?.parentElement; if (caja) caja.scrollTop = caja.scrollHeight; }, [charla]);
 
   const ver = (event: React.FormEvent) => {
     event.preventDefault();
-    const nuevo = armarDemo({ ...pedido, pisos: Number(pedido.pisos), porPiso: Number(pedido.porPiso), total: Number(pedido.total) });
-    const primera = nuevo.unidades.find((u) => u.debe) ?? nuevo.unidades[0];
-    setEstado(nuevo); setElegida(primera.codigo); setCharla([]);
+    const nuevo = armar(pedido);
+    setEstado(nuevo); setElegida(inicial(nuevo)); setCharla([]);
+    if (textoDemo(pedido.nombre)) window.history.replaceState(window.history.state, '', enlaceDemo('/comunidades/probar', enlace(), window.location.origin));
     window.scrollTo({ top: 0 });
   };
+  const enlace = () => ({ nombre: textoDemo(pedido.nombre), tipo: pedido.tipo, ...(pedido.tipo === 'consorcio' ? { pisos: pedido.pisos, porPiso: pedido.porPiso } : { total: pedido.total }) });
   const elegir = (codigo: string) => {
     setElegida(codigo); setCharla([]);
     if (window.innerWidth < 1024) telefono.current?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
@@ -69,7 +82,7 @@ export default function DemoPropia() {
   return <main className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{estado.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Datos de ejemplo. No se guarda ni se manda nada.</p></div>
-      <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => setEstado(null)}>Cambiar los datos</button></div>
+      <div className="flex flex-wrap items-start gap-2">{textoDemo(pedido.nombre) && <CompartirDemo url={enlaceDemo('/comunidades/probar', enlace())} nombre={estado.nombre} />}<button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setEstado(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
     <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
       <section aria-labelledby={`${id}-panel`} className="grid content-start gap-4">
         <h2 id={`${id}-panel`} className="text-xl font-bold">Lo que ve la administración</h2>
@@ -91,14 +104,7 @@ export default function DemoPropia() {
       </section>
       <section ref={telefono} aria-labelledby={`${id}-chat`} className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
         <h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">Lo que hace el vecino</h2>
-        <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-8 border-[#0B1B3A] bg-[#ECE5DD] text-[#0B1B3A] shadow-2xl dark:border-slate-600">
-          <p className="bg-[#0B4F46] px-4 py-3 font-bold text-white">{estado.nombre}<span className="block text-sm font-normal">Escribe {unidad.codigo}</span></p>
-          <div role="log" aria-label="Conversación de ejemplo" tabIndex={0} className="flex h-72 flex-col gap-2 overflow-y-auto p-3">
-            <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">¡Hola! Soy el asistente de {estado.nombre}. ¿Qué necesitás?</p>
-            {charla.map((g, i) => <motion.p key={i} initial={quieto ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: g.de === 'chat' && !quieto ? 0.45 : 0 }}
-              className={`max-w-[85%] rounded-2xl px-3 py-2 shadow-sm ${g.de === 'vecino' ? 'self-end rounded-tr-sm bg-[#D9FDD3]' : 'self-start rounded-tl-sm bg-white'}`}><span className="sr-only">{g.de === 'vecino' ? 'Vecino: ' : 'Asistente: '}</span>{g.texto}</motion.p>)}<div ref={final} /></div>
-          <div className="grid grid-cols-2 gap-2 bg-white p-3">{botones.map((b) => <button key={b.texto} type="button" disabled={b.usada} onClick={b.ir}
-            className="min-h-12 rounded-xl border-2 border-[#0B4F46] px-2 text-sm font-bold text-[#0B4F46] hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:border-slate-300 disabled:text-slate-500">{b.texto}</button>)}</div></div>
+        <TelefonoDemo titulo={estado.nombre} detalle={`Escribe ${unidad.codigo}`} saludo={`¡Hola! Soy el asistente de ${estado.nombre}. ¿Qué necesitás?`} charla={charla} botones={botones} alto="h-72" />
       </section></div>
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-2xl font-black sm:text-4xl">¿Lo querés para {/^Tu /.test(estado.nombre) ? 'tu comunidad' : estado.nombre}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(mensajeInteres(estado))}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>

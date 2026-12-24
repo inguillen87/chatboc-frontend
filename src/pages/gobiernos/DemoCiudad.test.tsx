@@ -9,8 +9,16 @@ const responder = (...localidades: unknown[]) => vi.spyOn(globalThis, 'fetch').m
 const buscar = (texto: string) => { fireEvent.change(screen.getByLabelText('¿Cuál es tu localidad?'), { target: { value: texto } }); fireEvent.click(screen.getByRole('button', { name: 'Buscar' })); };
 
 describe('demo with the visitor’s own town', () => {
-  beforeEach(() => { window.scrollTo = vi.fn(); });
+  beforeEach(() => { window.scrollTo = vi.fn(); window.history.replaceState(null, '', '/'); });
   afterEach(() => { vi.restoreAllMocks(); });
+
+  it('opens the right town from a shared link', async () => {
+    responder(localidad('Junín', 'Buenos Aires'), localidad('Junín', 'Mendoza', -33.1, -68.4));
+    window.history.replaceState(null, '', '/municipios/probar?ciudad=Jun%C3%ADn&provincia=Mendoza');
+    render(<DemoCiudad />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Junín' })).toBeInTheDocument(); expect(screen.getByText(/^Mendoza\. Reclamos/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar de ciudad' })); expect(window.location.search).toBe('');
+  });
 
   it('lets them choose between towns with the same name', async () => {
     const red = responder(localidad('Junín', 'Buenos Aires'), localidad('Junín', 'Mendoza', -33.1, -68.4));
