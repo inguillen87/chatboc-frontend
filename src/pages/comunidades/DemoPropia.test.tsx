@@ -6,7 +6,13 @@ import { CUOTA, aplicar, armarDemo, cuentas, mensajeInteres } from './demoPropia
 const pedido = { tipo: 'consorcio' as const, nombre: 'Edificio Prueba', pisos: 3, porPiso: 2, total: 0 };
 
 describe('demo with the visitor’s own building', () => {
-  beforeEach(() => { window.scrollTo = vi.fn(); Element.prototype.scrollIntoView = vi.fn(); });
+  beforeEach(() => { window.scrollTo = vi.fn(); window.history.replaceState(null, '', '/'); Element.prototype.scrollIntoView = vi.fn(); });
+
+  it('opens already set up from a shared link', () => {
+    window.history.replaceState(null, '', '/comunidades/probar?nombre=Barrio+Prueba&tipo=barrio_cerrado&total=5');
+    render(<DemoPropia />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Barrio Prueba' })).toBeInTheDocument(); expect(screen.getAllByRole('button', { name: /^Lote \d+:/ })).toHaveLength(5);
+  });
 
   it('draws the building they described, always the same and within limits', () => {
     expect(armarDemo(pedido).unidades.map((u) => u.codigo)).toEqual(['1º A', '1º B', '2º A', '2º B', '3º A', '3º B']);
