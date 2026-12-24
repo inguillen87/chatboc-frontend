@@ -10,7 +10,7 @@ export default function TelefonoDemo({ titulo, detalle, saludo, charla, botones,
 }) {
   const quieto = useReducedMotion(), log = useRef<HTMLDivElement>(null);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [charla]);
-  return <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-8 border-[#0B1B3A] bg-[#ECE5DD] text-[#0B1B3A] shadow-2xl dark:border-slate-600">
+  return <div data-demo-telefono className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-8 border-[#0B1B3A] bg-[#ECE5DD] text-[#0B1B3A] shadow-2xl dark:border-slate-600">
     <p className="bg-[#0B4F46] px-4 py-3 font-bold text-white">{titulo}<span className="block text-sm font-normal">{detalle}</span></p>
     <div ref={log} role="log" aria-label="Conversación de ejemplo" tabIndex={0} className={`flex ${alto} flex-col gap-2 overflow-y-auto p-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-700`}>
       <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">{saludo}</p>
