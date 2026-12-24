@@ -156,8 +156,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
     {estado && <p role="status" className="mt-3 rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
 
     {vista === 'cobranza' && <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value], i) =>
-      <div key={label} className={`rounded-2xl bg-gradient-to-br p-4 ${['from-sky-500/20 to-sky-500/5', 'from-rose-500/20 to-rose-500/5', 'from-emerald-500/20 to-emerald-500/5', 'from-indigo-500/20 to-indigo-500/5'][i]}`}>
-        <dt className="text-sm font-medium text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
+      <div key={label} className={`min-w-0 rounded-2xl bg-gradient-to-br p-3 sm:p-4 ${['from-sky-500/20 to-sky-500/5', 'from-rose-500/20 to-rose-500/5', 'from-emerald-500/20 to-emerald-500/5', 'from-indigo-500/20 to-indigo-500/5'][i]}`}>
+        <dt className="text-sm font-medium text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-nowrap text-[clamp(0.95rem,4.2vw,1.5rem)] font-bold tabular-nums sm:text-2xl">{value}</dd>
       </div>)}</dl>}
 
     {vista === 'liquidacion' && <div className="mt-4 rounded-lg border border-border bg-card p-5">
@@ -327,27 +327,33 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
       </div>
       <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
         <caption className="sr-only">Saldo de cada unidad</caption>
-        <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">{voc.Unidad}</th>
-          <th scope="col" className="p-3 font-semibold">Titular</th><th scope="col" className="p-3 text-right font-semibold">Emitido</th>
-          <th scope="col" className="p-3 text-right font-semibold">Pagado</th><th scope="col" className="p-3 text-right font-semibold">Saldo</th>
-          <th scope="col" className="p-3 font-semibold">Situación</th>
-          {onVerVecino && <th scope="col" className="p-3"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
+        {/* On a phone the six columns did not fit and the balance was off screen: there the holder goes under the unit,
+            what was paid under the balance, and the chat link under the status. */}
+        <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
+          <th scope="col" className="hidden p-3 font-semibold sm:table-cell">Titular</th><th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Emitido</th>
+          <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Pagado</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">Saldo</th>
+          <th scope="col" className="p-2 font-semibold sm:p-3">Situación</th>
+          {onVerVecino && <th scope="col" className="hidden p-3 sm:table-cell"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
         <tbody>{cuenta.unidades.filter((fila) => (filtro === 'todas' || filtroDe(fila) === filtro)
             && `${fila.unidad} ${fila.titular ?? ''}`.toLowerCase().includes(busqueda.trim().toLowerCase())).map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = situacionDe(fila);
           return <tr key={fila.unidad_id} className="border-t border-border">
-            <td className="p-3">{fila.unidad}</td><td className="p-3">{fila.titular ?? '—'}</td>
-            <td className="p-3 text-right tabular-nums">{dinero(fila.emitido, moneda)}</td><td className="p-3 text-right tabular-nums">{dinero(fila.pagado, moneda)}</td>
-            <td className="p-3 text-right font-medium tabular-nums">{dinero(fila.saldo, moneda)}</td>
-            <td className="p-3"><span className="flex flex-wrap items-center gap-2">
+            <td className="p-2 sm:p-3"><span className="font-semibold sm:font-normal">{fila.unidad}</span>{fila.titular && <span className="block text-xs text-muted-foreground sm:hidden">{fila.titular}</span>}</td>
+            <td className="hidden p-3 sm:table-cell">{fila.titular ?? '—'}</td>
+            <td className="hidden p-3 text-right tabular-nums sm:table-cell">{dinero(fila.emitido, moneda)}</td><td className="hidden p-3 text-right tabular-nums sm:table-cell">{dinero(fila.pagado, moneda)}</td>
+            <td className="whitespace-nowrap p-2 text-right font-medium tabular-nums sm:p-3">{dinero(fila.saldo, moneda)}
+              {Number(fila.pagado) > 0 && <span className="block text-xs font-normal text-muted-foreground sm:hidden">Pagó {dinero(fila.pagado, moneda)}</span>}</td>
+            <td className="p-2 sm:p-3"><span className="flex flex-wrap items-center gap-2">
               <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${SITUACION_COLOR[situacion]}`}>{situacion}</span>
-              {saldo > 0 && <button type="button" className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-600 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:min-h-0 sm:px-2.5"
                 aria-label={`Cobrar ${dinero(fila.saldo, moneda)} a ${fila.unidad}`}
                 onClick={() => { setPago({ ...pago, unidad: fila.unidad, importe: Number(fila.saldo).toFixed(2).replace('.', ',') });
                   formPago.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Cobrar</button>}
+              {onVerVecino && <button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:hidden"
+                aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button>}
             </span></td>
-            {onVerVecino && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
+            {onVerVecino && <td className="hidden p-3 text-right sm:table-cell"><button type="button" className="whitespace-nowrap text-xs underline"
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></div>
