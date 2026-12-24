@@ -12,5 +12,5 @@ export default async function middleware(request: Request) {
 }
 
 export const config = {
-  matcher: ['/', '/municipios/probar', '/comunidades/probar', '/comercios/probar'],
+  matcher: ['/', '/municipios/probar', '/comunidades/probar', '/comercios/probar', '/colegios/probar'],
 };

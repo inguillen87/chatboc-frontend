@@ -56,6 +56,8 @@ const PUBLIC_RUNTIME_PREFIXES = [
   '/pymes',
   '/municipios',
   '/colegios',
+  '/comercios',
+  '/comunidades',
   '/sectores',
   '/precios',
   '/casos',

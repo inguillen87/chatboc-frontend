@@ -219,7 +219,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     behind: ["Solicitud validada con los datos del alumno", "Constancia generada y archivada", "Si hace falta, pasa a Secretaría con todo el contexto"],
     channels: ["WhatsApp", "Web", "Portal de familias"],
     demoSector: "educacion",
-    cta: { label: "Probar la demo de colegios" },
+    cta: { label: "Probar la demo de colegios", href: "/colegios/probar", hrefLabel: "Mirá tu colegio funcionando" },
   },
   {
     id: "consorcio-demo",
