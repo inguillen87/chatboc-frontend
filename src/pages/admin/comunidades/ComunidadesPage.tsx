@@ -362,13 +362,13 @@ export default function ComunidadesPage() {
       {!detalle.unidades.length ? <p className="mt-1 text-sm text-muted-foreground">Esta comunidad todavía no tiene unidades.</p>
         : <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
-            <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="p-3 font-semibold">Piso</th>
+            <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="hidden p-3 font-semibold sm:table-cell">Piso</th>
             <th scope="col" className="p-3 font-semibold">Personas</th>
             <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th></tr></thead>
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
-            <td className="p-3 align-top">{unidad.codigo}
+            <td className="p-3 align-top">{unidad.codigo}{unidad.piso != null && unidad.piso !== '' && <span className="block text-xs text-muted-foreground sm:hidden">Piso {unidad.piso}</span>}
               <button type="button" className="mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
-                aria-label={`Probar la conversación de la unidad ${unidad.codigo}`}>Probar el chat</button></td><td className="p-3 align-top">{unidad.piso ?? '—'}</td>
+                aria-label={`Probar la conversación de la unidad ${unidad.codigo}`}>Probar el chat</button></td><td className="hidden p-3 align-top sm:table-cell">{unidad.piso ?? '—'}</td>
             <td className="p-3 align-top">{unidad.personas?.length ? <ul className="space-y-1">{unidad.personas.map((persona) => <li key={persona.id}>
               {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
               <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}

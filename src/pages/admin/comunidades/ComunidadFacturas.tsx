@@ -107,7 +107,7 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
       <p className="text-sm">{listado.para_aprobar
         ? <><strong>{listado.para_aprobar} {listado.para_aprobar === 1 ? 'factura' : 'facturas'} para aprobar</strong> por {dinero(listado.para_aprobar_total, moneda)}.</>
         : 'No hay facturas esperando aprobación.'}</p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:min-h-11 max-sm:[&>button]:flex-1">
         <input ref={archivo} type="file" accept="image/*,application/pdf" capture="environment" className="hidden" aria-label="Foto de la factura"
           onChange={(event) => void leerFoto(event.target.files?.[0])} />
         <Button type="button" onClick={() => archivo.current?.click()} disabled={leyendo}>

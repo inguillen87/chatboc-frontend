@@ -221,21 +221,23 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             )}>Descargar gastos</BotonPlanilla></div>
           <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <caption className="sr-only">Gastos de {periodoTexto(liquidacion.periodo)}</caption>
-            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">Gasto</th>
-              <th scope="col" className="p-3 font-semibold">Rubro</th><th scope="col" className="p-3 text-right font-semibold">Importe</th>
+            {/* On a phone the category goes under the expense, so the amount stays on screen. */}
+            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">Gasto</th>
+              <th scope="col" className="hidden p-3 font-semibold sm:table-cell">Rubro</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">Importe</th>
               {borrador && <th scope="col" className="p-3"><span className="sr-only">Acciones</span></th>}</tr></thead>
             <tbody>{liquidacion.gastos.map((item) => <tr key={item.id} className="border-t border-border">
-              <td className="p-3">{item.concepto}{item.proveedor ? <span className="block text-muted-foreground">{item.proveedor}</span> : null}
+              <td className="p-2 sm:p-3">{item.concepto}{item.proveedor ? <span className="block text-muted-foreground">{item.proveedor}</span> : null}
+                <span className="block text-xs text-muted-foreground sm:hidden">{RUBROS[item.rubro] ?? item.rubro}</span>
                 <Comprobante url={item.comprobante_url} guardado={item.con_comprobante} ruta={`/api/v1/comunidades/${comunidadId}/gastos/${item.id}/comprobante`}
                   puedeAdjuntar etiqueta={item.concepto} alCambiar={() => void abrir(liquidacion.id)} /></td>
-              <td className="p-3">{RUBROS[item.rubro] ?? item.rubro}</td>
-              <td className="p-3 text-right tabular-nums">{dinero(item.importe, moneda)}</td>
-              {borrador && <td className="p-3 text-right"><button type="button" className="text-xs underline" disabled={ocupado}
+              <td className="hidden p-3 sm:table-cell">{RUBROS[item.rubro] ?? item.rubro}</td>
+              <td className="whitespace-nowrap p-2 text-right align-top font-medium tabular-nums sm:p-3 sm:align-middle sm:font-normal">{dinero(item.importe, moneda)}</td>
+              {borrador && <td className="p-2 text-right align-top sm:p-3 sm:align-middle"><button type="button" className="min-h-9 text-xs underline sm:min-h-0" disabled={ocupado}
                 aria-label={`Quitar el gasto ${item.concepto}`}
                 onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/gastos/${item.id}/quitar`, {}, 'Gasto quitado.')}>Quitar</button></td>}
             </tr>)}</tbody>
-            <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold" colSpan={2}>Total del período</td>
-              <td className="p-3 text-right font-semibold tabular-nums">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
+            <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-2 font-semibold sm:hidden">Total del período</td><td className="hidden p-3 font-semibold sm:table-cell" colSpan={2}>Total del período</td>
+              <td className="whitespace-nowrap p-2 text-right font-semibold tabular-nums sm:p-3">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
           </table></div></>}
 
         {liquidacion.aviso === 'coeficientes_incompletos' && <p role="alert" className="mt-3 text-sm">
@@ -244,18 +246,18 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
           <summary className="cursor-pointer text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
           <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-3 font-semibold">{voc.Unidad}</th>
-              <th scope="col" className="p-3 text-right font-semibold">Coeficiente</th><th scope="col" className="p-3 text-right font-semibold">{voc.Expensa}</th>
+            <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
+              <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Coeficiente</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">{voc.Expensa}</th>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Interés</th>}
               {Number(liquidacion.multas_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Multas</th>}
               {!borrador && <th scope="col" className="p-3"><span className="sr-only">Documento</span></th>}</tr></thead>
             <tbody>{liquidacion.cargos.map((cargo) => <tr key={cargo.unidad_id} className="border-t border-border">
-              <td className="p-3">{cargo.unidad}</td>
-              <td className="p-3 text-right tabular-nums">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</td>
-              <td className="p-3 text-right tabular-nums">{dinero(cargo.importe, moneda)}</td>
+              <td className="p-2 sm:p-3">{cargo.unidad}<span className="block text-xs text-muted-foreground sm:hidden">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</span></td>
+              <td className="hidden p-3 text-right tabular-nums sm:table-cell">{Number(cargo.coeficiente ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 6 })} %</td>
+              <td className="whitespace-nowrap p-2 text-right tabular-nums sm:p-3">{dinero(cargo.importe, moneda)}</td>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{dinero(cargo.interes ?? '0', moneda)}</td>}
               {Number(liquidacion.multas_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{Number(cargo.multas ?? 0) > 0 ? dinero(cargo.multas ?? '0', moneda) : '—'}</td>}
-              {!borrador && <td className="p-3 text-right"><button type="button" className="whitespace-nowrap text-xs underline"
+              {!borrador && <td className="p-2 text-right sm:p-3"><button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:min-h-0"
                 aria-label={`Ver la expensa de la unidad ${cargo.unidad}`} onClick={() => setImprimir({ liquidacionId: liquidacion.id, unidadId: cargo.unidad_id })}>Ver expensa</button></td>}</tr>)}</tbody>
           </table></div>
         </details>}
