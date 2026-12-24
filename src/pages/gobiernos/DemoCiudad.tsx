@@ -50,7 +50,10 @@ export default function DemoCiudad() {
       // A shared link names the province too: it opens that town, not another with the same name.
       const query = event || elegida ? null : new URLSearchParams(window.location.search), provincia = query?.get('provincia'), departamento = query?.get('departamento');
       const pedida = provincia ? lista.find((c) => c.nombre === query!.get('ciudad') && c.provincia === provincia && (!departamento || c.departamento === departamento)) : undefined;
-      if (pedida || lista.length === 1) abrir(pedida ?? lista[0]); else { setOpciones(lista); setAviso(lista.length ? `Encontramos ${lista.length}. ¿Cuál es?` : 'No la encontramos. Probá con el nombre completo de la localidad.'); }
+      // «Rafaela» also brings «Rafael Calzada»: when one town carries exactly the name written, that is the one.
+      const exactas = lista.filter((c) => c.nombre.localeCompare(texto.trim(), 'es', { sensitivity: 'base' }) === 0);
+      const unica = pedida ?? (lista.length === 1 ? lista[0] : exactas.length === 1 ? exactas[0] : undefined);
+      if (unica) abrir(unica); else { setOpciones(lista); setAviso(lista.length ? `Encontramos ${lista.length}. ¿Cuál es?` : 'No la encontramos. Probá con el nombre completo de la localidad.'); }
     } catch { if (pedido.current === control) setAviso('El buscador de localidades no responde. Probá de nuevo en un momento.'); }
     finally { if (pedido.current === control) setBuscando(false); }
   };

@@ -29,6 +29,14 @@ describe('demo with the visitor’s own town', () => {
     expect(screen.getByRole('link', { name: /Escribinos/ })).toHaveAttribute('href', expect.stringContaining(encodeURIComponent('Junín, Mendoza')));
   });
 
+  it('opens an example with one tap, even when the public list also brings towns with similar names', async () => {
+    responder(localidad('Rafael Calzada', 'Buenos Aires'), localidad('Rafaela', 'Santa Fe', -31.2, -61.5), localidad('San Rafael', 'Mendoza', -34.6, -68.3));
+    render(<DemoCiudad />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rafaela' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Rafaela' })).toBeInTheDocument();
+    expect(window.location.search).toContain('provincia=Santa+Fe');
+  });
+
   it('takes a claim from the phone to the crew and its news back to the phone', async () => {
     responder(localidad('Ushuaia', 'Tierra del Fuego, Antártida e Islas del Atlántico Sur'));
     render(<DemoCiudad />); buscar('Ushuaia');
