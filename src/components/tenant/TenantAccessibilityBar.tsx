@@ -322,19 +322,19 @@ export function TenantAccessibilityBar({ className }: { className?: string }) {
       {/* One control before the content (screen-reader review, TDF): the aids open on demand. */}
       <button
         type="button"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-left text-sm font-semibold text-foreground [overflow-wrap:normal] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:inline-flex sm:w-auto"
         ref={toggleRef}
         aria-expanded={open}
         aria-controls={panelId}
         aria-keyshortcuts="Alt+Shift+A"
         onClick={toggleOpen}
       >
-        <Accessibility className="h-5 w-5" aria-hidden="true" />
-        <span>Accesibilidad</span>
-        <span className="font-normal text-muted-foreground">
+        <Accessibility className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span className="shrink-0">Accesibilidad</span>
+        <span className="min-w-0 flex-1 font-normal text-muted-foreground">
           {active > 0 ? `· ${active} ${active === 1 ? 'ayuda activa' : 'ayudas activas'}` : '· letra, contraste, lectura y perfiles'}
         </span>
-        <ChevronDown className={cn('h-4 w-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
+        <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
       </button>
       <div id={panelId} hidden={!open} className="mt-3 space-y-4">
         <div role="group" aria-labelledby={`${panelId}-profiles`}>

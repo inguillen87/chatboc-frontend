@@ -323,9 +323,9 @@ const TenantShellContent = ({ children, compactHeader = false, titleSection }: T
 
     return (
       <div className={cn('flex flex-col md:flex-row md:items-center md:justify-between', compactHeader ? 'gap-3 sm:gap-4' : 'gap-6')}>
-        <div className="flex flex-1 items-start gap-4">
+        <div className={cn('flex flex-1 gap-3 sm:gap-4', resolvedTenant.descripcion ? 'items-start' : 'items-center')}>
           {brandMark || resolvedTenant.logo_url ? (
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-background p-1.5">
+            <div className={cn('shrink-0 overflow-hidden rounded-xl border bg-background p-1.5', compactHeader ? 'h-12 w-12 sm:h-16 sm:w-16' : 'h-16 w-16')}>
               <img
                 src={brandMark || resolvedTenant.logo_url || undefined}
                 alt={`Logo de ${resolvedTenant.nombre}`}
@@ -369,7 +369,8 @@ const TenantShellContent = ({ children, compactHeader = false, titleSection }: T
       <nav
         aria-label="Secciones del espacio"
         className={cn(
-          'grid grid-cols-1 gap-1 min-[641px]:flex min-[641px]:flex-wrap min-[641px]:items-center min-[641px]:gap-2',
+          'grid gap-2 min-[641px]:flex min-[641px]:flex-wrap min-[641px]:items-center',
+          navigationItems.length > 1 ? 'grid-cols-2' : 'grid-cols-1',
           compactHeader ? 'mt-3 sm:mt-4' : 'mt-8',
         )}
       >
@@ -398,10 +399,10 @@ const TenantShellContent = ({ children, compactHeader = false, titleSection }: T
               end={to === basePath || to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex min-h-11 w-full items-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors min-[641px]:w-auto',
+                  'inline-flex min-h-11 w-full items-center justify-center rounded-lg border px-3 py-2 text-center text-sm font-medium transition-colors [overflow-wrap:normal] min-[641px]:w-auto min-[641px]:justify-start min-[641px]:px-4 min-[641px]:text-left',
                   isActive
                     ? 'tenant-navigation-link--active border-primary bg-primary text-primary-foreground'
-                    : 'border-transparent text-muted-foreground hover:border-border hover:bg-muted/50 hover:text-foreground',
+                    : 'border-border/70 text-foreground hover:border-border hover:bg-muted/50 min-[641px]:border-transparent min-[641px]:text-muted-foreground min-[641px]:hover:text-foreground',
                 )
               }
             >
