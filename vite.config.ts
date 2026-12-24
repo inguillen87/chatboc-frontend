@@ -236,6 +236,8 @@ export default defineConfig(({ mode }) => {
             /^\/demo\/institucional\/tdf-discapacidad(?:\/|$)/,
             /^\/widget\.js$/,
             /^\/portal(?:\/|$)/,
+            // A demo link sent to a client always opens today's demo, not the one this browser kept.
+            /^\/(?:comunidades|municipios|comercios|colegios)\/probar\/?$/,
             /^\/iframe\.html$/,
           ],
           cleanupOutdatedCaches: true,

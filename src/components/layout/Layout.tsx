@@ -33,7 +33,7 @@ const Layout = () => {
   const isDemoExperience = normalizedPath === '/demo';
   const isLandingExperience = normalizedPath === '/' && !hostBinding;
   // Product pages that paint their own background from edge to edge.
-  const isFullBleedPage = !hostBinding && ['/comunidades', '/comunidades/probar', '/municipios/probar', '/comercios/probar'].includes(normalizedPath);
+  const isFullBleedPage = !hostBinding && ['/comunidades', '/comunidades/probar', '/municipios/probar', '/comercios/probar', '/colegios/probar'].includes(normalizedPath);
   const isTenantPublicPortal = isTenantShellManagedPath(location.pathname) ||
     Boolean(hostBinding && normalizedPath === '/');
   const isFocusedPublicExperience = isDemoExperience || isPublicSurveyExperience;
