@@ -94,6 +94,7 @@ export default function SuperAdminDashboard() {
   const [crmError, setCrmError] = useState<string | null>(null);
   const crmRevision = useRef(0);
   const [crmRealtimeAt, setCrmRealtimeAt] = useState<string | null>(null);
+  const [demoPedidos, setDemoPedidos] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTenant, setEditingTenant] = useState<Tenant | null>(null);
   const [modalTab, setModalTab] = useState<'general' | 'users' | 'integrations'>('general');
@@ -166,6 +167,11 @@ export default function SuperAdminDashboard() {
     finally { if (revision === crmRevision.current) setCrmLeadsLoading(false); }
   }, []);
   useEffect(() => { void fetchTenants(); void fetchWhatsappNumbers(); void fetchExecutive(); void fetchCrmLeads(); }, [fetchCrmLeads]);
+  useEffect(() => {
+    // People who asked to be called show on the tab from any section.
+    apiFetch<{ contactos?: unknown[] }>('/api/admin/demo-enlaces', { omitTenant: true, omitEntityToken: true, omitChatSessionId: true, isWidgetRequest: false, singleAttempt: true })
+      .then((r) => setDemoPedidos(Array.isArray(r?.contactos) ? r.contactos.length : 0)).catch(() => undefined);
+  }, []);
   useEffect(() => {
     if (!socket) return;
     const refresh = () => { setCrmRealtimeAt(new Date().toISOString()); void fetchCrmLeads(); };
@@ -329,7 +335,7 @@ export default function SuperAdminDashboard() {
   const updatedAt = tenantProfile360?.meta?.last_updated_at;
   return <div className="platform-workspace" data-testid="platform-workspace">
     <header className="platform-header"><div><div className="platform-eyebrow"><ShieldCheck size={15} aria-hidden="true" />Administración de plataforma</div><h1>Operación de la plataforma</h1><p>Organizaciones, relaciones comerciales y canales. Una vista compartida para decidir el próximo paso.</p></div><Button onClick={handleCreate}><Plus className="mr-2 h-4 w-4" />Nueva organización</Button></header>
-    <nav className="platform-navigation" aria-label="Secciones de plataforma">{sections.map(({ id, label, icon: Icon }) => <Link key={id} to={{ search: `?${sectionUrl(id)}` }} aria-current={section === id ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{label}</Link>)}</nav>
+    <nav className="platform-navigation" aria-label="Secciones de plataforma">{sections.map(({ id, label, icon: Icon }) => <Link key={id} to={{ search: `?${sectionUrl(id)}` }} aria-current={section === id ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{label}{id === 'demos' && demoPedidos > 0 ? <span className="ml-1 rounded-full bg-emerald-600 px-2 text-xs font-bold text-white"><span className="sr-only">, </span>{demoPedidos}<span className="sr-only"> {demoPedidos === 1 ? 'pedido de contacto' : 'pedidos de contacto'}</span></span> : null}</Link>)}</nav>
     {hasVerifiedSession ? <div className="flex justify-end"><WorkspaceModuleFinder
       contextKey={JSON.stringify(["platform", user?.id, user?.rol, hasVerifiedSession, organizationProfileVerified, selectedProfileSlug, section])}
       items={sections.map(({ id, label, icon }) => ({ id, label, icon, group: "Plataforma", active: section === id, onSelect: () => openSection(id) }))}
@@ -353,7 +359,7 @@ export default function SuperAdminDashboard() {
         </section>
         <section className="platform-panel" aria-label="Seguimiento comercial"><details className="platform-technical-details"><summary>Abrir seguimiento de oportunidades y herramientas comerciales</summary><div><SuperadminLeadsPipeline /></div></details></section>
       </>}
-      {section === 'demos' && <DemosPanel />}
+      {section === 'demos' && <DemosPanel onPedidos={setDemoPedidos} />}
       {section === 'channels' && <><div className="platform-warning"><Radio className="shrink-0 mt-0.5" size={19} /><div><h2>Canales y asignaciones</h2><p className="mt-1 text-sm text-muted-foreground">Consultá el inventario de números y su organización asignada. La disponibilidad depende del estado informado por el servicio.</p></div></div><WhatsappInventoryPanel numbers={whatsappNumbers} tenants={tenants} loading={whatsappLoading} error={whatsappError} onRefresh={fetchWhatsappNumbers} onReserve={handleReserveNumber} onRelease={handleReleaseNumber} onAssign={handleAssignNumber} onCreateNumber={handleCreateNumber} onRegisterExternal={handleRegisterExternal} /></>}
       {section === 'diagnostics' && <><section className="platform-panel"><div className="platform-panel-heading"><div><h2>Disponibilidad de la información</h2><p>Estado de las consultas realizadas en este panel. No representa la disponibilidad global de la plataforma.</p></div><Button variant="outline" disabled={loading || executiveLoading || whatsappLoading || crmLeadsLoading} onClick={() => { void fetchTenants(); void fetchExecutive(); void fetchWhatsappNumbers(); void fetchCrmLeads(); }}><RefreshCw className="mr-2 h-4 w-4" />Reconsultar</Button></div><div className="platform-panel-body">{[
         { label: 'Directorio de organizaciones', loading, failed: Boolean(error) },

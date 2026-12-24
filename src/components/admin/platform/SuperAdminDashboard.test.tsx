@@ -136,7 +136,7 @@ describe('SuperAdminDashboard workspace', () => {
     expect(metric('Organizaciones activas').getByText('2')).toBeInTheDocument();
     expect(metric('Contactos CRM recientes').getByText('1')).toBeInTheDocument();
     expect(metric('Índice operativo').getByText('60')).toBeInTheDocument();
-    expect(mocks.list).toHaveBeenCalledTimes(2); expect(mocks.crm).toHaveBeenCalledTimes(2);
+    expect(mocks.list).toHaveBeenCalledTimes(2); expect(mocks.crm.mock.calls.filter(([path]) => String(path).includes('/crm/'))).toHaveLength(2); // the tab's count of contact requests is another read
     expect(mocks.executive).toHaveBeenCalledTimes(2); expect(mocks.command).toHaveBeenCalledTimes(2);
     expect(screen.queryByText('Distribución no disponible.')).not.toBeInTheDocument();
   });
