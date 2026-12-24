@@ -269,12 +269,13 @@ export default function VecinoPortalPage() {
 
   return <IdiomaContext.Provider value={idioma}><Festejo clave={festejo?.clave ?? null} texto={festejo?.texto ?? ''} onFin={() => setFestejo(null)} />
     <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
-    <header className={`bg-gradient-to-br ${portal.marca?.color ? '' : tipo.fondo} px-5 pb-16 pt-8 text-white`}
+    <header className={`relative bg-gradient-to-br ${portal.marca?.color ? '' : tipo.fondo} px-5 pb-16 pt-14 text-white sm:pt-8`}
       style={portal.marca?.color ? { backgroundImage: `linear-gradient(135deg, ${portal.marca.color}, ${portal.marca.color}cc)` } : undefined}>
-      <div className="mx-auto flex max-w-2xl items-center gap-4">
-        <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-20 w-20 shrink-0 drop-shadow-xl"
+      {/* On a phone the language switch sits in the corner above: beside the name it left one word per line. */}
+      <div className="mx-auto flex max-w-2xl items-center gap-3 sm:gap-4">
+        <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-14 w-14 shrink-0 drop-shadow-xl sm:h-20 sm:w-20"
           {...(reducir ? {} : { initial: { y: 30, opacity: 0, rotate: -8 }, animate: { y: 0, opacity: 1, rotate: 0 }, transition: { type: 'spring', stiffness: 160, damping: 12 } })} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-sm text-white/85">
             {portal.marca?.logo && <img src={portal.marca.logo} alt="" className="h-7 max-w-[7rem] rounded-md bg-white object-contain p-0.5" />}
             {portal.administracion ?? t('tuAdministracion')}</p>
@@ -285,14 +286,14 @@ export default function VecinoPortalPage() {
             className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-emerald-700 shadow-sm hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             <Phone className="h-4 w-4" aria-hidden="true" />{t('whatsappComunidad', { c: lugar.comunidad })}</a>}
         </div>
-        <div className="ml-auto flex shrink-0 self-start rounded-full bg-white/20 p-0.5 text-xs font-bold" role="group" aria-label="Idioma / Language">
+        <div className="ml-auto flex shrink-0 self-start rounded-full bg-white/20 p-0.5 text-xs font-bold max-sm:absolute max-sm:right-4 max-sm:top-3" role="group" aria-label="Idioma / Language">
           {IDIOMAS.map((i) => <button key={i.clave} type="button" aria-pressed={idioma === i.clave} onClick={() => cambiarIdioma(i.clave)}
-            className={`rounded-full px-2 py-1 ${idioma === i.clave ? 'bg-white text-slate-900' : 'text-white'}`}>{i.texto}</button>)}
+            className={`rounded-full px-2 py-1 max-sm:min-h-9 max-sm:px-3 ${idioma === i.clave ? 'bg-white text-slate-900' : 'text-white'}`}>{i.texto}</button>)}
         </div>
       </div>
     </header>
 
-    <div className="mx-auto -mt-10 max-w-2xl space-y-4 px-4">
+    <div className="relative mx-auto -mt-10 max-w-2xl space-y-4 px-4">
       {portal.lugares.length > 1 && <nav aria-label={t('misLugares')} className="flex gap-2 overflow-x-auto rounded-2xl bg-card p-2 shadow-sm">
         {portal.lugares.map((l, i) => {
           const t = TIPOS[l.tipo] ?? TIPOS.consorcio;

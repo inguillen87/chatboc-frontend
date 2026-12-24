@@ -34,7 +34,9 @@ const Layout = () => {
   const isDemoExperience = normalizedPath === '/demo';
   const isLandingExperience = normalizedPath === '/' && !hostBinding;
   // Product pages that paint their own background from edge to edge.
-  const isFullBleedPage = !hostBinding && ['/comunidades', '/comunidades/probar', '/municipios/probar', '/comercios/probar', '/colegios/probar'].includes(normalizedPath);
+  // The neighbour's portal paints its own header in the community's colour: it goes from edge to edge too.
+  const isNeighbourPortal = /^\/vecino\/[^/]+$/.test(normalizedPath);
+  const isFullBleedPage = isNeighbourPortal || (!hostBinding && ['/comunidades', '/comunidades/probar', '/municipios/probar', '/comercios/probar', '/colegios/probar'].includes(normalizedPath));
   const isTenantPublicPortal = isTenantShellManagedPath(location.pathname) ||
     Boolean(hostBinding && normalizedPath === '/');
   const isFocusedPublicExperience = isDemoExperience || isPublicSurveyExperience;
