@@ -14,6 +14,7 @@ import MercadoVecinal from '@/pages/vecino/MercadoVecinal';
 import OficiosConfianza from '@/pages/vecino/OficiosConfianza';
 import Festejo from '@/pages/vecino/Festejo';
 import MiUnidad from '@/pages/vecino/MiUnidad';
+import PieVecino from '@/pages/vecino/PieVecino';
 import type { Registro } from '@/pages/vecino/MiUnidad';
 import MisVisitas from '@/pages/vecino/MisVisitas';
 import Propuestas from '@/pages/vecino/Propuestas';
@@ -477,10 +478,7 @@ export default function VecinoPortalPage() {
       </Seccion>
 
       <p className="px-2 text-center text-xs text-muted-foreground">{t('enlacePersonal')}</p>
-      <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 pb-4 text-center text-xs text-muted-foreground">
-        <a href="/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('privacidad')}</a>
-        <span>{t('hechoCon')}</span>
-      </footer>
+      <PieVecino privacidad={t('privacidad')} hechoCon={t('hechoCon')} />
     </div>
   </main></IdiomaContext.Provider>;
 }
