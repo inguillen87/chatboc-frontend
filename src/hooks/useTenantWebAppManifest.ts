@@ -6,16 +6,23 @@ type TenantAppIdentity = {
   logoUrl?: string | null;
   themeColor?: string | null;
   startPath: string;
+  /** For an app that is not an organization's public site (a neighbour's portal): its own identity and one-line description. */
+  id?: string;
+  description?: string;
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Short name for the home-screen label: the organization's first words, about 12 chars. */
 export function tenantShortName(name: string): string {
-  const full = name.replace(/\s+/g, ' ').trim();
+  const whole = name.replace(/\s+/g, ' ').trim();
+  if (whole.length <= 12) return whole;
+  // «GESINT – Gestión Integral de Consorcios» is «GESINT»; «Administración Aurora (demo)» is «Aurora».
+  const lead = whole.split(/\s[–—-]\s|\s\(/)[0].trim();
+  const full = lead.length >= 3 ? lead : whole;
   if (full.length <= 12) return full;
   // «Municipalidad de Junín» reads best as «Junín» under the icon.
-  const clean = full.replace(/^(municipalidad|municipio|gobierno|provincia|ciudad)( de( la)?)? /i, '') || full;
+  const clean = full.replace(/^(municipalidad|municipio|gobierno|provincia|ciudad|administraci[oó]n|consorcio)( de( la)?)? /i, '') || full;
   // Launchers trim a slightly long label better than a cut name reads: «Tierra del Fuego», never «Tierra del».
   if (clean.length <= 16) return clean;
   const words = clean.split(' ');
@@ -39,10 +46,10 @@ export function buildTenantWebAppManifest(identity: TenantAppIdentity, origin: s
     ? [{ src: new URL(identity.logoUrl, origin).toString(), sizes: 'any', purpose: 'any' }]
     : [];
   return {
-    id: `/t/${identity.slug}`,
+    id: identity.id ?? `/t/${identity.slug}`,
     name: identity.name,
     short_name: tenantShortName(identity.name),
-    description: `Información, trámites y reclamos de ${identity.name}.`,
+    description: identity.description ?? `Información, trámites y reclamos de ${identity.name}.`,
     lang: 'es-AR',
     start_url: start,
     scope,
