@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ESTADOS, TIPOS, elegirPuntos, esCalle, type Ciudad, type EstadoReclamo, type Punto, type Reclamo, type TipoReclamo } from './demoCiudad';
@@ -75,5 +76,6 @@ export default function MapaCiudad({ ciudad, reclamos, elegido, onElegir, quieto
   }, [elegido, puntos, quieto]);
 
   return fallo ? <p className="grid h-40 place-items-center rounded-3xl bg-white p-6 text-center dark:bg-slate-900">No pudimos cargar el mapa. Abajo tenés la lista completa.</p>
-    : <div ref={caja} className="h-[22rem] overflow-hidden rounded-3xl bg-slate-200 shadow-sm dark:bg-slate-800 sm:h-[28rem]" />;
+    : <div className="relative"><div ref={caja} className="h-[22rem] overflow-hidden rounded-3xl bg-slate-200 shadow-sm dark:bg-slate-800 sm:h-[28rem]" />
+      <p role="status" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">{!puntos && <span className="inline-flex items-center gap-2 rounded-full bg-[#0B1B3A] px-5 py-3 font-bold text-white shadow-lg"><Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />Cargando el mapa de {ciudad.nombre}</span>}</p></div>;
 }
