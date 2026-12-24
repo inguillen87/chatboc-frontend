@@ -325,26 +325,26 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             p.fecha, p.unidad, numeroPlanilla(p.importe), MEDIOS[p.medio] ?? p.medio, p.referencia, p.estado === 'anulado' ? 'Anulado' : 'Registrado'])))}>
           Descargar pagos</BotonPlanilla>}
       </div>
-      <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+      <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table role="table" className="w-full text-sm max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:sr-only">
         <caption className="sr-only">Saldo de cada unidad</caption>
         {/* On a phone the six columns did not fit and the balance was off screen: there the holder goes under the unit,
             what was paid under the balance, and the chat link under the status. */}
-        <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
+        <thead className="bg-muted/50 text-left"><tr role="row"><th role="columnheader" scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
           <th scope="col" className="hidden p-3 font-semibold sm:table-cell">Titular</th><th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Emitido</th>
-          <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Pagado</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">Saldo</th>
-          <th scope="col" className="p-2 font-semibold sm:p-3">Situación</th>
+          <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Pagado</th><th role="columnheader" scope="col" className="p-2 text-right font-semibold sm:p-3">Saldo</th>
+          <th role="columnheader" scope="col" className="p-2 font-semibold sm:p-3">Situación</th>
           {onVerVecino && <th scope="col" className="hidden p-3 sm:table-cell"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
         <tbody>{cuenta.unidades.filter((fila) => (filtro === 'todas' || filtroDe(fila) === filtro)
             && `${fila.unidad} ${fila.titular ?? ''}`.toLowerCase().includes(busqueda.trim().toLowerCase())).map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = situacionDe(fila);
-          return <tr key={fila.unidad_id} className="border-t border-border">
-            <td className="p-2 sm:p-3"><span className="font-semibold sm:font-normal">{fila.unidad}</span>{fila.titular && <span className="block text-xs text-muted-foreground sm:hidden">{fila.titular}</span>}</td>
+          return <tr role="row" key={fila.unidad_id} className="border-t border-border max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:justify-between max-sm:first:border-t-0">
+            <td role="cell" className="p-2 max-sm:min-w-0 max-sm:flex-1 max-sm:p-3 max-sm:pb-1 sm:p-3"><span className="font-semibold sm:font-normal">{fila.unidad}</span>{fila.titular && <span className="block text-xs text-muted-foreground sm:hidden">{fila.titular}</span>}</td>
             <td className="hidden p-3 sm:table-cell">{fila.titular ?? '—'}</td>
             <td className="hidden p-3 text-right tabular-nums sm:table-cell">{dinero(fila.emitido, moneda)}</td><td className="hidden p-3 text-right tabular-nums sm:table-cell">{dinero(fila.pagado, moneda)}</td>
-            <td className="whitespace-nowrap p-2 text-right font-medium tabular-nums sm:p-3">{dinero(fila.saldo, moneda)}
+            <td role="cell" className="whitespace-nowrap p-2 text-right font-medium tabular-nums max-sm:p-3 max-sm:pb-1 max-sm:text-base max-sm:font-bold sm:p-3">{dinero(fila.saldo, moneda)}
               {Number(fila.pagado) > 0 && <span className="block text-xs font-normal text-muted-foreground sm:hidden">Pagó {dinero(fila.pagado, moneda)}</span>}</td>
-            <td className="p-2 sm:p-3"><span className="flex flex-wrap items-center gap-2">
+            <td role="cell" className="p-2 max-sm:w-full max-sm:px-3 max-sm:pb-3 max-sm:pt-1 sm:p-3"><span className="flex flex-wrap items-center gap-2">
               <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${SITUACION_COLOR[situacion]}`}>{situacion}</span>
               {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-600 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:min-h-0 sm:px-2.5"
                 aria-label={`Cobrar ${dinero(fila.saldo, moneda)} a ${fila.unidad}`}
