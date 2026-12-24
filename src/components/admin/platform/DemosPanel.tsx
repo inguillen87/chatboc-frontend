@@ -9,6 +9,8 @@ import { MARCA_AUTOR } from '@/pages/demos/SeguimientoDemo';
 import { ApiError, apiFetch } from '@/utils/api';
 
 type Sector = 'municipios' | 'comunidades' | 'comercios' | 'colegios';
+export interface ContactoDemo { id: number; nombre: string; telefono: string; sector: Sector; demo: string | null; creado: string }
+export interface UsoDemo { dias: number; sectores: { sector: Sector; aperturas: number; pruebas: number; contactos: number }[] }
 export interface EnlaceDemo { id: number; codigo: string; sector: Sector; datos: Record<string, string>; cliente: string | null; creado: string; aperturas: number; pruebas: number; contactos: number; ultima_apertura: string | null }
 
 const SECTORES: Record<Sector, { titulo: string; icono: LucideIcon; pregunta: string; ejemplo: string; opcion?: { clave: string; texto: string; valores: [string, string][] } }> = {
@@ -21,6 +23,9 @@ const pedir = <T,>(ruta: string, body?: unknown) => apiFetch<T>(`/api/admin/demo
 const rutaDe = (sector: Sector) => `/${sector}/probar` as RutaDemo;
 export const urlDe = (e: Pick<EnlaceDemo, 'sector' | 'datos' | 'codigo'>) => enlaceDemo(rutaDe(e.sector), { ...e.datos, d: e.codigo });
 const nombreDe = (e: Pick<EnlaceDemo, 'sector' | 'datos'>) => e.datos[DEMOS[rutaDe(e.sector)].clave] ?? '';
+
+/** Ten digits is an Argentine mobile without its prefix; anything longer already has a country code. */
+export const whatsappDe = (telefono: string) => telefono.length === 10 ? `549${telefono}` : telefono;
 
 export function hace(iso: string | null, ahora = Date.now()): string {
   if (!iso) return 'Todavía no lo abrieron';
@@ -38,6 +43,8 @@ export const paraLlamar = (e: EnlaceDemo, ahora = Date.now()) => e.contactos > 0
 export default function DemosPanel() {
   const id = useId();
   const [enlaces, setEnlaces] = useState<EnlaceDemo[] | null>(null);
+  const [contactos, setContactos] = useState<ContactoDemo[]>([]);
+  const [uso, setUso] = useState<UsoDemo | null>(null);
   const [error, setError] = useState('');
   const [sector, setSector] = useState<Sector>('municipios');
   const [nombre, setNombre] = useState('');
@@ -50,7 +57,8 @@ export default function DemosPanel() {
   const datosSector = SECTORES[sector];
 
   const cargar = useCallback(async () => {
-    try { const r = await pedir<{ enlaces: EnlaceDemo[] }>(''); if (!Array.isArray(r?.enlaces)) throw new Error('forma'); setEnlaces(r.enlaces); setError(''); }
+    try { const r = await pedir<{ enlaces: EnlaceDemo[]; contactos?: ContactoDemo[]; uso?: UsoDemo }>(''); if (!Array.isArray(r?.enlaces)) throw new Error('forma');
+      setEnlaces(r.enlaces); setContactos(Array.isArray(r.contactos) ? r.contactos : []); setUso(Array.isArray(r.uso?.sectores) ? r.uso! : null); setError(''); }
     catch { setError('No se pudieron leer los enlaces. Volvé a intentarlo.'); }
   }, []);
   useEffect(() => { try { window.localStorage.setItem(MARCA_AUTOR, '1'); } catch { /* their own visits will count */ } void cargar(); }, [cargar]);
@@ -77,10 +85,16 @@ export default function DemosPanel() {
     });
   };
   const copiar = async (e: EnlaceDemo) => { try { await navigator.clipboard.writeText(urlDe(e)); setCopiado(e.id); setTimeout(() => setCopiado(null), 2500); } catch { setError('No se pudo copiar. Usá el botón de WhatsApp.'); } };
+  const borrar = (c: ContactoDemo) => intentar(async () => { await apiFetch(`/api/admin/demo-contactos/${c.id}/borrar`, { method: 'POST', body: {}, omitTenant: true, omitEntityToken: true, omitChatSessionId: true, isWidgetRequest: false, singleAttempt: true }); setContactos((antes) => antes.filter((x) => x.id !== c.id)); });
   const archivar = (e: EnlaceDemo) => intentar(async () => { await pedir(`/${e.id}/archivar`, {}); setEnlaces((antes) => (antes ?? []).filter((x) => x.id !== e.id)); });
   const seleccion = 'mt-1 h-11 w-full rounded-md border border-input bg-background px-3';
 
   return <div className="grid gap-5">
+    {contactos.length > 0 && <section className="platform-panel border-2 border-emerald-600 dark:border-emerald-300" aria-labelledby={`${id}-llamar`}><div className="platform-panel-heading"><div><h2 id={`${id}-llamar`}>Pidieron que los llamen ({contactos.length})</h2><p>Dejaron su número al pie de una demo.</p></div></div>
+      <ul className="divide-y divide-border">{contactos.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="min-w-0"><p className="break-words text-lg font-semibold">{c.nombre}</p><p className="break-words">{SECTORES[c.sector]?.titulo ?? c.sector}{c.demo ? `: ${c.demo}` : ''}</p><p className="text-sm text-muted-foreground">{hace(c.creado).replace('Lo abrieron', 'Lo pidió')}. Tel. {c.telefono}</p></div>
+        <div className="flex flex-wrap gap-2"><Button asChild className="min-h-11"><a href={`https://wa.me/${whatsappDe(c.telefono)}?text=${encodeURIComponent(`¡Hola ${c.nombre}! Soy de Chatboc. Vi que probaste la demo${c.demo ? ` de ${c.demo}` : ''} y pediste que te contactemos.`)}`} target="_blank" rel="noopener noreferrer" aria-label={`Escribirle a ${c.nombre} por WhatsApp`}><MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />Escribirle</a></Button>
+          <Button type="button" variant="outline" className="min-h-11" disabled={ocupado} onClick={() => void borrar(c)} aria-label={`Ya contacté a ${c.nombre}: borrar sus datos`}><Check className="mr-2 h-4 w-4" aria-hidden="true" />Listo, borrar sus datos</Button></div></li>)}</ul></section>}
     <section className="platform-panel" aria-labelledby={`${id}-nuevo`}><div className="platform-panel-heading"><div><h2 id={`${id}-nuevo`}>Demo para un cliente</h2><p>Se abre directo con su nombre, sin registrarse.</p></div></div>
       <form onSubmit={crear} className="platform-panel-body grid gap-4">
         <div role="group" aria-label="Qué es" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(SECTORES) as Sector[]).map((clave) => { const Icono = SECTORES[clave].icono; return <button key={clave} type="button" aria-pressed={sector === clave} onClick={() => { setSector(clave); setOpcion(''); setCiudades(null); }}
@@ -102,5 +116,12 @@ export default function DemosPanel() {
           <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" className="min-h-11" onClick={() => void copiar(e)} aria-label={`Copiar el enlace de ${nombreDe(e)}`}>{copiado === e.id ? <Check className="mr-2 h-4 w-4" aria-hidden="true" /> : <Copy className="mr-2 h-4 w-4" aria-hidden="true" />}{copiado === e.id ? 'Copiado' : 'Copiar'}</Button>
             <Button asChild className="min-h-11"><a href={`https://wa.me/?text=${encodeURIComponent(`¡Hola! Te armé una demo para que veas cómo funcionaría ${nombreDe(e)} con Chatboc: ${urlDe(e)}`)}`} target="_blank" rel="noopener noreferrer" aria-label={`Mandar el enlace de ${nombreDe(e)} por WhatsApp`}><MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />WhatsApp</a></Button>
             <Button type="button" variant="ghost" size="icon" className="h-11 w-11" disabled={ocupado} onClick={() => void archivar(e)} aria-label={`Archivar el enlace de ${nombreDe(e)}`}><Archive className="h-4 w-4" aria-hidden="true" /></Button></div></li>; })}</ul>}
-      <p className="p-4 text-sm text-muted-foreground">Son contadores: no sabemos quién abrió cada enlace, y la página se lo avisa. Lo que abras en este navegador no cuenta.</p></section></div>;
+      <p className="p-4 text-sm text-muted-foreground">Son contadores: no sabemos quién abrió cada enlace, y la página se lo avisa. Lo que abras en este navegador no cuenta.</p></section>
+    {uso && <section className="platform-panel" aria-labelledby={`${id}-uso`}><div className="platform-panel-heading"><div><h2 id={`${id}-uso`}>Cómo rinde cada demo</h2><p>Últimos {uso.dias} días, con y sin enlace tuyo. Empezó a contar el 23/12.</p></div></div>
+      <ul className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">{uso.sectores.map((s) => { const Icono = SECTORES[s.sector]?.icono ?? Store, parte = s.aperturas ? Math.min(100, Math.round(s.pruebas / s.aperturas * 100)) : 0; return <li key={s.sector} className="rounded-xl border border-border p-4">
+        <p className="flex items-center gap-2 font-semibold"><Icono className="h-5 w-5" aria-hidden="true" />{SECTORES[s.sector]?.titulo ?? s.sector}</p>
+        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">{([['Abrieron', s.aperturas], ['Probaron', s.pruebas], ['Contacto', s.contactos]] as [string, number][]).map(([texto, valor]) => <div key={texto}><dt className="text-sm">{texto}</dt><dd className="text-2xl font-bold tabular-nums">{valor}</dd></div>)}</dl>
+        <span aria-hidden="true" className="mt-3 block h-2.5 overflow-hidden rounded-r bg-muted"><span className="block h-full rounded-r bg-sky-600 dark:bg-sky-400" style={{ width: `${parte}%` }} /></span>
+        <p className="mt-1 text-sm">{s.aperturas ? `${parte} % de quienes la abren, la prueban` : 'Todavía sin visitas'}</p></li>; })}</ul></section>}
+  </div>;
 }
