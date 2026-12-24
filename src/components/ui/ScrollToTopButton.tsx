@@ -10,10 +10,16 @@ const prefersReducedMotion = () =>
 
 const ScrollToTopButton = ({ showLabel = false }: { showLabel?: boolean }) => {
   const [visible, setVisible] = useState(false);
+  // On a phone the labelled button hides a third of a card: while reading down it shrinks to its arrow,
+  // and it opens again as soon as the person scrolls back up. Its name for a screen reader never changes.
+  const [readingDown, setReadingDown] = useState(false);
 
   useEffect(() => {
+    let last = window.scrollY;
     const onScroll = () => {
-      setVisible(window.scrollY > 400);
+      const now = window.scrollY;
+      setVisible(now > 400);
+      if (Math.abs(now - last) > 12) { setReadingDown(now > last); last = now; }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -45,13 +51,13 @@ const ScrollToTopButton = ({ showLabel = false }: { showLabel?: boolean }) => {
       className={cn(
         buttonVariants({ variant: "secondary", size: showLabel ? "default" : "icon" }),
         "chatboc-scroll-top min-h-11 min-w-11 gap-2 transition-opacity motion-reduce:transition-none",
-        showLabel ? "px-4" : "h-11 w-11",
+        showLabel ? (readingDown ? "px-4 max-sm:w-11 max-sm:rounded-full max-sm:px-0" : "px-4") : "h-11 w-11",
         visible ? "opacity-100" : "pointer-events-none opacity-0"
       )}
       title="Volver arriba"
     >
       <ArrowUp className="h-4 w-4" aria-hidden="true" />
-      {showLabel ? <span>Volver arriba</span> : null}
+      {showLabel ? <span className={cn(readingDown && "max-sm:hidden")}>Volver arriba</span> : null}
     </button>
   );
 };
