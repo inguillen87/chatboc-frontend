@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DEMOS, enlaceDemo, type RutaDemo } from '@/demoLinks';
 import { buscarCiudades, type Ciudad } from '@/pages/gobiernos/demoCiudad';
+import AvisosDispositivo from './AvisosDispositivo';
 import { MARCA_AUTOR } from '@/pages/demos/SeguimientoDemo';
 import { ApiError, apiFetch } from '@/utils/api';
 
@@ -40,7 +41,7 @@ export function hace(iso: string | null, ahora = Date.now()): string {
 /** Worth a call: they tapped WhatsApp, or they tried it in the last three days. */
 export const paraLlamar = (e: EnlaceDemo, ahora = Date.now()) => e.contactos > 0 || (e.pruebas > 0 && !!e.ultima_apertura && ahora - new Date(e.ultima_apertura).getTime() < 3 * 86400000);
 
-export default function DemosPanel() {
+export default function DemosPanel({ onPedidos }: { onPedidos?: (cantidad: number) => void } = {}) {
   const id = useId();
   const [enlaces, setEnlaces] = useState<EnlaceDemo[] | null>(null);
   const [contactos, setContactos] = useState<ContactoDemo[]>([]);
@@ -58,9 +59,9 @@ export default function DemosPanel() {
 
   const cargar = useCallback(async () => {
     try { const r = await pedir<{ enlaces: EnlaceDemo[]; contactos?: ContactoDemo[]; uso?: UsoDemo }>(''); if (!Array.isArray(r?.enlaces)) throw new Error('forma');
-      setEnlaces(r.enlaces); setContactos(Array.isArray(r.contactos) ? r.contactos : []); setUso(Array.isArray(r.uso?.sectores) ? r.uso! : null); setError(''); }
+      setEnlaces(r.enlaces); setContactos(Array.isArray(r.contactos) ? r.contactos : []); onPedidos?.(Array.isArray(r.contactos) ? r.contactos.length : 0); setUso(Array.isArray(r.uso?.sectores) ? r.uso! : null); setError(''); }
     catch { setError('No se pudieron leer los enlaces. Volvé a intentarlo.'); }
-  }, []);
+  }, [onPedidos]);
   useEffect(() => { try { window.localStorage.setItem(MARCA_AUTOR, '1'); } catch { /* their own visits will count */ } void cargar(); }, [cargar]);
 
   const guardar = async (datos: Record<string, string>) => {
@@ -85,11 +86,12 @@ export default function DemosPanel() {
     });
   };
   const copiar = async (e: EnlaceDemo) => { try { await navigator.clipboard.writeText(urlDe(e)); setCopiado(e.id); setTimeout(() => setCopiado(null), 2500); } catch { setError('No se pudo copiar. Usá el botón de WhatsApp.'); } };
-  const borrar = (c: ContactoDemo) => intentar(async () => { await apiFetch(`/api/admin/demo-contactos/${c.id}/borrar`, { method: 'POST', body: {}, omitTenant: true, omitEntityToken: true, omitChatSessionId: true, isWidgetRequest: false, singleAttempt: true }); setContactos((antes) => antes.filter((x) => x.id !== c.id)); });
+  const borrar = (c: ContactoDemo) => intentar(async () => { await apiFetch(`/api/admin/demo-contactos/${c.id}/borrar`, { method: 'POST', body: {}, omitTenant: true, omitEntityToken: true, omitChatSessionId: true, isWidgetRequest: false, singleAttempt: true }); setContactos((antes) => { const quedan = antes.filter((x) => x.id !== c.id); onPedidos?.(quedan.length); return quedan; }); });
   const archivar = (e: EnlaceDemo) => intentar(async () => { await pedir(`/${e.id}/archivar`, {}); setEnlaces((antes) => (antes ?? []).filter((x) => x.id !== e.id)); });
   const seleccion = 'mt-1 h-11 w-full rounded-md border border-input bg-background px-3';
 
   return <div className="grid gap-5">
+    <AvisosDispositivo />
     {contactos.length > 0 && <section className="platform-panel border-2 border-emerald-600 dark:border-emerald-300" aria-labelledby={`${id}-llamar`}><div className="platform-panel-heading"><div><h2 id={`${id}-llamar`}>Pidieron que los llamen ({contactos.length})</h2><p>Dejaron su número al pie de una demo.</p></div></div>
       <ul className="divide-y divide-border">{contactos.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0"><p className="break-words text-lg font-semibold">{c.nombre}</p><p className="break-words">{SECTORES[c.sector]?.titulo ?? c.sector}{c.demo ? `: ${c.demo}` : ''}</p><p className="text-sm text-muted-foreground">{hace(c.creado).replace('Lo abrieron', 'Lo pidió')}. Tel. {c.telefono}</p></div>
