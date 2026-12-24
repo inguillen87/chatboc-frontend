@@ -488,7 +488,9 @@ function AppRoutes() {
     || isTenantShellManagedPath(location.pathname)
     || isOwnDomainHome(location.pathname, window.location.hostname)
     // These demos already are a conversation on screen: the launcher covered their buttons.
-    || /^\/(comunidades|municipios|comercios|colegios)\/probar\/?$/.test(location.pathname);
+    || /^\/(comunidades|municipios|comercios|colegios)\/probar\/?$/.test(location.pathname)
+    // A neighbour's own portal: the platform's sales assistant has nothing to do there, and it covered the buttons.
+    || /^\/vecino\/[^/]+\/?$/.test(location.pathname);
 
   // Evita que el widget global quede montado en rutas de integración
   React.useEffect(() => {
