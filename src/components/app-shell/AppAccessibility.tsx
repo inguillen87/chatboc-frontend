@@ -99,6 +99,8 @@ export function AppAccessibility() {
   const tenantPortalHasVisibleBar = isTenantShellManagedPath(location.pathname) ||
     Boolean(hostBinding && normalizedPathname === '/');
   const portalRoute = isPortalRoute(location.pathname);
+  // A neighbour's portal has no top bar: the control stays in its corner instead of the bar's slot.
+  const neighbourPortal = /^\/vecino\/[^/]+\/?$/i.test(location.pathname);
 
   useEffect(() => {
     applyAccessibilityPrefs(readAccessibilityPrefs());
@@ -244,6 +246,8 @@ export function AppAccessibility() {
             focusedPublicRoute ? " chatboc-a11y-dock--focused-public" : ""
           }${
             portalRoute ? " chatboc-a11y-dock--portal" : ""
+          }${
+            neighbourPortal ? " chatboc-a11y-dock--neighbour" : ""
           }`}
           role="region"
           aria-label="Accesibilidad de la plataforma"

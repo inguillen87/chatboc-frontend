@@ -462,6 +462,10 @@ export default function VecinoPortalPage() {
       </Seccion>
 
       <p className="px-2 text-center text-xs text-muted-foreground">{t('enlacePersonal')}</p>
+      <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 pb-4 text-center text-xs text-muted-foreground">
+        <a href="/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('privacidad')}</a>
+        <span>{t('hechoCon')}</span>
+      </footer>
     </div>
   </main></IdiomaContext.Provider>;
 }
