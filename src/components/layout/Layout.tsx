@@ -134,7 +134,7 @@ const Layout = () => {
           <div className={`mb-3 overflow-hidden rounded-lg${isFullBleedPage ? ' empty:hidden' : ''}`}><DemoModeBanner /></div>
         ) : null}
         <Outlet />
-        {isFullBleedPage && normalizedPath.endsWith('/probar') ? <SeguimientoDemo /> : null}
+        {isFullBleedPage && normalizedPath.endsWith('/probar') ? <SeguimientoDemo key={normalizedPath} /> : null}
       </main>
       {!isFooterlessWorkspace ? (
         <>
