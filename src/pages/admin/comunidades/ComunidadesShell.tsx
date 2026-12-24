@@ -26,35 +26,40 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
 }) {
   return <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start">
     <nav aria-label="Comunidades" className="shrink-0 rounded-2xl border border-border bg-card p-3 lg:sticky lg:top-20 lg:w-64">
-      <div className="px-3 pb-3 pt-1">
-        <p className="text-xs text-muted-foreground">Administración</p>
+      <div className="px-3 pb-2 pt-1 lg:pb-3">
+        <p className="hidden text-xs text-muted-foreground lg:block">Administración</p>
         <p className="truncate text-sm font-semibold" title={organizacion ?? undefined}>{organizacion ?? 'Comunidades'}</p>
       </div>
       {buscador && <div className="mb-2 px-1">{buscador}</div>}
+      {/* On a phone the three sections sit in one row and the communities in another: the day's work starts on the first screen. */}
+      <div className={`grid gap-1 lg:block ${onMensajes && onEquipo ? 'grid-cols-3' : onMensajes || onEquipo ? 'grid-cols-2' : 'grid-cols-1'} max-lg:[&>button]:flex-col max-lg:[&>button]:justify-center max-lg:[&>button]:gap-1 max-lg:[&>button]:px-1 max-lg:[&>button]:text-center max-lg:[&>button]:text-xs`}>
       <button type="button" className={item(activa === null && !mensajes && !equipo)} aria-current={activa === null && !mensajes && !equipo ? 'page' : undefined} onClick={onInicio}>
         <Chip className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><Home className="h-4 w-4" aria-hidden="true" /></Chip>Inicio
       </button>
       {onMensajes && <button type="button" className={item(mensajes)} aria-current={mensajes ? 'page' : undefined} onClick={onMensajes}>
-        <Chip className="bg-green-500/15 text-green-600 dark:text-green-300"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Chip>Mensajes de WhatsApp
+        <Chip className="bg-green-500/15 text-green-600 dark:text-green-300"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Chip><span>Mensajes<span className="max-lg:sr-only"> de WhatsApp</span></span>
       </button>}
       {onEquipo && <button type="button" className={item(equipo)} aria-current={equipo ? 'page' : undefined} onClick={onEquipo}>
         <Chip className="bg-teal-500/15 text-teal-600 dark:text-teal-300"><UsersRound className="h-4 w-4" aria-hidden="true" /></Chip>Equipo
       </button>}
+      </div>
 
-      <p className="mt-4 px-3 text-xs text-muted-foreground">Mis comunidades</p>
-      <ul className="mt-1 flex gap-1 overflow-x-auto lg:max-h-[45vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible">
+      <p id="comunidades-mias" className="mt-4 px-3 text-xs text-muted-foreground max-lg:sr-only">Mis comunidades</p>
+      <div className="max-lg:mt-2 max-lg:flex max-lg:items-center max-lg:gap-1 max-lg:border-t max-lg:border-border max-lg:pt-2">
+      <ul aria-labelledby="comunidades-mias" className="mt-1 flex min-w-0 flex-1 gap-1 overflow-x-auto max-lg:mt-0 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden lg:max-h-[45vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible">
         {comunidades.map((comunidad) => {
           const Icono = ICONOS[comunidad.tipo] ?? Building2;
           return <li key={comunidad.id} className="shrink-0 lg:shrink">
             <button type="button" className={item(activa === comunidad.id)} aria-current={activa === comunidad.id ? 'page' : undefined} onClick={() => onAbrir(comunidad.id)}>
               <Chip className={TONOS[comunidad.tipo] ?? TONOS.consorcio}><Icono className="h-4 w-4" aria-hidden="true" /></Chip>
-              <span className="min-w-0 flex-1 truncate">{comunidad.nombre}</span>
+              <span className="min-w-0 flex-1 truncate max-lg:max-w-[11rem]">{comunidad.nombre}</span>
               {!!comunidad.reclamos && <span className="rounded-full bg-orange-500 px-1.5 text-xs font-semibold tabular-nums text-white"
                 aria-label={`${comunidad.reclamos} reclamos abiertos`}>{comunidad.reclamos}</span>}
             </button></li>;
         })}
       </ul>
-      <button type="button" className={`${item(false)} mt-1`} onClick={onNueva}><Chip className="border border-dashed border-border"><Plus className="h-4 w-4" aria-hidden="true" /></Chip>Nueva comunidad</button>
+      <button type="button" className={`${item(false)} mt-1 max-lg:mt-0 max-lg:w-auto max-lg:shrink-0 max-lg:px-2`} onClick={onNueva}><Chip className="border border-dashed border-border"><Plus className="h-4 w-4" aria-hidden="true" /></Chip><span className="max-lg:sr-only">Nueva comunidad</span></button>
+      </div>
 
       {herramientas && <>
         <p className="mt-4 px-3 text-xs text-muted-foreground">Toda la administración</p>
