@@ -1,3 +1,4 @@
+import SeguimientoDemo from '@/pages/demos/SeguimientoDemo';
 import React, { useLayoutEffect } from 'react';
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import Navbar from './Navbar';
@@ -133,6 +134,7 @@ const Layout = () => {
           <div className={`mb-3 overflow-hidden rounded-lg${isFullBleedPage ? ' empty:hidden' : ''}`}><DemoModeBanner /></div>
         ) : null}
         <Outlet />
+        {isFullBleedPage && normalizedPath.endsWith('/probar') ? <SeguimientoDemo /> : null}
       </main>
       {!isFooterlessWorkspace ? (
         <>

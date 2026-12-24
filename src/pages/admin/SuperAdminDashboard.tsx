@@ -8,7 +8,7 @@ import useRequireRole from "@/hooks/useRequireRole";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, LayoutDashboard, Building2, MessageSquare, Radio, Activity, ShieldCheck, ArrowUpRight, RefreshCw } from "lucide-react";
+import { Plus, LayoutDashboard, Building2, MessageSquare, Radio, Activity, ShieldCheck, ArrowUpRight, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { Tenant } from "@/types/superAdmin";
 import type { WhatsappExternalNumberPayload, WhatsappNumberCreatePayload, WhatsappNumberInventoryItem } from "@/types/whatsapp";
@@ -28,12 +28,14 @@ import { useCapabilities } from '@/context/CapabilitiesContext';
 import { normalizeProfileTenantSlug } from '@/utils/profileTenantAuthority';
 import WorkspaceModuleFinder from '@/components/navigation/WorkspaceModuleFinder';
 import "@/components/admin/platform/platform.css";
+import DemosPanel from "@/components/admin/platform/DemosPanel";
 import BrandIdentityPanel from "@/components/admin/brand/BrandIdentityPanel";
 
 const sections = [
   { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
   { id: 'organizations', label: 'Organizaciones', icon: Building2 },
   { id: 'crm', label: 'CRM', icon: MessageSquare },
+  { id: 'demos', label: 'Demos', icon: Send },
   { id: 'channels', label: 'Canales', icon: Radio },
   { id: 'diagnostics', label: 'Diagnóstico', icon: Activity },
 ] as const;
@@ -351,6 +353,7 @@ export default function SuperAdminDashboard() {
         </section>
         <section className="platform-panel" aria-label="Seguimiento comercial"><details className="platform-technical-details"><summary>Abrir seguimiento de oportunidades y herramientas comerciales</summary><div><SuperadminLeadsPipeline /></div></details></section>
       </>}
+      {section === 'demos' && <DemosPanel />}
       {section === 'channels' && <><div className="platform-warning"><Radio className="shrink-0 mt-0.5" size={19} /><div><h2>Canales y asignaciones</h2><p className="mt-1 text-sm text-muted-foreground">Consultá el inventario de números y su organización asignada. La disponibilidad depende del estado informado por el servicio.</p></div></div><WhatsappInventoryPanel numbers={whatsappNumbers} tenants={tenants} loading={whatsappLoading} error={whatsappError} onRefresh={fetchWhatsappNumbers} onReserve={handleReserveNumber} onRelease={handleReleaseNumber} onAssign={handleAssignNumber} onCreateNumber={handleCreateNumber} onRegisterExternal={handleRegisterExternal} /></>}
       {section === 'diagnostics' && <><section className="platform-panel"><div className="platform-panel-heading"><div><h2>Disponibilidad de la información</h2><p>Estado de las consultas realizadas en este panel. No representa la disponibilidad global de la plataforma.</p></div><Button variant="outline" disabled={loading || executiveLoading || whatsappLoading || crmLeadsLoading} onClick={() => { void fetchTenants(); void fetchExecutive(); void fetchWhatsappNumbers(); void fetchCrmLeads(); }}><RefreshCw className="mr-2 h-4 w-4" />Reconsultar</Button></div><div className="platform-panel-body">{[
         { label: 'Directorio de organizaciones', loading, failed: Boolean(error) },
