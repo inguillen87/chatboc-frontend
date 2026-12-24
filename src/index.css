@@ -2330,6 +2330,11 @@ html {
     bottom: calc(var(--chatboc-floating-bottom-bar) + var(--chatboc-floating-edge-bottom) + env(safe-area-inset-bottom));
   }
 
+  /* While a dialog is open over a neighbour's page nothing behind it can be used: the corner control waits too. */
+  body:has([role="dialog"][data-state="open"]) .chatboc-a11y-dock.chatboc-a11y-dock--neighbour {
+    display: none;
+  }
+
   /* A neighbour's portal has no top bar: bottom-left, clear of «volver arriba» on the right. */
   .chatboc-a11y-dock.chatboc-a11y-dock--neighbour {
     left: calc(var(--chatboc-floating-edge-x) + env(safe-area-inset-left));

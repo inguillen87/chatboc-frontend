@@ -15,6 +15,7 @@ import OficiosConfianza from '@/pages/vecino/OficiosConfianza';
 import Festejo from '@/pages/vecino/Festejo';
 import MiUnidad from '@/pages/vecino/MiUnidad';
 import PieVecino from '@/pages/vecino/PieVecino';
+import BienvenidaVecino from '@/pages/vecino/BienvenidaVecino';
 import type { Registro } from '@/pages/vecino/MiUnidad';
 import MisVisitas from '@/pages/vecino/MisVisitas';
 import Propuestas from '@/pages/vecino/Propuestas';
@@ -284,6 +285,7 @@ export default function VecinoPortalPage() {
   ];
 
   return <IdiomaContext.Provider value={idioma}><Festejo clave={festejo?.clave ?? null} texto={festejo?.texto ?? ''} onFin={() => setFestejo(null)} />
+    <BienvenidaVecino nombre={portal.nombre} comunidad={lugar.comunidad} />
     <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
     <header className={`relative bg-gradient-to-br ${portal.marca?.color ? '' : tipo.fondo} px-5 pb-16 pt-14 text-white sm:pt-8`}
       style={portal.marca?.color ? { backgroundImage: `linear-gradient(135deg, ${portal.marca.color}, ${portal.marca.color}cc)` } : undefined}>
