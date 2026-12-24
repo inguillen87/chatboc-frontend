@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {CheckCircle2,Download,Globe,HelpCircle,MessageCircle,Printer,ThumbsDown} from 'lucide-react';
 import {METRIC_PERIODS,type KnowledgeQuestionMetrics} from './institutionalQuestionMetricsContract';
+import {InstitutionalTeamNotices} from './InstitutionalTeamNotices';
 
 const day=(iso:string)=>new Date(`${iso}T12:00:00`);
 const short=(iso:string)=>day(iso).toLocaleDateString('es-AR',{day:'numeric',month:'short'});
@@ -99,6 +100,7 @@ export function InstitutionalAssistantBoard({data,days,canEdit,onDays,onOpenNode
           {canEdit&&onOpenNode&&row.title&&!row.is_start?<button type="button" aria-label={`${ui.improve_open}: ${name}`} onClick={event=>onOpenNode(row.node_id,event.currentTarget)}>{ui.improve_open}</button>:null}</li>;
       })}</ol></>:<p className="institutional-board__fine"><CheckCircle2 size={20} aria-hidden="true"/>{ui.improve_empty}</p>}
     </section>
+    {canEdit?<InstitutionalTeamNotices slug={data.tenant.slug}/>:null}
     {activity.total||marks?<details className="institutional-board__details"><summary>{ui.details}</summary>
       <table><thead><tr><th scope="col">{weekly?ui.by_week:ui.day}</th><th scope="col">{ui.count}</th></tr></thead>
         <tbody>{columns.filter(item=>item.count).map(item=><tr key={item.date}><th scope="row">{named(item)}</th><td>{item.count}</td></tr>)}</tbody></table>
