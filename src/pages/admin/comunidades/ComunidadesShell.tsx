@@ -24,6 +24,13 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
   buscador?: React.ReactNode; organizacion: string | null; comunidades: ItemComunidad[]; activa: number | null; herramientas: boolean;
   onInicio: () => void; onAbrir: (id: number) => void; onNueva: () => void; onMensajes?: () => void; mensajes?: boolean; onEquipo?: () => void; equipo?: boolean; children: React.ReactNode;
 }) {
+  // On a phone the communities are one row that slides: the one that is open is brought into view.
+  const fila = React.useRef<HTMLUListElement>(null);
+  React.useEffect(() => {
+    const lista = fila.current, actual = lista?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
+    if (!lista || !actual || lista.scrollWidth <= lista.clientWidth) return;
+    lista.scrollLeft = actual.offsetLeft - lista.offsetLeft - (lista.clientWidth - actual.offsetWidth) / 2;
+  }, [activa, comunidades.length]);
   return <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start">
     <nav aria-label="Comunidades" className="shrink-0 rounded-2xl border border-border bg-card p-3 lg:sticky lg:top-20 lg:w-64">
       <div className="px-3 pb-2 pt-1 lg:pb-3">
@@ -46,7 +53,7 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
 
       <p id="comunidades-mias" className="mt-4 px-3 text-xs text-muted-foreground max-lg:sr-only">Mis comunidades</p>
       <div className="max-lg:mt-2 max-lg:flex max-lg:items-center max-lg:gap-1 max-lg:border-t max-lg:border-border max-lg:pt-2">
-      <ul aria-labelledby="comunidades-mias" className="mt-1 flex min-w-0 flex-1 gap-1 overflow-x-auto max-lg:mt-0 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden lg:max-h-[45vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible">
+      <ul ref={fila} aria-labelledby="comunidades-mias" className="mt-1 flex min-w-0 flex-1 gap-1 overflow-x-auto max-lg:mt-0 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden lg:max-h-[45vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible">
         {comunidades.map((comunidad) => {
           const Icono = ICONOS[comunidad.tipo] ?? Building2;
           return <li key={comunidad.id} className="shrink-0 lg:shrink">
