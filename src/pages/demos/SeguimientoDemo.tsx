@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { Check, PhoneCall } from 'lucide-react';
 import { ApiError, apiFetch } from '@/utils/api';
 import { DEMOS, textoDemo, type RutaDemo } from '@/demoLinks';
+import OtrasDemos from './OtrasDemos';
 
 /** Set in the browser of whoever creates the links, so their own visits do not count as the client's. */
 export const MARCA_AUTOR = 'chatboc_demo_autor';
@@ -70,5 +71,6 @@ export default function SeguimientoDemo() {
         {error && <p role="alert" className="font-bold text-amber-200 sm:col-span-3">{error}</p>}
         <p className="text-sm text-slate-300 sm:col-span-3">Usamos tu nombre y tu número solo para contactarte por esta demo. Después los borramos.</p></form>}
     {codigo && <p className="mt-6 text-sm text-slate-300">Este enlace cuenta cuántas veces se abre y se prueba. No registra quién sos.</p>}
+    <OtrasDemos actual={`/${sector}/probar`} />
   </div></aside>;
 }

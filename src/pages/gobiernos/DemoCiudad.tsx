@@ -8,6 +8,8 @@ import { ESTADOS, TIPOS, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sum
 
 const MapaCiudad = React.lazy(() => import('./MapaCiudad'));
 const NUMERO = '5492613168608';
+/** One tap instead of typing: towns whose name is one of a kind in the public list. */
+const EJEMPLOS = ['Ushuaia', 'Trelew', 'Tandil', 'Rafaela'];
 const ICONO: Record<EstadoReclamo, LucideIcon> = { nuevo: CircleDot, en_camino: Truck, resuelto: CheckCircle2 };
 const FONDO: Record<EstadoReclamo, string> = { nuevo: 'bg-red-100 text-red-950', en_camino: 'bg-amber-100 text-amber-950', resuelto: 'bg-emerald-100 text-emerald-950' };
 const datosDe = (c: Ciudad) => ({ ciudad: c.nombre, provincia: c.provincia, departamento: c.departamento === c.nombre ? '' : c.departamento });
@@ -15,7 +17,7 @@ const datosDe = (c: Ciudad) => ({ ciudad: c.nombre, provincia: c.provincia, depa
 /** «Mirá tu ciudad funcionando»: a claim travels from the neighbour's phone to the map, and its news travel back. */
 export default function DemoCiudad() {
   const id = useId(), quieto = useReducedMotion() ?? false;
-  const [texto, setTexto] = useState(() => typeof window === 'undefined' ? '' : textoDemo(new URLSearchParams(window.location.search).get('ciudad')));
+  const [escrito, setTexto] = useState(() => typeof window === 'undefined' ? '' : textoDemo(new URLSearchParams(window.location.search).get('ciudad')));
   const [opciones, setOpciones] = useState<Ciudad[] | null>(null);
   const [aviso, setAviso] = useState('');
   const [buscando, setBuscando] = useState(false);
@@ -35,8 +37,10 @@ export default function DemoCiudad() {
 
   const abrir = (nueva: Ciudad) => { setCiudad(nueva); setReclamos(reclamosDeEjemplo()); setElegido(null); setCharla([]); window.scrollTo({ top: 0 });
     window.history.replaceState(window.history.state, '', enlaceDemo('/municipios/probar', datosDe(nueva), window.location.origin)); };
-  const buscar = async (event?: React.FormEvent) => {
+  const buscar = async (event?: React.FormEvent, elegida?: string) => {
     event?.preventDefault();
+    const texto = elegida ?? escrito;
+    if (elegida) setTexto(elegida);
     if (texto.trim().length < 3) { setAviso('Escribí al menos tres letras.'); return; }
     pedido.current?.abort(); const control = new AbortController(); pedido.current = control;
     setBuscando(true); setAviso(''); setOpciones(null);
@@ -44,13 +48,13 @@ export default function DemoCiudad() {
       const lista = await buscarCiudades(texto, control.signal);
       if (pedido.current !== control) return;
       // A shared link names the province too: it opens that town, not another with the same name.
-      const query = event ? null : new URLSearchParams(window.location.search), provincia = query?.get('provincia'), departamento = query?.get('departamento');
+      const query = event || elegida ? null : new URLSearchParams(window.location.search), provincia = query?.get('provincia'), departamento = query?.get('departamento');
       const pedida = provincia ? lista.find((c) => c.nombre === query!.get('ciudad') && c.provincia === provincia && (!departamento || c.departamento === departamento)) : undefined;
       if (pedida || lista.length === 1) abrir(pedida ?? lista[0]); else { setOpciones(lista); setAviso(lista.length ? `Encontramos ${lista.length}. ¿Cuál es?` : 'No la encontramos. Probá con el nombre completo de la localidad.'); }
     } catch { if (pedido.current === control) setAviso('El buscador de localidades no responde. Probá de nuevo en un momento.'); }
     finally { if (pedido.current === control) setBuscando(false); }
   };
-  useEffect(() => { if (texto) void buscar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (escrito) void buscar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const reclamar = (tipo: TipoReclamo) => {
     const lista = sumarReclamo(reclamos, tipo), nuevo = lista[lista.length - 1];
     setReclamos(lista); setElegido(nuevo.id);
@@ -66,13 +70,16 @@ export default function DemoCiudad() {
     <p className="mt-4 text-lg text-slate-300">Escribí tu localidad y vas a ver cómo un reclamo llega desde el WhatsApp del vecino hasta la cuadrilla. Sin registrarte.</p>
     <form onSubmit={(e) => void buscar(e)} role="search" className="mt-8 rounded-3xl bg-white p-6 text-[#0B1B3A] shadow-2xl sm:p-8">
       <label htmlFor={`${id}-ciudad`} className="text-lg font-bold">¿Cuál es tu localidad?</label>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id={`${id}-ciudad`} autoComplete="address-level2" maxLength={80} value={texto} placeholder="Junín" onChange={(e) => { setTexto(e.target.value); setAviso(''); }}
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id={`${id}-ciudad`} autoComplete="address-level2" maxLength={80} value={escrito} placeholder="Junín" onChange={(e) => { setTexto(e.target.value); setAviso(''); }}
         className="h-14 w-full min-w-0 shrink-0 rounded-2xl sm:w-auto sm:flex-1 sm:shrink border-2 border-slate-400 bg-white px-4 text-lg placeholder:text-slate-500 focus-visible:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700" />
         <button type="submit" disabled={buscando} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#FFB547] px-6 text-xl font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
           {buscando ? <Loader2 className="h-6 w-6 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="h-6 w-6" aria-hidden="true" />}{buscando ? 'Buscando' : 'Buscar'}</button></div>
       <p role="status" className="mt-4 min-h-6 font-semibold">{aviso}</p>
       {!!opciones?.length && <ul className="mt-2 grid gap-2">{opciones.map((c) => <li key={`${c.lat},${c.lng}`}><button type="button" onClick={() => abrir(c)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-slate-200 px-4 py-2 text-left hover:border-sky-700 hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700">
         <MapPin className="h-6 w-6 shrink-0 text-sky-700" aria-hidden="true" /><span><b className="block text-lg">{c.nombre}</b><span className="text-slate-600">{c.departamento && c.departamento !== c.nombre ? `${c.departamento}, ` : ''}{c.provincia}</span></span></button></li>)}</ul>}
+      {!opciones?.length && <div className="mt-2"><p id={`${id}-atajos`} className="font-semibold">O mirá una de ejemplo:</p>
+        <ul aria-labelledby={`${id}-atajos`} className="mt-2 flex flex-wrap gap-2">{EJEMPLOS.map((nombre) => <li key={nombre}><button type="button" disabled={buscando} onClick={() => void buscar(undefined, nombre)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-slate-300 px-4 font-semibold hover:border-sky-700 hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-60"><MapPin className="h-4 w-4 text-sky-700" aria-hidden="true" />{nombre}</button></li>)}</ul></div>}
       <p className="mt-4 text-sm text-slate-600">Buscamos el nombre en el servicio público de localidades del Estado nacional. No guardamos nada.</p>
     </form></div></main>;
 
