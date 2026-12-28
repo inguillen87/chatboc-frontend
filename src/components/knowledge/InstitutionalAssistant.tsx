@@ -6,7 +6,7 @@ import {voiceCommand,type VoiceAction} from './voiceCommands';
 import {HighlightedReading} from './HighlightedReading';
 import React,{useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,BookOpen,ChevronRight,FileText,Loader2,MessageSquare,Plus,Printer,Search,Share2,Type} from 'lucide-react';
-import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,isKnowledgeSourceNavigation,readKnowledgeAcronyms,type KnowledgeWorkspace,type KnowledgeNode,type KnowledgeSourceNavigationAnswer} from './institutionalAssistantContract';
+import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,knowledgeUpdatedDay,isKnowledgeSourceNavigation,readKnowledgeAcronyms,type KnowledgeWorkspace,type KnowledgeNode,type KnowledgeSourceNavigationAnswer} from './institutionalAssistantContract';
 import {KnowledgeSourceDialog,KnowledgeReviewDialog,type KnowledgeReview} from './InstitutionalAssistantDialogs';
 import KnowledgeAnswerEditor from './KnowledgeAnswerEditor';
 import KnowledgeHistory from './KnowledgeHistory';
@@ -561,6 +561,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             }):'';
             return <article key={node.id} data-node-id={node.id} className="institutional-assistant__answer">
             <h3 ref={index===0&&!error?element=>{heading.current=element;}:undefined} tabIndex={-1}>{node.title}</h3>
+            {/* How fresh the answer is, right under its title: the day of its last correction or of its version. */}
+            {knowledgeUpdatedDay(node.updated_at)?<p className="institutional-assistant__updated"><time dateTime={node.updated_at}>{(typeof ui.updated==='string'&&ui.updated.includes('{date}')?ui.updated:'Actualizado el {date}').replace('{date}',knowledgeUpdatedDay(node.updated_at))}</time></p>:null}
             {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
             <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text} summary={mode==='public'&&Boolean(knowledge)&&node.id!==knowledge?.start}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
