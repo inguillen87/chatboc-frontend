@@ -10,6 +10,7 @@ import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,kn
 import {KnowledgeSourceDialog,KnowledgeReviewDialog,type KnowledgeReview} from './InstitutionalAssistantDialogs';
 import KnowledgeAnswerEditor from './KnowledgeAnswerEditor';
 import KnowledgeHistory from './KnowledgeHistory';
+import KnowledgeWhatsAppForm from './KnowledgeWhatsAppForm';
 import {KnowledgeSourceMetadata} from './InstitutionalAssistantSourceMetadata';
 import {KnowledgeQuestionMetricsPanel} from './InstitutionalAssistantMetrics';
 import {KnowledgeTestBatteryPanel} from './InstitutionalAssistantBattery';
@@ -652,6 +653,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {mode==='admin'&&workspace.can_edit&&nodes.length===1&&!busy&&!pending?<KnowledgeAnswerEditor key={`${workspace.revision}:${nodes[0].id}`} workspace={workspace} node={nodes[0]}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
+    {mode==='admin'&&workspace.can_edit?<KnowledgeWhatsAppForm key={`form:${workspace.revision}`} workspace={workspace}/>:null}
     {mode==='admin'&&BATTERY_UI_KEYS.every(key=>typeof ui[key]==='string'&&ui[key].trim())?<KnowledgeTestBatteryPanel workspace={workspace}/>:null}
     {showBoard?null:metricsPanel}
     <KnowledgeSourceDialog key={`${workspace.tenant.id}:${workspace.revision}`} workspace={workspace} open={showSources} onOpenChange={changeSources} mode={mode} highlightedSourceId={highlightedSourceId} largeText={large}
