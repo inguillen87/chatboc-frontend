@@ -56,6 +56,10 @@
 .institutional-assistant__choices :is([data-choice-more],[data-choice-previous]) { justify-content:center; background:hsl(var(--muted)/.35); }
 .institutional-assistant__topics { margin-top:.25rem; }
 .institutional-assistant__topics h4 { margin:0; font-size:1.15em; font-weight:650; line-height:1.4; }
+.institutional-assistant__next { margin-top:28px; }
+.institutional-assistant__next h4 { margin:0; font-size:1.05em; font-weight:650; line-height:1.4; }
+.institutional-assistant__next .institutional-assistant__choices { margin-top:10px; }
+.institutional-assistant__next .institutional-choices__status { margin-top:8px; }
 /* Published brand identity: a palette stripe on each option. Decorative only; the text keeps its own contrast. */
 [data-brand-identity="published"] .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous]) { position:relative; overflow:hidden; padding-left:1.15rem; }
 [data-brand-identity="published"] .institutional-assistant__choices button:not([data-choice-more]):not([data-choice-previous])::before { content:""; position:absolute; inset-block:0; left:0; width:4px; background:var(--brand-accent-1,transparent); pointer-events:none; }
