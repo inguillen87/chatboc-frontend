@@ -360,6 +360,40 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       void navigate(failedAnswer.id,failedAnswer.text,event.currentTarget);
     else void load(true,event.currentTarget);
   };
+  // The address follows the answer on screen: the browser's Back returns to the previous answer
+  // instead of leaving the site, an answer can be bookmarked or shared, and the tab says which
+  // answer it is. Not inside another page's frame: there the address belongs to that page.
+  const addressSync=mode==='public'&&typeof window!=='undefined'&&window.self===window.top;
+  const navigateRef=useRef(navigate);navigateRef.current=navigate;
+  const titleBeforeAnswer=useRef<string|null>(null);
+  const startId=workspace?.knowledge?.start??null;
+  const shownAnswerId=!startId||busy||error||sourceNavigation||nodes.length!==1?null:(nodes[0].id===startId?'':nodes[0].id);
+  const shownAnswerTitle=shownAnswerId?nodes[0].title:'';
+  const organizationName=workspace?.tenant.name??'';
+  useEffect(()=>{
+    if(!addressSync||shownAnswerId===null)return;
+    const url=new URL(window.location.href);
+    if((url.searchParams.get('tema')??'')!==shownAnswerId){
+      if(shownAnswerId)url.searchParams.set('tema',shownAnswerId);else url.searchParams.delete('tema');
+      window.history.pushState(window.history.state,'',url.pathname+url.search+url.hash);
+    }
+    if(shownAnswerId){
+      if(titleBeforeAnswer.current===null)titleBeforeAnswer.current=document.title;
+      document.title=organizationName?`${shownAnswerTitle} · ${organizationName}`:shownAnswerTitle;
+    }else if(titleBeforeAnswer.current!==null){document.title=titleBeforeAnswer.current;titleBeforeAnswer.current=null;}
+  },[addressSync,shownAnswerId,shownAnswerTitle,organizationName]);
+  useEffect(()=>()=>{if(titleBeforeAnswer.current!==null)document.title=titleBeforeAnswer.current;},[]);
+  useEffect(()=>{
+    if(!addressSync||!startId)return undefined;
+    const onHistory=()=>{
+      const wanted=new URLSearchParams(window.location.search).get('tema')?.trim()??'';
+      const target=wanted&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(wanted)?wanted:startId;
+      if(shownAnswerId!==null&&(shownAnswerId||startId)===target)return;
+      void navigateRef.current(target,undefined,null,target===startId?'initial-menu':'answer');
+    };
+    window.addEventListener('popstate',onHistory);
+    return()=>window.removeEventListener('popstate',onHistory);
+  },[addressSync,startId,shownAnswerId]);
   const importFile=async(event:React.ChangeEvent<HTMLInputElement>)=>{
     const file=event.target.files?.[0];event.target.value='';
     if(!file||!workspace?.can_edit||mode!=='admin'||locked.current||dialog.current)return;
@@ -602,7 +636,9 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
                 contactTopic={knowledge.topics.find(topic=>/contacto|atenci[oó]n|hablar/i.test(topic.label)&&topic.id!==node.id)??null}
                 onContact={(id,origin)=>navigate(id,undefined,origin)} disabled={busy||Boolean(pending)}/>:null}
           </article>;})}
-          {!initialMenu?choices:null}
+          {/* A name and a heading for what comes next: with a screen reader, one key reaches the options. */}
+          {!initialMenu&&choices&&actions.length>0?<section className="institutional-assistant__next" aria-labelledby={`knowledge-next-${questionId}`}>
+            <h4 id={`knowledge-next-${questionId}`}>{typeof ui.next_options==='string'&&ui.next_options.trim()?ui.next_options:'Opciones para seguir'}</h4>{choices}</section>:(!initialMenu?choices:null)}
           {mode==='public'&&!initialMenu&&!busy&&nodes.length>0?<button type="button" className="institutional-assistant__ask-again" onClick={focusComposer}>
             <Search size={17} aria-hidden="true"/><span>{typeof ui.ask_again==='string'&&ui.ask_again.trim()?ui.ask_again:'Hacer otra consulta'}</span></button>:null}
           {nodes.length>0?<footer className="institutional-assistant__print-footer" aria-hidden="true">

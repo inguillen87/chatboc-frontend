@@ -169,7 +169,12 @@ import React from 'react'; // Necesario para React.createElement en el mock de L
 import { vi } from 'vitest'; // Necesario para vi.mock, vi.fn etc.
 
 // Per-viewer reading preferences live in localStorage; keep tests independent.
+// The assistant writes the answer on screen into the address (?tema=…): each test starts clean.
 afterEach(() => {
+  try {
+    if (new URLSearchParams(window.location.search).has('tema'))
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+  } catch { /* no window in this environment */ }
   try {
     window.localStorage.removeItem('chatboc.institutional-large-text');
     window.localStorage.removeItem('chatboc.institutional-reading-rate');
