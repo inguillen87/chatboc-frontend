@@ -42,7 +42,9 @@ export interface KnowledgeSource {
 }
 /** An acronym the node uses without explaining it, expanded by the organization's own published text. */
 export interface KnowledgeAcronym { acronym:string; expansion:string }
-export interface KnowledgeNode { id:string; title:string; text:string; actions:Array<{code:string;label:string;target:string}>; sources:KnowledgeSource[]; links:Array<{id:string;label:string;url:string;review_after:string}>; acronyms?:KnowledgeAcronym[] }
+export interface KnowledgeNode { id:string; title:string; text:string; actions:Array<{code:string;label:string;target:string}>; sources:KnowledgeSource[]; links:Array<{id:string;label:string;url:string;review_after:string}>; acronyms?:KnowledgeAcronym[];
+  /** The day this answer last changed (YYYY-MM-DD): its last correction, else the day its version was loaded. */
+  updated_at?:string; updated_by?:'correction'|'publication' }
 export interface KnowledgeWorkspace {
   contract_version:'chatboc.institutional_assistant.v1';
   tenant:{id:number;slug:string;name:string}; revision:string|null; visibility:'empty'|'private'|'public'; can_edit:boolean;
@@ -121,6 +123,13 @@ export function readKnowledgeAcronyms(value:unknown):KnowledgeAcronym[] {
   return value.filter((item:unknown):item is KnowledgeAcronym=>record(item)&&typeof item.acronym==='string'&&
     /^[A-ZÁÉÍÓÚÑ]{2,8}$/.test(item.acronym)&&typeof item.expansion==='string'&&item.expansion.trim().length>0&&
     item.expansion.length<=200).slice(0,6);
+}
+/** «28 de diciembre de 2026» from the day an answer last changed; empty for anything that is not a plain date. */
+export function knowledgeUpdatedDay(value:unknown):string {
+  const match=typeof value==='string'?/^(\d{4})-(\d{2})-(\d{2})$/.exec(value):null;
+  if(!match)return '';
+  const day=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
+  return Number.isNaN(day.getTime())||day.getMonth()!==Number(match[2])-1?'':day.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
 }
 export function isKnowledgeNode(value:unknown):value is KnowledgeNode {
   return record(value)&&string(value.id,120)&&string(value.title,250)&&string(value.text)&&
