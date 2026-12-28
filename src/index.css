@@ -3257,6 +3257,8 @@ html.a11y-bubble-left .tenant-accessibility-fab { left: auto; right: calc(1rem +
   background: hsl(var(--background)); color: hsl(var(--foreground)); padding: 0.5rem 1rem; font-size: 0.9375rem; font-weight: 700;
   box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45); }
 .tenant-accessibility-fab:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+/* A control reached with Tab or opened by a link stops above the floating buttons, never under them. */
+html:has(.tenant-accessibility-fab) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 .tenant-accessibility-fab:hover { background: hsl(var(--muted)); }
 @media (max-width: 480px) { .tenant-accessibility-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .tenant-accessibility-fab { padding: 0.5rem; min-width: 48px; justify-content: center; } }
 

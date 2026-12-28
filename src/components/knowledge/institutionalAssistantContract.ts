@@ -192,9 +192,14 @@ export async function changeWorkspace(workspace:KnowledgeWorkspace,operation:'im
     headers:{'X-Chatboc-Knowledge':'1'},body:{operation,expected_revision:workspace.revision,...(bundle===undefined?{}:{bundle})}}),workspace.tenant.slug,'admin');
 }
 
-export interface KnowledgeNodeChange { title?:string; text?:string; actions?:Array<{code:string;label:string;target:string}> }
+export interface KnowledgeNodeChange { title?:string; text?:string; actions?:Array<{code:string;label:string;target:string}>;
+  /** Where a correction comes from, and what it takes back: evidence added, citations and links withdrawn. */
+  cite?:Array<{source_id:string;page:number;quote?:string}>; uncite?:string[]; unlink?:string[] }
+/** A note of the organization filed as the source of a correction. Its document stays private. */
+export interface KnowledgeNoteSource { title:string; sha256:string; page_count:1; byte_size:number; format:'text';
+  document_visibility:'private'; source_authority:'user_supplied_note'; review_status:'reviewed'; current_validity:'not_verified'; provenance:string }
 /** A wording correction on what is stored: sources and every other topic stay as they are, and it stays as visible as it was. */
-export async function reviseWorkspace(workspace:KnowledgeWorkspace,changes:{version?:string;nodes:Record<string,KnowledgeNodeChange>}) {
+export async function reviseWorkspace(workspace:KnowledgeWorkspace,changes:{version?:string;sources?:Record<string,KnowledgeNoteSource>;nodes:Record<string,KnowledgeNodeChange>}) {
   return parseWorkspace(await apiFetch(knowledgeEndpoint(workspace.tenant.slug,'admin'),{method:'PUT',tenantSlug:workspace.tenant.slug,singleAttempt:true,omitEntityToken:true,omitChatSessionId:true,
     headers:{'X-Chatboc-Knowledge':'1'},body:{operation:'revise',expected_revision:workspace.revision,changes}}),workspace.tenant.slug,'admin');
 }
