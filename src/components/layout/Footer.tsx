@@ -272,7 +272,9 @@ const SpaceFooter = ({ name, home }: { name?: string; home?: string }) => (
   /* Dark band with white text (contrast above 12:1 in both themes): the page ends on a
      clear close, as the accessible directories the TDF team took as reference do. */
   <footer className="mt-10 w-full bg-[#141b26] text-[#e6eaef]" aria-label="Información del espacio">
-    <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-7 text-base">
+    {/* Room below the last line: at the end of the page the floating «Accesibilidad» and
+        «Volver arriba» buttons rest on the empty band, not on the links (WCAG 2.4.11). */}
+    <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 pb-24 pt-7 text-base">
       {name && home ? (
         <Link to={home} className="inline-flex min-h-11 items-center rounded-md text-lg font-semibold text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
           {name}
