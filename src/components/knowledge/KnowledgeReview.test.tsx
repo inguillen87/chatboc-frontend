@@ -5,6 +5,9 @@ import type { KnowledgeWorkspace } from './institutionalAssistantContract';
 
 const apiFetch = vi.fn();
 vi.mock('@/utils/api', () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
+const reviseWorkspace = vi.fn();
+vi.mock('./institutionalAssistantContract', async (original) => ({ ...(await original<typeof import('./institutionalAssistantContract')>()),
+  reviseWorkspace: (...args: unknown[]) => reviseWorkspace(...args) }));
 
 const workspace = { tenant: { id: 7, slug: 'demo', name: 'Demo' }, revision: 'a'.repeat(64), visibility: 'public', can_edit: true, ui: {}, knowledge: null } as unknown as KnowledgeWorkspace;
 const ui = { title: 'Revisión del contenido', show: 'Ver la revisión', hide: 'Cerrar', badge_one: '1 punto para revisar', badge_many: '{n} puntos para revisar',
@@ -12,7 +15,7 @@ const ui = { title: 'Revisión del contenido', show: 'Ver la revisión', hide: '
   kind_phone_area: 'El mismo número figura con dos características distintas', kind_hours: 'El mismo contacto figura con horarios distintos',
   accept: 'Está bien así', restore: 'Volver a avisar', accepted_done: 'Listo. No se vuelve a avisar mientras esos datos no cambien.',
   accept_failed: 'No se pudo guardar. Probá de nuevo.', accepted_title_one: '1 punto marcado como correcto', open_topic: 'Abrir «{title}»',
-  link_expired: 'Dejó de mostrarse el {date}', link_soon_many: 'Deja de mostrarse en {n} días, el {date}', more: 'Y {n} más.',
+  link_expired: 'Dejó de mostrarse el {date}', link_renewed: 'Listo. El enlace se muestra seis meses más.', link_soon_many: 'Deja de mostrarse en {n} días, el {date}', more: 'Y {n} más.',
   stale_title: 'Temas sin cambios hace más de seis meses', stale_since: 'Sin cambios desde el {date}', empty: 'No hay contenido cargado para revisar.',
   unavailable: 'No se pudo hacer la revisión. Probá de nuevo en un momento.' };
 // Every datum is invented.
@@ -27,7 +30,7 @@ const reply = (extra: Record<string, unknown> = {}) => ({ contract_version: 'cha
     topics: [{ id: 'sedes', title: 'Sedes' }], more_topics: 0 }], ...extra });
 
 describe('the review of the knowledge base', () => {
-  beforeEach(() => apiFetch.mockReset());
+  beforeEach(() => { apiFetch.mockReset(); reviseWorkspace.mockReset(); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   it('shows the count before it is opened and each difference with the topics where it is', async () => {
@@ -75,6 +78,24 @@ describe('the review of the knowledge base', () => {
     apiFetch.mockRejectedValueOnce(new Error('offline'));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Está bien así' }))[0]);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No se pudo guardar. Probá de nuevo.'));
+  });
+
+  it('lets the team open a link, confirm it still works and keep it on show', async () => {
+    apiFetch.mockResolvedValueOnce(reply());
+    const saved = vi.fn();
+    render(<KnowledgeReview workspace={workspace} onSaved={saved} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver la revisión' }));
+    const open = await screen.findByRole('link', { name: /Abrir el enlace/ });
+    expect(open).toHaveAttribute('href', 'https://ejemplo.gob.ar/guia');
+    expect(open).toHaveAttribute('target', '_blank');
+    const fresh = { ...workspace, revision: 'b'.repeat(64) };
+    reviseWorkspace.mockResolvedValueOnce(fresh);
+    fireEvent.click(screen.getByRole('button', { name: 'Sigue funcionando: mostrarlo seis meses más' }));
+    await waitFor(() => expect(reviseWorkspace).toHaveBeenCalledWith(workspace, { renew_links: ['guia'] }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Listo. El enlace se muestra seis meses más.'));
+    expect(saved).toHaveBeenCalledWith(fresh);
+    expect(screen.queryByText('Guía de trámites')).not.toBeInTheDocument();
+    expect(screen.getByText('2 puntos para revisar')).toBeInTheDocument();
   });
 
   it('says when everything agrees, when there is nothing loaded and when it cannot be read', async () => {

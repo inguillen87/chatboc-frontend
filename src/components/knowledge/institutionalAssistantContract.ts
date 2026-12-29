@@ -208,7 +208,8 @@ export interface KnowledgeNodeChange { title?:string; text?:string; actions?:Arr
 export interface KnowledgeNoteSource { title:string; sha256:string; page_count:1; byte_size:number; format:'text';
   document_visibility:'private'; source_authority:'user_supplied_note'; review_status:'reviewed'; current_validity:'not_verified'; provenance:string }
 /** A wording correction on what is stored: sources and every other topic stay as they are, and it stays as visible as it was. */
-export async function reviseWorkspace(workspace:KnowledgeWorkspace,changes:{version?:string;sources?:Record<string,KnowledgeNoteSource>;nodes:Record<string,KnowledgeNodeChange>}) {
+export async function reviseWorkspace(workspace:KnowledgeWorkspace,changes:{version?:string;sources?:Record<string,KnowledgeNoteSource>;nodes:Record<string,KnowledgeNodeChange>}
+  |{/** Links the team checked and keeps on show: the server sets the new review date. */renew_links:string[]}) {
   return parseWorkspace(await apiFetch(knowledgeEndpoint(workspace.tenant.slug,'admin'),{method:'PUT',tenantSlug:workspace.tenant.slug,singleAttempt:true,omitEntityToken:true,omitChatSessionId:true,
     headers:{'X-Chatboc-Knowledge':'1'},body:{operation:'revise',expected_revision:workspace.revision,changes}}),workspace.tenant.slug,'admin');
 }
