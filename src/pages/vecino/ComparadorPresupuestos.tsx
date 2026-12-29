@@ -42,7 +42,7 @@ export default function ComparadorPresupuestos({ presupuestos, moneda, idioma = 
             transition={{ type: 'spring', stiffness: 90, damping: 18, delay: 0.1 + i * 0.08 }} />
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
-          {p.elegido && <span className="flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-white"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />{t('elegido')}</span>}
+          {p.elegido && <span className="flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-0.5 text-white"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />{t('elegido')}</span>}
           {p.mas_barato && <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200"><PiggyBank className="h-3.5 w-3.5" aria-hidden="true" />{t('masBarato')}</span>}
           {p.mas_rapido && <span className="flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{t('masRapido')}</span>}
           {p.mas_garantia && <span className="flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200"><ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />{t('masGarantia')}</span>}

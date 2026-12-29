@@ -35,7 +35,7 @@ export default function MiUnidad({ token, comunidadId, registros, opciones, idio
 
   return <section id="mi-unidad" aria-labelledby={`${id}-t`} className="scroll-mt-24 rounded-3xl bg-card p-5 shadow-sm">
     <h2 id={`${id}-t`} className="flex items-center gap-2 text-lg font-bold">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-600 text-white"><Car className="h-5 w-5" aria-hidden="true" /></span>{t('vehiculosMascotas')}</h2>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-700 text-white"><Car className="h-5 w-5" aria-hidden="true" /></span>{t('vehiculosMascotas')}</h2>
     <p className="mt-1 text-sm text-muted-foreground">{t('vehiculosLead')}</p>
     {!!registros.length && <ul className="mt-3 grid gap-2 sm:grid-cols-2">{registros.map((r) => <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-cyan-50 p-3 dark:bg-cyan-950/30">
       <span className="text-2xl" aria-hidden="true">{r.emoji}</span>
@@ -44,9 +44,9 @@ export default function MiUnidad({ token, comunidadId, registros, opciones, idio
       <button type="button" disabled={ocupado} onClick={() => void quitar(r)} aria-label={`${t('quitar')}: ${r.nombre}`} className="rounded-full p-1.5 text-muted-foreground hover:text-destructive">
         <Trash2 className="h-4 w-4" aria-hidden="true" /></button></li>)}</ul>}
     {!form ? <div className="mt-3 grid grid-cols-2 gap-2">
-      <button type="button" onClick={() => setForm({ tipo: 'vehiculo', nombre: '', detalle: '' })} className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-600 px-3 py-3 text-sm font-bold text-white hover:bg-cyan-700">
+      <button type="button" onClick={() => setForm({ tipo: 'vehiculo', nombre: '', detalle: '' })} className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-700 px-3 py-3 text-sm font-bold text-white hover:bg-cyan-800">
         <Plus className="h-4 w-4" aria-hidden="true" /><Car className="h-4 w-4" aria-hidden="true" />{t('agregarVehiculo')}</button>
-      <button type="button" onClick={() => setForm({ tipo: 'mascota', nombre: '', detalle: '' })} className="flex items-center justify-center gap-2 rounded-2xl bg-pink-500 px-3 py-3 text-sm font-bold text-white hover:bg-pink-600">
+      <button type="button" onClick={() => setForm({ tipo: 'mascota', nombre: '', detalle: '' })} className="flex items-center justify-center gap-2 rounded-2xl bg-pink-600 px-3 py-3 text-sm font-bold text-white hover:bg-pink-700">
         <Plus className="h-4 w-4" aria-hidden="true" /><PawPrint className="h-4 w-4" aria-hidden="true" />{t('agregarMascota')}</button>
     </div> : <form onSubmit={guardar} className="mt-3 grid gap-2 rounded-2xl bg-muted/60 p-3">
       <input aria-label={form.tipo === 'vehiculo' ? t('patente') : t('nombreMascota')} required maxLength={form.tipo === 'vehiculo' ? 10 : 40} value={form.nombre}
@@ -54,7 +54,7 @@ export default function MiUnidad({ token, comunidadId, registros, opciones, idio
         placeholder={form.tipo === 'vehiculo' ? 'AB 123 CD' : 'Toby'} className={`h-11 rounded-xl border border-input bg-background px-3 ${form.tipo === 'vehiculo' ? 'font-mono tracking-widest' : ''}`} />
       <input aria-label={t('detalleRegistro')} maxLength={120} value={form.detalle} onChange={(e) => setForm({ ...form, detalle: e.target.value })}
         placeholder={form.tipo === 'vehiculo' ? t('ejemploVehiculo') : t('ejemploMascota')} className="h-11 rounded-xl border border-input bg-background px-3" />
-      <div className="flex gap-2"><button type="submit" disabled={ocupado} className="flex-1 rounded-xl bg-cyan-600 py-2.5 font-bold text-white disabled:opacity-60">{t('guardarEvento')}</button>
+      <div className="flex gap-2"><button type="submit" disabled={ocupado} className="flex-1 rounded-xl bg-cyan-700 py-2.5 font-bold text-white disabled:opacity-60">{t('guardarEvento')}</button>
         <button type="button" onClick={() => setForm(null)} className="rounded-xl px-4 py-2.5 text-sm">{t('cancelar')}</button></div>
     </form>}
     {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}

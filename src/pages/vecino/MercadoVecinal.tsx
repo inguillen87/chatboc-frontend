@@ -98,7 +98,7 @@ export default function MercadoVecinal({ token, comunidadId, moneda, opciones, i
       <h2 id={`${id}-t`} className="flex items-center gap-2 text-lg font-bold">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white"><Store className="h-5 w-5" aria-hidden="true" /></span>{t('mercadoVecinal')}</h2>
       {!form && <button type="button" onClick={() => setForm({ tipo: 'vendo', titulo: '', descripcion: '', precio: '', categoria: 'hogar', alcance: 'comunidad', acepto: false })}
-        className="flex items-center gap-1 rounded-2xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700"><Plus className="h-4 w-4" aria-hidden="true" />{t('publicar')}</button>}
+        className="flex items-center gap-1 rounded-2xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800"><Plus className="h-4 w-4" aria-hidden="true" />{t('publicar')}</button>}
     </div>
     <p className="mt-1 text-sm text-muted-foreground">{t('mercadoLead')}</p>
     {aviso && <p role="status" className="mt-3 rounded-2xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{aviso}</p>}
@@ -134,13 +134,13 @@ export default function MercadoVecinal({ token, comunidadId, moneda, opciones, i
       <label className="flex items-start gap-2 rounded-xl bg-white p-3 text-sm dark:bg-slate-800">
         <input type="checkbox" checked={form.acepto} onChange={(e) => setForm({ ...form, acepto: e.target.checked })} className="mt-1 accent-emerald-600" />
         <span>{t('consentimiento')}</span></label>
-      <button type="submit" disabled={ocupado || !form.acepto} className="h-12 w-full rounded-2xl bg-emerald-600 font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+      <button type="submit" disabled={ocupado || !form.acepto} className="h-12 w-full rounded-2xl bg-emerald-700 font-bold text-white hover:bg-emerald-800 disabled:opacity-50">
         {ocupado ? t('publicando') : t('publicar')}</button>
     </form>}
 
     {perdidosAbiertos > 0 && filtro !== 'perdidos' && <button type="button" onClick={() => setFiltro('perdidos')}
       className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500/15 to-teal-500/10 p-3 text-left text-sm font-semibold text-orange-900 transition hover:from-orange-500/25 dark:text-orange-100 motion-reduce:transition-none">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-orange-600 text-white"><Search className="h-5 w-5" aria-hidden="true" />
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white"><Search className="h-5 w-5" aria-hidden="true" />
         <span className="absolute -right-1 -top-1 flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75 motion-reduce:animate-none" />
           <span className="relative inline-flex h-3 w-3 rounded-full bg-orange-500" /></span></span>
       {t('perdidosEncontrados')}: {perdidosAbiertos}</button>}
@@ -169,7 +169,7 @@ export default function MercadoVecinal({ token, comunidadId, moneda, opciones, i
             className="flex items-center gap-1 rounded-xl bg-[#25D366] px-3 py-2 text-sm font-bold text-[#0B1B3A]"><MessageCircle className="h-4 w-4" aria-hidden="true" />
             {t(p.tipo === 'perdido' ? 'loTengo' : p.tipo === 'encontrado' ? 'esMio' : 'escribir')}</a>}
           <button type="button" disabled={ocupado} aria-pressed={p.me_interesa} onClick={() => void accion(p, 'interes')}
-            className={`flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold ${p.me_interesa ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-200'}`}>
+            className={`flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold ${p.me_interesa ? 'bg-pink-600 text-white' : 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-200'}`}>
             <Heart className={`h-4 w-4 ${p.me_interesa ? 'fill-current' : ''}`} aria-hidden="true" />{p.interesados || ''}</button>
           {p.fotos > 0 && (() => { const n = (vistas[p.id] ?? 0) % p.fotos; return <button type="button" aria-label={`Ver foto ${n + 1} de ${p.fotos} de ${p.titulo}`}
             onClick={() => { setVistas({ ...vistas, [p.id]: n + 1 }); void abrirFoto(() => apiFetch<{ url: string }>(`${base}/${p.id}/fotos/${n}?comunidad_id=${comunidadId}`, opciones)); }}
@@ -183,9 +183,9 @@ export default function MercadoVecinal({ token, comunidadId, moneda, opciones, i
         <span className="min-w-0"><span className="block truncate font-semibold">{p.titulo}</span>
           <span className="text-xs text-muted-foreground">{idioma === 'es' ? (ESTADOS[p.estado] ?? p.estado) : ''}{idioma === 'es' ? ' · ' : ''}{t('interesados', { n: p.interesados })}</span></span>
         <span className="flex gap-2">
-          {p.estado === 'publicada' && !esPerdido(p.tipo) && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'reservada')} className="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white">{t('reservada')}</button>}
-          {p.estado === 'reservada' && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'publicada')} className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">{t('disponible')}</button>}
-          {(p.estado === 'vencida' || p.estado === 'cerrada') && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'renovar')} className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">{t('renovar')}</button>}
+          {p.estado === 'publicada' && !esPerdido(p.tipo) && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'reservada')} className="rounded-xl bg-amber-700 px-3 py-1.5 text-xs font-bold text-white">{t('reservada')}</button>}
+          {p.estado === 'reservada' && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'publicada')} className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">{t('disponible')}</button>}
+          {(p.estado === 'vencida' || p.estado === 'cerrada') && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'renovar')} className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">{t('renovar')}</button>}
           {(p.estado === 'publicada' || p.estado === 'reservada') && <button type="button" disabled={ocupado} onClick={() => void accion(p, 'cerrada')} className="rounded-xl bg-slate-600 px-3 py-1.5 text-xs font-bold text-white">{t(esPerdido(p.tipo) ? 'aparecio' : 'cerrar')}</button>}
         </span></li>)}</ul>
     </div>}

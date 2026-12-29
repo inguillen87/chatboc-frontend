@@ -50,7 +50,7 @@ export function VerComprobantePublico({ token, gastoId, grande = false }: { toke
   };
   return <span className="inline-flex flex-col">
     <button type="button" onClick={() => void abrir()} disabled={ocupado}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-600 font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${grande ? 'px-4 py-2 text-sm' : 'px-3 py-1 text-xs'}`}>
+      className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${grande ? 'px-4 py-2 text-sm' : 'px-3 py-1 text-xs'}`}>
       {ocupado ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <FileText className="h-4 w-4" aria-hidden="true" />}
       Ver comprobante</button>
     {fallo && <span role="alert" className="mt-1 text-xs text-destructive">No se pudo abrir. Probá de nuevo.</span>}
@@ -91,7 +91,7 @@ export default function CuentasPage() {
   const entrada = (i: number) => reducir ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.04 * i, duration: 0.25 } };
 
   return <main className="min-h-screen bg-gradient-to-b from-sky-50 via-background to-background pb-12 dark:from-sky-950/40">
-    <header className="bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 px-4 pb-10 pt-8 text-white">
+    <header className="bg-gradient-to-r from-sky-700 via-indigo-700 to-violet-700 px-4 pb-10 pt-8 text-white">
       <div className="mx-auto max-w-3xl">
         <p className="flex items-center gap-2 text-sm font-medium text-white/85"><ReceiptText className="h-4 w-4" aria-hidden="true" />Cuentas claras</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{cuentas.comunidad}</h1>
@@ -148,7 +148,7 @@ export default function CuentasPage() {
               {rastro(gasto).map((paso) => <span key={paso} className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-900 dark:bg-sky-900/40 dark:text-sky-100">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />{paso}</span>)}
               {gasto.con_comprobante ? <VerComprobantePublico token={token} gastoId={gasto.id} />
-                : <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Sin comprobante cargado</span>}
+                : <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-slate-700 dark:text-slate-200">Sin comprobante cargado</span>}
             </div>
           </motion.li>)}</ul>
         </section>

@@ -38,7 +38,7 @@ export default function Beneficios<L>({ token, comunidadId, beneficios, canjes, 
 
   return <section id="beneficios" aria-labelledby={`${id}-t`} className="scroll-mt-24 rounded-3xl bg-card p-5 shadow-sm">
     <h2 id={`${id}-t`} className="flex items-center gap-2 text-lg font-bold">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500 text-white"><Gift className="h-5 w-5" aria-hidden="true" /></span>{t('beneficios')}</h2>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-600 text-white"><Gift className="h-5 w-5" aria-hidden="true" /></span>{t('beneficios')}</h2>
     <p className="mt-1 text-sm text-muted-foreground">{t('beneficiosLead', { p: disponibles })}</p>
 
     {recien && <motion.div role="status" initial={quieto ? false : { opacity: 0, scale: 0.9, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -68,7 +68,7 @@ export default function Beneficios<L>({ token, comunidadId, beneficios, canjes, 
         <div className="mt-3 flex items-center justify-between gap-2">
           <span className="text-lg font-black tabular-nums">{t('puntosCosto', { n: b.puntos })}</span>
           {alcanza ? <motion.button type="button" whileTap={quieto ? undefined : { scale: 0.9 }} disabled={ocupado === b.id} onClick={() => void canjear(b)}
-            className="flex min-h-11 items-center gap-1.5 rounded-2xl bg-rose-500 px-5 text-sm font-bold text-white shadow-md transition-colors hover:bg-rose-600 disabled:opacity-60">
+            className="flex min-h-11 items-center gap-1.5 rounded-2xl bg-rose-600 px-5 text-sm font-bold text-white shadow-md transition-colors hover:bg-rose-700 disabled:opacity-60">
             <Ticket className="h-4 w-4" aria-hidden="true" />{t('canjear')}</motion.button>
             : <span className="text-sm font-semibold text-muted-foreground">{t('teFaltan', { n: b.puntos - disponibles })}</span>}
         </div>

@@ -86,7 +86,7 @@ export default function MisVisitas({ token, comunidadId, comunidad, visitas, opc
     {!!visitas.length && <ul className="mt-4 space-y-2">{visitas.map((v) => {
       const entro = v.estado === 'ingreso';
       return <li key={v.id} className={`flex items-center gap-3 rounded-2xl p-3 ${entro ? 'bg-emerald-50 dark:bg-emerald-950/30' : 'bg-violet-50 dark:bg-violet-950/30'}`}>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white ${entro ? 'bg-emerald-500' : 'bg-violet-500'}`}>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white ${entro ? 'bg-emerald-700' : 'bg-violet-600'}`}>
           {entro ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <DoorOpen className="h-5 w-5" aria-hidden="true" />}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{v.nombre}</span>
