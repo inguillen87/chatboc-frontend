@@ -15,6 +15,7 @@ import KnowledgeAnnouncements from './KnowledgeAnnouncements';
 import KnowledgeContentReview from './KnowledgeReview';
 import KnowledgeMonthlyReport from './KnowledgeMonthlyReport';
 import InstitutionalChecklist from './InstitutionalChecklist';
+import InstitutionalSavedAnswers,{SaveAnswerButton} from './InstitutionalSavedAnswers';
 import {KnowledgeSourceMetadata} from './InstitutionalAssistantSourceMetadata';
 import {KnowledgeQuestionMetricsPanel} from './InstitutionalAssistantMetrics';
 import {KnowledgeTestBatteryPanel} from './InstitutionalAssistantBattery';
@@ -433,9 +434,11 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     finally{if(active.current&&serial.current===seq){setBusy(false);locked.current=false;}}
   };
   if(!workspace){
-    if(error&&lastUi)return <section className="institutional-assistant"><div className="institutional-assistant__notice" ref={element=>{heading.current=element;}} role="alert" tabIndex={-1}><p>{lastUi.error}</p><button type="button" disabled={busy} onClick={event=>void load(true,event.currentTarget)}>{lastUi.retry}</button></div></section>;
-    if(error)return <div role="alert"><ViewState status={errorStatus?'denied':'error'} title={errorStatus?'No tenés acceso al conocimiento de esta organización':'No pudimos cargar el conocimiento'}
-      action={<Button variant="outline" disabled={busy} onClick={event=>void load(true,event.currentTarget)}>Reintentar</Button>}/></div>;
+    // With no connection, what the person kept on this device is still there to read.
+    const kept=mode==='public'&&!errorStatus?<InstitutionalSavedAnswers tenant={tenantSlug} labels={(lastUi??{}) as Record<string,string|undefined>} offline/>:null;
+    if(error&&lastUi)return <section className="institutional-assistant"><div className="institutional-assistant__notice" ref={element=>{heading.current=element;}} role="alert" tabIndex={-1}><p>{lastUi.error}</p><button type="button" disabled={busy} onClick={event=>void load(true,event.currentTarget)}>{lastUi.retry}</button></div>{kept}</section>;
+    if(error)return <><div role="alert"><ViewState status={errorStatus?'denied':'error'} title={errorStatus?'No tenés acceso al conocimiento de esta organización':'No pudimos cargar el conocimiento'}
+      action={<Button variant="outline" disabled={busy} onClick={event=>void load(true,event.currentTarget)}>Reintentar</Button>}/></div>{kept?<section className="institutional-assistant">{kept}</section>:null}</>;
     return <div role="status"><ViewState status="loading" title="Cargando conocimiento"/></div>;
   }
   const ui=workspace.ui,knowledge=workspace.knowledge;
@@ -605,6 +608,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
             <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text} summary={mode==='public'&&Boolean(knowledge)&&node.id!==knowledge?.start}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
+            {mode==='public'&&initialMenu&&index===0?<InstitutionalSavedAnswers tenant={workspace.tenant.slug} labels={ui as Record<string,string|undefined>} currentRevision={workspace.revision}/>:null}
             {mode==='public'&&workspace.revision&&knowledge&&node.id!==knowledge.start&&knowledgeChecklist(node).length?
               <InstitutionalChecklist tenant={workspace.tenant.slug} revision={workspace.revision} nodeId={node.id} title={node.title} items={knowledgeChecklist(node)}
                 labels={ui as Record<string,string|undefined>} pageUrl={buildInstitutionalPortalUrl(workspace.tenant.slug,node.id)}/>:null}
@@ -624,6 +628,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
                   onClick={()=>printNode(node.id)}>
                   <Printer size={17} aria-hidden="true"/><span>{shareLabels.print}</span>
                 </button>
+                {mode==='public'&&workspace.revision?<SaveAnswerButton tenant={workspace.tenant.slug} labels={ui as Record<string,string|undefined>}
+                  answer={{id:node.id,title:node.title,text:node.text,revision:workspace.revision,...(node.updated_at?{updated_at:node.updated_at}:{})}}/>:null}
               </div>:null}
             {hero&&index===0?<InstitutionalPlacesMap localities={localities} value={locality} disabled={busy||Boolean(pending)}
               onOpen={(place,origin)=>{chooseLocality(place.label);void navigate(place.target,undefined,origin);}}/>:null}
