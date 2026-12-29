@@ -3262,6 +3262,13 @@ html:has(.tenant-accessibility-fab) { scroll-padding-bottom: calc(5rem + env(saf
 .tenant-accessibility-fab:hover { background: hsl(var(--muted)); }
 @media (max-width: 480px) { .tenant-accessibility-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .tenant-accessibility-fab { padding: 0.5rem; min-width: 48px; justify-content: center; } }
 
+/* An organization's colour is for surfaces and icons, not for words. As text on its own page it can
+   fall under 4.5:1 (an orange on white reads at 3.4:1, a yellow would not be readable at all), so
+   inside an organization's public pages words keep the text colour and a link is told by its underline. */
+.tenant-public-shell :where(a, span, p, button, li, strong, label).text-primary,
+.tenant-public-shell :where(a, span, p, button, li, strong, label).hover\:text-primary:hover { color: hsl(var(--foreground)); }
+.tenant-public-shell a.text-primary { text-decoration-line: underline; text-underline-offset: 4px; }
+
 /* Conversa, the real portal: «Letra grande» also reaches what is outside the reading area —
    the platform's top bar and its footer — so the whole page grows, not only the assistant. */
 html.a11y-large-text body header:not(.tenant-public-shell *):not(.institutional-assistant *),
