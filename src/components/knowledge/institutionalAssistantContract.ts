@@ -44,7 +44,8 @@ export interface KnowledgeSource {
 export interface KnowledgeAcronym { acronym:string; expansion:string }
 export interface KnowledgeNode { id:string; title:string; text:string; actions:Array<{code:string;label:string;target:string}>; sources:KnowledgeSource[]; links:Array<{id:string;label:string;url:string;review_after:string}>; acronyms?:KnowledgeAcronym[];
   /** The day this answer last changed (YYYY-MM-DD): its last correction, else the day its version was loaded. */
-  updated_at?:string; updated_by?:'correction'|'publication' }
+  updated_at?:string; updated_by?:'correction'|'publication';
+  /** The documents this answer asks for, word for word, when it has such a list. */ checklist?:string[] }
 export interface KnowledgeWorkspace {
   contract_version:'chatboc.institutional_assistant.v1';
   tenant:{id:number;slug:string;name:string}; revision:string|null; visibility:'empty'|'private'|'public'; can_edit:boolean;
@@ -130,6 +131,11 @@ export function knowledgeUpdatedDay(value:unknown):string {
   if(!match)return '';
   const day=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
   return Number.isNaN(day.getTime())||day.getMonth()!==Number(match[2])-1?'':day.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+}
+/** The list to tick off, only when it is a usable one: a server that sends anything else is ignored, never trusted. */
+export function knowledgeChecklist(node:{checklist?:unknown}):string[] {
+  const list=node.checklist;
+  return Array.isArray(list)&&list.length>=3&&list.length<=20&&list.every(item=>typeof item==='string'&&item.trim().length>0&&item.length<=400)?list as string[]:[];
 }
 export function isKnowledgeNode(value:unknown):value is KnowledgeNode {
   return record(value)&&string(value.id,120)&&string(value.title,250)&&string(value.text)&&

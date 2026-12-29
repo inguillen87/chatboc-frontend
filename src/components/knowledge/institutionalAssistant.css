@@ -656,3 +656,17 @@ html.a11y-still .institutional-board i { animation:none !important; transition:n
  html.printing-board .institutional-board__tools, html.printing-board .institutional-board__notices { display:none !important; }
  html.printing-board .institutional-board__card, html.printing-board .institutional-board__improve li { break-inside:avoid; }
 }
+/* The documents to bring, as a list to tick off. Big targets, the answer's own words, nothing to learn. */
+.institutional-checklist { margin:16px 0 0; }
+.institutional-checklist__panel { margin-top:12px; padding:16px; border:1px solid hsl(var(--border)); border-radius:12px; background:hsl(var(--muted) / .35); }
+.institutional-checklist__panel h4 { margin:0 0 4px; font-size:1.05em; font-weight:700; }
+.institutional-checklist__help { margin:0 0 12px; font-size:.9em; color:hsl(var(--muted-foreground)); }
+.institutional-checklist__panel ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.institutional-checklist__panel label { display:flex; align-items:flex-start; gap:12px; min-height:44px; padding:8px; border-radius:8px; cursor:pointer; }
+.institutional-checklist__panel label:hover { background:hsl(var(--muted) / .7); }
+.institutional-checklist__panel input[type="checkbox"] { flex:none; width:24px; height:24px; margin-top:2px; accent-color:hsl(var(--foreground)); }
+.institutional-checklist__panel input[type="checkbox"]:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
+.institutional-checklist__panel input:checked + span { text-decoration:line-through; color:hsl(var(--muted-foreground)); }
+.institutional-checklist__progress { margin:12px 0; font-weight:600; }
+.institutional-checklist__actions { display:flex; flex-wrap:wrap; gap:8px; }
+@media print{.institutional-checklist__toggle,.institutional-checklist__actions,.institutional-checklist__help{display:none!important;}.institutional-checklist__panel[hidden]{display:none!important;}}

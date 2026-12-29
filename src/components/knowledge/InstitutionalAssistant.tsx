@@ -6,7 +6,7 @@ import {voiceCommand,type VoiceAction} from './voiceCommands';
 import {HighlightedReading} from './HighlightedReading';
 import React,{useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,BookOpen,ChevronRight,FileText,Loader2,MessageSquare,Plus,Printer,Search,Share2,Type} from 'lucide-react';
-import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,knowledgeUpdatedDay,isKnowledgeSourceNavigation,readKnowledgeAcronyms,type KnowledgeWorkspace,type KnowledgeNode,type KnowledgeSourceNavigationAnswer} from './institutionalAssistantContract';
+import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,knowledgeUpdatedDay,knowledgeChecklist,isKnowledgeSourceNavigation,readKnowledgeAcronyms,type KnowledgeWorkspace,type KnowledgeNode,type KnowledgeSourceNavigationAnswer} from './institutionalAssistantContract';
 import {KnowledgeSourceDialog,KnowledgeReviewDialog,type KnowledgeReview} from './InstitutionalAssistantDialogs';
 import KnowledgeAnswerEditor from './KnowledgeAnswerEditor';
 import KnowledgeHistory from './KnowledgeHistory';
@@ -14,6 +14,7 @@ import KnowledgeWhatsAppForm from './KnowledgeWhatsAppForm';
 import KnowledgeAnnouncements from './KnowledgeAnnouncements';
 import KnowledgeContentReview from './KnowledgeReview';
 import KnowledgeMonthlyReport from './KnowledgeMonthlyReport';
+import InstitutionalChecklist from './InstitutionalChecklist';
 import {KnowledgeSourceMetadata} from './InstitutionalAssistantSourceMetadata';
 import {KnowledgeQuestionMetricsPanel} from './InstitutionalAssistantMetrics';
 import {KnowledgeTestBatteryPanel} from './InstitutionalAssistantBattery';
@@ -604,6 +605,9 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
             <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text} summary={mode==='public'&&Boolean(knowledge)&&node.id!==knowledge?.start}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
+            {mode==='public'&&workspace.revision&&knowledge&&node.id!==knowledge.start&&knowledgeChecklist(node).length?
+              <InstitutionalChecklist tenant={workspace.tenant.slug} revision={workspace.revision} nodeId={node.id} title={node.title} items={knowledgeChecklist(node)}
+                labels={ui as Record<string,string|undefined>} pageUrl={buildInstitutionalPortalUrl(workspace.tenant.slug,node.id)}/>:null}
             {index===0&&mode==='public'&&!busy&&!error&&!showSources&&workspace.audio_reading&&workspace.revision?
               <div id={servicesLayout?TENANT_READ_ALOUD_TARGET_ID:undefined}><InstitutionalResponseAudio scope={{tenant:workspace.tenant,revision:workspace.revision,nodeIds:nodes.map(node=>node.id)}} copy={workspace.audio_reading} fallbackText={nodes.map(node=>`${node.title}. ${node.text}`).join('\n\n')}/></div>:null}
             {mode==='public'&&workspace.easy_read&&workspace.revision&&knowledge&&node.id!==knowledge.start?
