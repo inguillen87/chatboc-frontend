@@ -654,7 +654,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     </div>
     {mode==='admin'&&workspace.can_edit&&nodes.length===1&&!busy&&!pending?<KnowledgeAnswerEditor key={`${workspace.revision}:${nodes[0].id}`} workspace={workspace} node={nodes[0]}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeContentReview key={`review:${workspace.revision}`} workspace={workspace} onOpenTopic={(id,origin)=>{void navigate(id,undefined,origin);}}/>:null}
+    {mode==='admin'&&workspace.can_edit?<KnowledgeContentReview key={`review:${workspace.revision}`} workspace={workspace} onOpenTopic={(id,origin)=>{void navigate(id,undefined,origin);}}
+      onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeWhatsAppForm key={`form:${workspace.revision}`} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeAnnouncements workspace={workspace}/>:null}

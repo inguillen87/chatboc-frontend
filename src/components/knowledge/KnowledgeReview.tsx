@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
-import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
+import { knowledgeEndpoint, reviseWorkspace, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
 type Topic = { id: string; title: string };
 type Value = { value: string; topics: Topic[]; more_topics: number };
 export type ReviewFinding = { id: string; kind: string; about: string | null; values: Value[] };
-type DueLink = { id: string; label: string | null; state: 'expired' | 'soon'; days: number; date: string; topics: Topic[]; more_topics: number };
+type DueLink = { id: string; label: string | null; url: string | null; state: 'expired' | 'soon'; days: number; date: string; topics: Topic[]; more_topics: number };
 type Stale = { id: string; title: string; date: string };
 export type ReviewData = { pending: number; checked: { topics: number; links: number }; findings: ReviewFinding[]; accepted: ReviewFinding[];
   links: DueLink[]; stale: Stale[]; stale_count: number; ui: Record<string, string> };
@@ -31,6 +31,7 @@ export function parseReview(value: unknown, workspace: KnowledgeWorkspace): Revi
     || !count(data.pending) || !checked || !count(checked.topics) || !count(checked.links)
     || !Array.isArray(data.findings) || !data.findings.every(finding) || !Array.isArray(data.accepted) || !data.accepted.every(finding)
     || !Array.isArray(data.links) || !data.links.every((item) => item && text((item as DueLink).id, 120) && ((item as DueLink).label === null || text((item as DueLink).label, 250))
+      && ((item as DueLink).url === null || (text((item as DueLink).url, 2000) && /^https?:\/\//.test((item as DueLink).url as string)))
       && ['expired', 'soon'].includes((item as DueLink).state) && Number.isSafeInteger((item as DueLink).days) && text((item as DueLink).date, 40)
       && topics((item as DueLink).topics) && count((item as DueLink).more_topics))
     || !Array.isArray(data.stale) || !data.stale.every((item) => item && text((item as Stale).id, 120) && text((item as Stale).title, 250) && text((item as Stale).date, 40))
@@ -62,7 +63,8 @@ const chip = 'inline-flex min-h-11 items-center rounded-md border border-border 
  * schedules, a link whose review date has passed. The platform points; the team decides which value
  * is right, fixes the topic or says it is fine as it is. Nothing here changes an answer.
  */
-export default function KnowledgeReview({ workspace, onOpenTopic }: { workspace: KnowledgeWorkspace; onOpenTopic?: (id: string, origin: HTMLElement) => void }) {
+export default function KnowledgeReview({ workspace, onOpenTopic, onSaved }: { workspace: KnowledgeWorkspace; onOpenTopic?: (id: string, origin: HTMLElement) => void;
+  /** A renewed link is a new version of the content: the panel has to carry on from it. */ onSaved?: (fresh: KnowledgeWorkspace) => void }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<ReviewData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -97,6 +99,15 @@ export default function KnowledgeReview({ workspace, onOpenTopic }: { workspace:
       setData(await markReviewFinding(workspace, action, findingId));
       setStatus(action === 'accept' ? ui('accepted_done', 'Listo. No se vuelve a avisar mientras esos datos no cambien.') : ui('restored_done', 'Listo. Vuelve a aparecer en la revisión.'));
     } catch { setStatus(ui('accept_failed', 'No se pudo guardar. Probá de nuevo.')); } finally { setBusy(null); }
+  };
+  const renew = async (link: DueLink) => {
+    setBusy(link.id); setStatus('');
+    try {
+      const fresh = await reviseWorkspace(workspace, { renew_links: [link.id] });
+      setData((current) => current ? { ...current, links: current.links.filter((item) => item.id !== link.id), pending: Math.max(0, current.pending - 1) } : current);
+      setStatus(ui('link_renewed', 'Listo. El enlace se muestra seis meses más.'));
+      onSaved?.(fresh);
+    } catch { setStatus(ui('link_renew_failed', 'No se pudo guardar. Recargá la página y probá de nuevo.')); } finally { setBusy(null); }
   };
   const badge = !data ? '' : data.pending === 0 ? ui('badge_none', 'Sin puntos para revisar')
     : data.pending === 1 ? ui('badge_one', '1 punto para revisar') : ui('badge_many', '{n} puntos para revisar').replace('{n}', String(data.pending));
@@ -155,6 +166,13 @@ export default function KnowledgeReview({ workspace, onOpenTopic }: { workspace:
             <p className="text-sm font-semibold [overflow-wrap:anywhere]">{link.label ?? link.id}</p>
             <p className="text-sm"><span className={`rounded-full border px-2 py-0.5 font-medium ${link.state === 'expired' ? 'border-destructive/50 bg-destructive/10' : 'border-amber-500/60 bg-amber-500/15'}`}>{linkState(link)}</span></p>
             {where(link.topics, link.more_topics)}
+            <p className="text-sm text-muted-foreground">{ui('link_check', 'Abrí el enlace y confirmá que sigue llevando a donde dice. Si ya no sirve, quitalo desde el tema.')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              {link.url ? <a className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold underline underline-offset-4 hover:bg-muted"
+                href={link.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" aria-hidden="true" />{ui('link_open', 'Abrir el enlace')}<span className="sr-only"> ({link.label ?? link.id}, se abre en otra pestaña)</span></a> : null}
+              {onSaved ? <button type="button" className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60"
+                disabled={busy !== null} onClick={() => void renew(link)}>{busy === link.id ? ui('link_renewing', 'Guardando…') : ui('link_renew', 'Sigue funcionando: mostrarlo seis meses más')}</button> : null}
+            </div>
           </li>)}</ul>
         </div> : null}
         {data.stale_count ? <details className="rounded-lg border border-border p-3">
