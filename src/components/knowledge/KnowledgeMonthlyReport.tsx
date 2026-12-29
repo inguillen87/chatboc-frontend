@@ -5,7 +5,7 @@ import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssis
 
 type Row = { title: string | null; count: number };
 export type MonthlyReport = {
-  organization: string; month: string; month_label: string; partial: boolean; generated: string; months: Array<{ value: string; label: string }>; summary: string[];
+  organization: string; month: string; month_label: string; title?: string; period?: { from: string; to: string } | null; partial: boolean; generated: string; months: Array<{ value: string; label: string }>; summary: string[];
   activity: { total: number; visits: number; questions: number; by_channel: { web_reader: number; whatsapp: number }; previous_total: number; by_day: Array<{ date: string; count: number }> };
   answers: { answered: number; uncovered: number; interpreted: number; resolution: number | null; previous_resolution: number | null };
   top_topics: Row[]; missing_topics: Row[]; feedback: { helpful: number; unhelpful: number; reasons?: Array<{ label: string; count: number }> };
@@ -39,13 +39,18 @@ export function parseMonthlyReport(value: unknown, workspace: KnowledgeWorkspace
     || !content || !counts(content, ['topics', 'sources']) || !(content.pending_review === null || count(content.pending_review))
     || !data.ui || typeof data.ui !== 'object') throw new Error('report_invalid');
   const ui = Object.fromEntries(Object.entries(data.ui as Record<string, unknown>).filter((entry): entry is [string, string] => text(entry[1], 300)));
+  const day = (value: unknown) => /^20\d\d-\d\d-\d\d$/.test(String(value));
+  const span = data.period as { from?: unknown; to?: unknown } | null | undefined;
+  if ((data.title !== undefined && !text(data.title, 120)) || (span != null && (!day(span.from) || !day(span.to)))) throw new Error('report_invalid');
   const feedback = data.feedback as MonthlyReport['feedback'];
   const reasons = Array.isArray(feedback.reasons) ? feedback.reasons.filter((item) => item && text(item.label, 80) && count(item.count)).slice(0, 6) : [];
   return { ...(data as unknown as MonthlyReport), feedback: { helpful: feedback.helpful, unhelpful: feedback.unhelpful, reasons }, ui };
 }
 
-export async function loadMonthlyReport(workspace: KnowledgeWorkspace, month: string | null, signal?: AbortSignal) {
-  return parseMonthlyReport(await apiFetch(`${knowledgeEndpoint(workspace.tenant.slug, 'admin')}/report${month ? `?month=${month}` : ''}`, {
+export type ReportChoice = { month: string } | { from: string; to: string } | null;
+export async function loadMonthlyReport(workspace: KnowledgeWorkspace, choice: ReportChoice, signal?: AbortSignal) {
+  const query = !choice ? '' : 'month' in choice ? `?month=${choice.month}` : `?from=${choice.from}&to=${choice.to}`;
+  return parseMonthlyReport(await apiFetch(`${knowledgeEndpoint(workspace.tenant.slug, 'admin')}/report${query}`, {
     tenantSlug: workspace.tenant.slug, method: 'GET', cache: 'no-store', singleAttempt: true, omitEntityToken: true, omitChatSessionId: true,
     isWidgetRequest: false, persistTenantSlug: false, ...(signal ? { signal } : {}) }), workspace);
 }
@@ -53,6 +58,7 @@ export async function loadMonthlyReport(workspace: KnowledgeWorkspace, month: st
 const n = (value: number) => value.toLocaleString('es-AR');
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] as string));
 const label = (data: MonthlyReport, key: string, fallback: string) => data.ui[key] ?? fallback;
+const heading = (data: MonthlyReport) => data.title ?? label(data, 'heading', 'Informe de {month}').replace('{month}', data.month_label);
 const dayNumber = (date: string) => Number(date.slice(8, 10));
 
 /** The report as a page of its own, to print or save as a PDF: plain black on white, no screen furniture. */
@@ -61,11 +67,11 @@ export function reportDocument(data: MonthlyReport): string {
   const list = (items: Row[]) => items.length ? `<table><tbody>${items.map((item) => `<tr><td>${escape(item.title ?? label(data, 'retired_topic', 'Tema de una versión anterior'))}</td><td class="num">${n(item.count)}</td></tr>`).join('')}</tbody></table>` : '';
   const work = data.work;
   const tile = (value: string, name: string, note = '') => `<div class="tile"><p class="value">${value}</p><p>${name}</p>${note ? `<p class="note">${note}</p>` : ''}</div>`;
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escape(`${label(data, 'heading', 'Informe de {month}').replace('{month}', data.month_label)} · ${data.organization}`)}</title>
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escape(`${heading(data)} · ${data.organization}`)}</title>
 <style>@page{margin:18mm}body{font:12pt/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#000;margin:0}h1{font-size:20pt;margin:0}h2{font-size:13pt;margin:18pt 0 4pt;border-bottom:1px solid #000;padding-bottom:2pt}
 p{margin:0 0 4pt}.meta{color:#333}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt;margin-top:6pt}.tile{border:1px solid #666;border-radius:4pt;padding:6pt}.value{font-size:18pt;font-weight:700}
 .note{font-size:9pt;color:#333}table{border-collapse:collapse;width:100%}td{padding:3pt 0;border-bottom:1px solid #bbb}.num{text-align:right;font-variant-numeric:tabular-nums;width:20%}section{break-inside:avoid}</style></head><body>
-<h1>${escape(label(data, 'heading', 'Informe de {month}').replace('{month}', data.month_label))}</h1>
+<h1>${escape(heading(data))}</h1>
 <p class="meta">${escape(data.organization)} · ${escape(label(data, 'generated', 'Generado el {date}.').replace('{date}', data.generated))}${data.partial ? ` ${t('partial', 'Mes en curso: datos hasta hoy.')}` : ''}</p>
 <section><h2>${t('summary', 'En pocas palabras')}</h2>${data.summary.map((line) => `<p>${escape(line)}</p>`).join('')}</section>
 <section><h2>${t('activity', 'Uso del asistente')}</h2><div class="tiles">
@@ -103,7 +109,10 @@ function printReport(data: MonthlyReport) {
  */
 export default function KnowledgeMonthlyReport({ workspace }: { workspace: KnowledgeWorkspace }) {
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState<string | null>(null);
+  const [choice, setChoice] = useState<ReportChoice>(null);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [invalid, setInvalid] = useState(false);
   const [data, setData] = useState<MonthlyReport | null>(null);
   const [failed, setFailed] = useState(false);
   const id = useId();
@@ -112,9 +121,14 @@ export default function KnowledgeMonthlyReport({ workspace }: { workspace: Knowl
     if (!open) return undefined;
     const control = new AbortController();
     setFailed(false);
-    loadMonthlyReport(workspace, month, control.signal).then(setData).catch(() => { if (!control.signal.aborted) setFailed(true); });
+    loadMonthlyReport(workspace, choice, control.signal).then(setData).catch(() => { if (!control.signal.aborted) setFailed(true); });
     return () => control.abort();
-  }, [open, month, workspace]);
+  }, [open, choice, workspace]);
+  const applyPeriod = () => {
+    const days = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 0;
+    if (!from || !to || days < 1 || days > 62) { setInvalid(true); return; }
+    setInvalid(false); setChoice({ from, to });
+  };
 
   const ui = (key: string, fallback: string) => data?.ui[key] ?? fallback;
   const peak = data ? data.activity.by_day.reduce((best, day) => (day.count > best.count ? day : best), { date: '', count: 0 }) : { date: '', count: 0 };
@@ -143,13 +157,27 @@ export default function KnowledgeMonthlyReport({ workspace }: { workspace: Knowl
         : !data ? <p className="text-sm text-muted-foreground">Armando el informe…</p> : <>
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-month`}>{ui('month', 'Mes')}
-            <select id={`${id}-month`} className="min-h-11 rounded-md border border-border bg-background px-3 text-sm" value={data.month} onChange={(event) => setMonth(event.target.value)}>
+            <select id={`${id}-month`} className="min-h-11 rounded-md border border-border bg-background px-3 text-sm" value={data.period ? '' : data.month}
+              onChange={(event) => { if (event.target.value) { setInvalid(false); setChoice({ month: event.target.value }); } }}>
+              {data.period ? <option value="">{ui('period_chosen', 'Período elegido')}</option> : null}
               {data.months.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90" onClick={() => printReport(data)}>
             <Printer className="h-4 w-4" aria-hidden="true" />{ui('print', 'Imprimir o guardar en PDF')}</button>
         </div>
+        <details className="rounded-lg border border-border p-3">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold">{ui('period_title', 'Otro período')}</summary>
+          <p className="text-sm text-muted-foreground">{ui('period_help', 'Para que el informe coincida con el período de una factura.')}</p>
+          <div className="mt-2 flex flex-wrap items-end gap-3">
+            <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-from`}>{ui('period_from', 'Desde')}
+              <input id={`${id}-from`} type="date" className="min-h-11 rounded-md border border-border bg-background px-3 text-sm" value={from} aria-invalid={invalid} onChange={(event) => setFrom(event.target.value)} /></label>
+            <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-to`}>{ui('period_to', 'Hasta')}
+              <input id={`${id}-to`} type="date" className="min-h-11 rounded-md border border-border bg-background px-3 text-sm" value={to} aria-invalid={invalid} onChange={(event) => setTo(event.target.value)} /></label>
+            <button type="button" className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted" onClick={applyPeriod}>{ui('period_apply', 'Ver ese período')}</button>
+          </div>
+          {invalid ? <p role="alert" className="mt-2 text-sm text-destructive">{ui('period_invalid', 'Elegí dos fechas, la primera anterior a la segunda, con 62 días como máximo entre ambas.')}</p> : null}
+        </details>
         <div>
-          <h4 className="text-lg font-semibold">{ui('heading', 'Informe de {month}').replace('{month}', data.month_label)}</h4>
+          <h4 className="text-lg font-semibold">{heading(data)}</h4>
           <p className="text-sm text-muted-foreground">{data.organization} · {ui('generated', 'Generado el {date}.').replace('{date}', data.generated)}{data.partial ? ` ${ui('partial', 'Mes en curso: datos hasta hoy.')}` : ''}</p>
         </div>
         <div>
