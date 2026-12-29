@@ -13,7 +13,8 @@ export interface KnowledgeQuestionMetrics {
   resolution_rate?:number|null;interpreted?:number;
   uncovered_by_node:QuestionNodeCount[];answered_by_node:QuestionNodeCount[];
   /** «¿Te sirvió?» marks. Absent on servers that predate it, and dropped when malformed. */
-  feedback?:{helpful:number;unhelpful:number;helpful_rate:number|null;unhelpful_by_node:QuestionNodeCount[]};
+  feedback?:{helpful:number;unhelpful:number;helpful_rate:number|null;unhelpful_by_node:QuestionNodeCount[];
+    /** Why an answer did not help, when the person said so with one more tap: fixed reasons, counted. */reasons?:Record<string,number>};
   /** Everything people did, and what to work on. Absent on servers that predate the board, dropped when malformed. */
   activity?:{total:number;visits:number;questions:number;by_channel:{web_reader:number;whatsapp:number};by_day:{date:string;count:number}[];by_node:QuestionNodeCount[]};
   improve?:{node_id:string;title:string|null;is_start:boolean;uncovered:number;unhelpful:number}[];
