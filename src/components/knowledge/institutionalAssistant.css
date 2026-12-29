@@ -674,3 +674,13 @@ html.a11y-still .institutional-board i { animation:none !important; transition:n
 .institutional-checklist__progress { margin:12px 0; font-weight:600; }
 .institutional-checklist__actions { display:flex; flex-wrap:wrap; gap:8px; }
 @media print{.institutional-checklist__toggle,.institutional-checklist__actions,.institutional-checklist__help{display:none!important;}.institutional-checklist__panel[hidden]{display:none!important;}}
+/* Answers kept on this device to read with no connection. */
+.institutional-saved { margin:16px 0 0; padding:12px 16px; border:1px solid hsl(var(--border)); border-radius:12px; }
+.institutional-saved > summary, .institutional-saved__list summary { display:flex; align-items:center; min-height:44px; cursor:pointer; font-weight:600; }
+.institutional-saved h2 { margin:0 0 4px; font-size:1.15em; font-weight:700; }
+.institutional-saved__list { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:4px; }
+.institutional-saved__list > li { border-top:1px solid hsl(var(--border)); }
+.institutional-saved__list details[open] { padding-bottom:12px; }
+.institutional-saved__note { margin:0 0 8px; font-size:.9em; color:hsl(var(--muted-foreground)); }
+.institutional-saved__failed { align-self:center; font-size:.9em; color:hsl(var(--destructive)); }
+@media print{.institutional-saved{display:none!important;}}
