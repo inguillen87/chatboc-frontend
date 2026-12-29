@@ -664,7 +664,11 @@ html.a11y-still .institutional-board i { animation:none !important; transition:n
 .institutional-checklist__panel ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
 .institutional-checklist__panel label { display:flex; align-items:flex-start; gap:12px; min-height:44px; padding:8px; border-radius:8px; cursor:pointer; }
 .institutional-checklist__panel label:hover { background:hsl(var(--muted) / .7); }
-.institutional-checklist__panel input[type="checkbox"] { flex:none; width:24px; height:24px; margin-top:2px; accent-color:hsl(var(--foreground)); }
+/* Drawn here, not by the system: an empty box has to look empty in every theme and on every device. */
+.institutional-checklist__panel input[type="checkbox"] { flex:none; appearance:none; -webkit-appearance:none; width:24px; height:24px; margin:2px 0 0; border:2px solid hsl(var(--foreground)); border-radius:6px; background:hsl(var(--background)); cursor:pointer; }
+.institutional-checklist__panel input[type="checkbox"]:checked { background:hsl(var(--foreground)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.dark .institutional-checklist__panel input[type="checkbox"]:checked { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+@media (forced-colors: active){.institutional-checklist__panel input[type="checkbox"]{appearance:auto;-webkit-appearance:auto;}}
 .institutional-checklist__panel input[type="checkbox"]:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
 .institutional-checklist__panel input:checked + span { text-decoration:line-through; color:hsl(var(--muted-foreground)); }
 .institutional-checklist__progress { margin:12px 0; font-weight:600; }
