@@ -10,7 +10,7 @@ const workspace = { tenant: { id: 7, slug: 'demo', name: 'Demo' }, revision: 'a'
 const ui = { title: 'Informe mensual', show: 'Ver el informe', hide: 'Cerrar', month: 'Mes', print: 'Imprimir o guardar en PDF', heading: 'Informe de {month}',
   generated: 'Generado el {date}.', partial: 'Mes en curso: datos hasta hoy.', summary: 'En pocas palabras', activity_total: 'Consultas en total', previous: 'Mes anterior: {n}',
   channel_web: 'Por la web', channel_whatsapp: 'Por WhatsApp', resolution: 'Preguntas resueltas con el contenido publicado', by_day: 'Consultas por día',
-  top_topics: 'Lo más consultado', missing_topics: 'Dónde faltó información', no_feedback: 'Nadie dejó su opinión este mes.', reasons: 'Por qué no sirvió', changes_none: 'No hubo cambios en el contenido este mes.',
+  top_topics: 'Lo más consultado', missing_topics: 'Dónde faltó información', no_feedback: 'Nadie dejó su opinión este mes.', period_chosen: 'Período elegido', reasons: 'Por qué no sirvió', changes_none: 'No hubo cambios en el contenido este mes.',
   content_pending: 'Puntos para revisar', peak: 'Día con más consultas: {day}, con {n}.', unavailable: 'No se pudo armar el informe. Probá de nuevo en un momento.',
   privacy: 'Este informe solo cuenta consultas. No guarda ni muestra lo que escribió cada persona.' };
 // Every figure is invented.
@@ -51,6 +51,26 @@ describe('the monthly report of the knowledge base', () => {
     expect(await screen.findByText(/Mes en curso: datos hasta hoy\./)).toBeInTheDocument();
     // A running month is not compared with a whole one.
     expect(screen.queryByText('Mes anterior: 980')).not.toBeInTheDocument();
+  });
+
+  it('shows the exact period of an invoice when two dates are chosen', async () => {
+    apiFetch.mockResolvedValueOnce(reply());
+    render(<KnowledgeMonthlyReport workspace={workspace} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver el informe' }));
+    await screen.findByText('Informe de noviembre de 2026');
+    fireEvent.click(screen.getByRole('button', { name: 'Ver ese período' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Elegí dos fechas');
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-11-17' } });
+    fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-12-16' } });
+    apiFetch.mockResolvedValueOnce(reply({ title: 'Informe del 17 de noviembre al 16 de diciembre de 2026', period: { from: '2026-11-17', to: '2026-12-16' }, month: '2026-12' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver ese período' }));
+    expect(await screen.findByText('Informe del 17 de noviembre al 16 de diciembre de 2026')).toBeInTheDocument();
+    expect(apiFetch.mock.calls[1][0]).toBe('/api/admin/tenants/demo/institutional-assistant/report?from=2026-11-17&to=2026-12-16');
+    expect(screen.getByRole('option', { name: 'Período elegido' })).toBeInTheDocument();
+    expect(reportDocument(parseMonthlyReport(reply({ title: 'Informe del 17 de noviembre al 16 de diciembre de 2026', period: { from: '2026-11-17', to: '2026-12-16' } }), workspace)))
+      .toContain('<h1>Informe del 17 de noviembre al 16 de diciembre de 2026</h1>');
+    expect(() => parseMonthlyReport(reply({ period: { from: 'ayer', to: '2026-12-16' } }), workspace)).toThrow();
   });
 
   it('builds a page of its own to print, with every value escaped', () => {
