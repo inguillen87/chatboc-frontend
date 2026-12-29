@@ -8,7 +8,7 @@ export type MonthlyReport = {
   organization: string; month: string; month_label: string; partial: boolean; generated: string; months: Array<{ value: string; label: string }>; summary: string[];
   activity: { total: number; visits: number; questions: number; by_channel: { web_reader: number; whatsapp: number }; previous_total: number; by_day: Array<{ date: string; count: number }> };
   answers: { answered: number; uncovered: number; interpreted: number; resolution: number | null; previous_resolution: number | null };
-  top_topics: Row[]; missing_topics: Row[]; feedback: { helpful: number; unhelpful: number };
+  top_topics: Row[]; missing_topics: Row[]; feedback: { helpful: number; unhelpful: number; reasons?: Array<{ label: string; count: number }> };
   changes: { corrections: number; topics_corrected: number; links_renewed: number; versions_loaded: number; publications: number };
   work: string[]; content: { topics: number; sources: number; pending_review: number | null }; ui: Record<string, string> };
 
@@ -39,7 +39,9 @@ export function parseMonthlyReport(value: unknown, workspace: KnowledgeWorkspace
     || !content || !counts(content, ['topics', 'sources']) || !(content.pending_review === null || count(content.pending_review))
     || !data.ui || typeof data.ui !== 'object') throw new Error('report_invalid');
   const ui = Object.fromEntries(Object.entries(data.ui as Record<string, unknown>).filter((entry): entry is [string, string] => text(entry[1], 300)));
-  return { ...(data as unknown as MonthlyReport), ui };
+  const feedback = data.feedback as MonthlyReport['feedback'];
+  const reasons = Array.isArray(feedback.reasons) ? feedback.reasons.filter((item) => item && text(item.label, 80) && count(item.count)).slice(0, 6) : [];
+  return { ...(data as unknown as MonthlyReport), feedback: { helpful: feedback.helpful, unhelpful: feedback.unhelpful, reasons }, ui };
 }
 
 export async function loadMonthlyReport(workspace: KnowledgeWorkspace, month: string | null, signal?: AbortSignal) {
@@ -72,7 +74,7 @@ ${tile(n(data.activity.by_channel.web_reader), t('channel_web', 'Por la web'))}$
 ${tile(data.answers.resolution === null ? '—' : `${data.answers.resolution} %`, t('resolution', 'Preguntas resueltas con el contenido publicado'))}</div></section>
 ${data.top_topics.length ? `<section><h2>${t('top_topics', 'Lo más consultado')}</h2>${list(data.top_topics)}</section>` : ''}
 ${data.missing_topics.length ? `<section><h2>${t('missing_topics', 'Dónde faltó información')}</h2>${list(data.missing_topics)}</section>` : ''}
-<section><h2>${t('feedback', 'Opinión de la gente')}</h2>${data.feedback.helpful + data.feedback.unhelpful ? `<p>${t('helpful', 'Dijeron que les sirvió')}: ${n(data.feedback.helpful)} · ${t('unhelpful', 'Dijeron que no les sirvió')}: ${n(data.feedback.unhelpful)}</p>` : `<p>${t('no_feedback', 'Nadie dejó su opinión este mes.')}</p>`}</section>
+<section><h2>${t('feedback', 'Opinión de la gente')}</h2>${data.feedback.helpful + data.feedback.unhelpful ? `<p>${t('helpful', 'Dijeron que les sirvió')}: ${n(data.feedback.helpful)} · ${t('unhelpful', 'Dijeron que no les sirvió')}: ${n(data.feedback.unhelpful)}</p>${data.feedback.reasons?.length ? `<p>${t('reasons', 'Por qué no sirvió')}: ${data.feedback.reasons.map((item) => `${escape(item.label)} ${n(item.count)}`).join(' · ')}</p>` : ''}` : `<p>${t('no_feedback', 'Nadie dejó su opinión este mes.')}</p>`}</section>
 <section><h2>${t('changes', 'Trabajo del equipo sobre el contenido')}</h2>${work.length ? work.map((line) => `<p>${escape(line)}</p>`).join('') : `<p>${t('changes_none', 'No hubo cambios en el contenido este mes.')}</p>`}</section>
 <section><h2>${t('content', 'Estado del contenido hoy')}</h2><p>${t('content_topics', 'Temas publicados')}: ${n(data.content.topics)} · ${t('content_sources', 'Documentos y fuentes')}: ${n(data.content.sources)}${data.content.pending_review === null ? '' : ` · ${t('content_pending', 'Puntos para revisar')}: ${n(data.content.pending_review)}`}</p></section>
 <p class="note" style="margin-top:14pt">${t('privacy', 'Este informe solo cuenta consultas. No guarda ni muestra lo que escribió cada persona.')}</p></body></html>`;
@@ -186,7 +188,8 @@ export default function KnowledgeMonthlyReport({ workspace }: { workspace: Knowl
         <div className="grid gap-5 md:grid-cols-3">
           <div><h5 className="text-sm font-semibold">{ui('feedback', 'Opinión de la gente')}</h5>
             {data.feedback.helpful + data.feedback.unhelpful ? <ul className="mt-1 text-sm"><li>{ui('helpful', 'Dijeron que les sirvió')}: <strong className="tabular-nums">{n(data.feedback.helpful)}</strong></li>
-              <li>{ui('unhelpful', 'Dijeron que no les sirvió')}: <strong className="tabular-nums">{n(data.feedback.unhelpful)}</strong></li></ul>
+              <li>{ui('unhelpful', 'Dijeron que no les sirvió')}: <strong className="tabular-nums">{n(data.feedback.unhelpful)}</strong></li>
+              {data.feedback.reasons?.length ? <li>{ui('reasons', 'Por qué no sirvió')}: {data.feedback.reasons.map((item) => `${item.label} ${n(item.count)}`).join(' · ')}</li> : null}</ul>
               : <p className="mt-1 text-sm text-muted-foreground">{ui('no_feedback', 'Nadie dejó su opinión este mes.')}</p>}</div>
           <div><h5 className="text-sm font-semibold">{ui('changes', 'Trabajo del equipo sobre el contenido')}</h5>
             {work.length ? <ul className="mt-1 text-sm">{work.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="mt-1 text-sm text-muted-foreground">{ui('changes_none', 'No hubo cambios en el contenido este mes.')}</p>}</div>

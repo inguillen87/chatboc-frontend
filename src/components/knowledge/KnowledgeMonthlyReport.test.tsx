@@ -10,7 +10,7 @@ const workspace = { tenant: { id: 7, slug: 'demo', name: 'Demo' }, revision: 'a'
 const ui = { title: 'Informe mensual', show: 'Ver el informe', hide: 'Cerrar', month: 'Mes', print: 'Imprimir o guardar en PDF', heading: 'Informe de {month}',
   generated: 'Generado el {date}.', partial: 'Mes en curso: datos hasta hoy.', summary: 'En pocas palabras', activity_total: 'Consultas en total', previous: 'Mes anterior: {n}',
   channel_web: 'Por la web', channel_whatsapp: 'Por WhatsApp', resolution: 'Preguntas resueltas con el contenido publicado', by_day: 'Consultas por día',
-  top_topics: 'Lo más consultado', missing_topics: 'Dónde faltó información', no_feedback: 'Nadie dejó su opinión este mes.', changes_none: 'No hubo cambios en el contenido este mes.',
+  top_topics: 'Lo más consultado', missing_topics: 'Dónde faltó información', no_feedback: 'Nadie dejó su opinión este mes.', reasons: 'Por qué no sirvió', changes_none: 'No hubo cambios en el contenido este mes.',
   content_pending: 'Puntos para revisar', peak: 'Día con más consultas: {day}, con {n}.', unavailable: 'No se pudo armar el informe. Probá de nuevo en un momento.',
   privacy: 'Este informe solo cuenta consultas. No guarda ni muestra lo que escribió cada persona.' };
 // Every figure is invented.
@@ -61,6 +61,8 @@ describe('the monthly report of the knowledge base', () => {
     expect(page).toContain('Se confirmó que 3 enlaces siguen funcionando.');
     expect(page).toContain('Puntos para revisar: 5');
     expect(page).toContain('Este informe solo cuenta consultas.');
+    const withReasons = reportDocument(parseMonthlyReport(reply({ feedback: { helpful: 4, unhelpful: 3, reasons: [{ label: 'No la entendieron', count: 2 }, { label: 'x'.repeat(90), count: 1 }] } }), workspace));
+    expect(withReasons).toContain('Por qué no sirvió: No la entendieron 2</p>');
   });
 
   it('says when it cannot be read and refuses another organization or an unknown shape', async () => {

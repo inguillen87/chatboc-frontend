@@ -59,6 +59,9 @@ export function InstitutionalAssistantBoard({data,days,canEdit,onDays,onOpenNode
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   const interpreted=data.totals.answered+data.totals.uncovered,marks=feedback.helpful+feedback.unhelpful;
+  // Labels that newer servers send and older ones do not: shown only when both the count and its label are there.
+  const more=ui as Record<string,string|undefined>;
+  const reasons=Object.entries(feedback.reasons??{}).filter((entry):entry is [string,number]=>Number.isSafeInteger(entry[1])&&entry[1]>0&&typeof more[`reason_${entry[0]}`]==='string');
   return <div className="institutional-board">
     <header className="institutional-board__head"><div><h3>{ui.title}</h3><p>{ui.description}</p></div>
       <div className="institutional-board__tools">
@@ -73,7 +76,8 @@ export function InstitutionalAssistantBoard({data,days,canEdit,onDays,onOpenNode
       <div><dt>{ui.resolution_rate??ui.answered}</dt><dd>{percent(data.resolution_rate)}</dd>
         <dd>{interpreted&&ui.resolution_detail?fill(ui.resolution_detail,{answered:data.totals.answered,interpreted}):ui.empty}</dd></div>
       <div><dt>{ui.feedback_rate}</dt><dd>{percent(feedback.helpful_rate)}</dd>
-        <dd>{marks?`${ui.feedback_helpful}: ${feedback.helpful}. ${ui.feedback_unhelpful}: ${feedback.unhelpful}.`:ui.feedback_empty}</dd></div>
+        <dd>{marks?`${ui.feedback_helpful}: ${feedback.helpful}. ${ui.feedback_unhelpful}: ${feedback.unhelpful}.`:ui.feedback_empty}</dd>
+        {reasons.length&&more.feedback_reasons?<dd>{more.feedback_reasons}: {reasons.map(([key,total])=>`${more[`reason_${key}`]} ${amount(total)}`).join(' · ')}.</dd>:null}</div>
     </dl>
     {activity.total?<div className="institutional-board__grid">
       <section aria-label={chartTitle} className="institutional-board__card institutional-board__card--wide"><h4>{chartTitle}</h4>
