@@ -54,7 +54,7 @@ export default function Propuestas({ token, comunidadId, propuestas, opciones, i
 
   return <section id="propuestas" aria-labelledby={`${id}-t`} className="scroll-mt-24 rounded-3xl bg-card p-5 shadow-sm">
     <h2 id={`${id}-t`} className="flex items-center gap-2 text-lg font-bold">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white"><Lightbulb className="h-5 w-5" aria-hidden="true" /></span>{t('propuestas')}</h2>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-700 text-white"><Lightbulb className="h-5 w-5" aria-hidden="true" /></span>{t('propuestas')}</h2>
     <p className="mt-1 text-sm text-muted-foreground">{t('propuestasLead', { p: meta })}</p>
 
     {!propuestas.length && !form && <p className="mt-4 rounded-2xl bg-amber-50 p-4 text-center text-sm font-semibold text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{t('sinPropuestas')}</p>}
@@ -66,7 +66,7 @@ export default function Propuestas({ token, comunidadId, propuestas, opciones, i
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${ESTADO_COLOR[p.estado] ?? ESTADO_COLOR.abierta}`}>{p.estado_texto}</span>
           {p.mia && <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-800 dark:bg-violet-900/40 dark:text-violet-200">{t('tuPropuesta')}</span>}
-          {p.para_asamblea && <span className="flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-bold text-white"><Trophy className="h-3 w-3" aria-hidden="true" />{t('paraAsamblea')}</span>}
+          {p.para_asamblea && <span className="flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-white"><Trophy className="h-3 w-3" aria-hidden="true" />{t('paraAsamblea')}</span>}
         </div>
         <p className="mt-2 text-base font-bold leading-snug">{p.titulo}</p>
         {p.detalle && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{p.detalle}</p>}
@@ -82,7 +82,7 @@ export default function Propuestas({ token, comunidadId, propuestas, opciones, i
           {abierta && !p.mia && <motion.button type="button" whileTap={quieto ? undefined : { scale: 0.88 }} disabled={ocupado === p.id}
             aria-pressed={!!p.apoyada} onClick={() => void apoyar(p)}
             className={`flex min-h-11 items-center gap-1.5 rounded-2xl px-4 text-sm font-bold shadow-sm transition-colors disabled:opacity-60 ${p.apoyada
-              ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200'}`}>
+              ? 'bg-amber-700 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200'}`}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={p.apoyada ? 'si' : 'no'} initial={quieto ? false : { scale: 0.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }}
                 className="inline-flex"><ThumbsUp className={`h-4 w-4 ${p.apoyada ? 'fill-current' : ''}`} aria-hidden="true" /></motion.span>
@@ -95,14 +95,14 @@ export default function Propuestas({ token, comunidadId, propuestas, opciones, i
     })}</ul>
 
     {!form ? <button type="button" onClick={() => setForm({ titulo: '', detalle: '' })}
-      className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 px-3 py-3.5 text-base font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-amber-600 active:scale-95">
+      className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-700 px-3 py-3.5 text-base font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-amber-800 active:scale-95">
       <Plus className="h-5 w-5" aria-hidden="true" />{t('proponer')}</button>
       : <form onSubmit={publicar} className="mt-4 grid gap-3 rounded-2xl bg-muted/60 p-3">
         <input aria-label={t('tituloPropuesta')} required maxLength={120} autoFocus value={form.titulo} placeholder={t('tituloPropuesta')}
           onChange={(e) => setForm({ ...form, titulo: e.target.value })} className="h-12 rounded-xl border border-input bg-background px-3 text-base" />
         <textarea aria-label={t('detallePropuesta')} maxLength={1000} rows={3} value={form.detalle} placeholder={t('detallePropuesta')}
           onChange={(e) => setForm({ ...form, detalle: e.target.value })} className="rounded-xl border border-input bg-background px-3 py-2" />
-        <div className="flex gap-2"><button type="submit" disabled={ocupado === 'nueva' || !form.titulo.trim()} className="flex-1 rounded-xl bg-amber-500 py-3 font-bold text-white transition-transform active:scale-95 disabled:opacity-60">{t('publicar')}</button>
+        <div className="flex gap-2"><button type="submit" disabled={ocupado === 'nueva' || !form.titulo.trim()} className="flex-1 rounded-xl bg-amber-700 py-3 font-bold text-white transition-transform active:scale-95 disabled:opacity-60">{t('publicar')}</button>
           <button type="button" onClick={() => setForm(null)} className="rounded-xl px-4 py-2.5 text-sm">{t('cancelar')}</button></div>
       </form>}
     {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}

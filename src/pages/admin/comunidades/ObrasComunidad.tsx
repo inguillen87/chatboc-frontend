@@ -19,7 +19,8 @@ export interface Obra {
 }
 
 export const COLOR_ESTADO: Record<string, string> = {
-  planificada: 'bg-sky-500', en_curso: 'bg-amber-500', terminada: 'bg-emerald-500', suspendida: 'bg-slate-500',
+  // Dark enough for the white letters of the label on top (4.5:1 and above).
+  planificada: 'bg-sky-700', en_curso: 'bg-amber-700', terminada: 'bg-emerald-700', suspendida: 'bg-slate-500',
 };
 const ERRORES: Record<string, string> = {
   obra_titulo_invalido: 'Poné un título corto para la obra.',

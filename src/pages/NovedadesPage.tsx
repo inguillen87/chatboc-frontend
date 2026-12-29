@@ -61,11 +61,11 @@ export default function NovedadesPage() {
   const pct = Number(datos.cobranza.cobranza_pct ?? 0);
   let i = 0;
   return <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
-    <header className="bg-gradient-to-br from-indigo-600 via-sky-600 to-emerald-500 px-5 pb-20 pt-10 text-white">
+    <header className="bg-gradient-to-br from-indigo-700 via-sky-700 to-emerald-700 px-5 pb-20 pt-10 text-white">
       <div className="mx-auto flex max-w-2xl items-center gap-3 sm:gap-4">
         <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-14 w-14 shrink-0 drop-shadow-xl sm:h-20 sm:w-20"
           {...(quieto ? {} : { initial: { scale: 0.5, rotate: -15, opacity: 0 }, animate: { scale: 1, rotate: 0, opacity: 1 }, transition: { type: 'spring', stiffness: 170, damping: 12 } })} />
-        <div><p className="text-sm text-white/85">Novedades de la comunidad</p>
+        <div><p className="text-sm">Novedades de la comunidad</p>
           <h1 className="text-2xl font-black leading-tight sm:text-3xl">{datos.comunidad}</h1>
           {g && <p className="text-white/90">{periodoTexto(g.periodo)}</p>}</div>
       </div>
@@ -117,7 +117,7 @@ export default function NovedadesPage() {
 
       {!!datos.agenda.length && <Tarjeta titulo="Lo que viene" Icono={CalendarDays} color="bg-sky-600" i={i++}>
         <ul className="space-y-2">{datos.agenda.map((e) => { const d = dia(e.fecha); return <li key={`${e.fecha}-${e.titulo}`} className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-sky-600 text-white">
+          <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-sky-700 text-white">
             <span className="text-lg font-black leading-none">{d.getDate()}</span><span className="text-[10px] uppercase">{d.toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')}</span></span>
           <span className="text-sm"><b>{e.emoji} {e.titulo}</b><span className="block text-xs text-muted-foreground">{e.hora} h{e.lugar ? ` · ${e.lugar}` : ''}</span></span></li>; })}</ul>
       </Tarjeta>}
@@ -131,7 +131,7 @@ export default function NovedadesPage() {
         <ul className="space-y-1 text-sm">{datos.avisos.map((a) => <li key={`${a.fecha}-${a.titulo}`}>📣 {a.titulo}</li>)}</ul>
       </Tarjeta>}
 
-      <p className="rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-600 p-5 text-center font-semibold text-white">
+      <p className="rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-700 p-5 text-center font-semibold text-white">
         ¿Querés votar, ver tu cuenta o usar el mercado vecinal? Escribí «mi portal» al WhatsApp de tu administración.</p>
       <PieVecino />
     </div>
