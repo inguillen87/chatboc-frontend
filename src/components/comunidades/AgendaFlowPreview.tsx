@@ -105,7 +105,9 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
       {(Object.keys(VIAJES) as Viaje[]).map((k) => <button key={k} type="button" role="tab" aria-selected={viaje === k} onClick={() => elegir(k)}
         className={`rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${viaje === k ? 'bg-[#25D366] text-[#0B1B3A]' : 'text-current opacity-70 hover:opacity-100'}`}>{VIAJES[k].boton}</button>)}
     </div>
-    <div className="relative mx-auto h-[540px] w-[270px] overflow-hidden rounded-[2.2rem] border-[7px] border-slate-900 bg-[#efeae2] shadow-2xl" aria-live="polite">
+    <div className="relative mx-auto h-[540px] w-[270px] overflow-hidden rounded-[2.2rem] border-[7px] border-slate-900 bg-[#efeae2] shadow-2xl"
+      // Read aloud only what the person asked for: while it plays by itself, a screen reader stays quiet.
+      aria-live={solo ? 'off' : 'polite'}>
       <div className="flex items-center gap-2 bg-[#008069] px-3 pb-2 pt-5 text-white">
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">EM</span>
         <span><span className="block text-[12px] font-semibold leading-tight">Edificio Mirador</span><span className="block text-[9px] text-white/80">Cuenta de empresa</span></span>
@@ -130,7 +132,7 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
         <motion.div key="hoja" className="absolute inset-x-0 bottom-0 flex h-[86%] flex-col rounded-t-2xl bg-white"
           initial={quieto ? false : { y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
           <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5">
-            <button type="button" aria-label="Cerrar" onClick={() => { setPaso(0); setSolo(false); }}><X className="h-4 w-4 text-slate-500" aria-hidden="true" /></button>
+            <button type="button" aria-label="Cerrar" className="-m-2 rounded-full p-2" onClick={() => { setPaso(0); setSolo(false); }}><X className="h-4 w-4 text-slate-500" aria-hidden="true" /></button>
             <p className="flex-1 text-center text-[12px] font-semibold text-slate-900">{paso === 1 ? '¿Qué querés agendar?' : v.titulo}</p><span className="w-4" /></div>
           <div className="relative flex-1 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
@@ -154,7 +156,9 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
           </div>
         </motion.div></>}</AnimatePresence>
     </div>
-    {!quieto && <button type="button" onClick={() => setSolo(!solo)} className="mx-auto mt-3 block text-xs font-semibold underline opacity-70 hover:opacity-100">
-      {solo ? 'Pausar' : 'Reproducir solo'}</button>}
+    {/* Whoever needs the movement to stop finds the control at once: a full-size, full-contrast button (WCAG 2.2.2). */}
+    {!quieto && <button type="button" onClick={() => setSolo(!solo)} aria-pressed={!solo}
+      className="mx-auto mt-2 flex min-h-11 items-center rounded-full px-4 text-sm font-semibold underline underline-offset-4">
+      {solo ? 'Pausar la animación' : 'Reproducir la animación'}</button>}
   </div>;
 }

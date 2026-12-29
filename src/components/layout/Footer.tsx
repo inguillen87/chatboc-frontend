@@ -19,8 +19,9 @@ const afipDataFiscalHref = "https://qr.afip.gob.ar/?qr=hNBOkNhlJyhWrlnUph25jQ,,"
 const afipDataFiscalImage = "https://www.afip.gob.ar/images/f960/DATAWEB.jpg";
 const mipymeCertificateHref = "/certificados/certificado-mipyme-intellitech.pdf";
 
+// Each link is a comfortable target: 36 px tall, with the text where it was (WCAG 2.5.8).
 const linkFocusClass =
-  "rounded-[4px] transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-block rounded-[4px] py-2 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const MarketingFooter = () => {
   const scrollToSection = useScrollToSection();
@@ -86,11 +87,11 @@ const MarketingFooter = () => {
 
             <div>
               <h3 className="text-sm font-semibold text-foreground">Producto</h3>
-              <ul className="mt-3 space-y-2.5 text-sm">
+              <ul className="mt-1 text-sm">
                 <li>
                   <button
                     type="button"
-                    className={`m-0 cursor-pointer border-none bg-transparent p-0 text-left ${linkFocusClass}`}
+                    className={`m-0 cursor-pointer border-none bg-transparent px-0 text-left ${linkFocusClass}`}
                     onClick={() => scrollToSection("solucion")}
                   >
                     Qué hace
@@ -99,7 +100,7 @@ const MarketingFooter = () => {
                 <li>
                   <button
                     type="button"
-                    className={`m-0 cursor-pointer border-none bg-transparent p-0 text-left ${linkFocusClass}`}
+                    className={`m-0 cursor-pointer border-none bg-transparent px-0 text-left ${linkFocusClass}`}
                     onClick={() => scrollToSection("precios")}
                   >
                     Planes
@@ -120,7 +121,7 @@ const MarketingFooter = () => {
 
             <div>
               <h3 className="text-sm font-semibold text-foreground">Recursos</h3>
-              <ul className="mt-3 space-y-2.5 text-sm">
+              <ul className="mt-1 text-sm">
                 <li>
                   <Link to="/faqs" className={linkFocusClass}>
                     Centro de ayuda (FAQs)
@@ -152,7 +153,7 @@ const MarketingFooter = () => {
                   </a>
                   <button
                     type="button"
-                    className={`inline-flex items-center p-1 ${linkFocusClass}`}
+                    className={`inline-flex h-9 w-9 items-center justify-center ${linkFocusClass}`}
                     title="Copiar mail"
                     aria-label="Copiar mail"
                     onClick={handleCopyEmail}
@@ -171,7 +172,7 @@ const MarketingFooter = () => {
 
             <div>
               <h3 className="text-sm font-semibold text-foreground">Legal</h3>
-              <ul className="mt-3 space-y-2.5 text-sm">
+              <ul className="mt-1 text-sm">
                 <li>
                   <Link to="/privacidad" className={linkFocusClass}>
                     Política de privacidad

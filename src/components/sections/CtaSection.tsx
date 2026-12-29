@@ -62,7 +62,7 @@ const CtaSection = () => {
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="rounded-[4px] text-sm font-medium text-slate-600 underline underline-offset-4 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:text-muted-foreground"
+              className="inline-flex min-h-11 items-center rounded-[4px] text-sm font-medium text-slate-600 underline underline-offset-4 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:text-muted-foreground"
             >
               Ya tengo cuenta, iniciar sesión
             </button>
