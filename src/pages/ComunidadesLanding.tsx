@@ -116,7 +116,7 @@ function Porteria({ quieto }: { quieto: boolean | null }) {
           <span className="flex items-center rounded-2xl bg-violet-600 px-4 font-bold text-white">Dejar pasar</span></div>
         <motion.p initial={quieto ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9, type: 'spring', stiffness: 260, damping: 16 }}
           className="mt-4 rounded-2xl bg-emerald-100 p-4 text-center text-lg font-bold text-emerald-800">✅ Ingresó Carla · Lote 8</motion.p>
-        <p className="mt-3 flex items-center gap-2 text-sm text-slate-500"><Package className="h-4 w-4" aria-hidden="true" />Los paquetes se entregan igual: con el código de 4 cifras del dueño.</p>
+        <p className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><Package className="h-4 w-4" aria-hidden="true" />Los paquetes se entregan igual: con el código de 4 cifras del dueño.</p>
       </motion.div>}
     </div>
   </div>;
@@ -201,7 +201,7 @@ export default function ComunidadesLanding() {
               <th scope="col" className="p-4 text-center">Apps de consorcio habituales</th><th scope="col" className="p-4 text-center text-[#0B1B3A] dark:text-[#FFB547]">Chatboc Comunidades</th></tr></thead>
             <tbody>{COMPARACION.map(([texto, otra, nuestra], i) => <motion.tr key={texto} {...aparecer(i)} className="border-t border-slate-200 dark:border-slate-800">
               <th scope="row" className="p-4 font-medium">{texto}</th>
-              <td className="p-4 text-center">{otra === 'a veces' ? <span className="text-sm text-slate-500">A veces</span>
+              <td className="p-4 text-center">{otra === 'a veces' ? <span className="text-sm text-slate-600 dark:text-slate-300">A veces</span>
                 : otra ? <Check className="mx-auto h-5 w-5 text-emerald-600" aria-label="Sí" /> : <X className="mx-auto h-5 w-5 text-slate-400" aria-label="No" />}</td>
               <td className="p-4 text-center">{nuestra ? <Check className="mx-auto h-6 w-6 text-emerald-600" aria-label="Sí" /> : <X className="mx-auto h-5 w-5" aria-label="No" />}</td>
             </motion.tr>)}</tbody>
