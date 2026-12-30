@@ -170,6 +170,8 @@ describe('explicit workspace recovery focus',()=>{
   await screen.findByRole('heading',{name:workspace().ui.empty});
   await waitFor(()=>expect(screen.getByRole('heading',{name:workspace().ui.heading})).toHaveFocus());
   expect(mocks.fetch.mock.calls.map(call=>call[1].method)).toEqual(['GET','GET']);
+  // Second level by default: most host pages bring their own first-level title.
+  expect(screen.getByRole('heading',{name:workspace().ui.heading}).tagName).toBe('H2');
  });
  it('does not capture focus when the initial workspace finishes loading',async()=>{
   const pending=deferred();mocks.fetch.mockReturnValueOnce(pending.promise);
