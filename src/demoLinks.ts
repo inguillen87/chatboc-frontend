@@ -4,7 +4,7 @@
  * reads as a Chatboc demo, never as a page of that organization.
  */
 export const DEMOS = {
-  '/municipios/probar': { clave: 'ciudad', generico: 'Mirá tu ciudad funcionando', texto: 'Un reclamo, del WhatsApp del vecino al mapa y a la cuadrilla.', imagen: '/og/demo-municipios.png' },
+  '/municipios/probar': { clave: 'ciudad', generico: 'Mirá tu ciudad funcionando', texto: 'Reclamos del WhatsApp al mapa y a la cuadrilla, y cuándo pasa el colectivo.', imagen: '/og/demo-municipios.png' },
   '/comunidades/probar': { clave: 'nombre', generico: 'Mirá tu edificio funcionando', texto: 'Expensas, reclamos y reservas por WhatsApp, y el tablero de la administración.', imagen: '/og/demo-comunidades.png' },
   '/comercios/probar': { clave: 'nombre', generico: 'Mirá tu comercio funcionando', texto: 'Un pedido, del WhatsApp del cliente al mostrador, con el stock al día.', imagen: '/og/demo-comercios.png' },
   '/colegios/probar': { clave: 'nombre', generico: 'Mirá tu colegio funcionando', texto: 'Faltas, certificados y reuniones por WhatsApp, y cada área con lo suyo.', imagen: '/og/demo-colegios.png' },

@@ -71,7 +71,7 @@ export default function DemoCiudad() {
 
   if (!ciudad) return <div className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
     <h1 className="text-4xl font-black leading-tight sm:text-6xl">Mirá tu ciudad funcionando.</h1>
-    <p className="mt-4 text-lg text-slate-300">Escribí tu localidad y vas a ver cómo un reclamo llega desde el WhatsApp del vecino hasta la cuadrilla. Sin registrarte.</p>
+    <p className="mt-4 text-lg text-slate-300">Escribí tu localidad y vas a ver cómo un reclamo llega desde el WhatsApp del vecino hasta la cuadrilla, y cómo responde cuándo pasa el colectivo. Sin registrarte.</p>
     <form onSubmit={(e) => void buscar(e)} role="search" className="mt-8 rounded-3xl bg-white p-6 text-[#0B1B3A] shadow-2xl sm:p-8">
       <label htmlFor={`${id}-ciudad`} className="text-lg font-bold">¿Cuál es tu localidad?</label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id={`${id}-ciudad`} autoComplete="address-level2" maxLength={80} value={escrito} placeholder="Junín" onChange={(e) => { setTexto(e.target.value); setAviso(''); }}

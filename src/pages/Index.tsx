@@ -10,6 +10,7 @@ import SaaSOperatingSystemSection from "@/components/sections/SaaSOperatingSyste
 import SurveyKindsSection from "@/components/sections/SurveyKindsSection";
 import ParticipationStorySection from "@/components/sections/ParticipationStorySection";
 import SolutionSection from "@/components/sections/SolutionSection";
+import TransitNewsSection from "@/components/sections/TransitNewsSection";
 import PricingSection from "@/components/sections/PricingSection";
 import DemoShowcaseSection from "@/components/sections/DemoShowcaseSection";
 import CtaSection from "@/components/sections/CtaSection";
@@ -54,6 +55,7 @@ const Index = () => {
         <ScrollReveal tono="ambar" lado="izquierda"><SurveyKindsSection /></ScrollReveal>
         <ScrollReveal tono="violeta" lado="derecha"><ParticipationStorySection /></ScrollReveal>
         <ScrollReveal tono="azul" lado="izquierda"><SolutionSection /></ScrollReveal>
+        <ScrollReveal tono="verde" lado="derecha"><TransitNewsSection /></ScrollReveal>
         <LegacyLandingAnchor id="publico-objetivo" />
         <LegacyLandingAnchor id="senales-valor" />
         <ScrollReveal tono="verde" lado="derecha"><DemoShowcaseSection /></ScrollReveal>
