@@ -77,8 +77,8 @@ const HeroPhoneDemo = () => {
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><demo.icono className="h-5 w-5" aria-hidden="true" /></span>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{demo.agente}</span><span className="block text-xs opacity-90">en línea · responde al instante</span></span>
           {!sinMovimiento && <button type="button" onClick={() => setPausa((valor) => !valor)} aria-label={pausa ? "Reproducir la demostración" : "Pausar la demostración"}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-            {pausa ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
+            className="-m-1.5 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
+            {pausa ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</span></button>}
         </motion.div>
         <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 bg-muted/40 p-3">
           <AnimatePresence initial={false} mode="popLayout">
