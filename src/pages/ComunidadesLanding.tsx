@@ -127,7 +127,7 @@ export default function ComunidadesLanding() {
   const quieto = useReducedMotion();
   const aparecer = (i = 0) => (quieto ? {} : { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' },
     transition: { duration: 0.45, delay: 0.06 * i } });
-  return <main className="bg-[#F7F9FC] text-[#0B1B3A] dark:bg-[#0B1B3A] dark:text-slate-100">
+  return <div className="bg-[#F7F9FC] text-[#0B1B3A] dark:bg-[#0B1B3A] dark:text-slate-100">
     <section className="relative overflow-hidden bg-[#0B1B3A] px-6 pb-20 pt-16 text-white">
       <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
         <div>
@@ -229,5 +229,5 @@ export default function ComunidadesLanding() {
         className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-8 py-4 text-lg font-bold text-[#0B1B3A] shadow-lg">
         <MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</motion.a>
     </section>
-  </main>;
+  </div>;
 }

@@ -55,7 +55,7 @@ export default function DemoPropia() {
   };
   const campo = 'mt-2 h-14 w-full rounded-2xl border-2 border-slate-300 bg-white px-4 text-lg text-[#0B1B3A] focus-visible:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700';
 
-  if (!estado) return <main className="min-h-screen bg-[#0B1B3A] px-5 py-12 text-white">
+  if (!estado) return <div className="min-h-screen bg-[#0B1B3A] px-5 py-12 text-white">
     <div className="mx-auto max-w-3xl">
       <a href="/comunidades" className="inline-flex min-h-11 items-center gap-2 font-semibold text-slate-200 hover:underline"><ArrowLeft className="h-5 w-5" aria-hidden="true" />Chatboc Comunidades</a>
       <h1 className="mt-4 text-4xl font-black leading-tight sm:text-6xl">Mirá tu edificio funcionando.</h1>
@@ -68,7 +68,7 @@ export default function DemoPropia() {
         <div className="grid grid-cols-2 gap-4">{((pedido.tipo === 'consorcio' ? [['pisos', 'Pisos'], ['porPiso', 'Por piso']] : [['total', `¿Cuántos ${vocabularioDe(pedido.tipo).unidades}?`]]) as ['pisos' | 'porPiso' | 'total', string][]).map(([clave, texto]) => <div key={clave}>
           <label htmlFor={`${id}-${clave}`} className="font-bold">{texto}</label><input id={`${id}-${clave}`} type="number" inputMode="numeric" required min={1} max={TOPE[clave]} className={campo} value={pedido[clave]} onChange={(e) => setPedido({ ...pedido, [clave]: e.target.value })} /></div>)}</div>
         <button type="submit" className="min-h-14 rounded-2xl bg-[#FFB547] px-6 text-xl font-black text-[#0B1B3A] shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700 motion-reduce:transform-none">Verlo funcionando</button>
-      </form></div></main>;
+      </form></div></div>;
 
   const voz = vocabularioDe(estado.tipo), numeros = cuentas(estado), unidad = estado.unidades.find((u) => u.codigo === elegida) ?? estado.unidades[0];
   const pisos: string[] = Array.from(new Set<string>(estado.unidades.map((u) => u.piso))).reverse();
@@ -79,7 +79,7 @@ export default function DemoPropia() {
     { texto: 'Hacer un reclamo', usada: !!unidad.reclamo, ir: () => decir('No anda la luz del pasillo', 'Registramos tu reclamo. Te avisamos acá cuando cambie el estado.', { hace: 'reclamar', unidad: unidad.codigo }) },
     { texto: 'Reservar el SUM', usada: !!estado.reservado, ir: () => decir('Quiero el SUM el sábado', 'Listo, el SUM es tuyo el sábado de 20 a 24.', { hace: 'reservar', unidad: unidad.codigo }) }];
 
-  return <main className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
+  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{estado.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Datos de ejemplo. No se guarda ni se manda nada.</p></div>
       <div className="flex flex-wrap items-start gap-2">{textoDemo(pedido.nombre) && <CompartirDemo url={enlaceDemo('/comunidades/probar', enlace())} nombre={estado.nombre} />}<button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setEstado(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
@@ -109,5 +109,5 @@ export default function DemoPropia() {
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-2xl font-black sm:text-4xl">¿Lo querés para {/^Tu /.test(estado.nombre) ? 'tu comunidad' : estado.nombre}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(mensajeInteres(estado))}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=comunidades" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></main>;
+  </div></div>;
 }
