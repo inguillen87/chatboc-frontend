@@ -31,7 +31,7 @@ describe('KnowledgeHelpLines', () => {
     expect(screen.getByText(/107: Emergencias médicas \(gratis, las 24 horas\)\./)).toBeInTheDocument();
     apiFetch.mockResolvedValueOnce({ lines: [{ name: 'Emergencias médicas', phone: '107', note: 'gratis, las 24 horas' }] });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar teléfonos' }));
-    await waitFor(() => expect(screen.getByText('Guardado. La web ya muestra estos teléfonos.')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Guardado. El asistente ya responde estos teléfonos.')).toBeInTheDocument());
     const [url, options] = apiFetch.mock.calls[1];
     expect(url).toBe('/api/admin/tenants/municipio-demo/help-lines');
     expect(options).toMatchObject({ method: 'PUT', headers: { 'X-Chatboc-Knowledge': '1' }, body: { lines: [{ name: 'Emergencias médicas', phone: '107', note: 'gratis, las 24 horas' }] } });
