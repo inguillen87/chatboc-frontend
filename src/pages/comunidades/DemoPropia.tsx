@@ -106,7 +106,7 @@ export default function DemoPropia() {
         <h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">Lo que hace el vecino</h2>
         <TelefonoDemo titulo={estado.nombre} detalle={`Escribe ${unidad.codigo}`} saludo={`¡Hola! Soy el asistente de ${estado.nombre}. ¿Qué necesitás?`} charla={charla} botones={botones} alto="h-72" />
       </section></div>
-    <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-2xl font-black sm:text-4xl">¿Lo querés para {/^Tu /.test(estado.nombre) ? 'tu comunidad' : estado.nombre}?</h2>
+    <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {/^Tu /.test(estado.nombre) ? 'tu comunidad' : estado.nombre}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(mensajeInteres(estado))}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=comunidades" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
   </div></div>;

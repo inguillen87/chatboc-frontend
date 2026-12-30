@@ -58,7 +58,7 @@ const CookiesPolicy = () => (
           </a>
           <a
             href="/"
-            className="text-gray-500 dark:text-gray-400 underline hover:text-gray-900 dark:hover:text-white transition"
+            className="text-gray-700 dark:text-gray-300 underline hover:text-gray-900 dark:hover:text-white transition"
           >
             Volver al inicio
           </a>
