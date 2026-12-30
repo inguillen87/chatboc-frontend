@@ -14,7 +14,6 @@ import KnowledgeWhatsAppForm from './KnowledgeWhatsAppForm';
 import KnowledgeAnnouncements from './KnowledgeAnnouncements';
 import KnowledgeContentReview from './KnowledgeReview';
 import KnowledgeMonthlyReport from './KnowledgeMonthlyReport';
-import KnowledgeHelpLines from './KnowledgeHelpLines';
 import InstitutionalChecklist from './InstitutionalChecklist';
 import InstitutionalSavedAnswers,{SaveAnswerButton} from './InstitutionalSavedAnswers';
 import {KnowledgeSourceMetadata} from './InstitutionalAssistantSourceMetadata';
@@ -670,7 +669,6 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {mode==='admin'&&workspace.can_edit?<KnowledgeContentReview key={`review:${workspace.revision}`} workspace={workspace} onOpenTopic={(id,origin)=>{void navigate(id,undefined,origin);}}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeMonthlyReport workspace={workspace}/>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeHelpLines workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeWhatsAppForm key={`form:${workspace.revision}`} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeAnnouncements workspace={workspace}/>:null}
