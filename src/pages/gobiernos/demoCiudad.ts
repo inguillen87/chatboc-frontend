@@ -8,6 +8,10 @@ export const TIPOS: Record<TipoReclamo, { titulo: string; area: string; dice: st
   luz: { titulo: 'Luz quemada', area: 'Alumbrado', dice: 'No anda la luz de mi cuadra' }, bache: { titulo: 'Bache', area: 'Obras', dice: 'Hay un bache enorme en mi calle' },
   basura: { titulo: 'Basura', area: 'Higiene urbana', dice: 'Hace días que no pasa el camión' }, arbol: { titulo: 'Árbol caído', area: 'Espacios verdes', dice: 'Se cayó un árbol en la vereda' },
 };
+/** «Recolección Centro» in the demo: the wording of the real answer, with an invented zone and days. */
+export const ZONA_DE_EJEMPLO = ['Zona Centro.', 'Recolección de residuos: lunes, miércoles y viernes, de noche.', 'Poda: primera semana de agosto.',
+  'Días de ejemplo: cada municipio carga los suyos.'].join('\n');
+
 /** «Ayuda» in the demo: the wording of the real answer, with numbers nobody can dial (all zeros), so no real line is shown by mistake. */
 export const AYUDA_DE_EJEMPLO = ['Teléfonos de ayuda.', '000 0001: Emergencias médicas (gratis, las 24 horas).', '000 0002: Guardia urbana.',
   '000 0003: Atención a mujeres y diversidades.', 'Si alguien está en peligro ahora, llamá ya.', 'Teléfonos de ejemplo: cada municipio carga los suyos.'].join('\n');
