@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DemoCiudad from './DemoCiudad';
-import { avanzar, buscarCiudades, elegirPuntos, esCalle, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
+import { arribosDeEjemplo, avanzar, buscarCiudades, elegirPuntos, esCalle, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
 
 vi.mock('./MapaCiudad', () => ({ default: ({ reclamos }: { reclamos: unknown[] }) => <div data-testid="mapa">{reclamos.length}</div> }));
 const localidad = (nombre: string, provincia: string, lat = -34.5, lon = -60.9) => ({ nombre, provincia: { nombre: provincia }, departamento: { nombre }, centroide: { lat, lon } });
@@ -49,6 +49,22 @@ describe('demo with the visitor’s own town', () => {
     const log = within(screen.getByRole('log'));
     expect(log.getByText(/cuadrilla de Obras va en camino/)).toBeInTheDocument(); expect(log.getByText(/Reclamo 10: ¡resuelto!/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /reclamo 10$/ })).toBeNull();
+  });
+
+  it('answers when the bus comes, closer each time they ask', async () => {
+    responder(localidad('Ushuaia', 'Tierra del Fuego, Antártida e Islas del Atlántico Sur'));
+    render(<DemoCiudad />); buscar('Ushuaia');
+    await waitFor(() => expect(screen.getByTestId('mapa')).toHaveTextContent('9'));
+    const preguntar = screen.getByRole('button', { name: '¿Cuándo pasa el colectivo?' });
+    fireEvent.click(preguntar);
+    const log = within(screen.getByRole('log'));
+    expect(log.getByText(/Parada 1234, Plaza principal\.\s+Línea 110 a Centro: llega en 3 minutos\.\s+Línea 45 a Terminal: llega en 9 minutos\.\s+Línea 62 a Hospital: llega en 16 minutos\.\s+Horarios de ejemplo\./)).toBeInTheDocument();
+    fireEvent.click(preguntar);
+    expect(log.getByText(/Línea 110 a Centro: llega en 1 minuto\./)).toBeInTheDocument();
+    // A question, not a claim: the map keeps its nine.
+    expect(screen.getByTestId('mapa')).toHaveTextContent('9');
+    expect(arribosDeEjemplo(2)).toMatch(/^Parada 1234, Plaza principal\.\nLínea 45 a Terminal: llega en 5 minutos\.\nLínea 62 a Hospital: llega en 12 minutos\.\nLínea 110 a Centro: llega en 19 minutos\./);
+    expect(arribosDeEjemplo(8)).toContain('Línea 62 a Hospital: está llegando.');
   });
 
   it('says so when the town is not found or the public service is down', async () => {
