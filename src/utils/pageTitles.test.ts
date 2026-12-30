@@ -42,6 +42,7 @@ describe('pageTitles helpers', () => {
     ['/documentacion', '', 'Documentación · Chatboc'],
     ['/faqs', '', 'Preguntas frecuentes · Chatboc'],
     ['/privacidad', '', 'Política de privacidad · Chatboc'],
+    ['/accesibilidad', '', 'Accesibilidad · Chatboc'],
     ['/terminos', '', 'Términos y condiciones · Chatboc'],
     ['/eliminacion-datos', '', 'Eliminación de datos · Chatboc'],
     ['/tracking/claim', '', 'Seguimiento de reclamos · Chatboc'],
