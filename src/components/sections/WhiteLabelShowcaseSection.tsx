@@ -911,7 +911,7 @@ const WhiteLabelShowcaseSection = () => {
                           setRotating(false);
                           setManualMood(item.value);
                         }}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                        className={`min-h-11 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-all hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                           pressed ? "border-transparent" : "border-border bg-card text-foreground hover:border-foreground/40"
                         }`}
                         style={pressed ? { backgroundColor: active.accentBg, color: active.accentText } : undefined}
