@@ -183,6 +183,7 @@ export function resolvePlatformRouteTitle(pathname: string, search = ''): string
   if (lower === '/privacidad' || lower === '/legal/privacy') return formatPlatformTitle('Política de privacidad');
   if (lower === '/terminos' || lower === '/legal/terms') return formatPlatformTitle('Términos y condiciones');
   if (lower === '/legal/cookies') return formatPlatformTitle('Política de cookies');
+  if (lower === '/accesibilidad') return formatPlatformTitle('Accesibilidad');
   if (lower === '/eliminacion-datos' || lower === '/legal/data-deletion') {
     return formatPlatformTitle('Eliminación de datos');
   }

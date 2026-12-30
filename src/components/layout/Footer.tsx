@@ -193,6 +193,11 @@ const MarketingFooter = () => {
                     Eliminación de datos
                   </Link>
                 </li>
+                <li>
+                  <Link to="/accesibilidad" className={linkFocusClass}>
+                    Accesibilidad
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>

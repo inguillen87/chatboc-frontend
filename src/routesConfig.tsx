@@ -31,6 +31,7 @@ const Faqs = React.lazy(() => import('@/pages/Faqs'));
 const Privacy = React.lazy(() => import('@/pages/legal/Privacy'));
 const Terms = React.lazy(() => import('@/pages/legal/Terms'));
 const Cookies = React.lazy(() => import('@/pages/legal/Cookies'));
+const Accessibility = React.lazy(() => import('@/pages/legal/Accessibility'));
 const DataDeletion = React.lazy(() => import('@/pages/legal/DataDeletion'));
 const TicketsPanel = React.lazy(() => import('@/pages/TicketsPanel'));
 const PedidosPage = React.lazy(() => import('@/pages/pyme/pedidos/PedidosPage'));
@@ -648,6 +649,7 @@ const routes: RouteConfig[] = [
   { path: '/legal/privacy', tenantHost: 'public', element: <Privacy /> },
   { path: '/legal/terms', tenantHost: 'public', element: <Terms /> },
   { path: '/legal/cookies', tenantHost: 'public', element: <Cookies /> },
+  { path: '/accesibilidad', tenantHost: 'public', element: <Accessibility />, allowGuest: true },
   { path: '/legal/data-deletion', tenantHost: 'public', element: <DataDeletion /> },
   { path: '/privacidad', tenantHost: 'public', element: <Privacy /> },
   { path: '/terminos', tenantHost: 'public', element: <Terms /> },
