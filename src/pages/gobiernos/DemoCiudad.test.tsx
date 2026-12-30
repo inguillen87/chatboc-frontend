@@ -80,6 +80,17 @@ describe('demo with the visitor’s own town', () => {
     expect(screen.getByTestId('mapa')).toHaveTextContent('9');
   });
 
+  it('answers what happens in a zone with example days that are labelled as examples', async () => {
+    responder(localidad('Ushuaia', 'Tierra del Fuego, Antártida e Islas del Atlántico Sur'));
+    render(<DemoCiudad />); buscar('Ushuaia');
+    await waitFor(() => expect(screen.getByTestId('mapa')).toHaveTextContent('9'));
+    fireEvent.click(screen.getByRole('button', { name: 'Recolección en mi zona' }));
+    const log = within(screen.getByRole('log'));
+    expect(log.getByText('Recolección Centro')).toBeInTheDocument();
+    expect(log.getByText(/Zona Centro\.\s+Recolección de residuos: lunes, miércoles y viernes, de noche\.\s+Poda: primera semana de agosto\.\s+Días de ejemplo: cada municipio carga los suyos\./)).toBeInTheDocument();
+    expect(screen.getByTestId('mapa')).toHaveTextContent('9');
+  });
+
   it('says so when the town is not found or the public service is down', async () => {
     const red = responder(); render(<DemoCiudad />); buscar('zzzz');
     expect(await screen.findByText(/No la encontramos/)).toBeInTheDocument();
