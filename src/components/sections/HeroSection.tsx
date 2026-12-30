@@ -1054,8 +1054,8 @@ const HeroSection = ({ experience, preview }: HeroSectionProps) => {
             className="min-w-0 max-w-2xl"
           >
             {eyebrow && (
-              <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.07] px-3.5 py-1.5 text-[11px] font-semibold text-primary shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.07] px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <span className="truncate">{eyebrow}</span>
               </div>
             )}
@@ -1072,7 +1072,7 @@ const HeroSection = ({ experience, preview }: HeroSectionProps) => {
             )}
 
             {description && (
-              <p className="chatboc-hero-description mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              <p className="chatboc-hero-description mt-5 max-w-xl text-base leading-7 text-slate-700 dark:text-slate-300 sm:text-lg sm:leading-8">
                 {description}
               </p>
             )}
@@ -1108,7 +1108,7 @@ const HeroSection = ({ experience, preview }: HeroSectionProps) => {
                 {proofItems.slice(0, 3).map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2 text-sm font-medium text-muted-foreground"
+                    className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300"
                   >
                     <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
                     <span>{item}</span>
@@ -1418,7 +1418,7 @@ const HeroSection = ({ experience, preview }: HeroSectionProps) => {
               Integraciones por configuración
             </span>
             <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
-            <span className="text-xs leading-5 text-muted-foreground">
+            <span className="text-xs leading-5 text-slate-700 dark:text-slate-300">
               WhatsApp Business Platform y otros canales, según configuración y validación técnica.
             </span>
           </div>

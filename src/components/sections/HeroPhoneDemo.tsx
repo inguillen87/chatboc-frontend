@@ -116,10 +116,10 @@ const HeroPhoneDemo = () => {
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: demo.color }} aria-hidden="true" />Llegó al panel · {demo.panel}</p>
         <p className="mt-1 text-sm font-semibold">{ficha.titulo}</p>
         <p className="text-xs text-muted-foreground">{ficha.detalle}</p>
-        <span className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white" style={{ backgroundColor: demo.color }}>{ficha.estado}</span>
+        <span className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium text-white" style={{ backgroundColor: demo.color }}>{ficha.estado}</span>
       </motion.div>}
     </AnimatePresence>
-    <p className="mt-2 text-center text-[11px] text-muted-foreground">Ejemplos ilustrativos con datos inventados.</p>
+    <p className="mt-2 text-center text-xs text-slate-700 dark:text-slate-300">Ejemplos ilustrativos con datos inventados.</p>
   </section>;
 };
 

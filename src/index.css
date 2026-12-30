@@ -88,8 +88,14 @@
   .chatboc-brand-lockup--dark .chatboc-brand-lockup__name {
     color: #ffffff;
   }
-  .chatboc-brand-lockup__tld {
+  /* On a light header the bright brand green read at 2.1:1. This deeper green of the same hue reaches 3.3:1;
+     dark surfaces keep the bright one. */
+  .dark .chatboc-brand-lockup__tld,
+  .chatboc-brand-lockup--dark .chatboc-brand-lockup__tld {
     color: #22c55e;
+  }
+  .chatboc-brand-lockup__tld {
+    color: #16a34a;
     text-shadow:
       0 1px 0 rgba(255, 255, 255, 0.1),
       0 10px 26px rgba(34, 197, 94, 0.24);

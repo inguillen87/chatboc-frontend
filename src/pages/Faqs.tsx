@@ -63,7 +63,7 @@ const HelpPage = () => (
           href="https://wa.me/5492613168608"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex rounded-[8px] border border-green-500/40 px-4 py-2 text-green-500"
+          className="inline-flex rounded-[8px] border border-green-700/50 px-4 py-2 font-medium text-green-800 dark:border-green-400/50 dark:text-green-400"
         >
           Chatear por WhatsApp
         </a>
