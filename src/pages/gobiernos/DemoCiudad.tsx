@@ -4,7 +4,7 @@ import { CheckCircle2, CircleDot, Loader2, MapPin, MessageCircle, Search, Truck,
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
 import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
-import { ESTADOS, TIPOS, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
+import { ESTADOS, PARADA_DEMO, TIPOS, arribosDeEjemplo, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
 
 const MapaCiudad = React.lazy(() => import('./MapaCiudad'));
 const NUMERO = '5492613168608';
@@ -25,6 +25,7 @@ export default function DemoCiudad() {
   const [reclamos, setReclamos] = useState<Reclamo[]>([]);
   const [elegido, setElegido] = useState<number | null>(null);
   const [charla, setCharla] = useState<Globo[]>([]);
+  const [consultas, setConsultas] = useState(0);
   const [oscuro, setOscuro] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
   const titulo = useRef<HTMLHeadingElement>(null), pedido = useRef<AbortController | null>(null);
   useEffect(() => { const antes = document.title; document.title = 'Mirá tu ciudad funcionando · Chatboc'; return () => { document.title = antes; pedido.current?.abort(); }; }, []);
@@ -94,8 +95,10 @@ export default function DemoCiudad() {
       <div className="flex flex-wrap items-start gap-2"><CompartirDemo url={enlaceDemo('/municipios/probar', datosDe(ciudad))} nombre={ciudad.nombre} /><button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setCiudad(null); setTexto(''); setOpciones(null); setAviso(''); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar de ciudad</button></div></div>
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.5fr]">
       <section aria-labelledby={`${id}-chat`} className="lg:sticky lg:top-24 lg:self-start"><h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">1. El vecino escribe</h2>
-        <TelefonoDemo titulo={`Asistente de ${ciudad.nombre}`} detalle="Conversación de ejemplo" saludo="¡Hola! ¿Qué querés avisar?" charla={charla}
-          botones={(Object.keys(TIPOS) as TipoReclamo[]).map((tipo) => ({ texto: TIPOS[tipo].titulo, usada: reclamos.length >= 24, ir: () => reclamar(tipo) }))} /></section>
+        <TelefonoDemo titulo={`Asistente de ${ciudad.nombre}`} detalle="Conversación de ejemplo" saludo="¡Hola! ¿En qué te ayudo?" charla={charla}
+          botones={[...(Object.keys(TIPOS) as TipoReclamo[]).map((tipo) => ({ texto: TIPOS[tipo].titulo, usada: reclamos.length >= 24, ir: () => reclamar(tipo) })),
+            // Not a claim: a question answered on the spot, with the next buses at the stop.
+            { texto: '¿Cuándo pasa el colectivo?', ir: () => { setCharla((antes) => [...antes, { de: 'vecino', texto: `¿Cuándo pasa el colectivo? Parada ${PARADA_DEMO}` }, { de: 'chat', texto: arribosDeEjemplo(consultas) }]); setConsultas(consultas + 1); } }]} /></section>
       <section aria-labelledby={`${id}-mapa`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-mapa`} className="text-xl font-bold">2. El municipio lo ve y responde</h2>
         <dl className="grid grid-cols-3 gap-2 sm:gap-3">{(Object.keys(ESTADOS) as EstadoReclamo[]).map((estado) => { const Icono = ICONO[estado]; return <div key={estado} className={`rounded-2xl p-3 sm:p-4 ${FONDO[estado]}`}><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{{ nuevo: 'Nuevos', en_camino: 'En camino', resuelto: 'Resueltos' }[estado]}</dt>
           <dd className="text-3xl font-black tabular-nums"><motion.span key={numeros[estado]} className="inline-block" initial={quieto ? false : { scale: 1.3 }} animate={{ scale: 1 }}>{numeros[estado]}</motion.span></dd></div>; })}</dl>

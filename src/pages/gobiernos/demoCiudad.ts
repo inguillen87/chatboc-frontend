@@ -8,6 +8,15 @@ export const TIPOS: Record<TipoReclamo, { titulo: string; area: string; dice: st
   luz: { titulo: 'Luz quemada', area: 'Alumbrado', dice: 'No anda la luz de mi cuadra' }, bache: { titulo: 'Bache', area: 'Obras', dice: 'Hay un bache enorme en mi calle' },
   basura: { titulo: 'Basura', area: 'Higiene urbana', dice: 'Hace días que no pasa el camión' }, arbol: { titulo: 'Árbol caído', area: 'Espacios verdes', dice: 'Se cayó un árbol en la vereda' },
 };
+/** «¿Cuándo pasa el colectivo?» in the demo: invented stop and lines, the wording the real answer uses. */
+const COLECTIVOS = [{ linea: '110', destino: 'Centro', minutos: 3 }, { linea: '45', destino: 'Terminal', minutos: 9 }, { linea: '62', destino: 'Hospital', minutos: 16 }];
+export const PARADA_DEMO = '1234';
+/** Each time they ask, every bus is two minutes closer; one that arrived comes round again. */
+export function arribosDeEjemplo(consulta: number): string {
+  const lineas = COLECTIVOS.map((c) => ({ ...c, minutos: (((c.minutos - 2 * consulta) % 20) + 20) % 20 })).sort((a, b) => a.minutos - b.minutos)
+    .map((c) => `Línea ${c.linea} a ${c.destino}: ${c.minutos < 1 ? 'está llegando' : c.minutos === 1 ? 'llega en 1 minuto' : `llega en ${c.minutos} minutos`}.`);
+  return [`Parada ${PARADA_DEMO}, Plaza principal.`, ...lineas, 'Horarios de ejemplo.'].join('\n');
+}
 export const ESTADOS: Record<EstadoReclamo, string> = { nuevo: 'Nuevo', en_camino: 'En camino', resuelto: 'Resuelto' };
 
 const plano = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

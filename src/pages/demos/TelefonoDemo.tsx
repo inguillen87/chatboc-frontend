@@ -15,7 +15,7 @@ export default function TelefonoDemo({ titulo, detalle, saludo, charla, botones,
     <div ref={log} role="log" aria-label="Conversación de ejemplo" tabIndex={0} className={`flex ${alto} flex-col gap-2 overflow-y-auto p-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-700`}>
       <p className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">{saludo}</p>
       {charla.map((g, i) => <motion.p key={i} initial={quieto ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: g.de === 'chat' && !quieto ? 0.45 : 0 }}
-        className={`max-w-[85%] rounded-2xl px-3 py-2 shadow-sm ${g.de === 'vecino' ? 'self-end rounded-tr-sm bg-[#D9FDD3]' : 'self-start rounded-tl-sm bg-white'}`}><span className="sr-only">{g.de === 'vecino' ? `${quien}: ` : 'Asistente: '}</span>{g.texto}</motion.p>)}</div>
+        className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 shadow-sm ${g.de === 'vecino' ? 'self-end rounded-tr-sm bg-[#D9FDD3]' : 'self-start rounded-tl-sm bg-white'}`}><span className="sr-only">{g.de === 'vecino' ? `${quien}: ` : 'Asistente: '}</span>{g.texto}</motion.p>)}</div>
     <div className="grid grid-cols-2 gap-2 bg-white p-3">{botones.map((b) => <button key={b.texto} type="button"
       // Not `disabled`: a button that turns itself off on the press would drop the keyboard focus to the top of the page.
       aria-disabled={b.usada || undefined} onClick={b.usada ? undefined : b.ir}
