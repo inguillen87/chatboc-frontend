@@ -36,7 +36,7 @@ const FALTA = [
 
 /** Accessibility statement: what can be used today, what is missing and how to report a barrier. */
 export default function Accessibility() {
-  return <main className="min-h-screen bg-background px-5 py-12 text-foreground sm:py-16"><div className="mx-auto max-w-3xl">
+  return <div className="min-h-screen bg-background px-5 py-12 text-foreground sm:py-16"><div className="mx-auto max-w-3xl">
     <h1 className="chatboc-display text-balance text-4xl font-bold sm:text-5xl">Accesibilidad</h1>
     <p className="mt-5 text-pretty text-lg leading-8 text-slate-700 dark:text-slate-300">Queremos que cualquier persona pueda usar Chatboc y los asistentes hechos con Chatboc, tenga o no una discapacidad. Trabajamos con las pautas internacionales WCAG 2.2 (nivel AA) y la Ley 26.653 como referencia.</p>
     <p className="mt-3 text-pretty text-lg leading-8 text-slate-700 dark:text-slate-300">Esta página dice qué podés usar hoy, qué nos falta y cómo avisarnos si algo te frena.</p>
@@ -65,5 +65,5 @@ export default function Accessibility() {
         <Mail className="h-5 w-5" aria-hidden="true" />info@chatboc.ar</a>
     </div>
     <p className="mt-10 text-sm text-slate-700 dark:text-slate-300">Última revisión de esta página: {REVISADA}.</p>
-  </div></main>;
+  </div></div>;
 }
