@@ -14,6 +14,8 @@ const show=(path='/admin/knowledge')=>render(<MemoryRouter initialEntries={[path
 describe('knowledge source console uses real state',()=>{
  it('replaces fixed document cards and numbers with the server workspace',async()=>{
   show();await screen.findByRole('heading',{name:workspace().ui.heading});
+  // The page has no other title: this is where a screen reader's «go to the first heading» lands.
+  expect(screen.getAllByRole('heading',{level:1}).map(h=>h.textContent)).toEqual([workspace().ui.heading]);
   expect(mocks.fetch).toHaveBeenCalledOnce();
   expect(screen.queryByText('Normativa Municipal V2.pdf')).not.toBeInTheDocument();
   expect(screen.queryByText(/Chunks indexados: 145|Hoy 10:30 AM|Ayer 18:45 PM/)).not.toBeInTheDocument();

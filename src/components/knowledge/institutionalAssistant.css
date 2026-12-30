@@ -12,7 +12,7 @@
 .institutional-assistant__mark { width:42px; height:42px; flex-shrink:0; display:grid; place-items:center; border:1px solid hsl(var(--border)); border-radius:10px; background:hsl(var(--muted)); font-size:21px; font-weight:650; }
 .institutional-assistant__mark img { width:100%; height:100%; padding:3px; object-fit:contain; border-radius:inherit; }
 .institutional-assistant__identity p { margin:0 0 3px; font-size:var(--institutional-detail-size); font-weight:550; color:hsl(var(--muted-foreground)); }
-.institutional-assistant__identity h2 { margin:0; font-size:1.2em; line-height:1.4; font-weight:650; letter-spacing:-.02em; }
+.institutional-assistant__identity :is(h1,h2) { margin:0; font-size:1.2em; line-height:1.4; font-weight:650; letter-spacing:-.02em; }
 .institutional-assistant__utilities { display:flex; flex-wrap:wrap; gap:5px; flex-shrink:0; max-width:100%; }
 .institutional-assistant__body { display:grid; grid-template-columns:235px minmax(0,1fr); min-height:620px; }
 .institutional-assistant--public .institutional-assistant__body { grid-template-columns:minmax(0,1fr); }
@@ -78,7 +78,7 @@
 .institutional-assistant__links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;}.institutional-assistant__links a{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;text-decoration:underline;text-underline-offset:3px;min-height:var(--institutional-target-size);font-size:var(--institutional-control-size);}
 .institutional-assistant--services { border:0; border-radius:0; box-shadow:none; background:transparent; overflow:visible; }
 .institutional-assistant--services .institutional-assistant__header { padding:0 0 1rem; border-bottom:0; }
-.institutional-assistant--services .institutional-assistant__identity h2 { font-size:1.65em; }
+.institutional-assistant--services .institutional-assistant__identity :is(h1,h2) { font-size:1.65em; }
 .institutional-assistant--services .institutional-assistant__body { min-height:0; }
 .institutional-assistant--services .institutional-assistant__conversation { gap:0; }
 .institutional-assistant--services.institutional-assistant--initial-menu .institutional-assistant__topline { display:none; }
@@ -92,7 +92,7 @@
 .institutional-assistant--services .institutional-assistant__utilities button span { display:inline; }
 @media(min-width:641px){.institutional-assistant--services .institutional-assistant__choices{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:760px){
- .institutional-assistant__header{padding:19px 18px;gap:12px;}.institutional-assistant__utilities button span{display:none;}.institutional-assistant__identity h2{font-size:1.08em;}
+ .institutional-assistant__header{padding:19px 18px;gap:12px;}.institutional-assistant__utilities button span{display:none;}.institutional-assistant__identity :is(h1,h2){font-size:1.08em;}
  .institutional-assistant__body{grid-template-columns:minmax(0,1fr);min-height:600px;}.institutional-assistant__sidebar{border-right:0;border-bottom:1px solid hsl(var(--border));padding:12px;}
  .institutional-assistant__eyebrow,.institutional-assistant__version{display:none;}.institutional-assistant__sidebar nav{display:flex;flex-wrap:wrap;gap:6px;padding:3px;}
  .institutional-assistant__sidebar nav button{width:auto;min-width:0;flex:1 1 9rem;border:1px solid var(--institutional-control-border);}.institutional-assistant__management{margin-top:10px;padding-top:8px;display:flex;flex-wrap:wrap;gap:4px;}
@@ -220,7 +220,7 @@
  .institutional-assistant__mark { display:grid!important; width:44pt!important; height:44pt!important; border:1pt solid #000000!important; border-radius:6pt!important; background:#ffffff!important; font-size:18pt!important; }
  .institutional-assistant__mark img { width:100%!important; height:100%!important; object-fit:contain!important; }
  .institutional-assistant__identity p { font-size:12pt!important; font-weight:700!important; margin:0 0 2pt!important; }
- .institutional-assistant__identity h2 { font-size:14pt!important; font-weight:700!important; margin:0!important; }
+ .institutional-assistant__identity :is(h1,h2) { font-size:14pt!important; font-weight:700!important; margin:0!important; }
  .institutional-assistant__utilities,
  .institutional-assistant__sidebar,
  .institutional-assistant__topline,

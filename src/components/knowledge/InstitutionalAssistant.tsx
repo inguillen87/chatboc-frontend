@@ -36,7 +36,7 @@ import {TENANT_READ_ALOUD_TARGET_ID,useTenantAccessibility} from '@/components/t
 import './institutionalAssistant.css';
 export interface PublicKnowledgeAvailability {tenantSlug:string;tenantId:number;revision:string}
 export type PublicKnowledgeLoadState='loading'|'published'|'unavailable'|'error';
-interface Props {tenantSlug:string;sessionKey?:string;mode?:'admin'|'public';publicIdentity?:PublishedTenantIdentity|null;publicLayout?:'reader'|'services';adminLogo?:string|null;/** The institution's own page opens with the board of consultations. */showBoard?:boolean;onPublicKnowledgeAvailability?:(value:PublicKnowledgeAvailability|null)=>void;onPublicKnowledgeState?:(value:PublicKnowledgeLoadState)=>void}
+interface Props {tenantSlug:string;sessionKey?:string;/** 1 when the host page has no first-level title of its own, so the assistant's title becomes the page's. Default 2. */headingLevel?:1|2;mode?:'admin'|'public';publicIdentity?:PublishedTenantIdentity|null;publicLayout?:'reader'|'services';adminLogo?:string|null;/** The institution's own page opens with the board of consultations. */showBoard?:boolean;onPublicKnowledgeAvailability?:(value:PublicKnowledgeAvailability|null)=>void;onPublicKnowledgeState?:(value:PublicKnowledgeLoadState)=>void}
 function InstitutionalIdentityMark({logo,name}:{logo:string|null;name:string}) {
   const [failed,setFailed]=useState(false);
   return <div className="institutional-assistant__mark" aria-hidden="true">
@@ -88,7 +88,8 @@ export default function InstitutionalAssistant(props:Props) {
   if(!props.tenantSlug||(props.mode!=='public'&&!props.sessionKey))return null;
   return <AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/>;
 }
-function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='reader',adminLogo,showBoard=false,onPublicKnowledgeAvailability,onPublicKnowledgeState}:Props){
+function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='reader',adminLogo,showBoard=false,headingLevel=2,onPublicKnowledgeAvailability,onPublicKnowledgeState}:Props){
+  const PageHeading = (headingLevel === 1 ? 'h1' : 'h2') as 'h2';
   const tenantAccessibility=useTenantAccessibility();
   const servicesLayout=mode==='public'&&publicLayout==='services';
   const [workspace,setWorkspace]=useState<KnowledgeWorkspace|null>(null),[nodes,setNodes]=useState<KnowledgeNode[]>([]);
@@ -534,7 +535,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
   return <section ref={assistantRoot} className={`institutional-assistant${mode==='public'?' institutional-assistant--public':''}${servicesLayout?' institutional-assistant--services':''}${large?' institutional-assistant--large':''}${initialMenu?' institutional-assistant--initial-menu':''}`} data-testid="institutional-assistant" data-institutional-presentation={presentation} aria-label={ui.heading}>
     <header className="institutional-assistant__header">
       <div className="institutional-assistant__identity"><InstitutionalIdentityMark key={`${workspace.tenant.id}:${headerLogo??''}`} logo={headerLogo} name={workspace.tenant.name}/>
-        <div><p>{workspace.tenant.name}</p><h2 ref={pageHeading} tabIndex={-1}>{ui.heading}</h2></div></div>
+        <div><p>{workspace.tenant.name}</p><PageHeading ref={pageHeading} tabIndex={-1}>{ui.heading}</PageHeading></div></div>
       {mode!=='public'?utilities:null}
     </header>
     {showBoard?metricsPanel:null}
