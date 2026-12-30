@@ -4,7 +4,7 @@ import { CheckCircle2, CircleDot, Loader2, MapPin, MessageCircle, Search, Truck,
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
 import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
-import { ESTADOS, PARADA_DEMO, TIPOS, arribosDeEjemplo, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
+import { AYUDA_DE_EJEMPLO, ESTADOS, PARADA_DEMO, TIPOS, arribosDeEjemplo, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
 
 const MapaCiudad = React.lazy(() => import('./MapaCiudad'));
 const NUMERO = '5492613168608';
@@ -98,7 +98,9 @@ export default function DemoCiudad() {
         <TelefonoDemo titulo={`Asistente de ${ciudad.nombre}`} detalle="Conversación de ejemplo" saludo="¡Hola! ¿En qué te ayudo?" charla={charla}
           botones={[...(Object.keys(TIPOS) as TipoReclamo[]).map((tipo) => ({ texto: TIPOS[tipo].titulo, usada: reclamos.length >= 24, ir: () => reclamar(tipo) })),
             // Not a claim: a question answered on the spot, with the next buses at the stop.
-            { texto: '¿Cuándo pasa el colectivo?', ir: () => { setCharla((antes) => [...antes, { de: 'vecino', texto: `¿Cuándo pasa el colectivo? Parada ${PARADA_DEMO}` }, { de: 'chat', texto: arribosDeEjemplo(consultas) }]); setConsultas(consultas + 1); } }]} /></section>
+            { texto: '¿Cuándo pasa el colectivo?', ir: () => { setCharla((antes) => [...antes, { de: 'vecino', texto: `¿Cuándo pasa el colectivo? Parada ${PARADA_DEMO}` }, { de: 'chat', texto: arribosDeEjemplo(consultas) }]); setConsultas(consultas + 1); } },
+            // The phones each municipality loads for itself, answered when someone writes «ayuda».
+            { texto: 'Ayuda', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Ayuda' }, { de: 'chat', texto: AYUDA_DE_EJEMPLO }]) }]} /></section>
       <section aria-labelledby={`${id}-mapa`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-mapa`} className="text-xl font-bold">2. El municipio lo ve y responde</h2>
         <dl className="grid grid-cols-3 gap-2 sm:gap-3">{(Object.keys(ESTADOS) as EstadoReclamo[]).map((estado) => { const Icono = ICONO[estado]; return <div key={estado} className={`rounded-2xl p-3 sm:p-4 ${FONDO[estado]}`}><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{{ nuevo: 'Nuevos', en_camino: 'En camino', resuelto: 'Resueltos' }[estado]}</dt>
           <dd className="text-3xl font-black tabular-nums"><motion.span key={numeros[estado]} className="inline-block" initial={quieto ? false : { scale: 1.3 }} animate={{ scale: 1 }}>{numeros[estado]}</motion.span></dd></div>; })}</dl>
