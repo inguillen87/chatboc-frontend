@@ -315,6 +315,13 @@
 .institutional-assistant__feedback p { margin:0; }
 .institutional-assistant__feedback > p:first-child { font-weight:600; }
 .institutional-assistant__feedback > div { display:flex; gap:.5rem; }
+/* Answers the organization loaded itself (help phones, zones). The reader's bare buttons read as plain text here:
+   these get an edge that is visible on its own (3:1 against the surface) in light and dark. */
+.institutional-assistant__local button { padding:8px 14px; border:1.5px solid hsl(var(--foreground)/.55); background:hsl(var(--background)); font-weight:600; }
+.institutional-assistant__local button:hover { border-color:hsl(var(--primary)); background:hsl(var(--primary)/.1); }
+.institutional-assistant__local-choices button { border-radius:999px; }
+.institutional-assistant__local a { font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+@media (forced-colors: active) { .institutional-assistant__local button { border:1px solid ButtonText; } }
 .institutional-assistant__feedback button { display:inline-flex; align-items:center; gap:.45rem; min-height:44px; min-width:72px; justify-content:center; padding:8px 14px; border:1.5px solid hsl(var(--border)); border-radius:999px; background:transparent; font-weight:600; }
 .institutional-assistant__feedback button:hover { border-color:hsl(var(--primary)); background:hsl(var(--primary)/.1); }
 .institutional-assistant__feedback button:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:2px; }
