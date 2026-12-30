@@ -354,7 +354,7 @@ export default function WhatsappSandboxLauncher({
         className="rounded-3xl border border-destructive/25 bg-destructive/10 p-5 text-sm text-destructive"
         role="alert"
       >
-        <p className="font-semibold">Sandbox no disponible</p>
+        <p className="font-semibold">La prueba por WhatsApp no está disponible en este momento</p>
         <p className="mt-1">{error.message}</p>
         {error.requestId ? <p className="mt-2 text-xs">request_id: {error.requestId}</p> : null}
       </section>

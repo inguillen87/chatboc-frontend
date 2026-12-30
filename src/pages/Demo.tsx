@@ -25,6 +25,7 @@ import ExecutiveDemoJourney, {
 } from '@/features/demo/ExecutiveDemoJourney';
 import ExecutiveSurveyPanel from '@/features/demo/ExecutiveSurveyPanel';
 import WhatsappSandboxLauncher from '@/features/demo/WhatsappSandboxLauncher';
+import DemosDeRespaldo from './demos/DemosDeRespaldo';
 import { createDemoSession, getDemoAdminPreview, getDemoCatalog } from '@/features/demo/demoApi';
 import {
   DEMO_DATA_NOTICE,
@@ -1548,6 +1549,15 @@ const Demo = () => {
   const [demoSessionLoading, setDemoSessionLoading] = useState(() => Boolean(initialSelection));
   const [demoAdminPreview, setDemoAdminPreview] = useState<DemoAdminPreviewResponse | null>(null);
   const [demoError, setDemoError] = useState<DemoUiError | null>(null);
+  const [catalogRetrying, setCatalogRetrying] = useState(false);
+  // The list of demos could not be loaded and nothing was chosen yet: offer the demos that need no server.
+  const retryDemoCatalog = () => {
+    setCatalogRetrying(true);
+    getDemoCatalog()
+      .then((data) => { setDemoError(null); setDemoCatalog(data); setRubrosDisponibles(Array.isArray(data?.rubros) ? data.rubros : []); })
+      .catch((error) => { setDemoError(buildDemoError(error, 'No se pudo cargar el catálogo de demos.')); })
+      .finally(() => setCatalogRetrying(false));
+  };
   const [demoRuntimeEvents, setDemoRuntimeEvents] = useState<DemoRuntimeEvent[]>([]);
   const [demoAdminPanelTarget, setDemoAdminPanelTarget] = useState<DemoAdminPanelTarget>('summary');
   const [demoJourneyTarget, setDemoJourneyTarget] = useState<ExecutiveDemoJourneyTarget>('overview');
@@ -1623,7 +1633,7 @@ const Demo = () => {
         .catch((error) => {
           setDemoCatalog(null);
           setRubrosDisponibles([]);
-          setDemoError(buildDemoError(error, 'No se pudo cargar el catalogo de demos.'));
+          setDemoError(buildDemoError(error, 'No se pudo cargar el catálogo de demos.'));
         });
   };
 
@@ -2060,7 +2070,7 @@ const Demo = () => {
         .catch((error) => {
           setDemoCatalog(null);
           setRubrosDisponibles([]);
-          setDemoError(buildDemoError(error, 'No se pudo cargar el catalogo de demos.'));
+          setDemoError(buildDemoError(error, 'No se pudo cargar el catálogo de demos.'));
         });
     }
   }, [location.search, location.state, requestedDemoTenantSlug, rubroClaveSeleccionado, rubroSeleccionado, openDemoWidget]);
@@ -2151,7 +2161,11 @@ const Demo = () => {
           <p className="mb-5 max-w-2xl text-left text-sm leading-6 text-muted-foreground">
             Elegí un sector y recorré cómo una conversación se convierte en un reclamo, un pedido o una encuesta con seguimiento.
           </p>
-          {demoError ? (
+          {demoError && !demoCatalog && !sectorSeleccionado ? (
+            <div className="mb-4">
+              <DemosDeRespaldo onRetry={retryDemoCatalog} retrying={catalogRetrying} />
+            </div>
+          ) : demoError ? (
             <div className="mb-4">
               <DemoErrorPanel error={demoError} onRetry={sectorSeleccionado ? () => void startSectorDemo() : undefined} />
             </div>
@@ -2164,14 +2178,14 @@ const Demo = () => {
               onSelect={setSectorSeleccionado}
             />
           </div>
-          <div className="mb-5">
+          {demoError && !demoCatalog && !sectorSeleccionado ? null : <div className="mb-5">
             <WhatsappSandboxLauncher
               initialSector={sectorSeleccionado ?? requestedSandboxSector}
               initialRubro={rubroClaveSeleccionado ?? requestedSandboxRubro}
               initialTenantSlug={demoPreviewTenantSlug ?? requestedSandboxTenant}
             />
-          </div>
-          {sectorSeleccionado ? null : (
+          </div>}
+          {sectorSeleccionado || (demoError && !demoCatalog) ? null : (
             <p className="mb-3 text-xs text-muted-foreground">Seleccioná un sector para iniciar una demo guiada.</p>
           )}
           {sectorSeleccionado && visibleRubrosDisponibles.length === 0 ? (

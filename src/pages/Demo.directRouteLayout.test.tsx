@@ -82,6 +82,22 @@ describe('Demo direct-route layout stability', () => {
     vi.clearAllMocks();
   });
 
+  it('offers the demos that need no server when the guided demo cannot load, instead of a dead end', async () => {
+    demoApiMocks.getDemoCatalog.mockRejectedValueOnce(new Error('sin servidor'));
+    render(<MemoryRouter initialEntries={['/demo']}><Demo /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'La demo guiada no está disponible en este momento' })).toBeInTheDocument();
+    const rutas = screen.getAllByRole('link').map((enlace) => enlace.getAttribute('href'));
+    expect(rutas).toEqual(expect.arrayContaining(['/municipios/probar', '/comunidades/probar', '/comercios/probar', '/colegios/probar']));
+    // One calm message: no second alarm from the WhatsApp trial and no hint to pick a sector that is not there.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('WhatsApp sandbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Seleccioná un sector/)).not.toBeInTheDocument();
+    demoApiMocks.getDemoCatalog.mockResolvedValueOnce(catalog);
+    await act(async () => { screen.getByRole('button', { name: 'Probar de nuevo la demo guiada' }).click(); });
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'La demo guiada no está disponible en este momento' })).not.toBeInTheDocument());
+    expect(screen.getByText('WhatsApp sandbox')).toBeInTheDocument();
+  });
+
   it('hydrates a landing-created session without racing back to the generic selector', async () => {
     demoApiMocks.getDemoCatalog.mockResolvedValue(catalog);
     demoApiMocks.createDemoSession.mockResolvedValue({});
