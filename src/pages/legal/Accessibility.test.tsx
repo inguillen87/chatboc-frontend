@@ -16,6 +16,8 @@ describe('Accessibility statement', () => {
     expect(within(screen.getByRole('region', { name: 'Si no oís o escuchás poco' })).getByText(/Nada depende del sonido/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Escribinos por WhatsApp' })).toHaveAttribute('href', expect.stringContaining('wa.me/'));
     expect(screen.getByRole('link', { name: 'info@chatboc.ar' })).toHaveAttribute('href', expect.stringContaining('mailto:info@chatboc.ar'));
+    // The layout owns the only main landmark of the page.
+    expect(document.querySelector('main')).toBeNull();
     // It never claims full conformance.
     expect(document.body.textContent).not.toMatch(/cumple|cumplimos|100\s?%|certificad/i);
   });
