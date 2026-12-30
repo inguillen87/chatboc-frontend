@@ -615,9 +615,9 @@ const LoginSession = () => {
     <div className="panel-login-workspace min-h-[calc(100vh-80px)] flex items-center justify-center px-4 bg-gradient-to-br from-background via-card to-muted text-foreground">
       <div className="w-full max-w-md bg-card p-8 rounded-xl shadow-xl border border-border">
         {institutionalIdentity && <InstitutionalLoginLogo identity={institutionalIdentity}/>}
-        <h2 className="text-2xl font-bold mb-2 text-center text-foreground">
+        <h1 className="text-2xl font-bold mb-2 text-center text-foreground">
           {organizationName ? `Ingresar a ${organizationName}` : "Iniciar Sesión"}
-        </h2>
+        </h1>
         <SessionRetirementNotice/>
         <p className="mb-4 text-sm text-center text-muted-foreground" aria-label="Alcance del acceso">{accessScope.tenantSlug ? `Acceso para la organización ${accessScope.tenantSlug}. Usá tu cuenta institucional.` : "Acceso central. Tu cuenta determina a qué organización podés ingresar."}</p>
         {accessScope.tenantSlug && <p className="mb-4 text-center text-sm">{hostBinding

@@ -41,7 +41,7 @@ const MarketingFooter = () => {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.85fr_1fr_0.9fr]">
             <div>
-              <h3 className="chatboc-display text-xl font-bold text-foreground">Chatboc</h3>
+              <h2 className="chatboc-display text-xl font-bold text-foreground">Chatboc</h2>
               <p className="mt-3 max-w-xs text-sm leading-6">
                 Atención, ventas y seguimiento en web y WhatsApp con la identidad de tu organización.
               </p>
@@ -86,7 +86,7 @@ const MarketingFooter = () => {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Producto</h3>
+              <h2 className="text-sm font-semibold text-foreground">Producto</h2>
               <ul className="mt-1 text-sm">
                 <li>
                   <button
@@ -120,7 +120,7 @@ const MarketingFooter = () => {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Recursos</h3>
+              <h2 className="text-sm font-semibold text-foreground">Recursos</h2>
               <ul className="mt-1 text-sm">
                 <li>
                   <Link to="/faqs" className={linkFocusClass}>
@@ -171,7 +171,7 @@ const MarketingFooter = () => {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Legal</h3>
+              <h2 className="text-sm font-semibold text-foreground">Legal</h2>
               <ul className="mt-1 text-sm">
                 <li>
                   <Link to="/privacidad" className={linkFocusClass}>
@@ -204,7 +204,7 @@ const MarketingFooter = () => {
 
           <section aria-label="Credenciales institucionales" className="mt-12 border-t border-border pt-8">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <h3 className="text-sm font-semibold text-foreground">Credenciales institucionales</h3>
+              <h2 className="text-sm font-semibold text-foreground">Credenciales institucionales</h2>
               <p className="text-xs leading-5">
                 Accesos oficiales para revisar información fiscal y descargar el certificado MiPyME.
               </p>

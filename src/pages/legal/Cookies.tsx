@@ -1,7 +1,7 @@
 import React from "react";
 
 const CookiesPolicy = () => (
-  <main className="min-h-screen flex flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-white transition-colors">
+  <div className="min-h-screen flex flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-white transition-colors">
     <section className="flex-1 flex items-center justify-center px-4">
       <div className="w-full max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 bg-gray-100 dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 mt-10 mb-10">
         <h1 className="text-3xl font-bold mb-6 text-blue-600 dark:text-blue-400">Política de Cookies y Tecnologías Similares</h1>
@@ -68,7 +68,7 @@ const CookiesPolicy = () => (
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400 text-xs sm:text-sm text-center py-6 transition-colors">
       © 2025 Chatboc · Todos los derechos reservados.
     </footer>
-  </main>
+  </div>
 );
 
 export default CookiesPolicy;

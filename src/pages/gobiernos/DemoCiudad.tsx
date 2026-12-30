@@ -68,7 +68,7 @@ export default function DemoCiudad() {
     if (reclamo.propio) setCharla((antes) => [...antes, { de: 'chat', texto: reclamo.estado === 'nuevo' ? `Reclamo ${reclamo.id}: la cuadrilla de ${TIPOS[reclamo.tipo].area} va en camino. 🚚` : `Reclamo ${reclamo.id}: ¡resuelto! ¿Quedó bien?` }]);
   };
 
-  if (!ciudad) return <main className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
+  if (!ciudad) return <div className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
     <h1 className="text-4xl font-black leading-tight sm:text-6xl">Mirá tu ciudad funcionando.</h1>
     <p className="mt-4 text-lg text-slate-300">Escribí tu localidad y vas a ver cómo un reclamo llega desde el WhatsApp del vecino hasta la cuadrilla. Sin registrarte.</p>
     <form onSubmit={(e) => void buscar(e)} role="search" className="mt-8 rounded-3xl bg-white p-6 text-[#0B1B3A] shadow-2xl sm:p-8">
@@ -84,11 +84,11 @@ export default function DemoCiudad() {
         <ul aria-labelledby={`${id}-atajos`} className="mt-2 flex flex-wrap gap-2">{EJEMPLOS.map((nombre) => <li key={nombre}><button type="button" disabled={buscando} onClick={() => void buscar(undefined, nombre)}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-slate-300 px-4 font-semibold hover:border-sky-700 hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-60"><MapPin className="h-4 w-4 text-sky-700" aria-hidden="true" />{nombre}</button></li>)}</ul></div>}
       <p className="mt-4 text-sm text-slate-600">Buscamos el nombre en el servicio público de localidades del Estado nacional. No guardamos nada.</p>
-    </form></div></main>;
+    </form></div></div>;
 
   const numeros = contar(reclamos), orden = { nuevo: 0, en_camino: 1, resuelto: 2 };
   const visibles = [...reclamos].sort((a, b) => Number(b.propio) - Number(a.propio) || orden[a.estado] - orden[b.estado] || b.id - a.id);
-  return <main className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
+  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{ciudad.nombre}</h1>
       <p className="mt-1 text-slate-600 dark:text-slate-300">{ciudad.provincia}. Reclamos de ejemplo; no es un sitio oficial.</p></div>
       <div className="flex flex-wrap items-start gap-2"><CompartirDemo url={enlaceDemo('/municipios/probar', datosDe(ciudad))} nombre={ciudad.nombre} /><button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setCiudad(null); setTexto(''); setOpciones(null); setAviso(''); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar de ciudad</button></div></div>
@@ -108,5 +108,5 @@ export default function DemoCiudad() {
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-2xl font-black sm:text-4xl">¿Lo querés para {ciudad.nombre}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para municipios y la quiero para ${ciudad.nombre}, ${ciudad.provincia}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=gobierno" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></main>;
+  </div></div>;
 }

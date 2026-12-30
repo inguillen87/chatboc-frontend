@@ -1,6 +1,6 @@
 export default function DataDeletionPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <section className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8">
         <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Chatboc.ar</p>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Eliminación de datos</h1>
@@ -61,6 +61,6 @@ export default function DataDeletionPage() {
           </a>
         </nav>
       </section>
-    </main>
+    </div>
   );
 }

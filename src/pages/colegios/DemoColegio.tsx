@@ -31,7 +31,7 @@ export default function DemoColegio() {
     if (nombre) window.history.replaceState(window.history.state, '', enlaceDemo('/colegios/probar', enlace, window.location.origin));
   };
 
-  if (!colegio) return <main className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
+  if (!colegio) return <div className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
     <h1 className="text-4xl font-black leading-tight sm:text-6xl">Mirá tu colegio funcionando.</h1>
     <p className="mt-4 text-lg text-slate-300">Escribí como una familia y mirá cómo le llega a cada área. Sin registrarte, con datos de ejemplo.</p>
     <form onSubmit={ver} className="mt-8 grid gap-6 rounded-3xl bg-white p-6 text-[#0B1B3A] shadow-2xl sm:p-8">
@@ -40,7 +40,7 @@ export default function DemoColegio() {
         <input type="radio" name={`${id}-nivel`} className="sr-only" checked={datos.nivel === clave} onChange={() => setDatos({ ...datos, nivel: clave })} /><Icono className="h-7 w-7" aria-hidden="true" />{NIVELES[clave].titulo}</label>; })}</div></fieldset>
       <div><label htmlFor={`${id}-nombre`} className="font-bold">¿Cómo se llama?</label><input id={`${id}-nombre`} maxLength={60} autoComplete="organization" value={datos.nombre} placeholder={NIVELES[datos.nivel].ejemplo} onChange={(e) => setDatos({ ...datos, nombre: e.target.value })}
         className="mt-2 h-14 w-full rounded-2xl border-2 border-slate-400 bg-white px-4 text-lg placeholder:text-slate-500 focus-visible:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700" /></div>
-      <button type="submit" className="min-h-14 rounded-2xl bg-[#FFB547] px-6 text-xl font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Verlo funcionando</button></form></div></main>;
+      <button type="submit" className="min-h-14 rounded-2xl bg-[#FFB547] px-6 text-xl font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Verlo funcionando</button></form></div></div>;
 
   const nivel = NIVELES[colegio.nivel], numeros = cuentas(colegio);
   const hizo = (tipo: TipoAviso) => colegio.avisos.some((a) => a.propio && a.tipo === tipo);
@@ -52,7 +52,7 @@ export default function DemoColegio() {
   const comunicar = () => { setColegio({ ...colegio, comunicado: true }); decir({ de: 'chat', texto: `📣 ${colegio.nombre}: mañana hay clases con horario normal. Recordá la reunión del jueves a las 18.` }); };
   const avisos = [...colegio.avisos].sort((a, b) => Number(a.listo) - Number(b.listo) || b.id - a.id);
 
-  return <main className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
+  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{colegio.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Avisos de ejemplo. No es un sitio del colegio.</p></div>
       <div className="flex flex-wrap items-start gap-2">{nombre && <CompartirDemo url={enlaceDemo('/colegios/probar', enlace)} nombre={colegio.nombre} />}
         <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setColegio(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
@@ -73,5 +73,5 @@ export default function DemoColegio() {
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-2xl font-black sm:text-4xl">¿Lo querés para {nombre ? colegio.nombre : 'tu colegio'}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para colegios y la quiero para ${nombre || 'mi colegio'}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=educacion" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></main>;
+  </div></div>;
 }

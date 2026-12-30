@@ -32,7 +32,7 @@ export default function DemoComercio() {
   };
   const decir = (vecino: string, chat: string) => setCharla((antes) => [...antes, { de: 'vecino', texto: vecino }, { de: 'chat', texto: chat }]);
 
-  if (!comercio) return <main className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
+  if (!comercio) return <div className="min-h-screen bg-[#0B1B3A] px-5 py-14 text-white"><div className="mx-auto max-w-3xl">
     <h1 className="text-4xl font-black leading-tight sm:text-6xl">Mirá tu comercio funcionando.</h1>
     <p className="mt-4 text-lg text-slate-300">Hacé un pedido como si fueras tu cliente y mirá cómo llega al mostrador. Sin registrarte, con datos de ejemplo.</p>
     <form onSubmit={ver} className="mt-8 grid gap-6 rounded-3xl bg-white p-6 text-[#0B1B3A] shadow-2xl sm:p-8">
@@ -41,7 +41,7 @@ export default function DemoComercio() {
         <input type="radio" name={`${id}-rubro`} className="sr-only" checked={datos.rubro === clave} onChange={() => setDatos({ ...datos, rubro: clave })} /><Icono className="h-7 w-7" aria-hidden="true" />{RUBROS[clave].titulo}</label>; })}</div></fieldset>
       <div><label htmlFor={`${id}-nombre`} className="font-bold">¿Cómo se llama?</label><input id={`${id}-nombre`} maxLength={60} autoComplete="organization" value={datos.nombre} placeholder={RUBROS[datos.rubro].ejemplo} onChange={(e) => setDatos({ ...datos, nombre: e.target.value })}
         className="mt-2 h-14 w-full rounded-2xl border-2 border-slate-400 bg-white px-4 text-lg placeholder:text-slate-500 focus-visible:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700" /></div>
-      <button type="submit" className="min-h-14 rounded-2xl bg-[#FFB547] px-6 text-xl font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Verlo funcionando</button></form></div></main>;
+      <button type="submit" className="min-h-14 rounded-2xl bg-[#FFB547] px-6 text-xl font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Verlo funcionando</button></form></div></div>;
 
   const total = totalCarrito(comercio), siguiente = Math.max(...comercio.pedidos.map((x) => x.id)) + 1;
   const botones: BotonDemo[] = [...comercio.productos.map((x) => ({ texto: `${x.signo} ${x.nombre}`, detalle: quedan(comercio, x.id) ? pesos(x.precio) : 'Agotado', usada: quedan(comercio, x.id) < 1,
@@ -54,7 +54,7 @@ export default function DemoComercio() {
   const pedidos = [...comercio.pedidos].sort((a, b) => Number(a.estado === 'entregado') - Number(b.estado === 'entregado') || b.id - a.id);
   const cajas: [string, string][] = [['Vendido hoy', pesos(comercio.vendido)], ['Pedidos nuevos', String(comercio.pedidos.filter((x) => x.estado === 'nuevo').length)]];
 
-  return <main className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
+  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{comercio.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Productos y precios de ejemplo. No se guarda ni se cobra nada.</p></div>
       <div className="flex flex-wrap items-start gap-2">{nombre && <CompartirDemo url={enlaceDemo('/comercios/probar', enlace)} nombre={comercio.nombre} />}
         <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setComercio(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
@@ -75,5 +75,5 @@ export default function DemoComercio() {
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-2xl font-black sm:text-4xl">¿Lo querés para {nombre ? comercio.nombre : 'tu comercio'}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para comercios y la quiero para ${nombre || 'mi comercio'}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=empresas" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></main>;
+  </div></div>;
 }
