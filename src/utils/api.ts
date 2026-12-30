@@ -1785,7 +1785,7 @@ export function getErrorMessage(error: unknown, fallback = "Ocurrió un error in
           baseMessage = "No tienes permiso para acceder a este recurso.";
           break;
         case 404:
-          baseMessage = "No pudimos encontrar la informacion solicitada.";
+          baseMessage = "No pudimos encontrar la información solicitada.";
           break;
         case 500:
           baseMessage = "Ocurrió un error en el servidor. Por favor, intenta de nuevo más tarde.";

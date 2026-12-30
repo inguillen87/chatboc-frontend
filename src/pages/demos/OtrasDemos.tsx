@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight, Building2, GraduationCap, Landmark, Store, type LucideIcon } from 'lucide-react';
 import { DEMOS, RUTAS_DEMO, type RutaDemo } from '@/demoLinks';
 
-const TARJETA: Record<RutaDemo, { nombre: string; icono: LucideIcon; color: string }> = {
+export const TARJETA: Record<RutaDemo, { nombre: string; icono: LucideIcon; color: string }> = {
   '/municipios/probar': { nombre: 'Municipios', icono: Landmark, color: 'bg-sky-300' },
   '/comunidades/probar': { nombre: 'Consorcios y barrios', icono: Building2, color: 'bg-amber-300' },
   '/comercios/probar': { nombre: 'Comercios', icono: Store, color: 'bg-emerald-300' },
