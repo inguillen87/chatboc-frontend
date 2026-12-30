@@ -201,7 +201,7 @@ export default function ComunidadesPage() {
     {!detalle && <header className="mb-5">
       <h1 className="text-2xl font-semibold text-foreground">{saludo}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {comunidades?.length ? 'Esto es lo que pasa hoy en tus comunidades.' : 'Empecemos por cargar tu primera comunidad.'}
+        {comunidades?.length ? 'Esto es lo que pasa hoy en tus comunidades.' : fallo || !comunidades ? '' : 'Empecemos por cargar tu primera comunidad.'}
       </p>
       {org && !org.linea_comunidades && organizacion() && <p className="mt-2 text-sm">
         Esta organización todavía no es del tipo Comunidades.{' '}

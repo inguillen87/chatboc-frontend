@@ -78,6 +78,6 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
         </ul>
       </>}
     </nav>
-    <main className="min-w-0 flex-1">{children}</main>
+    <div className="min-w-0 flex-1">{children}</div>
   </div>;
 }
