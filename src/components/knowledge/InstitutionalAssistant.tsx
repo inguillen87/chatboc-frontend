@@ -16,6 +16,8 @@ import KnowledgeContentReview from './KnowledgeReview';
 import KnowledgeMonthlyReport from './KnowledgeMonthlyReport';
 import InstitutionalHelpLines,{asksForHelpLines,readHelpLines} from './InstitutionalHelpLines';
 import KnowledgeHelpLines from './KnowledgeHelpLines';
+import InstitutionalZoneCalendar,{readZoneCalendar,zoneAnswer,zoneQuestion,type Zone} from './InstitutionalZoneCalendar';
+import KnowledgeZoneCalendar from './KnowledgeZoneCalendar';
 import type {HelpLine} from './KnowledgeHelpLines';
 import InstitutionalChecklist from './InstitutionalChecklist';
 import InstitutionalSavedAnswers,{SaveAnswerButton} from './InstitutionalSavedAnswers';
@@ -336,6 +338,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
   const localities=useMemo(()=>mode==='public'?workspace?.knowledge?.localities??[]:[],[mode,workspace]);
   const [locality,setLocality]=useState<string|null>(null);
   const [helpLines,setHelpLines]=useState<HelpLine[]|null>(null);
+  const [zoneView,setZoneView]=useState<{zones:Zone[];topic:string;zone:Zone|null}|null>(null);
   const localityRef=useRef<string|null>(null);
   useEffect(()=>{const stored=readInstitutionalLocality(tenantSlug,localities);localityRef.current=stored;setLocality(stored);},[tenantSlug,localities]);
   const chooseLocality=(label:string|null)=>{localityRef.current=label;setLocality(label);rememberInstitutionalLocality(tenantSlug,label);};
@@ -511,8 +514,12 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       :document.activeElement===input?input:submitter instanceof HTMLElement?submitter:null;
     // «Ayuda», «emergencia»: the organization's phones, when it loaded any; otherwise the question follows its usual path.
     if(mode==='public'&&asksForHelpLines(question.trim())){const typed=question.trim();
-      void readHelpLines(tenantSlug).then(lines=>{if(lines.length){setHelpLines(lines);setQuestion('');}else void navigate(current,typed,origin);});return;}
-    setHelpLines(null);
+      void readHelpLines(tenantSlug).then(lines=>{if(lines.length){setZoneView(null);setHelpLines(lines);setQuestion('');}else void navigate(current,typed,origin);});return;}
+    // «Recolección Centro»: what the organization does in that zone and when, where it loaded its zones.
+    if(mode==='public'&&zoneQuestion(question.trim())){const typed=question.trim();
+      void readZoneCalendar(tenantSlug).then(zones=>{const found=zoneAnswer(zones,typed);
+        if(found){setHelpLines(null);setZoneView({zones,...found});setQuestion('');}else void navigate(current,typed,origin);});return;}
+    setHelpLines(null);setZoneView(null);
     if(question.trim())void navigate(current,question.trim(),origin);
     else{setEmptyHint(true);input?.focus();}
   }}>
@@ -583,6 +590,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           {error?<div ref={element=>{heading.current=element;}} tabIndex={-1} role="alert" className="institutional-assistant__notice"><p>{ui.error}</p><button type="button" disabled={busy} onClick={retryAnswer}>{ui.retry}</button></div>:null}
           {!busy&&!error&&!pending&&!knowledge?<div className="institutional-assistant__empty"><BookOpen size={32} aria-hidden="true"/><h3>{ui.empty}</h3><p>{ui.import_help}</p></div>:null}
           {helpLines?<InstitutionalHelpLines lines={helpLines} onClose={()=>{setHelpLines(null);composerInput.current?.focus();}}/>:null}
+          {zoneView?<InstitutionalZoneCalendar zones={zoneView.zones} topic={zoneView.topic} zone={zoneView.zone} onClose={()=>{setZoneView(null);composerInput.current?.focus();}}/>:null}
           {uncovered&&!busy&&!error?<p ref={element=>{heading.current=element;}} tabIndex={-1} role="status" className="institutional-assistant__uncovered">{uncoveredText}</p>:null}
           {showNoAnswerFallback?<InstitutionalNoAnswerFallback
             actions={initialMenuActions}
@@ -679,6 +687,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeMonthlyReport workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeHelpLines workspace={workspace}/>:null}
+    {mode==='admin'&&workspace.can_edit?<KnowledgeZoneCalendar workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeWhatsAppForm key={`form:${workspace.revision}`} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeAnnouncements workspace={workspace}/>:null}
