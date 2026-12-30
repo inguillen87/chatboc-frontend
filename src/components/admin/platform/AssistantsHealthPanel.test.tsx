@@ -52,6 +52,12 @@ describe('the health of every assistant, for the platform operator', () => {
     expect(() => parseFleetHealth(reply([{ ...urgent, ai: { ...measured, cost_usd: -3 } }]))).toThrow();
   });
 
+  it('keeps a cost of thousandths of a dollar visible instead of rounding it to zero', async () => {
+    apiFetch.mockResolvedValueOnce(reply([{ ...healthy, ai: { ...measured, calls: 1, cost_usd: 0.0011 } }]));
+    show();
+    expect(await screen.findByText(/Costo estimado: USD 0,0011/)).toBeInTheDocument();
+  });
+
   it('refreshes on request, and says when there is nothing or it cannot be read', async () => {
     apiFetch.mockResolvedValueOnce(reply([], 0));
     show();

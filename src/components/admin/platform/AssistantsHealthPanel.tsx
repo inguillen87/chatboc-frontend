@@ -66,7 +66,7 @@ export default function AssistantsHealthPanel() {
     const calls = used.calls === 1 ? ui('ai_calls_one', '1 llamada al modelo') : ui('ai_calls_many', '{n} llamadas al modelo').replace('{n}', used.calls.toLocaleString('es-AR'));
     const tokens = ui('ai_tokens', '{input} tokens de entrada y {output} de salida').replace('{input}', used.input_tokens.toLocaleString('es-AR')).replace('{output}', used.output_tokens.toLocaleString('es-AR'));
     const cost = used.cost_usd === null ? ui('ai_unpriced', 'Sin precio cargado para estimar el costo.')
-      : ui('ai_cost', 'Costo estimado: USD {usd}').replace('{usd}', used.cost_usd.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      : ui('ai_cost', 'Costo estimado: USD {usd}').replace('{usd}', used.cost_usd.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: used.cost_usd < 1 ? 4 : 2 }));
     return `${calls} · ${tokens}${used.models.length ? ` (${used.models.join(', ')})` : ''}. ${cost}`;
   };
 
