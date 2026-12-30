@@ -6,7 +6,9 @@ import { apiFetch } from '@/utils/api';
 
 type Alert = { level: 'high' | 'medium'; text: string };
 export type AssistantHealth = { slug: string; name: string; active: boolean; visibility: 'public' | 'private' | null; version: string; topics: number;
-  activity: number; unanswered: number; resolution: number | null; changed: string | null; pending_review: number; alerts: Alert[]; level: 'high' | 'medium' | 'ok' };
+  activity: number; unanswered: number; resolution: number | null; changed: string | null; pending_review: number; alerts: Alert[]; level: 'high' | 'medium' | 'ok';
+  /** What the language models consumed for this assistant; a cost only when the operator configured prices. */
+  ai?: { days: number; calls: number; input_tokens: number; output_tokens: number; models: string[]; cost_usd: number | null } | null };
 export type FleetHealth = { generated: string; with_alerts: number; items: AssistantHealth[]; ui: Record<string, string> };
 
 const text = (value: unknown, limit = 300): value is string => typeof value === 'string' && value.length <= limit;
@@ -22,6 +24,9 @@ export function parseFleetHealth(value: unknown): FleetHealth {
         && (item!.visibility === null || ['public', 'private'].includes(item!.visibility)) && text(item!.version, 60) && count(item!.topics) && count(item!.activity) && count(item!.unanswered)
         && (item!.resolution === null || (count(item!.resolution) && item!.resolution <= 100)) && (item!.changed === null || text(item!.changed, 40)) && count(item!.pending_review)
         && ['high', 'medium', 'ok'].includes(item!.level) && Array.isArray(item!.alerts) && item!.alerts.length <= 12
+        && (item!.ai == null || (count(item!.ai.days) && count(item!.ai.calls) && count(item!.ai.input_tokens) && count(item!.ai.output_tokens)
+          && Array.isArray(item!.ai.models) && item!.ai.models.length <= 4 && item!.ai.models.every((model) => text(model, 60))
+          && (item!.ai.cost_usd === null || (typeof item!.ai.cost_usd === 'number' && item!.ai.cost_usd >= 0 && item!.ai.cost_usd < 1_000_000))))
         && item!.alerts.every((alert) => alert && ['high', 'medium'].includes(alert.level) && text(alert.text, 200) && alert.text.length > 0);
     })) throw new Error('fleet_invalid');
   const ui = Object.fromEntries(Object.entries(data.ui as Record<string, unknown>).filter((entry): entry is [string, string] => text(entry[1]) && (entry[1] as string).length > 0));
@@ -56,6 +61,15 @@ export default function AssistantsHealthPanel() {
   const state = (item: AssistantHealth) => !item.active ? ui('state_inactive', 'Organización desactivada')
     : item.visibility === 'public' ? ui('state_public', 'Publicado') : ui('state_private', 'Sin publicar');
 
+  const ai = (used: NonNullable<AssistantHealth['ai']>) => {
+    if (!used.calls) return ui('ai_none', 'Todavía sin consumo medido.');
+    const calls = used.calls === 1 ? ui('ai_calls_one', '1 llamada al modelo') : ui('ai_calls_many', '{n} llamadas al modelo').replace('{n}', used.calls.toLocaleString('es-AR'));
+    const tokens = ui('ai_tokens', '{input} tokens de entrada y {output} de salida').replace('{input}', used.input_tokens.toLocaleString('es-AR')).replace('{output}', used.output_tokens.toLocaleString('es-AR'));
+    const cost = used.cost_usd === null ? ui('ai_unpriced', 'Sin precio cargado para estimar el costo.')
+      : ui('ai_cost', 'Costo estimado: USD {usd}').replace('{usd}', used.cost_usd.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    return `${calls} · ${tokens}${used.models.length ? ` (${used.models.join(', ')})` : ''}. ${cost}`;
+  };
+
   return <section className="platform-panel" aria-labelledby="assistants-health-title" data-testid="assistants-health">
     <div className="platform-panel-heading"><div>
       <h2 id="assistants-health-title">{ui('title', 'Salud de los asistentes')}</h2>
@@ -81,6 +95,7 @@ export default function AssistantsHealthPanel() {
             <div><dt className="text-muted-foreground">{ui('topics', 'Temas')}</dt><dd className="text-lg font-semibold tabular-nums">{item.topics.toLocaleString('es-AR')}</dd></div>
             <div><dt className="text-muted-foreground">{ui('changed', 'Último cambio')}</dt><dd className="font-medium">{item.changed ?? ui('never', 'Sin registro')}</dd></div>
           </dl>
+          {item.ai ? <p className="mt-3 text-sm"><span className="font-semibold">{ui('ai', 'IA en 30 días')}: </span>{ai(item.ai)}</p> : null}
           {item.alerts.length ? <ul className="mt-3 grid gap-1 text-sm" aria-label={ui('alerts', 'Alertas')}>{item.alerts.map((alert) => <li key={alert.text} className="flex items-start gap-2">
             <span className={`mt-1.5 h-2 w-2 flex-none rounded-full ${alert.level === 'high' ? 'bg-destructive' : 'bg-amber-500'}`} aria-hidden="true" />
             <span>{alert.level === 'high' ? <strong>{alert.text}</strong> : alert.text}</span></li>)}</ul> : null}
