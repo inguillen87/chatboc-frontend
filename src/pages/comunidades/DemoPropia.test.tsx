@@ -37,10 +37,13 @@ describe('demo with the visitor’s own building', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Edificio Prueba' })).toHaveFocus();
     fireEvent.click(screen.getAllByRole('button', { name: /: debe el mes$/ })[0]);
     const codigo = screen.getByRole('button', { pressed: true }).getAttribute('aria-label')!.split(':')[0];
+    screen.getByRole('button', { name: 'Ya pagué' }).focus();
     fireEvent.click(screen.getByRole('button', { name: 'Ya pagué' }));
     expect(screen.getByRole('button', { name: `${codigo}: al día` })).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`^${codigo} avisó un pago`))).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ya pagué' })).toBeDisabled();
+    // Used once: it stays where the keyboard is instead of dropping the focus to the top of the page.
+    expect(screen.getByRole('button', { name: 'Ya pagué' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Ya pagué' })).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: '¿Cuánto debo?' }));
     expect(within(screen.getByRole('log')).getByText(`${codigo} está al día. ¡Gracias!`)).toBeInTheDocument();
     expect(red).not.toHaveBeenCalled();

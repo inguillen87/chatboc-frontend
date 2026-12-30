@@ -22,7 +22,10 @@ describe('demo with the visitor’s own shop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Verlo funcionando' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Pizzería Prueba' })).toHaveFocus();
     expect(new URLSearchParams(window.location.search).get('nombre')).toBe('Pizzería Prueba');
-    expect(screen.getByRole('button', { name: 'Confirmar pedido' })).toBeDisabled();
+    // Turned off for assistive technology, still reachable with the keyboard, and a press does nothing.
+    const vacio = screen.getByRole('button', { name: 'Confirmar pedido' });
+    expect(vacio).toHaveAttribute('aria-disabled', 'true'); expect(vacio).not.toBeDisabled();
+    fireEvent.click(vacio); expect(within(screen.getByRole('log')).queryByText(/Eso es todo/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Hamburguesa/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Confirmar pedido,/ }));
     expect(screen.getByText('Queda poco: reponé')).toBeInTheDocument();
