@@ -9,7 +9,7 @@ export interface Demo {
 
 /** Invented examples only: no real organization, person or figure appears here. */
 export const DEMOS: Demo[] = [
-  { id: "gobierno", nombre: "Gobiernos y municipios", icono: Landmark, color: "#0d9488", agente: "Atención al vecino", panel: "Centro de reclamos",
+  { id: "gobierno", nombre: "Gobiernos y municipios", icono: Landmark, color: "#0f766e", agente: "Atención al vecino", panel: "Centro de reclamos",
     resumen: "El vecino reclama con una foto y sigue su caso; el área correcta lo recibe con la ubicación.",
     cifras: [["Reclamos de hoy", "128"], ["Resueltos a tiempo", "91 %"]],
     pasos: [
@@ -19,7 +19,7 @@ export const DEMOS: Demo[] = [
       { de: "agente", texto: "Listo: reclamo n.º 4821, derivado a Alumbrado. Te aviso acá cuando lo resuelvan.",
         ficha: { titulo: "Luminaria apagada", detalle: "Alumbrado público · con foto y ubicación", estado: "Nuevo" } },
     ] },
-  { id: "empresas", nombre: "Empresas", icono: Store, color: "#ea580c", agente: "Asesor de ventas", panel: "Pedidos y clientes",
+  { id: "empresas", nombre: "Empresas", icono: Store, color: "#c2410c", agente: "Asesor de ventas", panel: "Pedidos y clientes",
     resumen: "El cliente consulta el catálogo, arma el pedido y paga sin salir del chat.",
     cifras: [["Pedidos de hoy", "46"], ["Ticket promedio", "$ 38.500"]],
     pasos: [

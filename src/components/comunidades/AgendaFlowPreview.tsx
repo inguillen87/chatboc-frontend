@@ -109,8 +109,8 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
       // Read aloud only what the person asked for: while it plays by itself, a screen reader stays quiet.
       aria-live={solo ? 'off' : 'polite'}>
       <div className="flex items-center gap-2 bg-[#008069] px-3 pb-2 pt-5 text-white">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">EM</span>
-        <span><span className="block text-[12px] font-semibold leading-tight">Edificio Mirador</span><span className="block text-[9px] text-white/80">Cuenta de empresa</span></span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-[11px] font-bold" aria-hidden="true">EM</span>
+        <span><span className="block text-[12px] font-semibold leading-tight">Edificio Mirador</span><span className="block text-[11px] text-white">Cuenta de empresa</span></span>
       </div>
       <div className="space-y-2 p-2.5">
         <motion.p key={`q-${viaje}`} initial={quieto ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}

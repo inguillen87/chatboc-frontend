@@ -235,7 +235,7 @@ const MarketingFooter = () => {
               <div>
                 <p className="text-xs font-medium">Certificado MiPyME</p>
                 <p className="mt-0.5 text-sm font-semibold text-foreground">Respaldo institucional SEPyME</p>
-                <p className="mt-1 text-xs leading-5">
+                <p className="text-pretty mt-1 text-xs leading-5">
                   Documento oficial disponible para clientes, socios y validación comercial.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2.5">

@@ -154,29 +154,37 @@ const Register = () => {
   return (
     <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 bg-gradient-to-br from-background via-card to-muted text-foreground">
       <div className="w-full max-w-md bg-card p-8 rounded-xl shadow-xl border border-border">
-        <h2 className="text-2xl font-bold mb-6 text-center text-foreground">
-          Registrarse
-        </h2>
+        <h1 className="text-2xl font-bold mb-1 text-center text-foreground">
+          Crear tu cuenta
+        </h1>
+        <p className="mb-6 text-center text-sm text-slate-700 dark:text-slate-300">Todos los datos son obligatorios.</p>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input type="text" placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-input text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/50" />
-          <Input type="email" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-input text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/50" />
-          <Input type="password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-input text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/50" />
-          <Input type="text" placeholder="Nombre de la empresa" value={nombreEmpresa} onChange={(e) => setNombreEmpresa(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-input text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/50" />
-          <select
-            value={rubro}
-            onChange={(e) => setRubro(e.target.value)}
-            required
-            disabled={isLoading || isPasskeyLoading}
-            className="w-full p-2 border rounded text-sm bg-input border-input text-foreground"
-          >
-            <option value="">Seleccioná tu rubro</option>
-            {rubrosDisponibles.map((r) => (<option key={r.id} value={r.nombre}>{r.nombre}</option>))}
-          </select>
-          <div className="flex items-center space-x-2">
-            <input type="checkbox" id="terms" checked={accepted} onChange={() => setAccepted(!accepted)} required disabled={isLoading || isPasskeyLoading} className="form-checkbox h-4 w-4 text-primary bg-input border-border rounded focus:ring-primary cursor-pointer" />
-            <label htmlFor="terms" className="text-xs text-muted-foreground">Acepto los <a href="/terminos" target="_blank" rel="noreferrer" className="underline text-primary hover:text-primary/80">Términos</a> y <a href="/privacidad" target="_blank" rel="noreferrer" className="underline text-primary hover:text-primary/80">Política de Privacidad</a>.</label>
+          {/* Every field has a visible name: a placeholder disappears as soon as you type and many screen readers skip it. */}
+          <div><label htmlFor="registro-nombre" className="mb-1.5 block text-sm font-semibold text-foreground">Tu nombre</label>
+            <Input id="registro-nombre" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+          <div><label htmlFor="registro-correo" className="mb-1.5 block text-sm font-semibold text-foreground">Correo electrónico</label>
+            <Input id="registro-correo" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+          <div><label htmlFor="registro-clave" className="mb-1.5 block text-sm font-semibold text-foreground">Contraseña</label>
+            <Input id="registro-clave" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+          <div><label htmlFor="registro-empresa" className="mb-1.5 block text-sm font-semibold text-foreground">Nombre de la empresa u organización</label>
+            <Input id="registro-empresa" type="text" autoComplete="organization" value={nombreEmpresa} onChange={(e) => setNombreEmpresa(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+          <div><label htmlFor="registro-rubro" className="mb-1.5 block text-sm font-semibold text-foreground">Rubro</label>
+            <select
+              id="registro-rubro"
+              value={rubro}
+              onChange={(e) => setRubro(e.target.value)}
+              required
+              disabled={isLoading || isPasskeyLoading}
+              className="h-12 w-full rounded-md border border-slate-500 bg-input px-3 dark:border-slate-400 text-base text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <option value="">Elegí tu rubro</option>
+              {rubrosDisponibles.map((r) => (<option key={r.id} value={r.nombre}>{r.nombre}</option>))}
+            </select></div>
+          <div className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" id="terms" checked={accepted} onChange={() => setAccepted(!accepted)} required disabled={isLoading || isPasskeyLoading} className="form-checkbox h-6 w-6 shrink-0 cursor-pointer rounded border-slate-500 bg-input dark:border-slate-400 text-primary focus:ring-primary" />
+            <label htmlFor="terms" className="text-sm text-slate-700 dark:text-slate-300">Acepto los <a href="/terminos" target="_blank" rel="noreferrer" className="underline text-primary hover:text-primary/80">Términos</a> y la <a href="/privacidad" target="_blank" rel="noreferrer" className="underline text-primary hover:text-primary/80">Política de Privacidad</a>.</label>
           </div>
-          {error && <p className="text-destructive text-sm">{error}</p>}
+          {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
           <Button
             type="submit"
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-2.5 text-base"
