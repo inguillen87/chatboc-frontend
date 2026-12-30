@@ -19,9 +19,9 @@ const afipDataFiscalHref = "https://qr.afip.gob.ar/?qr=hNBOkNhlJyhWrlnUph25jQ,,"
 const afipDataFiscalImage = "https://www.afip.gob.ar/images/f960/DATAWEB.jpg";
 const mipymeCertificateHref = "/certificados/certificado-mipyme-intellitech.pdf";
 
-// Each link is a comfortable target: 36 px tall, with the text where it was (WCAG 2.5.8).
+// Each link is a comfortable target: 44 px tall on phones, 36 px on larger screens (WCAG 2.5.8).
 const linkFocusClass =
-  "inline-block rounded-[4px] py-2 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-block rounded-[4px] py-3 transition-colors sm:py-2 motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const MarketingFooter = () => {
   const scrollToSection = useScrollToSection();
@@ -45,13 +45,13 @@ const MarketingFooter = () => {
               <p className="mt-3 max-w-xs text-sm leading-6">
                 Atención, ventas y seguimiento en web y WhatsApp con la identidad de tu organización.
               </p>
-              <div className="mt-5 flex items-center gap-4">
+              <div className="-ml-3 mt-3 flex items-center">
                 <a
                   href="https://www.facebook.com/chatboc"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Facebook"
-                  className={`inline-flex p-1 ${linkFocusClass}`}
+                  className={`inline-flex h-11 w-11 items-center justify-center ${linkFocusClass}`}
                 >
                   <Facebook className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -60,7 +60,7 @@ const MarketingFooter = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Twitter"
-                  className={`inline-flex p-1 ${linkFocusClass}`}
+                  className={`inline-flex h-11 w-11 items-center justify-center ${linkFocusClass}`}
                 >
                   <Twitter className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -69,7 +69,7 @@ const MarketingFooter = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className={`inline-flex p-1 ${linkFocusClass}`}
+                  className={`inline-flex h-11 w-11 items-center justify-center ${linkFocusClass}`}
                 >
                   <Instagram className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -78,7 +78,7 @@ const MarketingFooter = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className={`inline-flex p-1 ${linkFocusClass}`}
+                  className={`inline-flex h-11 w-11 items-center justify-center ${linkFocusClass}`}
                 >
                   <Linkedin className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -153,7 +153,7 @@ const MarketingFooter = () => {
                   </a>
                   <button
                     type="button"
-                    className={`inline-flex h-9 w-9 items-center justify-center ${linkFocusClass}`}
+                    className={`inline-flex h-11 w-11 items-center justify-center ${linkFocusClass}`}
                     title="Copiar mail"
                     aria-label="Copiar mail"
                     onClick={handleCopyEmail}
@@ -213,7 +213,8 @@ const MarketingFooter = () => {
                   rel="noopener noreferrer"
                   className="shrink-0 rounded-[8px] border border-border bg-white p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  <img src={afipDataFiscalImage} alt="Formulario 960 Data Fiscal AFIP" className="h-11 w-auto" />
+                  {/* A fixed box: when AFIP's server does not answer, the alternative text must not push the column off a phone screen. */}
+                  <img src={afipDataFiscalImage} alt="Data Fiscal AFIP" width={32} height={44} loading="lazy" className="h-11 w-8 overflow-hidden object-contain text-[10px] leading-tight text-slate-700" />
                 </a>
                 <div className="min-w-0">
                   <p className="text-xs font-medium">Data fiscal</p>
@@ -242,14 +243,14 @@ const MarketingFooter = () => {
                     href={mipymeCertificateHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-[8px] border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors motion-reduce:transition-none hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] border border-border bg-background min-h-11 px-3.5 py-1.5 text-sm font-semibold sm:min-h-9 sm:text-xs text-foreground transition-colors motion-reduce:transition-none hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     Ver PDF
                   </a>
                   <a
                     href={mipymeCertificateHref}
                     download
-                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-foreground px-3 py-1.5 text-xs font-semibold text-background transition-colors motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-foreground min-h-11 px-3.5 py-1.5 text-sm font-semibold sm:min-h-9 sm:text-xs text-background transition-colors motion-reduce:transition-none hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Descargar certificado
