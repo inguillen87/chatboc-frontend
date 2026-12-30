@@ -67,6 +67,19 @@ describe('demo with the visitor’s own town', () => {
     expect(arribosDeEjemplo(8)).toContain('Línea 62 a Hospital: está llegando.');
   });
 
+  it('answers «ayuda» with example phones that are labelled as examples', async () => {
+    responder(localidad('Ushuaia', 'Tierra del Fuego, Antártida e Islas del Atlántico Sur'));
+    render(<DemoCiudad />); buscar('Ushuaia');
+    await waitFor(() => expect(screen.getByTestId('mapa')).toHaveTextContent('9'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ayuda' }));
+    const log = within(screen.getByRole('log'));
+    expect(log.getByText(/Teléfonos de ayuda\.\s+000 0001: Emergencias médicas \(gratis, las 24 horas\)\./)).toBeInTheDocument();
+    expect(log.getByText(/Teléfonos de ejemplo: cada municipio carga los suyos\./)).toBeInTheDocument();
+    // No real emergency number is shown in a demo.
+    expect(screen.getByRole('log').textContent).not.toMatch(/\b(911|107|144|100|102|103|0800)\b/);
+    expect(screen.getByTestId('mapa')).toHaveTextContent('9');
+  });
+
   it('says so when the town is not found or the public service is down', async () => {
     const red = responder(); render(<DemoCiudad />); buscar('zzzz');
     expect(await screen.findByText(/No la encontramos/)).toBeInTheDocument();

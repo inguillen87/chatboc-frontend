@@ -8,6 +8,10 @@ export const TIPOS: Record<TipoReclamo, { titulo: string; area: string; dice: st
   luz: { titulo: 'Luz quemada', area: 'Alumbrado', dice: 'No anda la luz de mi cuadra' }, bache: { titulo: 'Bache', area: 'Obras', dice: 'Hay un bache enorme en mi calle' },
   basura: { titulo: 'Basura', area: 'Higiene urbana', dice: 'Hace días que no pasa el camión' }, arbol: { titulo: 'Árbol caído', area: 'Espacios verdes', dice: 'Se cayó un árbol en la vereda' },
 };
+/** «Ayuda» in the demo: the wording of the real answer, with numbers nobody can dial (all zeros), so no real line is shown by mistake. */
+export const AYUDA_DE_EJEMPLO = ['Teléfonos de ayuda.', '000 0001: Emergencias médicas (gratis, las 24 horas).', '000 0002: Guardia urbana.',
+  '000 0003: Atención a mujeres y diversidades.', 'Si alguien está en peligro ahora, llamá ya.', 'Teléfonos de ejemplo: cada municipio carga los suyos.'].join('\n');
+
 /** «¿Cuándo pasa el colectivo?» in the demo: invented stop and lines, the wording the real answer uses. */
 const COLECTIVOS = [{ linea: '110', destino: 'Centro', minutos: 3 }, { linea: '45', destino: 'Terminal', minutos: 9 }, { linea: '62', destino: 'Hospital', minutos: 16 }];
 export const PARADA_DEMO = '1234';
