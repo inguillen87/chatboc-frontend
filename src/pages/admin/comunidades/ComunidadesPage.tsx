@@ -1,3 +1,4 @@
+import AvisoListaComunidades from './AvisoListaComunidades';
 import React, { useCallback, useEffect, useId, useState } from 'react';
 import { AlarmClock, BarChart3, Building2, CalendarCheck, ChevronLeft, Plus, Smartphone, Vote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -214,11 +215,7 @@ export default function ComunidadesPage() {
     {creando && !detalle && <PrimerosPasos key={guiada?.id ?? 'nueva'} existente={guiada} onCambio={cargar}
       onCancelar={() => setCreando(false)} onTerminar={(id, area) => { setCreando(false); setGuiada(null); void abrir(id, area); }} />}
 
-    {!detalle && !creando && (fallo ? <div role="alert" className="rounded-lg border border-border bg-card p-5">
-        <p className="font-medium">No pudimos leer tus comunidades</p>
-        <p className="mt-1 text-sm text-muted-foreground">{fallo}</p>
-        <Button className="mt-3" variant="secondary" onClick={() => { setFallo(null); void cargar(); }}>Reintentar</Button>
-      </div>
+    {!detalle && !creando && (fallo ? <AvisoListaComunidades fallo={fallo} onReintentar={() => { setFallo(null); void cargar(); }} />
       : comunidades === null ? <p className="text-sm text-muted-foreground">Cargando comunidades…</p>
       : !comunidades.length ? (<div className="rounded-2xl border border-dashed border-border p-8 text-center">
         <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
