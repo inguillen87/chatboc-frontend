@@ -112,8 +112,8 @@ export const ExecutiveMayorTrafficLight: React.FC = () => {
                     <Badge
                       className={
                         alerta.severidad === 'CRITICA'
-                          ? 'bg-rose-500 text-white'
-                          : 'bg-amber-500 text-white'
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-amber-700 text-white'
                       }
                     >
                       {alerta.reclamos_afectados} casos

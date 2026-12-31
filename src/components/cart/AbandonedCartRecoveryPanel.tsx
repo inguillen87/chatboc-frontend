@@ -265,7 +265,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
 
                 <Button
                   onClick={() => handleOpenDispatch(cart)}
-                  className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm active:scale-95 transition-all"
+                  className="rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white gap-1.5 shadow-sm active:scale-95 transition-all"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Recuperar por WhatsApp
@@ -321,7 +321,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
                 <Button
                   onClick={handleSendRecovery}
                   disabled={isSending}
-                  className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+                  className="rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
                   {isSending ? 'Enviando...' : 'Enviar por WhatsApp'}

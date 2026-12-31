@@ -468,7 +468,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
           toast({
             title: "Producto agregado",
             description: `${product.nombre} agregado al carrito. Escribí "Ver carrito" para continuar o tocá el ícono del carrito.`,
-            className: "bg-green-500 text-white",
+            className: "bg-green-700 text-white",
           });
       }
 

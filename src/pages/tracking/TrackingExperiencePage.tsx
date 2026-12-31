@@ -1084,7 +1084,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                             active
                               ? "border-primary bg-primary text-primary-foreground shadow-[0_0_0_4px_hsl(var(--primary)/0.18)]"
                               : done
-                                ? "border-emerald-500 bg-emerald-500 text-white"
+                                ? "border-emerald-700 bg-emerald-700 text-white"
                                 : "border-border bg-background text-muted-foreground"
                           }`}
                         >

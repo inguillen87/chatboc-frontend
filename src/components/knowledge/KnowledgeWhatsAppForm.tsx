@@ -108,7 +108,7 @@ export default function KnowledgeWhatsAppForm({ workspace }: { workspace: Knowle
             </>}
             <p className="mt-3 text-sm font-medium">{ui('asks_topic', 'Pregunta el tema')}</p>
             <ul className="mt-1 grid gap-1">{data.form.topics.map((topic) => <li key={topic} className="flex items-center gap-2 text-sm"><span className="h-3.5 w-3.5 shrink-0 rounded-full border-2 border-muted-foreground/60" aria-hidden="true" />{topic}</li>)}</ul>
-            <p className="mt-4 rounded-full bg-emerald-600 px-4 py-2 text-center text-sm font-semibold text-white" aria-hidden="true">Ver la información</p>
+            <p className="mt-4 rounded-full bg-emerald-700 px-4 py-2 text-center text-sm font-semibold text-white" aria-hidden="true">Ver la información</p>
           </div>
           <div className="grid content-start gap-3">
             {blocked && <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">{blocked}</p>}

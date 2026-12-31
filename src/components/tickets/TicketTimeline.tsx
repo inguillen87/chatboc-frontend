@@ -65,7 +65,7 @@ const TicketTimeline: React.FC<TicketTimelineProps> = ({ history, messages = [],
           : <MessageSquare size={16} />;
         const circleClass =
           isResolvedStatus
-            ? 'bg-emerald-600 text-white'
+            ? 'bg-emerald-700 text-white'
             : isStatus && isLastStatus
               ? 'bg-primary text-primary-foreground'
             : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300';

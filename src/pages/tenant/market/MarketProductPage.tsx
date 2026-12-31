@@ -282,7 +282,7 @@ function ProductContent({ tenantSlug, productSlug }: { tenantSlug: string; produ
               {product.category ? <Badge variant="secondary">{product.category}</Badge> : null}
               {product.brand ? <Badge variant="outline">{product.brand}</Badge> : null}
               {product.promoInfo ? (
-                <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
+                <Badge className="bg-emerald-700 text-white hover:bg-emerald-800">
                   <BadgePercent className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                   En promocion
                 </Badge>
