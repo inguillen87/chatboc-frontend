@@ -20,11 +20,11 @@ describe('KnowledgeAppointments', () => {
     render(<KnowledgeAppointments workspace={workspace} />);
     expect(apiFetch).not.toHaveBeenCalled();
     open();
-    expect(await screen.findByText('Todavía no hay trámites con turno.')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no cargaste ningún tipo de turno.')).toBeInTheDocument();
     expect(apiFetch.mock.calls[0][0]).toBe('/api/admin/tenants/municipio-demo/appointments');
-    fireEvent.click(screen.getByRole('button', { name: 'Agregar trámite' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar tipo de turno' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Falta el nombre del trámite.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Falta para qué es el turno.');
     expect(apiFetch).toHaveBeenCalledTimes(1);
     fireEvent.change(screen.getByLabelText('Para qué es el turno'), { target: { value: ' Licencia de conducir ' } });
     fireEvent.change(screen.getByLabelText('Dónde se atiende'), { target: { value: 'Av. Ejemplo 123' } });
@@ -42,7 +42,7 @@ describe('KnowledgeAppointments', () => {
     expect(options.body.agendas[0]).not.toHaveProperty('id');
     expect(screen.getByRole('link', { name: /\/t\/municipio-demo\/turnos$/ })).toBeInTheDocument();
     expect(screen.getByText('Nadie sacó turno para los próximos días.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Quitar trámite 1, Licencia de conducir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Quitar el tipo de turno 1, Licencia de conducir' })).toBeInTheDocument();
   });
 
   it('keeps the id of a saved agenda, and shows the desk who comes and lets it cancel after asking', async () => {
@@ -77,11 +77,11 @@ describe('KnowledgeAppointments', () => {
   it('explains why an agenda with people booked cannot be removed, and keeps what was typed when saving fails', async () => {
     apiFetch.mockResolvedValueOnce({ agendas: [LICENCIA], closed: [], counts: {} });
     render(<KnowledgeAppointments workspace={workspace} />); open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Quitar trámite 1, Licencia de conducir' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Quitar el tipo de turno 1, Licencia de conducir' }));
     apiFetch.mockRejectedValueOnce({ body: { reason_code: 'appointments_agenda_has_bookings' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('todavía tiene personas con turno');
-    fireEvent.click(screen.getByRole('button', { name: 'Agregar trámite' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Todavía hay personas con turno');
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar tipo de turno' }));
     fireEvent.change(screen.getByLabelText('Para qué es el turno'), { target: { value: 'Castraciones' } });
     apiFetch.mockRejectedValueOnce(new Error('sin red'));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
@@ -91,8 +91,8 @@ describe('KnowledgeAppointments', () => {
 
   it('names each problem of an agenda', () => {
     const twice = [LICENCIA, { ...LICENCIA, id: undefined, name: ' LICENCIA DE CONDUCIR ' }];
-    expect(agendaProblem(twice[0], twice)).toBe('Hay dos trámites con ese nombre.');
-    expect(agendaProblem({ ...LICENCIA, name: ' ' }, [])).toBe('Falta el nombre del trámite.');
+    expect(agendaProblem(twice[0], twice)).toBe('Hay dos con el mismo nombre.');
+    expect(agendaProblem({ ...LICENCIA, name: ' ' }, [])).toBe('Falta para qué es el turno.');
     expect(agendaProblem({ ...LICENCIA, days: [] }, [LICENCIA])).toBe('Elegí al menos un día de atención.');
     expect(agendaProblem({ ...LICENCIA, start: '' }, [LICENCIA])).toBe('Completá desde y hasta qué hora se atiende.');
     expect(agendaProblem({ ...LICENCIA, end: '08:10' }, [LICENCIA])).toBe('El horario de cierre tiene que ser posterior al de apertura.');

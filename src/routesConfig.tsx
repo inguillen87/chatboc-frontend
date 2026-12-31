@@ -122,6 +122,7 @@ const ClientsPage = React.lazy(() => import('@/pages/pyme/crm/ClientsPage'));
 const ClientDetailPage = React.lazy(() => import('@/pages/pyme/crm/ClientDetailPage'));
 const EnterpriseOpsPage = React.lazy(() => import('@/pages/EnterpriseOpsPage'));
 const KnowledgeSourcesPage = React.lazy(() => import('@/pages/admin/knowledge/KnowledgeSourcesPage').then(module => ({ default: module.KnowledgeSourcesPage })));
+const TurnosAdminPage = React.lazy(() => import('@/pages/admin/TurnosAdminPage').then(module => ({ default: module.TurnosAdminPage })));
 const TenantImplementationCenterPage = React.lazy(
   () => import('@/pages/TenantImplementationCenterPage'),
 );
@@ -601,6 +602,8 @@ const routes: RouteConfig[] = [
   { path: '/soluciones/empresas', element: <Navigate to="/demo?sector=empresas" replace /> },
   { path: '/perfil', tenantHost: 'private', element: <Perfil />, requiresSession: true },
   { path: '/enterprise', tenantHost: 'private', element: <EnterpriseOpsPage />, roles: ['tenant_admin', 'employee', 'superadmin'] },
+  // Appointments for any organization. The backend decides who may manage them (the organization's administrators).
+  { path: '/admin/turnos', tenantHost: 'private', element: <TurnosAdminPage />, requiresSession: true, roles: ['tenant_admin', 'superadmin'] },
   {
     path: '/admin/knowledge', tenantHost: 'private',
     element: <KnowledgeSourcesPage />,
