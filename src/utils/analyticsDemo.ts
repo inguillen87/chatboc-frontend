@@ -206,7 +206,7 @@ export function buildAnalyticsDemoDataset(view: AnalyticsContext): {
   return {
     data: base,
     message:
-      'Mostrando datos de ejemplo mientras se conectan las metricas reales.',
+      'Mostrando datos de ejemplo mientras se conectan las métricas reales.',
   };
 }
 

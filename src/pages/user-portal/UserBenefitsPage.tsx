@@ -261,14 +261,14 @@ const UserBenefitsPage = () => {
               ))
             ) : (
               <div className="rounded-lg border border-dashed border-muted/70 bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-                Todavia no hay beneficios publicados para este usuario.
+                Todavía no hay beneficios publicados para este usuario.
               </div>
             )}
           </CardContent>
           <CardFooter className="text-xs text-muted-foreground">
             {user ? 'Canjes sujetos a disponibilidad.' : (
               <a href={registerPath} className="text-primary hover:underline">
-                Deja tus datos para vincular la sesion antes de canjear.
+                Deja tus datos para vincular la sesión antes de canjear.
               </a>
             )}
           </CardFooter>
@@ -308,7 +308,7 @@ const UserBenefitsPage = () => {
           {!loyaltyData && (
             <CardFooter>
               <div className="bg-muted/30 p-3 rounded text-xs text-muted-foreground w-full">
-                Inicia sesion para ver tu historial de transacciones.
+                Inicia sesión para ver tu historial de transacciones.
               </div>
             </CardFooter>
           )}

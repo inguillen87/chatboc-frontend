@@ -75,7 +75,7 @@ describe('TicketLookup request_id support surface', () => {
     getLiveChatScheduleStatusMock.mockResolvedValue({
       enabled: true,
       available: true,
-      description: 'Atencion disponible',
+      description: 'Atención disponible',
       socket_enabled: false,
     });
     sendMessageMock.mockResolvedValue({ ok: true });
@@ -313,7 +313,7 @@ describe('TicketLookup request_id support surface', () => {
     render(<TicketLookup />);
 
     const routingSummary = await screen.findByTestId('ticket-support-routing');
-    expect(routingSummary).toHaveTextContent('Atencion asociada al ticket');
+    expect(routingSummary).toHaveTextContent('Atención asociada al ticket');
     expect(routingSummary).toHaveTextContent('Todo queda asociado al ticket #M-378430');
     expect(routingSummary).toHaveTextContent('Este reclamo');
     expect(routingSummary).toHaveTextContent('Chat en CRM');

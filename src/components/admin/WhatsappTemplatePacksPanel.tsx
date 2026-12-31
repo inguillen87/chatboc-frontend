@@ -275,7 +275,7 @@ export default function WhatsappTemplatePacksPanel({
                       ) : (
                         <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-rose-700">
                           <AlertTriangle className="h-3 w-3" />
-                          {lifecycleLabels.unverified || "Sin verificacion"}
+                          {lifecycleLabels.unverified || "Sin verificación"}
                         </div>
                       )}
                     </article>

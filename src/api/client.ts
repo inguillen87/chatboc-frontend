@@ -86,7 +86,7 @@ const normalizeAdminOrderItem = (value: unknown, index: number, orderCurrency: P
     asStringOrUndefined(record.title) ||
     asStringOrUndefined(record.nombre) ||
     asStringOrUndefined(record.sku) ||
-    `Articulo ${index + 1}`;
+    `Artículo ${index + 1}`;
 
   return {
     ...record,

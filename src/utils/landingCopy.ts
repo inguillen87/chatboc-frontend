@@ -13,10 +13,10 @@ const CUSTOMER_COPY_PHRASE_REPLACEMENTS: Array<[RegExp, string]> = [
   ],
   [
     /payload JSON sin request_id visible/gi,
-    "Informacion clara para seguimiento",
+    "Información clara para seguimiento",
   ],
-  [/payload JSON visible para frontend\.?/gi, "Informacion clara para el equipo."],
-  [/API backend/gi, "Atencion conectada"],
+  [/payload JSON visible para frontend\.?/gi, "Información clara para el equipo."],
+  [/API backend/gi, "Atención conectada"],
   [/conversion CTAs/gi, "Acciones que convierten"],
   [/labels y reglas desde backend\.?/gi, "Mensajes y acciones claros para cada caso."],
   [/solo si hay datos para renderizar\.?/gi, "Se muestra cuando ayuda a resolver mejor."],

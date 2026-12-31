@@ -327,7 +327,7 @@ describe('SurveyAnalyticsPage operational focus', () => {
     renderPage('/admin/encuestas/3/analytics?focus=live_results&tenant_slug=junin');
 
     expectPublicParticipationBlocked();
-    expect(screen.queryByText(/Resultados listos|Distribucion lista/)).toBeNull();
+    expect(screen.queryByText(/Resultados listos|Distribución lista/)).toBeNull();
   });
 
   it.each([

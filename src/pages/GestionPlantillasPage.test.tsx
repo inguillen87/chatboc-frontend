@@ -49,7 +49,7 @@ describe("GestionPlantillasPage WhatsApp permissions", () => {
     renderPage();
 
     await waitFor(() => expect(pageMocks.apiFetch).toHaveBeenCalledWith("/api/ai/templates", expect.any(Object)));
-    await screen.findByText("Sin plantillas rapidas cargadas");
+    await screen.findByText("Sin plantillas rápidas cargadas");
     expect(screen.getByTestId("whatsapp-operations-permission")).toHaveTextContent("read-only");
     expect(screen.getByTestId("notification-template-preview-panel")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Onboarding WhatsApp/i })).not.toBeInTheDocument();
@@ -60,7 +60,7 @@ describe("GestionPlantillasPage WhatsApp permissions", () => {
     renderPage();
 
     await waitFor(() => expect(pageMocks.apiFetch).toHaveBeenCalledWith("/api/ai/templates", expect.any(Object)));
-    await screen.findByText("Sin plantillas rapidas cargadas");
+    await screen.findByText("Sin plantillas rápidas cargadas");
     expect(screen.getByTestId("whatsapp-operations-permission")).toHaveTextContent("admin");
     expect(screen.getByRole("link", { name: /Onboarding WhatsApp/i })).toHaveAttribute(
       "href",

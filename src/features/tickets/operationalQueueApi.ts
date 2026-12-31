@@ -132,7 +132,7 @@ export interface GetOperationalQueuePageInput {
 
 export class OperationalQueueContractError extends Error {
   constructor(message: string) {
-    super(`Contrato de bandeja invalido: ${message}`);
+    super(`Contrato de bandeja inválido: ${message}`);
     this.name = 'OperationalQueueContractError';
   }
 }

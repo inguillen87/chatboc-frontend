@@ -349,7 +349,7 @@ const useResolvedClerkRuntime = (): ClerkRuntimeValue => {
             ...(!originGate
               ? [{
                   code: 'production_origin_mismatch',
-                  message: 'Clerk de produccion queda deshabilitado fuera de chatboc.ar.',
+                  message: 'Clerk de producción queda deshabilitado fuera de chatboc.ar.',
                 }]
               : []),
           ],

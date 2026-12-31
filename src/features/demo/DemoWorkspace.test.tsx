@@ -53,7 +53,7 @@ describe('DemoWorkspace rubro tools', () => {
       kind: 'rubro_tool',
       label: 'Catalogo municipal',
       enabled: true,
-      action_label: 'Abrir catalogo',
+      action_label: 'Abrir catálogo',
       description: 'Portal publico de tramites',
       items: [{ url: '/api/v2/demo/catalogo.pdf' }],
       fields: [{ label: 'Ubicacion', value: 'Delegacion central' }],
@@ -131,7 +131,7 @@ describe('DemoWorkspace rubro tools', () => {
       empty_states: {
         runtime_unavailable: {
           title: 'Atencion en Junin',
-          description: 'Esta experiencia todavia no esta disponible para probar en vivo.',
+          description: 'Esta experiencia todavía no está disponible para probar en vivo.',
         },
       },
     } as DemoWorkspaceConfig;

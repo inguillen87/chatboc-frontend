@@ -20,7 +20,7 @@ interface DraftItem {
   quantity: number;
 }
 
-const ORDER_DRAFT_MANUAL_REVIEW_MESSAGE = 'Revision manual requerida: no hay borrador editable para descargar.';
+const ORDER_DRAFT_MANUAL_REVIEW_MESSAGE = 'Revisión manual requerida: no hay borrador editable para descargar.';
 const ORDER_DRAFT_MANUAL_REVIEW_STATES = new Set(['manual_review', 'legacy', 'failed', 'ai_unavailable']);
 
 const normalizeDraftSignal = (value: unknown) => String(value ?? '').trim().toLowerCase();

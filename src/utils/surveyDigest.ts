@@ -329,7 +329,7 @@ export const buildSurveyDigestMessage = ({
   const resolvedHeaderDescription =
     headerDescription ??
     channelAssets.description ??
-    'Ultimas encuestas disponibles (maximo 5).';
+    'Últimas encuestas disponibles (máximo 5).';
 
   const lines: string[] = [];
   lines.push(`*${resolvedHeaderTitle}*`);

@@ -56,7 +56,7 @@ const eventCopy: Record<string, string> = {
   crm_lead_updated: 'CRM actualizado',
   payment_webhook: 'Pago confirmado',
   signature_completed: 'Firma completada',
-  crm_operation_updated: 'Operacion actualizada',
+  crm_operation_updated: 'Operación actualizada',
   statement_opened: 'Resumen abierto',
   support_case_linked: 'Soporte vinculado',
   crm_contact_updated: 'Contacto actualizado',
@@ -74,15 +74,15 @@ const financeErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) {
     const requestSuffix = error.requestId ? ` Codigo de soporte: ${error.requestId}.` : '';
     if (error.status === 404) {
-      return `Este link financiero todavia no esta habilitado para esta cuenta o el enlace fue armado con datos incompletos. No ingreses datos sensibles; volve al chat o pedi que te reenvien el link seguro.${requestSuffix}`;
+      return `Este link financiero todavía no está habilitado para esta cuenta o el enlace fue armado con datos incompletos. No ingreses datos sensibles; volve al chat o pedi que te reenvien el link seguro.${requestSuffix}`;
     }
     if (error.status === 403 || error.status === 401) {
-      return `No pudimos validar el acceso seguro de esta operacion. Pedi un nuevo link desde WhatsApp o comunicate con un asesor.${requestSuffix}`;
+      return `No pudimos validar el acceso seguro de esta operación. Pedi un nuevo link desde WhatsApp o comunicate con un asesor.${requestSuffix}`;
     }
   }
 
   if (error instanceof NetworkError) {
-    return 'No pudimos conectar con el servicio financiero. Revisa la conexion y reintenta desde el mismo link seguro.';
+    return 'No pudimos conectar con el servicio financiero. Revisa la conexión y reintenta desde el mismo link seguro.';
   }
 
   return getErrorMessage(error, 'No pudimos validar este link financiero. Reintenta desde WhatsApp o pedi asistencia.');
@@ -147,7 +147,7 @@ export default function FinanceWebviewPage() {
     : [
         'Nunca pedimos claves, PIN ni datos completos de tarjeta por chat.',
         'Los documentos se revisan desde una vista protegida.',
-        'La confirmacion final llega desde el proveedor autorizado.',
+        'La confirmación final llega desde el proveedor autorizado.',
       ];
   const userTasks = payload?.experience?.user_tasks ?? [];
   const successEvents = payload?.events?.success ?? [];
@@ -301,7 +301,7 @@ export default function FinanceWebviewPage() {
                       </div>
                     </div>
                     <div className="rounded-[8px] border border-white/10 bg-slate-950/35 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Confirmacion operativa</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Confirmación operativa</p>
                       <div className="mt-3 grid gap-2 text-sm text-slate-200">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="h-4 w-4 text-emerald-200" />
@@ -309,7 +309,7 @@ export default function FinanceWebviewPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="h-4 w-4 text-emerald-200" />
-                          <span>Auditoria CRM y evento analitico</span>
+                          <span>Auditoría CRM y evento analitico</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <ShieldCheck className="h-4 w-4 text-sky-200" />
@@ -327,13 +327,13 @@ export default function FinanceWebviewPage() {
                       <div>
                         <h3 className="font-semibold text-emerald-50">Política de seguridad</h3>
                         <p className="mt-1 text-sm leading-6 text-emerald-100/80">
-                          No se aceptan tarjetas, documentos completos ni claves dentro del chat. La confirmacion se registra servidor a servidor.
+                          No se aceptan tarjetas, documentos completos ni claves dentro del chat. La confirmación se registra servidor a servidor.
                         </p>
                       </div>
                     </div>
                   </div>
                   <div className="mt-4 rounded-[8px] border border-white/10 bg-white/[0.04] p-4">
-                    <h3 className="font-semibold text-slate-50">Proteccion de datos</h3>
+                    <h3 className="font-semibold text-slate-50">Protección de datos</h3>
                     <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-300">
                       {securityHighlights.slice(0, 4).map((item) => (
                         <li key={item} className="flex gap-2">
@@ -462,7 +462,7 @@ export default function FinanceWebviewPage() {
                     ))
                   ) : (
                     <p className="rounded-[8px] border border-white/10 bg-slate-950/35 p-3 text-sm text-slate-300">
-                      La operacion queda disponible para asistencia y seguimiento CRM.
+                      La operación queda disponible para asistencia y seguimiento CRM.
                     </p>
                   )}
                 </div>
@@ -477,7 +477,7 @@ export default function FinanceWebviewPage() {
                   value={comment}
                   onChange={(event) => setComment(event.target.value)}
                   className="mt-3 min-h-[112px] w-full resize-y rounded-[8px] border border-white/10 bg-slate-950/55 px-3 py-3 text-sm text-white outline-none ring-0 placeholder:text-slate-500 focus:border-sky-300/60"
-                  placeholder="Consulta, observacion o pedido para el equipo..."
+                  placeholder="Consulta, observación o pedido para el equipo..."
                 />
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <Button

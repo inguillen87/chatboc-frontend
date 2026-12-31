@@ -206,7 +206,7 @@ export const resolveSurveyLiveStatus = ({
     return {
       status: 'stale',
       label: 'Pausado',
-      description: 'La actualización baja frecuencia mientras la pestana no esta activa.',
+      description: 'La actualización baja frecuencia mientras la pestaña no está activa.',
     };
   }
 
@@ -230,7 +230,7 @@ export const resolveSurveyLiveStatus = ({
     return {
       status: 'live',
       label: 'En vivo',
-      description: 'Resultados actualizados automaticamente.',
+      description: 'Resultados actualizados automáticamente.',
     };
   }
 

@@ -57,7 +57,7 @@ const createQuestion = (type: SurveyQuestionDraft['type'] = 'single'): SurveyQue
   const options = type === 'rating'
     ? ['1', '2', '3', '4', '5'].map(createOption)
     : selectionQuestion
-      ? [createOption('Opcion 1'), createOption('Opcion 2')]
+      ? [createOption('Opción 1'), createOption('Opción 2')]
       : undefined;
   return {
     id: createQuestionId(),
@@ -349,12 +349,12 @@ const readStoredBuilderState = (
           updated_at: nonEmptyString(parsed.updated_at) ?? new Date().toISOString(),
           saveStatus: pendingLocalAction ? 'queued' : persisted ? 'durable' : 'idle',
           saveMessage: quarantinedLegacy
-            ? 'Borrador local antiguo recuperado sin tenant. Queda retenido y no se enviara automaticamente.'
+            ? 'Borrador local antiguo recuperado sin tenant. Queda retenido y no se enviara automáticamente.'
             : queued
-              ? 'Borrador local recuperado. Sigue pendiente de confirmacion durable.'
+              ? 'Borrador local recuperado. Sigue pendiente de confirmación durable.'
             : persisted
               ? 'Borrador durable recuperado.'
-              : 'Borrador local recuperado. Todavia no esta persistido en el backend.',
+              : 'Borrador local recuperado. Todavía no está persistido en el backend.',
         };
       }
     }
@@ -364,7 +364,7 @@ const readStoredBuilderState = (
       safeLocalStorage.removeItem(storageKey);
       const emptyState = createEmptyBuilderState();
       emptyState.saveMessage =
-        'El borrador local tenia una estructura invalida y fue resguardado sin sincronizar ni sobrescribirlo.';
+        'El borrador local tenia una estructura inválida y fue resguardado sin sincronizar ni sobrescribirlo.';
       return emptyState;
     }
   }
@@ -390,14 +390,14 @@ export const getSurveyMaterializationBlockReason = (
   revision: number | undefined,
 ) => {
   if (!document || revision === undefined || revision <= 0) {
-    return 'Primero guarda y confirma una revision durable del borrador.';
+    return 'Primero guarda y confirma una revisión durable del borrador.';
   }
   if (document.document_ref !== draftId || document.revision !== revision) {
-    return 'La identidad o revision del documento no coincide con el borrador confirmado.';
+    return 'La identidad o revisión del documento no coincide con el borrador confirmado.';
   }
-  if (!document.title.trim()) return 'El titulo es obligatorio para crear la encuesta operativa.';
+  if (!document.title.trim()) return 'El título es obligatorio para crear la encuesta operativa.';
   if (document.title !== document.title.trim() || document.title.length > 255) {
-    return 'El titulo no puede tener espacios exteriores ni superar 255 caracteres.';
+    return 'El título no puede tener espacios exteriores ni superar 255 caracteres.';
   }
   if (document.slug !== undefined && (!document.slug || document.slug !== document.slug.trim() || document.slug.length > 160)) {
     return 'El slug debe ser no vacio, sin espacios exteriores y de hasta 160 caracteres.';
@@ -428,17 +428,17 @@ export const getSurveyMaterializationBlockReason = (
     if (!selectable && question.options.length) return `La pregunta ${index + 1} de texto libre no admite opciones.`;
     for (const [optionIndex, option] of question.options.entries()) {
       if (option.persisted_id !== undefined) {
-        return `La opcion ${optionIndex + 1} de la pregunta ${index + 1} conserva un ID ajeno.`;
+        return `La opción ${optionIndex + 1} de la pregunta ${index + 1} conserva un ID ajeno.`;
       }
-      if (!option.label.trim()) return `Completa la opcion ${optionIndex + 1} de la pregunta ${index + 1}.`;
+      if (!option.label.trim()) return `Completa la opción ${optionIndex + 1} de la pregunta ${index + 1}.`;
       if (option.label !== option.label.trim()) {
-        return `La opcion ${optionIndex + 1} de la pregunta ${index + 1} no puede tener espacios exteriores.`;
+        return `La opción ${optionIndex + 1} de la pregunta ${index + 1} no puede tener espacios exteriores.`;
       }
       if (typeof option.value === 'number') {
-        return `La opcion ${optionIndex + 1} de la pregunta ${index + 1} usa un valor numerico no materializable sin coercion.`;
+        return `La opción ${optionIndex + 1} de la pregunta ${index + 1} usa un valor numérico no materializable sin coercion.`;
       }
       if (typeof option.value === 'string' && option.value.length > 120) {
-        return `El valor de la opcion ${optionIndex + 1} de la pregunta ${index + 1} supera 120 caracteres.`;
+        return `El valor de la opción ${optionIndex + 1} de la pregunta ${index + 1} supera 120 caracteres.`;
       }
     }
     if (
@@ -446,7 +446,7 @@ export const getSurveyMaterializationBlockReason = (
       && question.selection.max !== null
       && question.selection.max > question.options.length
     ) {
-      return `El maximo de selecciones de la pregunta ${index + 1} supera sus opciones.`;
+      return `El máximo de selecciones de la pregunta ${index + 1} supera sus opciones.`;
     }
   }
   return null;
@@ -531,7 +531,7 @@ export default function SurveyBuilderPage() {
       && currentRevision !== undefined
       && ack.revision < currentRevision
     ) {
-      setSaveError('El backend devolvio una revision anterior; se conservo el borrador local mas reciente.');
+      setSaveError('El backend devolvió una revisión anterior; se conservo el borrador local más reciente.');
       return false;
     }
     const currentMatchesAckedContent = sameDraftContent(currentPayloadRef.current, submittedPayload);
@@ -545,7 +545,7 @@ export default function SurveyBuilderPage() {
 
     if (!currentMatchesAckedContent) {
       setSaveStatus('idle');
-      setSaveMessage(`Revision ${ack.revision} persistida; hay cambios locales posteriores pendientes.`);
+      setSaveMessage(`Revisión ${ack.revision} persistida; hay cambios locales posteriores pendientes.`);
       return true;
     }
 
@@ -558,14 +558,14 @@ export default function SurveyBuilderPage() {
       if (!rawAck || Array.isArray(rawAck.questions)) setQuestions(ack.draft.questions);
     }
     setSaveStatus('durable');
-    setSaveMessage(`Borrador guardado de forma durable (revision ${ack.revision}).`);
+    setSaveMessage(`Borrador guardado de forma durable (revisión ${ack.revision}).`);
     return true;
   }, []);
 
   useEffect(() => {
     if (!isOnline) return;
     if (!isCurrentBuilderScope(tenantScope, operatorScope, storageKey)) {
-      setSaveError('El contexto de tenant u operador cambio o no esta disponible. El borrador local no se sincronizo.');
+      setSaveError('El contexto de tenant u operador cambio o no está disponible. El borrador local no se sincronizo.');
       return;
     }
     let active = true;
@@ -654,9 +654,9 @@ export default function SurveyBuilderPage() {
     [document, draftId, revision],
   );
   const materializationBlockReason = !isOnline
-    ? 'La materializacion requiere conexion para confirmar el recibo atomico.'
+    ? 'La materialización requiere conexión para confirmar el recibo atomico.'
     : saveStatus !== 'durable'
-      ? 'Primero guarda los cambios y espera la confirmacion durable.'
+      ? 'Primero guarda los cambios y espera la confirmación durable.'
       : documentMaterializationIssue;
   const materializedSurveyIsCurrent = Boolean(
     materializedSurvey
@@ -703,7 +703,7 @@ export default function SurveyBuilderPage() {
 
     if (!isCurrentBuilderScope(tenantScope, operatorScope, storageKey)) {
       setSaveStatus('idle');
-      setSaveError('No se guardo el borrador porque el contexto de tenant u operador cambio o no esta disponible.');
+      setSaveError('No se guardo el borrador porque el contexto de tenant u operador cambio o no está disponible.');
       return;
     }
 
@@ -718,7 +718,7 @@ export default function SurveyBuilderPage() {
         setIdempotencyKey(createIdempotencyKey(queuedDraftId));
       }
       setSaveStatus('queued');
-      setSaveMessage('Borrador encolado localmente. Todavia no fue persistido por el backend.');
+      setSaveMessage('Borrador encolado localmente. Todavía no fue persistido por el backend.');
       return;
     }
 
@@ -741,7 +741,7 @@ export default function SurveyBuilderPage() {
   const handleMaterialize = async () => {
     setMaterializationError('');
     if (materializationBlockReason || revision === undefined || !document) {
-      setMaterializationError(materializationBlockReason || 'La revision durable no esta disponible.');
+      setMaterializationError(materializationBlockReason || 'La revisión durable no está disponible.');
       return;
     }
     if (!isCurrentBuilderScope(tenantScope, operatorScope, storageKey)) {
@@ -851,7 +851,7 @@ export default function SurveyBuilderPage() {
               <div className="space-y-1.5">
                 <CardTitle level={2} className="text-lg">Preguntas</CardTitle>
                 <CardDescription>
-                  Los tipos experimentales se conservan, pero quedan en cuarentena hasta tener ejecucion backend.
+                  Los tipos experimentales se conservan, pero quedan en cuarentena hasta tener ejecución backend.
                 </CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">

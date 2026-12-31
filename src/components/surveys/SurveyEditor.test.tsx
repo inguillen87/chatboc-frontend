@@ -556,7 +556,7 @@ describe('SurveyEditor save and publish flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
-    expect(await screen.findByText(/hay una ruta adaptativa invalida/i)).toBeInTheDocument();
+    expect(await screen.findByText(/hay una ruta adaptativa inválida/i)).toBeInTheDocument();
     expect(onSave).not.toHaveBeenCalled();
   });
 

@@ -226,7 +226,7 @@ const readChatTrialLimitNotice = (error: unknown): ChatTrialLimitNotice | null =
     code,
     message:
       pickFirstString(body.message, body.detail, body.description) ||
-      getErrorMessage(error, "La demo llego al limite disponible."),
+      getErrorMessage(error, "La demo llego al límite disponible."),
     requestId: error.requestId ?? pickFirstString(body.request_id) ?? null,
     leadCaptureEndpoint: pickFirstString(upgrade?.lead_capture_endpoint) || null,
     trialUsage,
@@ -3062,7 +3062,7 @@ export function useChatLogic({
       // Create the user message object first
       const hasUserLocation = Boolean(location || ubicacion_usuario);
       const userMessageDisplayText =
-        userMessageText || (audioBlob ? "Audio" : hasUserLocation ? "Ubicacion compartida" : "");
+        userMessageText || (audioBlob ? "Audio" : hasUserLocation ? "Ubicación compartida" : "");
       const userMessage: Message = {
         id: generateClientMessageId(),
         text: userMessageDisplayText,

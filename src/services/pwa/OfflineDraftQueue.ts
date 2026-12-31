@@ -363,7 +363,7 @@ export class OfflineDraftQueue {
         if (!isDurableSurveyDraftAck(response, binding)) {
           throw new OfflineDraftQueueSyncError(
             action,
-            'El ACK no coincide con la operacion durable; el borrador quedo en cuarentena.',
+            'El ACK no coincide con la operación durable; el borrador quedo en cuarentena.',
             { synced },
           );
         }

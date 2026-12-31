@@ -43,7 +43,7 @@ const financePayload = {
     highlights: [
       'Nunca pedimos claves, PIN ni datos completos de tarjeta por chat.',
       'Los documentos se revisan desde una vista protegida.',
-      'La confirmacion final llega desde el proveedor autorizado.',
+      'La confirmación final llega desde el proveedor autorizado.',
     ],
     never_request_in_chat: ['clave bancaria', 'token de seguridad', 'CVV'],
   },
@@ -141,7 +141,7 @@ describe('FinanceWebviewPage', () => {
     expect(screen.getAllByText('Listo para revisar').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Datos sensibles fuera del chat').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/No se aceptan tarjetas, documentos completos ni claves dentro del chat/i)).toBeInTheDocument();
-    expect(screen.getByText('Proteccion de datos')).toBeInTheDocument();
+    expect(screen.getByText('Protección de datos')).toBeInTheDocument();
     expect(screen.getByText('Cobranzas y planes de pago')).toBeInTheDocument();
     expect(screen.getByText('Pasos claros antes de confirmar')).toBeInTheDocument();
     expect(screen.getByText('Revisar monto, concepto y vencimiento')).toBeInTheDocument();
@@ -242,7 +242,7 @@ describe('FinanceWebviewPage', () => {
     renderPage();
 
     expect(await screen.findByText('No se pudo abrir la operación')).toBeInTheDocument();
-    expect(screen.getByText(/todavia no esta habilitado para esta cuenta/i)).toBeInTheDocument();
+    expect(screen.getByText(/todavía no está habilitado para esta cuenta/i)).toBeInTheDocument();
     expect(screen.getByText(/No ingreses datos sensibles/i)).toBeInTheDocument();
     expect(screen.getByText(/req-missing-finance/i)).toBeInTheDocument();
   });

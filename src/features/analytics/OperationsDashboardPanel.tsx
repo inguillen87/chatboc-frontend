@@ -1380,7 +1380,7 @@ function OperationsCommandCockpit({
   const cards = [
     {
       key: 'tickets',
-      eyebrow: 'Resolucion',
+      eyebrow: 'Resolución',
       title: resolveLabel(data, 'open_tickets', 'Reclamos abiertos'),
       value: formatNumber(openTickets),
       detail: ticketDetail,
@@ -1428,7 +1428,7 @@ function OperationsCommandCockpit({
     },
     {
       key: 'surveys',
-      eyebrow: 'Participacion',
+      eyebrow: 'Participación',
       title: 'Encuestas y votos',
       value: formatNumber(surveyResponses),
       detail: acceptingSurveys === undefined
@@ -1752,7 +1752,7 @@ function AIProviderStatusPanel({
               IA operacional
             </CardTitle>
             <CardDescription>
-              Estado seguro de proveedores para analytics, mapas, reclamos y automatizacion.
+              Estado seguro de proveedores para analytics, mapas, reclamos y automatización.
             </CardDescription>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={refetch} disabled={loading} aria-label={status?.frontend_contract?.labels?.refresh_ai_providers || 'Actualizar integraciones IA'} className="h-8 shrink-0">
@@ -2084,7 +2084,7 @@ function AIOpsQueuePanel({
               Cola IA operativa
             </CardTitle>
             <CardDescription>
-              Priorizacion de reclamos, pedidos y encuestas para operar primero.
+              Priorización de reclamos, pedidos y encuestas para operar primero.
             </CardDescription>
           </div>
           <Button
@@ -2129,7 +2129,7 @@ function AIOpsQueuePanel({
           <div className="rounded-lg border border-border/70 bg-muted/20 p-3">
             <p className="text-sm font-semibold text-foreground">Sin trabajo crítico sugerido</p>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
-              No hay pedidos, reclamos o encuestas que requieran intervencion prioritaria en este periodo.
+              No hay pedidos, reclamos o encuestas que requieran intervención prioritaria en este periodo.
             </p>
           </div>
         ) : null}
@@ -2473,7 +2473,7 @@ function TrendsPanel({ data }: { data: OperationsDashboardV1 }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">{resolveLabel(data, 'trends', 'Tendencias')}</CardTitle>
-        <CardDescription>Comparacion contra el periodo anterior.</CardDescription>
+        <CardDescription>Comparación contra el periodo anterior.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2">
         {trends.slice(0, 8).map((trend, index) => {
@@ -3563,7 +3563,7 @@ function OperationsHeatmapPanel({
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Mesa territorial inteligente</p>
               <h3 className="mt-1 text-lg font-semibold tracking-tight">Donde actuar, por que y con que prioridad</h3>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-                Resume calor territorial, senales IA, geocodificacion y filtros para que el equipo no tenga que interpretar el mapa desde cero.
+                Resume calor territorial, senales IA, geocodificación y filtros para que el equipo no tenga que interpretar el mapa desde cero.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -3741,7 +3741,7 @@ function OperationsHeatmapPanel({
                 <div className="flex flex-col gap-1">
                   <p className="text-sm font-semibold">{uiLabels.segment_reading || 'Lectura de segmentos'}</p>
                   <p className="text-xs text-muted-foreground">
-                    Distribucion visible despues de aplicar filtros y capas activas.
+                    Distribución visible después de aplicar filtros y capas activas.
                   </p>
                 </div>
                 <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">

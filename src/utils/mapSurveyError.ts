@@ -98,8 +98,8 @@ export const mapSurveyError = (
 
   if (reasonCode === 'survey_not_published') {
     return {
-      title: payloadTitle ?? 'Esta encuesta todavia no esta publicada',
-      description: payloadDescription ?? 'Podes explorar otras encuestas disponibles en este momento.',
+      title: payloadTitle ?? 'Esta encuesta todavía no está publicada',
+      description: payloadDescription ?? 'Podés explorar otras encuestas disponibles en este momento.',
       primaryCta: payloadPrimary ?? 'Ver encuestas activas',
       secondaryCta: payloadSecondary ?? 'Volver al inicio',
       actionHint: actionHint ?? 'view_other_surveys',
@@ -112,8 +112,8 @@ export const mapSurveyError = (
 
   if (reasonCode === 'survey_outside_active_window') {
     return {
-      title: payloadTitle ?? 'Esta encuesta no esta disponible en este momento',
-      description: payloadDescription ?? 'La encuesta tiene una ventana de publicacion especifica.',
+      title: payloadTitle ?? 'Esta encuesta no está disponible en este momento',
+      description: payloadDescription ?? 'La encuesta tiene una ventana de publicación especifica.',
       primaryCta: payloadPrimary ?? 'Ver otras encuestas',
       secondaryCta: payloadSecondary ?? 'Volver al inicio',
       actionHint: actionHint ?? 'view_other_surveys',
@@ -126,7 +126,7 @@ export const mapSurveyError = (
 
   if (reasonCode === 'social_token_required') {
     return {
-      title: payloadTitle ?? 'Necesitas iniciar sesion social para comentar',
+      title: payloadTitle ?? 'Necesitas iniciar sesión social para comentar',
       description: payloadDescription ?? 'Conecta una cuenta social valida para habilitar los comentarios.',
       primaryCta: payloadPrimary ?? 'Conectar cuenta social',
       secondaryCta: payloadSecondary ?? 'Volver al inicio',
@@ -140,7 +140,7 @@ export const mapSurveyError = (
 
   if (reasonCode === 'invalid_social_token') {
     return {
-      title: payloadTitle ?? 'Tu sesion social expiro',
+      title: payloadTitle ?? 'Tu sesión social expiró',
       description: payloadDescription ?? 'Volve a conectar tu cuenta social para continuar.',
       primaryCta: payloadPrimary ?? 'Reconectar cuenta',
       secondaryCta: payloadSecondary ?? 'Volver al inicio',
@@ -156,7 +156,7 @@ export const mapSurveyError = (
     return {
       title: payloadTitle ?? 'La identidad social no coincide',
       description: payloadDescription ?? 'Conecta la misma cuenta social para poder publicar.',
-      primaryCta: payloadPrimary ?? 'Reintentar conexion',
+      primaryCta: payloadPrimary ?? 'Reintentar conexión',
       secondaryCta: payloadSecondary ?? 'Volver al inicio',
       actionHint: actionHint ?? 'retry',
       retryable: false,

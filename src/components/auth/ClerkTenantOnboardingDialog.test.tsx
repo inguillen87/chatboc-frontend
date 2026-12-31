@@ -209,7 +209,7 @@ describe('ClerkTenantOnboardingDialog', () => {
             },
             {
               id: 'marketplace_catalogo',
-              label: 'Catalogo / marketplace',
+              label: 'Catálogo / marketplace',
               description: 'Productos y promos.',
             },
           ],
@@ -220,11 +220,11 @@ describe('ClerkTenantOnboardingDialog', () => {
             version: '2026-07-11',
             terms_url: '/terminos',
             privacy_url: '/privacidad',
-            label: 'Acepto los Terminos y la Politica de Privacidad',
+            label: 'Acepto los Terminos y la Política de Privacidad',
           },
           vertical_presets: {
             pyme: {
-              rubro: 'ventas y atencion',
+              rubro: 'ventas y atención',
               primary_goal: 'ventas',
               preferred_channels: ['whatsapp', 'webchat', 'instagram'],
               headline: 'Ventas, pedidos, catalogo y promociones',
@@ -238,7 +238,7 @@ describe('ClerkTenantOnboardingDialog', () => {
 
     expect(await screen.findByText('Ventas, pedidos, catalogo y promociones')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByDisplayValue('Ferreteria Modelo')).toBeInTheDocument());
-    await waitFor(() => expect(screen.getByDisplayValue('ventas y atencion')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByDisplayValue('ventas y atención')).toBeInTheDocument());
 
     expect(screen.getByRole('button', { name: /crear organización/i })).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox'));
@@ -248,7 +248,7 @@ describe('ClerkTenantOnboardingDialog', () => {
       expect.objectContaining({
         tenant_name: 'Ferreteria Modelo',
         vertical: 'pyme',
-        rubro: 'ventas y atencion',
+        rubro: 'ventas y atención',
         primary_goal: 'ventas',
         preferred_channels: ['whatsapp', 'webchat', 'instagram'],
         terms_accepted: true,

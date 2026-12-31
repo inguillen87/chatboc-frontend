@@ -170,7 +170,7 @@ const DEFAULT_CONVERSATION_SUBTITLE = "Un caso entra, el agente pide datos y dej
 const LEGACY_CONVERSATION_SUBTITLE = "Un caso entra, el agente pide datos y deja una accion trazable.";
 const DEFAULT_PRIMARY_CTA = { label: "Solicitar demostración", target: "/contacto" };
 const DEFAULT_SECONDARY_CTA = { label: "Ver recorrido", target: "/demo" };
-const LEGACY_PRIMARY_CTA_LABEL = "Probar una conversacion real";
+const LEGACY_PRIMARY_CTA_LABEL = "Probar una conversación real";
 
 const normalizeHeroMediaUrl = (raw: string) => {
   const value = raw.trim();

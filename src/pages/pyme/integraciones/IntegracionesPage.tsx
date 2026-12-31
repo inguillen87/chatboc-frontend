@@ -993,7 +993,7 @@ const IntegracionesPage = () => {
           const missing = Array.isArray(body?.missing) ? body.missing.filter(Boolean).join(", ") : "";
           const reason = body?.reason_code === "missing_twilio_meta_platform_env"
             ? "Faltan variables Twilio/Meta para habilitar el onboarding oficial."
-            : "La plataforma necesita configuracion antes de conectar.";
+            : "La plataforma necesita configuración antes de conectar.";
           toast.error(missing ? `${reason} Faltante: ${missing}` : reason);
           return;
         }
@@ -1010,7 +1010,7 @@ const IntegracionesPage = () => {
           toast.error(
             lock
               ? `${lock.featureLabel}: requiere plan ${lock.requiredPlan}.`
-              : "Tu plan actual no incluye esta integracion. Contacta a ventas para habilitarla.",
+              : "Tu plan actual no incluye esta integración. Contacta a ventas para habilitarla.",
           );
           return;
         }
@@ -1153,7 +1153,7 @@ const IntegracionesPage = () => {
       : sandboxSetup?.instructions || [];
     const lines = [
       sandboxResult?.joinNumber || sandboxSetup?.joinNumber
-        ? `Numero de prueba: ${sandboxResult?.joinNumber || sandboxSetup?.joinNumber}`
+        ? `Número de prueba: ${sandboxResult?.joinNumber || sandboxSetup?.joinNumber}`
         : "",
       sandboxResult?.joinPhrase || sandboxSetup?.joinPhrase || whatsappSandbox.joinPhrase.trim()
         ? `Frase: ${sandboxResult?.joinPhrase || sandboxSetup?.joinPhrase || whatsappSandbox.joinPhrase.trim()}`

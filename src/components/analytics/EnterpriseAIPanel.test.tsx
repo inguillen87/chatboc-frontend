@@ -20,7 +20,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-const manualReviewMessage = 'Revision manual requerida: no hay borrador editable para descargar.';
+const manualReviewMessage = 'Revisión manual requerida: no hay borrador editable para descargar.';
 const mockedUploadOrderDraft = vi.mocked(enterpriseService.uploadOrderDraftFromDocument);
 const mockedToastSuccess = vi.mocked(toast.success);
 

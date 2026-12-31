@@ -70,7 +70,7 @@ const PaginationConsumer = () => {
       <span data-testid="loading-more">{String(loadingMoreTickets)}</span>
       <span data-testid="page">{String(pagination?.page ?? 0)}</span>
       <button type="button" onClick={loadMoreTickets}>
-        cargar mas
+        cargar más
       </button>
     </div>
   );
@@ -754,7 +754,7 @@ describe('TicketContext unread delta reconciliation', () => {
       expect(screen.getByTestId('has-more').textContent).toBe('true');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /cargar mas/i }));
+    fireEvent.click(screen.getByRole('button', { name: /cargar más/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId('ticket-count').textContent).toBe('2');

@@ -161,7 +161,7 @@ const UserAccountPage = () => {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold text-foreground">Cuenta y seguimiento</h1>
           <p className="text-muted-foreground text-sm md:text-base">
-            Vincula esta sesion para conservar historial, reclamos, pedidos y canjes cuando el backend lo permita.
+            Vincula esta sesión para conservar historial, reclamos, pedidos y canjes cuando el backend lo permita.
           </p>
         </div>
         {!user ? (
@@ -349,7 +349,7 @@ const UserAccountPage = () => {
                 {status === 'saved' ? (
                   <div className="flex items-center gap-2 text-sm text-green-700">
                     <CheckCircle2 className="h-4 w-4" />
-                    Sesion vinculada y portal actualizado.
+                    Sesión vinculada y portal actualizado.
                   </div>
                 ) : null}
                 {status === 'verification_required' ? (
@@ -359,7 +359,7 @@ const UserAccountPage = () => {
             </form>
           ) : (
             <div className="rounded-lg border border-dashed bg-muted/20 p-6 text-sm text-muted-foreground">
-              El backend todavia no publico registro progresivo para esta sesion.
+              El backend todavía no publico registro progresivo para esta sesión.
             </div>
           )}
         </CardContent>

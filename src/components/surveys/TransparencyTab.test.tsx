@@ -51,9 +51,9 @@ describe('TransparencyTab containment copy', () => {
     expect(screen.getByText(/Evidencia local, no publicación blockchain/i)).toBeInTheDocument();
     // The same snapshots render as cards (phones) and as a table (desktop).
     for (const view of [screen.getByLabelText('Cortes locales de integridad'), screen.getByRole('region', { name: /Tabla de cortes locales/i })]) {
-      expect(within(view).getByText(/Simulacion local - no publicada/i)).toBeInTheDocument();
+      expect(within(view).getByText(/Simulación local - no publicada/i)).toBeInTheDocument();
     }
-    expect(screen.getAllByText(/No se verificó|No verifica publicacion externa/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/No se verificó|No verifica publicación externa/i).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /Generar referencia local/i })).not.toBeInTheDocument();
   });
 

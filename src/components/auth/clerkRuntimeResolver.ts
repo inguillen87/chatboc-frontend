@@ -151,8 +151,8 @@ export const buildClerkBackendUnavailableRuntime = (
       {
         code: 'backend_config_unavailable',
         message: options.allowEnvFallback
-          ? 'No se pudo validar el contrato publico de Clerk con el backend. Se usa fallback local de desarrollo.'
-          : 'No se pudo validar el contrato publico de Clerk con el backend. Clerk queda deshabilitado en produccion.',
+          ? 'No se pudo validar el contrato público de Clerk con el backend. Se usa fallback local de desarrollo.'
+          : 'No se pudo validar el contrato público de Clerk con el backend. Clerk queda deshabilitado en producción.',
       },
     ],
   };

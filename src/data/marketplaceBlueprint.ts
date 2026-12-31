@@ -126,7 +126,7 @@ export const readinessChecklist: ChecklistSection[] = [
       },
       {
         label: 'Demo siempre disponible',
-        impact: 'Demo publica operativa aunque la configuracion real todavia no este completa.',
+        impact: 'Demo pública operativa aunque la configuración real todavía no este completa.',
         status: 'completado',
       },
     ],

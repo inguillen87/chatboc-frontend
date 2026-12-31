@@ -73,9 +73,9 @@ type CustomerBlockerView = {
 };
 
 const HUMAN_FIELD_LABELS: Record<string, string> = {
-  categoria_probable: 'Categoria probable',
-  direccion: 'Direccion',
-  descripcion: 'Descripcion',
+  categoria_probable: 'Categoría probable',
+  direccion: 'Dirección',
+  descripcion: 'Descripción',
   urgencia: 'Urgencia',
   contacto: 'Contacto',
   cuenta_o_padron: 'Cuenta o padron',
@@ -84,7 +84,7 @@ const HUMAN_FIELD_LABELS: Record<string, string> = {
   importe: 'Importe',
   concepto: 'Concepto',
   titular: 'Titular',
-  tipo_tramite: 'Tipo de tramite',
+  tipo_tramite: 'Tipo de trámite',
   identificador: 'Identificador',
   observaciones: 'Observaciones',
   resumen: 'Resumen',
@@ -95,17 +95,17 @@ const HUMAN_FIELD_LABELS: Record<string, string> = {
   campos: 'Campos detectados',
   contact: 'Contacto',
   name: 'Nombre',
-  phone: 'Telefono',
+  phone: 'Teléfono',
   whatsapp: 'WhatsApp',
   email: 'Email',
   source_file: 'Archivo fuente',
-  catalog_resolution: 'Resolucion de catalogo',
+  catalog_resolution: 'Resolución de catálogo',
   triage_data: 'Datos de triage',
 };
 
 const TARGET_MODULE_LABELS: Record<string, string> = {
   municipal_claims: 'Reclamos municipales',
-  document_requests: 'Tramites y documentos',
+  document_requests: 'Trámites y documentos',
   orders: 'Pedidos y cotizaciones',
 };
 
@@ -194,13 +194,13 @@ const intentLabel = (value: unknown) => {
   const text = valueText(value);
   if (!text) return null;
   const labels: Record<string, string> = {
-    create_order_or_quote: 'Pedido o cotizacion',
-    create_quote: 'Cotizacion',
-    document_review: 'Revision de comprobante',
+    create_order_or_quote: 'Pedido o cotización',
+    create_quote: 'Cotización',
+    document_review: 'Revisión de comprobante',
     tax_or_payment_support: 'Boleta o impuesto',
-    certificate_or_procedure_review: 'Certificado o tramite',
+    certificate_or_procedure_review: 'Certificado o trámite',
     municipal_service_request: 'Reclamo o solicitud vecinal',
-    manual_review: 'Revision manual',
+    manual_review: 'Revisión manual',
   };
   return labels[text] || sentenceCase(text.replace(/_/g, ' '));
 };
@@ -211,7 +211,7 @@ const reviewReasonLabel = (value: unknown) => {
   const labels: Record<string, string> = {
     lectura_ia_baja_confianza: 'Lectura IA de baja confianza',
     items_sin_match_exacto: 'Items sin match exacto',
-    catalogo_sin_match_automatico: 'Sin match automatico',
+    catalogo_sin_match_automatico: 'Sin match automático',
     contacto_incompleto: 'Contacto incompleto',
     listo_para_confirmar: 'Listo para confirmar',
   };
@@ -446,7 +446,7 @@ const resolveCrmOrderDraft = (assistedRequest: AssistedOrderRequest) => {
 const normalizeDetectedLine = (value: unknown, index: number): CrmOrderDraftLine | null => {
   if (!isRecord(value)) return null;
   const catalogMatch = isRecord(value.catalog_match) ? (value.catalog_match as AssistedCatalogCandidate) : null;
-  const sourceName = rowLabel(value) || `Linea ${index + 1}`;
+  const sourceName = rowLabel(value) || `Línea ${index + 1}`;
   return {
     ...value,
     line_id: firstText(value.line_id, value.id) || `detected-${index}`,
@@ -485,13 +485,13 @@ const normalizeBlockingReasons = (...values: unknown[]): CustomerBlockerView[] =
 };
 
 const blockerLabel = (reason: CustomerBlockerView) =>
-  firstText(reason.label, reason.message, reason.description, humanizeKey(reason.code), humanizeKey(reason.id)) || 'Pendiente de revision';
+  firstText(reason.label, reason.message, reason.description, humanizeKey(reason.code), humanizeKey(reason.id)) || 'Pendiente de revisión';
 
 const issueLabel = (value: unknown) => {
   if (typeof value === 'string') {
     const labels: Record<string, string> = {
       provider_unavailable: 'El proveedor de IA no estuvo disponible.',
-      extraction_failed: 'No se pudo extraer informacion del documento.',
+      extraction_failed: 'No se pudo extraer información del documento.',
     };
     return labels[value] || sentenceCase(value.replace(/_/g, ' '));
   }
@@ -876,7 +876,7 @@ export function AssistedRequestPanel({
       `Tipo: ${documentLabel}`,
       `Canal: ${sourceChannel}`,
       `Estado CRM: ${crmStateLabel(state)}`,
-      `Proximo paso: ${primaryAction}`,
+      `Próximo paso: ${primaryAction}`,
       `Contacto: ${contactSummary}`,
       sourceAttachmentName ? `Documento original: ${sourceAttachmentName}` : null,
       aiSummary ? `Resumen IA: ${aiSummary}` : null,
@@ -888,7 +888,7 @@ export function AssistedRequestPanel({
               return `- ${draftLineQuantity(line)} | ${draftLineName(line)} | ${match || 'Sin coincidencia'} | ${draftLineStatusLabel(line)}`;
             })
             .join('\n')}`
-        : 'Lineas detectadas: ninguna',
+        : 'Líneas detectadas: ninguna',
       catalogCandidateGroups.length
         ? `Alternativas de catalogo:\n${catalogCandidateGroups
             .map((group) => `- ${group.itemLabel}: ${group.candidates.map(candidateName).join(' / ')}`)
@@ -904,7 +904,7 @@ export function AssistedRequestPanel({
     [
       'Pedido armado por Chatboc',
       crmOrderDraft?.reference ? `Referencia: ${crmOrderDraft.reference}` : null,
-      `Proximo paso: ${primaryAction}`,
+      `Próximo paso: ${primaryAction}`,
       lines.length
         ? lines
             .map((line) => {
@@ -912,7 +912,7 @@ export function AssistedRequestPanel({
               return `- ${draftLineQuantity(line)} | ${draftLineName(line)} | ${match || 'Sin coincidencia'}`;
             })
             .join('\n')
-        : 'Sin lineas detectadas',
+        : 'Sin líneas detectadas',
     ]
       .filter(Boolean)
       .join('\n');
@@ -980,7 +980,7 @@ export function AssistedRequestPanel({
                     </Badge>
                   ) : null}
                   <Badge variant="outline" className="bg-background">
-                    {catalogEnabled ? 'Cruce con catalogo' : 'Documento operativo'}
+                    {catalogEnabled ? 'Cruce con catálogo' : 'Documento operativo'}
                   </Badge>
                   {operatorQueue ? (
                     <Badge variant="outline" className="bg-background">
@@ -1052,7 +1052,7 @@ export function AssistedRequestPanel({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <h4 id={nextActionId} className="text-xs font-semibold text-blue-800 dark:text-blue-200">
-              PROXIMA ACCION
+              PRÓXIMA ACCION
             </h4>
             <p className="mt-1 text-base font-semibold text-foreground">
               {primaryAction}
@@ -1140,7 +1140,7 @@ export function AssistedRequestPanel({
                   ) : null}
                   {sourceFileSize ? (
                     <div>
-                      <dt className="text-xs text-muted-foreground">Tamano</dt>
+                      <dt className="text-xs text-muted-foreground">Tamaño</dt>
                       <dd className="mt-0.5 font-medium">{sourceFileSize}</dd>
                     </div>
                   ) : null}
@@ -1187,7 +1187,7 @@ export function AssistedRequestPanel({
               ) : (
                 <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground" role="status">
                   <FileQuestion className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  {manualExtractionIssue ? 'Sin resumen IA confiable.' : isProcessing ? 'El resumen IA todavia se esta generando.' : 'Sin resumen IA disponible.'}
+                  {manualExtractionIssue ? 'Sin resumen IA confiable.' : isProcessing ? 'El resumen IA todavía se esta generando.' : 'Sin resumen IA disponible.'}
                 </div>
               )}
 
@@ -1292,8 +1292,8 @@ export function AssistedRequestPanel({
                     {isProcessing
                       ? 'La lectura sigue en curso.'
                       : manualExtractionIssue
-                        ? 'Revisar el documento original y cargar las lineas manualmente.'
-                        : 'El contrato recibido no incluyo lineas estructuradas.'}
+                        ? 'Revisar el documento original y cargar las líneas manualmente.'
+                        : 'El contrato recibido no incluyo líneas estructuradas.'}
                   </p>
                 </div>
               </div>
@@ -1427,7 +1427,7 @@ export function AssistedRequestPanel({
               ) : (
                 <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                  No hay lineas pendientes de catalogo.
+                  No hay líneas pendientes de catálogo.
                 </div>
               )}
             </section>
@@ -1463,7 +1463,7 @@ export function AssistedRequestPanel({
 
             {customerBlockingReasons.length ? (
               <div className="mt-3 border-t pt-3">
-                <p className="text-xs font-semibold text-muted-foreground">BLOQUEOS DE CONFIRMACION</p>
+                <p className="text-xs font-semibold text-muted-foreground">BLOQUEOS DE CONFIRMACIÓN</p>
                 <ul className="mt-2 space-y-2 text-sm">
                   {customerBlockingReasons.map((reason, index) => (
                     <li key={`${reason.code || reason.id || index}-${reason.line_id || reason.source_name || index}`}>
@@ -1578,7 +1578,7 @@ export function AssistedRequestPanel({
             <div className="mt-3 space-y-4 text-sm" aria-labelledby={contextId}>
               {reviewReasons.length ? (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground">MOTIVOS DE REVISION</p>
+                  <p className="text-xs font-semibold text-muted-foreground">MOTIVOS DE REVISIÓN</p>
                   <ul className="mt-2 list-disc space-y-1 pl-4">
                     {reviewReasons.map((reason) => (
                       <li key={reason}>{reviewReasonLabel(reason)}</li>
@@ -1589,7 +1589,7 @@ export function AssistedRequestPanel({
 
               {crmHandoff ? (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground">DERIVACION OPERATIVA</p>
+                  <p className="text-xs font-semibold text-muted-foreground">DERIVACIÓN OPERATIVA</p>
                   <dl className="mt-2 space-y-2">
                     <div>
                       <dt className="text-xs text-muted-foreground">Modulo</dt>
@@ -1597,7 +1597,7 @@ export function AssistedRequestPanel({
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">Registro</dt>
-                      <dd>{recordLabel(crmHandoff.recommended_record) || 'Revision del operador'}</dd>
+                      <dd>{recordLabel(crmHandoff.recommended_record) || 'Revisión del operador'}</dd>
                     </div>
                   </dl>
                 </div>
@@ -1619,7 +1619,7 @@ export function AssistedRequestPanel({
 
               {nextActions.length ? (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground">PROXIMAS ACCIONES</p>
+                  <p className="text-xs font-semibold text-muted-foreground">PRÓXIMAS ACCIONES</p>
                   <ol className="mt-2 list-decimal space-y-1 pl-4">
                     {nextActions.map((action, index) => (
                       <li key={firstText(action.id, action.reference) || index}>{actionLabel(action)}</li>

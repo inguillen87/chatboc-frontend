@@ -4552,14 +4552,14 @@ export function PremiumTerritoryHeatmap({
                   label="Tasa cada 1.000"
                   value={formatNumber(selectedZone.ratePerThousand, 'sin población oficial')}
                 />
-                <MetricLine label="Variacion" value={formatVariation(selectedZone.variationPercent)} />
+                <MetricLine label="Variación" value={formatVariation(selectedZone.variationPercent)} />
               </div>
             )}
 
             <div className="mt-4 rounded-lg bg-muted/35 p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Eye className="h-4 w-4 text-primary" />
-                Recomendacion operativa
+                Recomendación operativa
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{selectedZone.recommendation}</p>
             </div>

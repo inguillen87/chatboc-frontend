@@ -5,10 +5,10 @@ import { isBackofficeRouteActive, TICKET_DESK_PATH } from '@/utils/backofficeRou
 const items = [
   { to: TICKET_DESK_PATH, label: 'Reclamos' },
   { to: '/empleados', label: 'Equipo' },
-  { to: '/analytics/operations', label: 'Metricas y mapa' },
+  { to: '/analytics/operations', label: 'Métricas y mapa' },
   { to: '/admin/encuestas', label: 'Encuestas' },
   { to: '/notificaciones', label: 'Canales' },
-  { to: '/perfil/plantillas-respuesta', label: 'Respuestas rapidas' },
+  { to: '/perfil/plantillas-respuesta', label: 'Respuestas rápidas' },
 ] as const;
 
 export const EnterpriseTopNav = () => {

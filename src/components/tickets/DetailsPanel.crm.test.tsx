@@ -378,9 +378,9 @@ describe('DetailsPanel resolution guide', () => {
     fireEvent.click(screen.getByRole('button', { name: /datos del vecino/i }));
 
     const blockers = screen.getByTestId('crm-contact-action-blockers');
-    expect(blockers).toHaveTextContent('Falta telefono para abrir WhatsApp.');
+    expect(blockers).toHaveTextContent('Falta teléfono para abrir WhatsApp.');
     expect(blockers).toHaveTextContent('Falta email para enviar correo.');
-    expect(blockers).toHaveTextContent('Falta direccion o coordenadas para abrir mapa.');
+    expect(blockers).toHaveTextContent('Falta dirección o coordenadas para abrir mapa.');
     expect(blockers).toHaveTextContent('Faltan datos del contacto para copiar.');
   });
 

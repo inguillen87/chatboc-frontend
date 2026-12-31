@@ -197,7 +197,7 @@ describe("realtime voice contract helpers", () => {
     expect(getRealtimeTimelineLabel("confirmado:create_claim")).toBe("Registro confirmado");
     expect(getRealtimeTimelineLabel("rt_123456")).toBe("Escuchando");
     expect(getRealtimeTimelineLabel("video_fallback_voice")).toBe("Cambiando a llamada");
-    expect(getRealtimeTimelineLabel("realtime_trial_limit_reached")).toBe("Limite de demo alcanzado");
+    expect(getRealtimeTimelineLabel("realtime_trial_limit_reached")).toBe("Límite de demo alcanzado");
     expect(getRealtimeTimelineLabel("realtime_transport_not_connected")).toBe(
       "La llamada no se conectó. Podés seguir por chat.",
     );

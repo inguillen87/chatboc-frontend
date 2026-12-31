@@ -2165,7 +2165,7 @@ describe('ConversationPanel tenant invalidation', () => {
     expect(harness.getTicketMessages).toHaveBeenCalledTimes(1);
     expect(harness.updateTicketReadState).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Bache informado con ubicación')).toBeInTheDocument();
-    expect(screen.queryByText('Sincronizando conversacion')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sincronizando conversación')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Responder caso' })).toHaveValue('Borrador que no debe perderse');
   });
 

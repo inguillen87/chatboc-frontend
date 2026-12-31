@@ -665,13 +665,13 @@ export const buildMapClusterPopupContent = ({
         appendPopupText(
           root,
           "p",
-          `Ultimo ticket: ${new Date(parsed).toLocaleString("es-AR")}`,
+          `Último ticket: ${new Date(parsed).toLocaleString("es-AR")}`,
           "text-xs text-slate-600",
         );
       }
     }
 
-    appendPopupBreakdown(root, "Categorias principales", cluster.aggregatedCategorias, numberFormatter);
+    appendPopupBreakdown(root, "Categorías principales", cluster.aggregatedCategorias, numberFormatter);
     appendPopupBreakdown(root, "Estados", cluster.aggregatedEstados, numberFormatter);
     appendPopupBreakdown(root, "Severidad", cluster.aggregatedSeveridades, numberFormatter);
     appendPopupBreakdown(root, "Tipos de ticket", cluster.aggregatedTipos, numberFormatter);
@@ -777,13 +777,13 @@ export const buildMapClusterPopupContent = ({
     appendPopupText(root, "p", `Ticket #${String(ticket ?? id)}`, "text-sm font-semibold");
   }
   if (categoria) {
-    appendPopupText(root, "p", `Categoria: ${String(categoria)}`, "text-xs text-slate-600");
+    appendPopupText(root, "p", `Categoría: ${String(categoria)}`, "text-xs text-slate-600");
   }
   if (distrito) {
     appendPopupText(root, "p", `Distrito: ${String(distrito)}`, "text-xs text-slate-600");
   }
   if (direccion) {
-    appendPopupText(root, "p", `Direccion: ${String(direccion)}`, "text-xs text-slate-600");
+    appendPopupText(root, "p", `Dirección: ${String(direccion)}`, "text-xs text-slate-600");
   }
   if (id) {
     const paragraph = document.createElement("p");
@@ -2362,7 +2362,7 @@ export default function MapLibreMap({
       } else if (maplibre) {
         const popupContent = document.createElement("div");
         popupContent.className = "text-sm font-medium";
-        popupContent.textContent = "Ubicacion del administrador";
+        popupContent.textContent = "Ubicación del administrador";
         const popup =
           typeof maplibre.Popup === "function"
             ? new maplibre.Popup({ offset: 12 }).setDOMContent(popupContent)

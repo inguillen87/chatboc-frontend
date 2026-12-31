@@ -179,7 +179,7 @@ describe('BackofficeCommandCenter SLA evidence', () => {
     expect(mocks.downloadExport).not.toHaveBeenCalled();
     expect(mocks.requestExport).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Preparando tickets-pdf')).not.toBeInTheDocument();
-    expect(screen.queryByText('No se pudo preparar la exportacion.')).not.toBeInTheDocument();
+    expect(screen.queryByText('No se pudo preparar la exportación.')).not.toBeInTheDocument();
   });
 
   it('does not revive read or export callbacks after organization verification is withdrawn and restored', async () => {
@@ -401,7 +401,7 @@ describe('BackofficeCommandCenter SLA evidence', () => {
       : fail(new Error('retired export')));
     expect(open).not.toHaveBeenCalled();
     expect(mocks.downloadExport).not.toHaveBeenCalled();
-    expect(screen.queryByText('No se pudo preparar la exportacion.')).not.toBeInTheDocument();
+    expect(screen.queryByText('No se pudo preparar la exportación.')).not.toBeInTheDocument();
     expect(mocks.requestExport).toHaveBeenCalledOnce();
   });
 
@@ -412,11 +412,11 @@ describe('BackofficeCommandCenter SLA evidence', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Resumen IA' }));
     await screen.findByText('Resumen del actor anterior');
     fireEvent.click(screen.getByRole('button', { name: 'PDF casos' }));
-    await screen.findByText('No se pudo preparar la exportacion.');
+    await screen.findByText('No se pudo preparar la exportación.');
     mocks.authority.user = { ...mocks.authority.user, id: 2 };
     view.rerender(<QueryClientProvider client={client}><BackofficeCommandCenter tenantSlug="tenant-a" scope="municipio" /></QueryClientProvider>);
     expect(screen.queryByText('Resumen del actor anterior')).not.toBeInTheDocument();
-    expect(screen.queryByText('No se pudo preparar la exportacion.')).not.toBeInTheDocument();
+    expect(screen.queryByText('No se pudo preparar la exportación.')).not.toBeInTheDocument();
     expect(mocks.requestExecutiveSummary).toHaveBeenCalledOnce();
     expect(mocks.requestExport).toHaveBeenCalledOnce();
   });

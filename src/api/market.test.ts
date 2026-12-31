@@ -666,7 +666,7 @@ describe('market api continuity normalization', () => {
           },
         ],
         empty_state: {
-          title: 'Catalogo sin productos visibles, solicitud asistida activa',
+          title: 'Catálogo sin productos visibles, solicitud asistida activa',
         },
       },
       frontend_contract: {

@@ -1658,7 +1658,7 @@ export const SurveyAnalytics = ({
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-semibold">Datos sinteticos de demostracion - no son respuestas reales.</p>
+            <p className="font-semibold">Datos sintéticos de demostración - no son respuestas reales.</p>
             <p className="mt-1 text-xs">
               Modulos afectados: {provenance.affected_modules.join(', ')}. Este fallback solo esta habilitado en desarrollo o pruebas.
             </p>

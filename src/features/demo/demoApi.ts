@@ -109,7 +109,7 @@ export const createDemoSession = async (
   const normalized = normalizeDemoSessionResponse(response);
   const isRubroSelectionStep = isDemoRubroSelectionStep(normalized);
   if (expectedTenantSlug && isRubroSelectionStep) {
-    throw new Error('La demo solicitada no devolvio una conversacion utilizable.');
+    throw new Error('La demo solicitada no devolvió una conversación utilizable.');
   }
   if (!isUsableDemoSessionResponse(normalized)) {
     throw new Error('La demo real no devolvio sesion de chat utilizable.');

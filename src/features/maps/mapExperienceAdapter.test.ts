@@ -154,7 +154,7 @@ describe('buildMapExperience', () => {
 
   it('marks payloads without coordinates as empty', () => {
     const result = buildMapExperience({
-      points: [{ categoria: 'Sin direccion', count: 3 }],
+      points: [{ categoria: 'Sin dirección', count: 3 }],
       cells: [{ id: 'sin-centro', count: 3 }],
     });
 

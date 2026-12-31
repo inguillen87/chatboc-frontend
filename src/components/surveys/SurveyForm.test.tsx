@@ -479,7 +479,7 @@ describe('SurveyForm security contract', () => {
     render(<SurveyForm survey={authenticatedSurvey} onSubmit={vi.fn()} />);
 
     expect(screen.getByTestId('survey-auth-gate')).toHaveTextContent('Identifica tu participación');
-    expect(screen.getByRole('link', { name: /iniciar sesion para participar/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /iniciar sesión para participar/i })).toHaveAttribute(
       'href',
       expect.stringContaining('/login?return_to='),
     );

@@ -765,7 +765,7 @@ export const SurveyEditor = ({
       if (nextLeaf) break;
     }
     if (!nextLeaf) {
-      setSubmissionError('No hay otra combinacion previa disponible para agregar a esta ruta.');
+      setSubmissionError('No hay otra combinación previa disponible para agregar a esta ruta.');
       return;
     }
     setSubmissionError(null);
@@ -800,7 +800,7 @@ export const SurveyEditor = ({
     if (otherLeaves.some(
       (leaf) => leaf.question_ref === replacement.question_ref && leaf.option_ref === replacement.option_ref,
     )) {
-      setSubmissionError('La misma condicion no puede repetirse dentro de una ruta.');
+      setSubmissionError('La misma condición no puede repetirse dentro de una ruta.');
       return;
     }
     const replacementSource = questions.find((question) => question.question_ref === replacement.question_ref);
@@ -989,7 +989,7 @@ export const SurveyEditor = ({
       return false;
     }
     if (questions.some((question) => question.conditionalLogicInvalid)) {
-      setSubmissionError('Hay una ruta adaptativa invalida. Corregila o desactivala antes de guardar.');
+      setSubmissionError('Hay una ruta adaptativa inválida. Corregila o desactivala antes de guardar.');
       toast({ title: 'Revisá las rutas adaptativas', variant: 'destructive' });
       return false;
     }
@@ -1049,7 +1049,7 @@ export const SurveyEditor = ({
     >
       {structureLocked && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground">
-          Esta encuesta ya esta publicada. Podes corregir textos, fechas y configuracion, pero para agregar o quitar
+          Esta encuesta ya está publicada. Podés corregir textos, fechas y configuración, pero para agregar o quitar
           preguntas/opciones tenes que crear una nueva version editable.
         </div>
       )}
@@ -1544,7 +1544,7 @@ export const SurveyEditor = ({
                                           {compatibleSources.filter((source) => Boolean(source.question_ref)).map((source) => (
                                             <SelectItem key={source.localId} value={source.question_ref!}>
                                               {questions.findIndex((candidate) => candidate.localId === source.localId) + 1}.{' '}
-                                              {source.texto || 'Pregunta sin titulo'}
+                                              {source.texto || 'Pregunta sin título'}
                                             </SelectItem>
                                           ))}
                                         </SelectContent>
@@ -1624,7 +1624,7 @@ export const SurveyEditor = ({
                                   {compatibleSources.map((sourceQuestion) => (
                                     <SelectItem key={sourceQuestion.localId} value={sourceQuestion.localId}>
                                       {questions.findIndex((candidate) => candidate.localId === sourceQuestion.localId) + 1}.{' '}
-                                      {sourceQuestion.texto || 'Pregunta sin titulo'}
+                                      {sourceQuestion.texto || 'Pregunta sin título'}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -1674,7 +1674,7 @@ export const SurveyEditor = ({
                         ) : null}
                         {question.conditionalLogicInvalid ? (
                           <p className="text-xs font-medium text-destructive" role="alert">
-                            La ruta referencia una pregunta u opcion inexistente, posterior o no seleccionable.
+                            La ruta referencia una pregunta u opción inexistente, posterior o no seleccionable.
                           </p>
                         ) : null}
                       </div>

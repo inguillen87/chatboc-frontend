@@ -41,7 +41,7 @@ describe('deriveTicketOperationalGuidance', () => {
     );
 
     expect(guidance.source).toBe('ui');
-    expect(guidance.label).toMatch(/Responder la ultima consulta/i);
+    expect(guidance.label).toMatch(/Responder la última consulta/i);
     expect(guidance.tags).toContain('respuesta pendiente');
   });
 

@@ -97,7 +97,7 @@ const normalizeProgress = (value: unknown) => {
 };
 
 const syncErrorMessage =
-  'No pudimos sincronizar los canales ahora. El panel queda disponible y podes reintentar en unos segundos.';
+  'No pudimos sincronizar los canales ahora. El panel queda disponible y podés reintentar en unos segundos.';
 
 // Only compare authority locally; credentials never become link parameters.
 const readPanelAuthority = () => {
@@ -426,7 +426,7 @@ const ChannelActivationChecklist: React.FC<ChannelActivationChecklistProps> = ({
             aria-label="Progreso de implementación"
           />
           <p className="mt-3 text-sm text-slate-300">
-            {hasChannels ? `${ready} de ${total || channels.length} frentes listos.` : 'Esperando sincronizacion del backend.'}
+            {hasChannels ? `${ready} de ${total || channels.length} frentes listos.` : 'Esperando sincronización del backend.'}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {primaryHref ? (

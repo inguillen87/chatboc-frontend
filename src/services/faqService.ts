@@ -14,17 +14,17 @@ const faqs: FAQ[] = [
   {
     question: "Que puede entender el agente?",
     answer:
-      "Puede trabajar con texto, notas de voz, imagenes, archivos, ubicaciones y llamadas cuando el canal esta habilitado por la organizacion.",
+      "Puede trabajar con texto, notas de voz, imágenes, archivos, ubicaciones y llamadas cuando el canal está habilitado por la organización.",
   },
   {
-    question: "Que pasa despues de una conversacion?",
+    question: "Que pasa después de una conversación?",
     answer:
-      "La conversacion puede dejar un lead, pedido, reclamo, caso escolar, respuesta de encuesta, comentario o derivacion humana con contexto para el equipo.",
+      "La conversación puede dejar un lead, pedido, reclamo, caso escolar, respuesta de encuesta, comentario o derivación humana con contexto para el equipo.",
   },
   {
-    question: "Necesito conocimientos tecnicos?",
+    question: "Necesito conocimientos técnicos?",
     answer:
-      "No. El equipo de Chatboc acompana la configuracion para que la experiencia quede clara para usuarios, operadores y administradores.",
+      "No. El equipo de Chatboc acompaña la configuración para que la experiencia quede clara para usuarios, operadores y administradores.",
   },
 ];
 

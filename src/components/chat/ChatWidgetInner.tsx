@@ -317,7 +317,7 @@ function buildPlatformWidgetFallbackConfig() {
       id: "empresas",
       sector: "empresas",
       label: "Empresas",
-      description: "Ventas, pedidos, catalogos y soporte comercial.",
+      description: "Ventas, pedidos, catálogos y soporte comercial.",
     },
     {
       id: "educacion",

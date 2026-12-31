@@ -338,7 +338,7 @@ describe("WhatsappOperationsHub", () => {
         }),
       );
     });
-    expect(await screen.findByText(/ejecucion bloqueada/i)).toBeInTheDocument();
+    expect(await screen.findByText(/ejecución bloqueada/i)).toBeInTheDocument();
   });
 
   it("uses the dry-run execute confirmation when creating Twilio content", async () => {
@@ -361,7 +361,7 @@ describe("WhatsappOperationsHub", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Validar payload/i }));
-    expect(await screen.findByText(/Confirmacion lista para crear/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Confirmación lista para crear/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Crear en Twilio/i }));
 
@@ -635,7 +635,7 @@ describe("WhatsappOperationsHub", () => {
       target: { value: "+54 9 11 2345-6789" },
     });
     const recipientInput = screen.getByLabelText(/Numero destino/i);
-    const recipientHelp = screen.getByText(/Todavia no fue validada por el backend/i);
+    const recipientHelp = screen.getByText(/Todavía no fue validada por el backend/i);
     expect(recipientInput).not.toHaveAttribute("aria-invalid");
     expect(recipientHelp).toHaveAttribute("aria-live", "polite");
     expect(screen.getByTestId("native-flow-test-controls")).not.toContainElement(recipientHelp);
@@ -707,7 +707,7 @@ describe("WhatsappOperationsHub", () => {
     );
 
     const recipientInput = screen.getByLabelText(/Numero destino/i);
-    const surveyInput = screen.getByLabelText(/Slug o token publico de encuesta/i);
+    const surveyInput = screen.getByLabelText(/Slug o token público de encuesta/i);
     const validateSend = screen.getByRole("button", { name: /Validar envio/i });
     const executeSend = screen.getByRole("button", { name: /Enviar Flow de prueba/i });
     expect(surveyInput).toBeRequired();
@@ -773,14 +773,14 @@ describe("WhatsappOperationsHub", () => {
     fireEvent.change(screen.getByLabelText(/Numero destino/i), {
       target: { value: "+54 9 11 2345-6789" },
     });
-    const surveyInput = screen.getByLabelText(/Slug o token publico de encuesta/i);
+    const surveyInput = screen.getByLabelText(/Slug o token público de encuesta/i);
     fireEvent.change(surveyInput, {
       target: { value: "presupuesto-participativo-2026" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Validar envio/i }));
 
     expect(
-      await screen.findByText(/Envio bloqueado: el backend devolvio un contexto de encuesta incompatible/i),
+      await screen.findByText(/Envio bloqueado: el backend devolvió un contexto de encuesta incompatible/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/backend no autorizo este contexto de encuesta/i)).toBeInTheDocument();
     expect(surveyInput).toHaveAttribute("aria-invalid", "true");
@@ -873,13 +873,13 @@ describe("WhatsappOperationsHub", () => {
     const createButton = screen.getByRole("button", { name: /Crear en Twilio/i });
 
     fireEvent.click(validateButton);
-    expect(await screen.findByText(/Confirmacion lista para crear/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Confirmación lista para crear/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(createButton).toBeEnabled();
     });
 
     fireEvent.click(validateButton);
-    expect(await screen.findByText(/ejecucion bloqueada/i)).toBeInTheDocument();
+    expect(await screen.findByText(/ejecución bloqueada/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(createButton).toBeDisabled();
     });
@@ -930,7 +930,7 @@ describe("WhatsappOperationsHub", () => {
     const transportError = await screen.findByText(/network unavailable/i);
     expect(transportError).toHaveAttribute("aria-live", "polite");
     expect(recipientInput).not.toHaveAttribute("aria-invalid");
-    expect(screen.getByText(/Todavia no fue validada por el backend/i)).toBeInTheDocument();
+    expect(screen.getByText(/Todavía no fue validada por el backend/i)).toBeInTheDocument();
   });
 
   it("requires explicit E.164 and hides administrative controls from operators", () => {

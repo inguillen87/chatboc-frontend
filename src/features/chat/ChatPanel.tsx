@@ -885,7 +885,7 @@ function StandaloneChatPanel({
     if (!text && !hasAttachment && !hasLocation && !hasAudio) return;
     const userText =
       text ||
-      (hasAttachment ? 'Adjunto' : hasLocation ? 'Ubicacion compartida' : 'Audio');
+      (hasAttachment ? 'Adjunto' : hasLocation ? 'Ubicación compartida' : 'Audio');
 
     setMessages((prev) => [
       ...prev,
@@ -1591,7 +1591,7 @@ function OperationalOrderCard({ order }: { order: OperationalOrderResult }) {
   const rows = [
     order.nro_pedido ? { label: 'Pedido', value: String(order.nro_pedido) } : null,
     order.nombre_cliente ? { label: 'Cliente', value: order.nombre_cliente } : null,
-    order.telefono_cliente ? { label: 'Telefono', value: order.telefono_cliente } : null,
+    order.telefono_cliente ? { label: 'Teléfono', value: order.telefono_cliente } : null,
     order.monto_total !== null && order.monto_total !== undefined
       ? { label: 'Total', value: formatOperationalCurrency(order.monto_total) ?? String(order.monto_total) }
       : null,

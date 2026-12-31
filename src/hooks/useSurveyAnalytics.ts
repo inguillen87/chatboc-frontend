@@ -343,7 +343,7 @@ export function useSurveyAnalytics(
       synthetic,
       affected_modules: affectedModules,
       ...(synthetic
-        ? { disclaimer: 'Datos sinteticos de demostracion; no representan respuestas reales.' }
+        ? { disclaimer: 'Datos sintéticos de demostración; no representan respuestas reales.' }
         : {}),
     };
   }, [heatmapFallbackUsed, primaryHeatmap, primarySummary, primaryTimeseries, summaryFallbackUsed, timeseriesFallbackUsed]);

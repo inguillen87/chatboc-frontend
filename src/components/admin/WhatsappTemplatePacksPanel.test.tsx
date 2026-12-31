@@ -40,7 +40,7 @@ const catalog = {
     lifecycle_labels: {
       local_draft: "Borrador local",
       approved: "Aprobada",
-      unverified: "Sin verificacion",
+      unverified: "Sin verificación",
     },
     blocker_labels: {
       provider_content_not_created: "Todavia no existe contenido verificado en el proveedor.",
@@ -161,7 +161,7 @@ describe("WhatsappTemplatePacksPanel", () => {
 
     render(<WhatsappTemplatePacksPanel tenantSlug="junin" canManage={false} />);
 
-    expect(await screen.findAllByText("Sin verificacion")).not.toHaveLength(0);
+    expect(await screen.findAllByText("Sin verificación")).not.toHaveLength(0);
     expect(screen.queryByText("Aprobada")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Crear borradores locales" })).toBeInTheDocument();
   });

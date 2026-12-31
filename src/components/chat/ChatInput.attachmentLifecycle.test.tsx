@@ -176,7 +176,7 @@ describe('real ChatInput with explicit deferred upload seam; no HTTP', () => {
     view.rerender(<ChatInput {...base} mediaCapabilities={{ input_modes: { file: { enabled: true, accept: ['application/pdf'], max_file_mb: 1 } } }} onSendMessage={send} />);
     fireEvent.click(sendButton());
     expect(uploadChatAttachment).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('El archivo supera el limite permitido de 1 MB.');
+    expect(screen.getByRole('alert')).toHaveTextContent('El archivo supera el límite permitido de 1 MB.');
     expect(screen.getByRole('button', { name: 'Quitar adjunto' })).toBeInTheDocument();
   });
 
@@ -222,7 +222,7 @@ describe('real ChatInput with explicit deferred upload seam; no HTTP', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Adjuntar archivo', exact: true }));
     fireEvent.change(view.container.querySelector('input[type="file"]')!, { target: { files: [new File([new Uint8Array(2 * 1024 * 1024)], 'synthetic.pdf', { type: 'application/pdf' })] } });
     view.rerender(<ChatInput {...base} mediaCapabilities={{ input_modes: { file: { enabled: true, accept: ['application/pdf'], max_file_mb: 1 } } }} onSendMessage={send} />);
-    fireEvent.click(sendButton()); expect(screen.getByRole('alert')).toHaveTextContent('El archivo supera el limite permitido de 1 MB.');
+    fireEvent.click(sendButton()); expect(screen.getByRole('alert')).toHaveTextContent('El archivo supera el límite permitido de 1 MB.');
     fireEvent.click(screen.getByRole('button', { name: 'Quitar adjunto' }));
     expect(screen.getByRole('alert')).toBeEmptyDOMElement(); expect(field()).not.toHaveAttribute('aria-describedby');
 

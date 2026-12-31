@@ -594,7 +594,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
               <p className="text-xl font-bold text-primary">{numberFormatter.format(pointsBalance)} pts</p>
             </div>
             <div className="md:col-span-2">
-              <p className="text-sm text-muted-foreground mb-2">Sube una nota de pedido para armar el carrito automaticamente.</p>
+              <p className="text-sm text-muted-foreground mb-2">Sube una nota de pedido para armar el carrito automáticamente.</p>
               <UploadOrderFromFile onCartUpdated={() => toast({ title: 'Carrito actualizado', description: 'Revisa tu carrito para confirmar los items detectados.' })} />
             </div>
           </div>
@@ -652,7 +652,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
             { value: 'todos', label: 'Todas las modalidades' },
             { value: 'venta', label: 'Compra' },
             { value: 'puntos', label: 'Canje con puntos' },
-            { value: 'donacion', label: 'Donacion' },
+            { value: 'donacion', label: 'Donación' },
           ].map((option) => (
             <Button
               key={option.value}
@@ -695,7 +695,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
         <div className="text-center py-12">
           <Search className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
           <p className="text-xl text-muted-foreground">
-            {allProducts.length > 0 ? "No se encontraron productos para tu busqueda." : "Aun no hay productos en el catalogo."}
+            {allProducts.length > 0 ? "No se encontraron productos para tu búsqueda." : "Aun no hay productos en el catálogo."}
           </p>
           {allProducts.length > 0 && searchTerm && (
              <p className="text-sm text-muted-foreground mt-2">Intenta con otros terminos de búsqueda.</p>

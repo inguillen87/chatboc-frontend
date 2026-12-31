@@ -38,7 +38,7 @@ const snapshotStatus = (snapshot: SurveySnapshot) => {
     return { label: 'Verificado externamente', className: 'text-emerald-600' };
   }
   if (snapshot.is_simulated || snapshot.anchor_status === 'simulated') {
-    return { label: 'Simulacion local - no publicada', className: 'text-amber-700' };
+    return { label: 'Simulación local - no publicada', className: 'text-amber-700' };
   }
   if (snapshot.anchor_status === 'unverified') {
     return { label: 'Referencia externa no verificada', className: 'text-amber-700' };
@@ -100,7 +100,7 @@ export const TransparencyTab = ({
         <div>
           <p className="font-semibold">Evidencia local, no publicación blockchain</p>
           <p>
-            Estos cortes permiten comprobar inclusion y consistencia Merkle dentro de Chatboc. No certifican
+            Estos cortes permiten comprobar inclusión y consistencia Merkle dentro de Chatboc. No certifican
             resultados ni acreditan una transaccion en una red externa.
           </p>
         </div>
@@ -183,7 +183,7 @@ export const TransparencyTab = ({
               })
             ) : (
               <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                Todavia no hay cortes locales de integridad.
+                Todavía no hay cortes locales de integridad.
               </p>
             )}
           </div>
@@ -248,7 +248,7 @@ export const TransparencyTab = ({
                 {!normalizedSnapshots.length && (
                   <tr>
                     <td colSpan={5} className="py-4 text-center text-muted-foreground">
-                      Todavia no hay cortes locales de integridad.
+                      Todavía no hay cortes locales de integridad.
                     </td>
                   </tr>
                 )}
@@ -262,7 +262,7 @@ export const TransparencyTab = ({
         <CardHeader>
           <CardTitle>Comprobar inclusion local</CardTitle>
           <CardDescription>
-            Confirma si una respuesta integra el Merkle root local. No verifica publicacion externa.
+            Confirma si una respuesta integra el Merkle root local. No verifica publicación externa.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -287,7 +287,7 @@ export const TransparencyTab = ({
                   </SelectContent>
                 </Select>
               ) : (
-                <Input disabled placeholder="Crea un corte para comprobar inclusion" />
+                <Input disabled placeholder="Crea un corte para comprobar inclusión" />
               )}
             </div>
             <div className="space-y-2">
@@ -303,7 +303,7 @@ export const TransparencyTab = ({
             </div>
           </div>
           <Button onClick={handleVerify} disabled={isVerifying || !snapshotId || !responseId}>
-            {isVerifying ? 'Comprobando...' : 'Comprobar inclusion local'}
+            {isVerifying ? 'Comprobando...' : 'Comprobar inclusión local'}
           </Button>
           {verificationResult && (
             <div className="flex gap-2 rounded-md border p-3 text-sm">
@@ -315,7 +315,7 @@ export const TransparencyTab = ({
               <p>
                 {verificationResult.local_proof_valid
                   ? `La respuesta #${responseId} esta incluida en este corte local.`
-                  : `No se pudo demostrar la inclusion local de la respuesta #${responseId}.`}{' '}
+                  : `No se pudo demostrar la inclusión local de la respuesta #${responseId}.`}{' '}
                 <strong>No se verificó una publicación externa.</strong>
               </p>
             </div>

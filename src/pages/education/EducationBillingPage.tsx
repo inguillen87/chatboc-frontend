@@ -10,7 +10,7 @@ export default function EducationBillingPage() {
         title="Cobranzas"
         description="Gestión de cobranzas privada preparada para hidratar resumen, deuda, vencimientos y acciones permitidas."
         endpoints={['GET /api/v1/education/billing/*', 'POST /api/v1/education/billing/*']}
-        blockers={['Resumen financiero por familia/alumno.', 'Acciones permitidas segun permisos y estado de deuda.']}
+        blockers={['Resumen financiero por familia/alumno.', 'Acciones permitidas según permisos y estado de deuda.']}
       />
     </EducationShell>
   );

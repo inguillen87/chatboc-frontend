@@ -169,7 +169,7 @@ export const resolveCheckoutOutcome = (response: CheckoutStartResponse) => {
       status: 'awaiting_payment' as const,
       paymentUrl: null,
       orderId: orderId ? String(orderId) : null,
-      message: response?.message ?? validation.reason ?? 'El pedido queda pendiente de validacion.',
+      message: response?.message ?? validation.reason ?? 'El pedido queda pendiente de validación.',
     };
   }
 
@@ -178,7 +178,7 @@ export const resolveCheckoutOutcome = (response: CheckoutStartResponse) => {
       status: 'success' as const,
       paymentUrl: null,
       orderId: orderId ? String(orderId) : null,
-      message: response?.message ?? validation.reason ?? 'Solicitud registrada para validacion.',
+      message: response?.message ?? validation.reason ?? 'Solicitud registrada para validación.',
     };
   }
 

@@ -151,7 +151,7 @@ describe('MapWidget', () => {
     expect(screen.getByTestId('analytics-map-command-strip')).toHaveTextContent('Centro');
     expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('Lectura ejecutiva');
     expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('Centro concentra 12 eventos');
-    expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('Confianza geografica');
+    expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('Confianza geográfica');
     expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('Alta');
     expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('Respuesta p90');
     expect(screen.getByTestId('analytics-map-intelligence-strip')).toHaveTextContent('30 min');

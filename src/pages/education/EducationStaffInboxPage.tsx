@@ -229,7 +229,7 @@ const OPERATIONS_SUMMARY_LABELS: Record<string, string> = {
   waiting_assignment: 'Sin responsable',
   sensitive_open_cases: 'Sensibles',
   cases_today: 'Hoy',
-  cases_with_location: 'Con ubicacion',
+  cases_with_location: 'Con ubicación',
   cases_with_attachments: 'Con adjuntos',
 };
 

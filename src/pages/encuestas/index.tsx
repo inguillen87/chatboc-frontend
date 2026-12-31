@@ -180,7 +180,7 @@ const SurveysPublicIndex = () => {
 
   const digestHeaderTitle = whatsappAssets.title ?? widgetAssets.title ?? 'Participación Ciudadana';
   const digestHeaderDescription =
-    whatsappAssets.description ?? widgetAssets.description ?? 'Ultimas encuestas disponibles (maximo 5).';
+    whatsappAssets.description ?? widgetAssets.description ?? 'Últimas encuestas disponibles (máximo 5).';
 
   const aggregatedDigest = useMemo(
     () =>

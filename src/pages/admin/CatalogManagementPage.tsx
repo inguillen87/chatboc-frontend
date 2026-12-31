@@ -46,6 +46,7 @@ import {
   getProductImageStatus,
   getProductPrimaryImage,
 } from '@/utils/marketImages';
+import Campo from '@/components/ui/campo';
 
 type CatalogManagementPageProps = {
   tenantSlugOverride?: string | null;
@@ -522,7 +523,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
         effectiveTenantSlug || undefined,
       );
       setPromotions((prev) => prev.map((item) => (item.id === promotion.id ? { ...item, ...updated } : item)));
-      toast.success(nextActive ? 'Promocion activada.' : 'Promocion pausada.');
+      toast.success(nextActive ? 'Promoción activada.' : 'Promoción pausada.');
     } catch (error) {
       console.error('Error toggling promotion:', error);
       toast.error('No se pudo actualizar la promoción.');
@@ -692,30 +693,29 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
               <p className="text-sm text-muted-foreground">Publicá reglas simples que el carrito ya puede evaluar.</p>
             </div>
             <div className="space-y-3">
-              <Input
+              <Campo etiqueta="Nombre de la promoción (lo ve el cliente)"><Input
                 value={promotionDraft.name}
                 onChange={(event) => setPromotionDraft((prev) => ({ ...prev, name: event.target.value }))}
-                placeholder="Nombre visible, ej: 15% en uniformes"
-              />
-              <Input
+                placeholder="Ej.: 15 % en uniformes"
+              /></Campo>
+              <Campo etiqueta="Detalle corto (se ve en WhatsApp y en la tienda)"><Input
                 value={promotionDraft.description}
                 onChange={(event) => setPromotionDraft((prev) => ({ ...prev, description: event.target.value }))}
-                placeholder="Detalle corto para WhatsApp y la tienda"
-              />
-              <Select
+              /></Campo>
+              <Campo etiqueta="A qué se aplica"><Select
                 value={promotionDraft.scope}
                 onValueChange={(value) => setPromotionDraft((prev) => ({ ...prev, scope: value as PromotionScope }))}
               >
-                <SelectTrigger><SelectValue placeholder="Alcance" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Elegí" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cart">Compra mínima</SelectItem>
                   <SelectItem value="category">Categoría</SelectItem>
                   <SelectItem value="product">Producto</SelectItem>
                 </SelectContent>
-              </Select>
+              </Select></Campo>
 
               {promotionDraft.scope === 'category' ? (
-                <Select
+                <Campo etiqueta="Categoría"><Select
                   value={promotionDraft.category}
                   onValueChange={(value) => setPromotionDraft((prev) => ({ ...prev, category: value }))}
                 >
@@ -724,11 +724,11 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
                     <SelectItem value="all">Elegir categoría</SelectItem>
                     {categories.map((category: any) => <SelectItem key={category} value={category}>{category}</SelectItem>)}
                   </SelectContent>
-                </Select>
+                </Select></Campo>
               ) : null}
 
               {promotionDraft.scope === 'product' ? (
-                <Select
+                <Campo etiqueta="Producto"><Select
                   value={promotionDraft.productId}
                   onValueChange={(value) => setPromotionDraft((prev) => ({ ...prev, productId: value }))}
                 >
@@ -745,34 +745,31 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
                       );
                     })}
                   </SelectContent>
-                </Select>
+                </Select></Campo>
               ) : null}
 
               <div className="grid grid-cols-2 gap-3">
-                <Input
+                <Campo etiqueta="Descuento (%)"><Input
                   type="number"
                   min={0}
                   value={promotionDraft.value}
                   onChange={(event) => setPromotionDraft((prev) => ({ ...prev, value: event.target.value }))}
-                  placeholder="% descuento"
-                />
-                <Input
+                /></Campo>
+                <Campo etiqueta="Compra mínima ($)"><Input
                   type="number"
                   min={0}
                   value={promotionDraft.minCart}
                   onChange={(event) => setPromotionDraft((prev) => ({ ...prev, minCart: event.target.value }))}
-                  placeholder="Mín. compra"
                   disabled={promotionDraft.scope !== 'cart'}
-                />
+                /></Campo>
               </div>
               {promotionDraft.scope === 'cart' ? (
-                <Input
+                <Campo etiqueta="Monto fijo de descuento ($, opcional)"><Input
                   type="number"
                   min={0}
                   value={promotionDraft.fixedAmount}
                   onChange={(event) => setPromotionDraft((prev) => ({ ...prev, fixedAmount: event.target.value }))}
-                  placeholder="Monto fijo opcional"
-                />
+                /></Campo>
               ) : null}
               <Button className="w-full" onClick={() => void handleCreatePromotion()} disabled={creatingPromotion || !promotionOwnerId}>
                 {creatingPromotion ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
@@ -787,12 +784,12 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-4 md:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Buscar por nombre..." className="pl-8" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <Input aria-label="Buscar producto por nombre" placeholder="Buscar por nombre…" className="pl-8" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
             </div>
             <div className="flex items-center gap-2">
-              <Input placeholder="Mín. $" className="w-[90px]" type="number" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} />
-              <Input placeholder="Máx. $" className="w-[90px]" type="number" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
+              <Input aria-label="Precio mínimo" placeholder="Mín. $" className="w-[90px]" type="number" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} />
+              <Input aria-label="Precio máximo" placeholder="Máx. $" className="w-[90px]" type="number" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
             </div>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
               <SelectTrigger className="w-[180px]"><SelectValue placeholder="Categoría" /></SelectTrigger>

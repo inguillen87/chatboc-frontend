@@ -368,7 +368,7 @@ export function SurveyLiveResultsPanel({
       : statusMode === 'fallback'
         ? 'Polling fallback'
       : statusMode === 'error'
-          ? 'Sin conexion live'
+          ? 'Sin conexión live'
           : statusMode === 'polling'
             ? 'Polling automático'
             : liveStatus.label;
@@ -502,7 +502,7 @@ export function SurveyLiveResultsPanel({
               <div className="rounded-xl border border-border/60 bg-background/80 p-4">
                 <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
                   <Activity className="h-4 w-4" />
-                  Ultima hora
+                  Última hora
                 </div>
                 <p className="text-2xl font-semibold">{payload?.kpis?.responses_last_hour ?? '-'}</p>
               </div>
@@ -524,7 +524,7 @@ export function SurveyLiveResultsPanel({
 
             {!hasActivity ? (
               <div className="rounded-xl border border-dashed border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
-                La sala esta lista. Va a mostrar votos, comentarios y zonas activas cuando entren respuestas.
+                La sala está lista. Va a mostrar votos, comentarios y zonas activas cuando entren respuestas.
               </div>
             ) : null}
 

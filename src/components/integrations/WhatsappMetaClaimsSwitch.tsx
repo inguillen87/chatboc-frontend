@@ -17,7 +17,9 @@ export default function WhatsappMetaClaimsSwitch({ tenantSlug }: { tenantSlug: s
 
   useEffect(() => {
     let active = true;
-    apiFetch<Status>(url, { tenantSlug, persistTenantSlug: false }).then(data => { if (active) setStatus(data); })
+    // A read from the panel goes with the panel's own session only: the public chat token and the chat session stay out.
+    apiFetch<Status>(url, { tenantSlug, persistTenantSlug: false, omitEntityToken: true, omitChatSessionId: true })
+      .then(data => { if (active) setStatus(data); })
       .catch(() => { if (active) setError('No pudimos leer esta opción.'); });
     return () => { active = false; };
   }, [url]);

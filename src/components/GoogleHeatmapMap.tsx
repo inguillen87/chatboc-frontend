@@ -410,7 +410,7 @@ export function GoogleHeatmapMap({
       <div className={mapContainerClassName}>
         {evidenceBadge}
         <div className="flex h-full w-full items-center justify-center rounded-2xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
-          La configuracion de mapas todavia no esta completa. Cuando este lista, este mapa se activara automaticamente.
+          La configuración de mapas todavía no está completa. Cuando este lista, este mapa se activara automáticamente.
         </div>
       </div>
     );

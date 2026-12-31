@@ -130,7 +130,7 @@ const riskStyles: Record<string, { label: string; className: string; iconClassNa
     progress: 28,
   },
   sin_senal: {
-    label: 'Sin senal critica',
+    label: 'Sin señal critica',
     className: 'border-slate-500/20 bg-slate-500/10 text-slate-700 dark:text-slate-200',
     iconClassName: 'text-slate-500',
     progress: 12,

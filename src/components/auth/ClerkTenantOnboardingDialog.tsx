@@ -98,7 +98,7 @@ const getInitialForm = (
 
 const fallbackVerticalOptions: ClerkOnboardingOption[] = [
   { value: 'municipio', label: 'Municipio / gobierno' },
-  { value: 'colegio', label: 'Colegio / educacion' },
+  { value: 'colegio', label: 'Colegio / educación' },
   { value: 'pyme', label: 'Empresa / comercio' },
   { value: 'salud', label: 'Salud' },
   { value: 'inmobiliaria', label: 'Inmobiliaria' },
@@ -110,7 +110,7 @@ const fallbackGoalOptions: ClerkOnboardingOption[] = [
   { value: 'whatsapp_ai', label: 'Atender WhatsApp con IA' },
   { value: 'crm_reclamos', label: 'Gestionar reclamos/tickets' },
   { value: 'ventas', label: 'Vender y tomar pedidos' },
-  { value: 'encuestas', label: 'Encuestas y analitica' },
+  { value: 'encuestas', label: 'Encuestas y analítica' },
   { value: 'marketplace', label: 'Publicar catalogo / marketplace' },
   { value: 'omnicanal', label: 'Centralizar conversaciones' },
 ];
@@ -119,14 +119,14 @@ const fallbackSummaryCards: ClerkOnboardingModule[] = [
   { id: 'identity', label: 'Identidad validada', description: 'Login social y perfil consentido.' },
   { id: 'workspace', label: 'Tenant y CRM', description: 'Espacio operativo listo para el equipo.' },
   { id: 'channels', label: 'Canales', description: 'Widget y plantillas base; WhatsApp productivo requiere plan Full.' },
-  { id: 'analytics', label: 'Metricas', description: 'Base para mapas, encuestas y tickets.' },
+  { id: 'analytics', label: 'Métricas', description: 'Base para mapas, encuestas y tickets.' },
 ];
 
 const fallbackStarterModules: ClerkOnboardingModule[] = [
   { id: 'crm_operativo', label: 'CRM operativo', description: 'Reclamos, pedidos, chats y responsables.' },
   { id: 'whatsapp_widget', label: 'WhatsApp y widget', description: 'IA, humano y seguimiento por ticket.' },
-  { id: 'marketplace_catalogo', label: 'Catalogo / marketplace', description: 'Productos, promos y pedidos asistidos.' },
-  { id: 'analytics_heatmaps', label: 'Analitica y mapas', description: 'Zonas calientes, encuestas y actividad.' },
+  { id: 'marketplace_catalogo', label: 'Catálogo / marketplace', description: 'Productos, promos y pedidos asistidos.' },
+  { id: 'analytics_heatmaps', label: 'Analítica y mapas', description: 'Zonas calientes, encuestas y actividad.' },
 ];
 
 const ClerkTenantOnboardingDialog: React.FC<ClerkTenantOnboardingDialogProps> = ({
@@ -512,7 +512,7 @@ const ClerkTenantOnboardingDialog: React.FC<ClerkTenantOnboardingDialogProps> = 
                         <div className="min-w-0">
                           <p className="text-sm font-semibold uppercase tracking-normal text-blue-600 dark:text-blue-300">Setup sugerido</p>
                           <h3 className="mt-1 break-words text-base font-semibold leading-6">
-                            {selectedPreset?.headline || 'Atencion omnicanal, CRM y analitica inicial'}
+                            {selectedPreset?.headline || 'Atención omnicanal, CRM y analítica inicial'}
                           </h3>
                         </div>
                       </div>
@@ -560,7 +560,7 @@ const ClerkTenantOnboardingDialog: React.FC<ClerkTenantOnboardingDialogProps> = 
                         >
                           <p className="text-sm font-semibold">Plan inicial seguro</p>
                           <p className="mt-1 break-words text-xs leading-5">
-                            {planPolicy.message || 'El registro publico crea un espacio Free. Los planes productivos se activan desde administracion.'}
+                            {planPolicy.message || 'El registro público crea un espacio Free. Los planes productivos se activan desde administración.'}
                           </p>
                           <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-normal">
                             {planPolicy.self_service_plan ? (
@@ -624,7 +624,7 @@ const ClerkTenantOnboardingDialog: React.FC<ClerkTenantOnboardingDialogProps> = 
                   className="mt-0.5"
                 />
                 <Label htmlFor="clerk-onboarding-terms" className="min-w-0 break-words text-sm leading-5 text-slate-700 dark:text-slate-300">
-                  {terms?.label || 'Acepto los Terminos y la Politica de Privacidad'}.{' '}
+                  {terms?.label || 'Acepto los Terminos y la Política de Privacidad'}.{' '}
                   <a
                     href={terms?.terms_url || '/terminos'}
                     target="_blank"

@@ -1254,11 +1254,11 @@ export const SurveyForm = ({
     if (!validate()) return;
     if (turnstileUnavailable) {
       setSubmissionErrorTitle('No pudimos enviar tu respuesta');
-      setSubmissionErrorDetails('La verificacion de seguridad no esta configurada para esta pantalla.');
+      setSubmissionErrorDetails('La verificación de seguridad no está configurada para esta pantalla.');
       return;
     }
     if (turnstileMissingToken) {
-      setSubmissionErrorTitle('Falta verificacion de seguridad');
+      setSubmissionErrorTitle('Falta verificación de seguridad');
       setSubmissionErrorDetails('Completá la verificación antes de enviar tu respuesta.');
       return;
     }
@@ -1428,7 +1428,7 @@ export const SurveyForm = ({
           ? `${error instanceof Error && error.message.trim() ? error.message : 'La referencia del intento entro en conflicto.'} Conservamos tus respuestas para que puedas volver a enviarlas.`
           : error instanceof Error && error.message.trim()
             ? error.message
-            : 'No recibimos una confirmacion segura. Tu respuesta sigue disponible para reintentar.',
+            : 'No recibimos una confirmación segura. Tu respuesta sigue disponible para reintentar.',
       );
     } finally {
       if (submissionInFlightScopeRef.current === submittedScopeKey) {
@@ -1450,7 +1450,7 @@ export const SurveyForm = ({
           <div className="space-y-1">
             <CardTitle level={sectionLevel} className="text-xl">Identifica tu participación</CardTitle>
             <CardDescription>
-              Esta consulta registra un voto por persona. Tu cuenta valida la participacion sin enviar tu identificador dentro de la respuesta.
+              Esta consulta registra un voto por persona. Tu cuenta valida la participación sin enviar tu identificador dentro de la respuesta.
             </CardDescription>
           </div>
         </CardHeader>
@@ -1465,7 +1465,7 @@ export const SurveyForm = ({
             <Button asChild className="w-full sm:w-auto">
               <a href={loginHref}>
                 <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />
-                Iniciar sesion para participar
+                Iniciar sesión para participar
               </a>
             </Button>
           )}
@@ -2262,7 +2262,7 @@ export const SurveyForm = ({
               <Alert variant="destructive">
                 <AlertTitle level={sectionLevel}>Verificación no disponible</AlertTitle>
                 <AlertDescription>
-                  Esta encuesta requiere verificacion de seguridad, pero falta configurar la clave publica del sitio.
+                  Esta encuesta requiere verificación de seguridad, pero falta configurar la clave pública del sitio.
                 </AlertDescription>
               </Alert>
             ) : null}

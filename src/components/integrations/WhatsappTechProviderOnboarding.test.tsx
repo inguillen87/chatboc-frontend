@@ -78,9 +78,9 @@ describe('WhatsApp activation readiness evidence', () => {
       } });
       render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
 
-      await screen.findByText('Sender en revision');
+      await screen.findByText('Sender en revisión');
       expect(screen.getByTestId('whatsapp-primary-action')).toHaveTextContent('Actualizar aprobación');
-      expect(screen.getByRole('textbox', { name: /numero de whatsapp/i })).toBeEnabled();
+      expect(screen.getByRole('textbox', { name: /^número de whatsapp$/i })).toBeEnabled();
       const steps = within(screen.getByRole('list', { name: 'Pasos de activación de WhatsApp' }));
       expect(steps.getByText('Probar WhatsApp').closest('li')).toHaveTextContent('Pendiente: Probar WhatsApp');
       expect(steps.getByText('Operar y medir').closest('li')).toHaveTextContent('Pendiente: Operar y medir');
@@ -343,7 +343,7 @@ describe("R15 operation availability contract", () => {
     fireEvent.click(screen.getByText(/controles avanzados y detalles técnicos/i));
     const liveCard = screen.getByText("Prueba real WhatsApp").closest("div.rounded-xl")!;
     expect(within(liveCard as HTMLElement).getByRole("button", { name: "Prueba real no habilitada" })).toBeDisabled();
-    expect(within(liveCard as HTMLElement).queryByText("Requiere confirmacion")).not.toBeInTheDocument();
+    expect(within(liveCard as HTMLElement).queryByText("Requiere confirmación")).not.toBeInTheDocument();
   });
 
   it.each([
@@ -593,7 +593,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     } });
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
 
-    await waitFor(() => expect(screen.getByRole("textbox", { name: /numero de whatsapp/i })).toHaveValue("+5492634123456"));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: /^número de whatsapp$/i })).toHaveValue("+5492634123456"));
     fireEvent.click(screen.getByText(/controles avanzados y detalles técnicos/i));
     for (const prepareButton of screen.getAllByRole("button", { name: /^preparar activación$/i })) {
       expect(prepareButton).toBeDisabled();
@@ -836,9 +836,9 @@ describe("WhatsappTechProviderOnboarding", () => {
 
     expect(screen.getByTestId("whatsapp-onboarding-missing-tenant")).toBeInTheDocument();
     expect(screen.getByText("Tenant no resuelto")).toBeInTheDocument();
-    expect(screen.getByText("No pude cargar la activacion de WhatsApp")).toBeInTheDocument();
+    expect(screen.getByText("No pude cargar la activación de WhatsApp")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /volver al panel/i })).toHaveAttribute("href", "/perfil");
-    expect(screen.getByRole("link", { name: /abrir integracion/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /abrir integración/i })).toHaveAttribute(
       "href",
       "/integracion?channel=whatsapp",
     );
@@ -893,7 +893,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
 
     expect(await screen.findByText("WhatsApp productivo")).toBeInTheDocument();
-    expect(screen.getByText("Resumen de activacion")).toBeInTheDocument();
+    expect(screen.getByText("Resumen de activación")).toBeInTheDocument();
     expect(screen.getByTestId("whatsapp-primary-action")).toHaveTextContent("Configurar plantillas");
     expect(screen.getByTestId("whatsapp-advanced-controls")).not.toHaveAttribute("open");
     expect(screen.getByText("Configuración con pendientes")).toBeInTheDocument();
@@ -905,7 +905,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(screen.getByText("987654321")).toBeInTheDocument();
     expect(screen.getByText("whatsapp:+18564858589")).toBeInTheDocument();
     expect(screen.getByText("XESENDER123")).toBeInTheDocument();
-    expect(screen.getAllByText("En linea").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("En línea").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Listo").length).toBeGreaterThan(0);
     expect(screen.getByText("Checklist operativo")).toBeInTheDocument();
     expect(screen.getByText("QA final del tenant")).toBeInTheDocument();
@@ -946,7 +946,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
 
     const primaryStatus = await screen.findByTestId("whatsapp-onboarding-primary-status");
-    expect(primaryStatus).toHaveTextContent("Plan de activacion listo");
+    expect(primaryStatus).toHaveTextContent("Plan de activación listo");
     expect(primaryStatus).not.toHaveTextContent("provisioning_plan_ready");
     expect(primaryStatus.querySelectorAll("span")).toHaveLength(1);
   });
@@ -982,7 +982,7 @@ describe("WhatsappTechProviderOnboarding", () => {
 
     await act(async () => { resolveContract({ contract: baseContract }); });
     const prepareButton = await findEnabledAction(/preparar activación/i);
-    expect(screen.getByRole("textbox", { name: /numero de whatsapp/i })).toHaveValue("+18564858589");
+    expect(screen.getByRole("textbox", { name: /^número de whatsapp$/i })).toHaveValue("+18564858589");
     fireEvent.click(prepareButton);
     expect(mockedTenantService.provisionWhatsappTechProvider).toHaveBeenCalledExactlyOnceWith("junin-1", {
       source: "tenant_panel", phone_number: "+18564858589",
@@ -1173,7 +1173,7 @@ describe("WhatsappTechProviderOnboarding", () => {
 
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
 
-    const phoneInput = await screen.findByRole("textbox", { name: /numero de whatsapp/i });
+    const phoneInput = await screen.findByRole("textbox", { name: /^número de whatsapp$/i });
     const prepareButton = screen.getByRole("button", { name: /preparar activaci/i });
     const signupButton = screen.getByRole("button", { name: /iniciar registro embebido/i });
     const enterPhoneButton = screen.getByRole("button", { name: /ingresar número de whatsapp/i });
@@ -1225,7 +1225,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(await screen.findByRole("button", { name: /iniciar registro embebido/i })).toBeDisabled();
     expect(screen.getByText("Bloqueado por plataforma")).toBeInTheDocument();
     expect(screen.getByText("Completar variables: TWILIO_ACCOUNT_SID, META_APP_ID")).toBeInTheDocument();
-    expect(screen.getByText(/Completa la configuracion de plataforma antes de abrir Meta/i)).toBeInTheDocument();
+    expect(screen.getByText(/Completa la configuración de plataforma antes de abrir Meta/i)).toBeInTheDocument();
     expect(screen.getAllByText(/TWILIO_ACCOUNT_SID, META_APP_ID/i).length).toBeGreaterThan(0);
   });
 
@@ -1258,7 +1258,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(screen.getByText("Autorizar cuenta WhatsApp Business en Meta")).toBeInTheDocument();
     expect(screen.getByText("Configurar plantillas, menu y webviews del tenant")).toBeInTheDocument();
     expect(screen.getByText("Preparar voz y rutas de asistencia")).toBeInTheDocument();
-    expect(screen.getByText("El backend todavia no informo una prueba segura ejecutable.")).toBeInTheDocument();
+    expect(screen.getByText("El backend todavía no informo una prueba segura ejecutable.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /ejecutar prueba de conexion/i })).toBeDisabled();
   });
 });

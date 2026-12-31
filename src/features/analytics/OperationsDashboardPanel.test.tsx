@@ -440,7 +440,7 @@ const aiOpsQueueFixture = (): OperationsAIOpsQueueV1 => ({
       priority: 'low',
       reason_codes: ['survey_live_monitoring'],
       recommended_action: {
-        label: 'Ver analitica',
+        label: 'Ver analítica',
         method: 'GET',
         endpoint: '/api/v2/public/surveys/demo/live-results',
         href: '/admin/encuestas/3/analytics',
@@ -1493,7 +1493,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       '/t/junin/tickets?ticket_id=1&source=tenant_ticket',
     );
     expect(screen.getByRole('link', { name: /Revisar pedido/i }).getAttribute('href')).toBe('/t/junin/pedidos/2');
-    expect(screen.getByRole('link', { name: /Ver analitica/i }).getAttribute('href')).toBe('/admin/encuestas/3/analytics?focus=live');
+    expect(screen.getByRole('link', { name: /Ver analítica/i }).getAttribute('href')).toBe('/admin/encuestas/3/analytics?focus=live');
     await waitFor(() => {
       expect(mocks.getOperationsAIOpsQueueV2).toHaveBeenCalledWith(
         expect.objectContaining({

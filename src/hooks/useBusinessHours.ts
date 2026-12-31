@@ -186,7 +186,7 @@ export const useBusinessHours = (
         setBusinessHours({
           isLiveChatEnabled: available,
           horariosAtencion: description,
-          availabilityLabel: available ? 'Asesores en linea' : 'Te respondemos en horario',
+          availabilityLabel: available ? 'Asesores en línea' : 'Te respondemos en horario',
           timezone: typeof schedule?.timezone === 'string' ? schedule.timezone : '',
         });
       } catch (error) {

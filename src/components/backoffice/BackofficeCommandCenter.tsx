@@ -307,7 +307,7 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
       }, { isCurrent: action.isCurrent });
       if (action.isCurrent()) downloadPrivateBackofficeExport(result, action.isCurrent);
     } catch (error) {
-      if (action.isCurrent()) action.update({ aiError: getErrorMessage(error, 'No se pudo preparar la exportacion.') });
+      if (action.isCurrent()) action.update({ aiError: getErrorMessage(error, 'No se pudo preparar la exportación.') });
     } finally {
       if (exportInFlightRef.current === attempt) exportInFlightRef.current = null;
       if (action.isCurrent()) action.update({ exporting: null });

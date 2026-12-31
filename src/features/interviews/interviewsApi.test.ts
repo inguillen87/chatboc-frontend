@@ -48,10 +48,10 @@ describe('interview resume v2 contract', () => {
         { ...interviewResumeFixture, contract_version: 'assessment.interviews.api.v0' },
         42,
       ),
-    ).toThrow(/contrato de reanudacion incompatible/i);
+    ).toThrow(/contrato de reanudación incompatible/i);
 
     expect(() => parseInterviewResumeEnvelope(interviewResumeFixture, 999)).toThrow(
-      /contrato de reanudacion incompatible/i,
+      /contrato de reanudación incompatible/i,
     );
   });
 

@@ -343,7 +343,7 @@ const normalizeSupport = (payload: TrackingExperienceResponse | null, kind: Trac
   const pollingIntervalNumber = Number(pollingInterval);
   const pollingLabelFallback =
     pollingInterval && Number.isFinite(pollingIntervalNumber) && pollingIntervalNumber > 0
-      ? `Actualizacion cada ${pollingIntervalNumber / 1000}s`
+      ? `Actualización cada ${pollingIntervalNumber / 1000}s`
       : "";
   const responseExpectationFallback = liveAvailable
     ? slaTargetMinutes
@@ -424,7 +424,7 @@ const normalizeSupport = (payload: TrackingExperienceResponse | null, kind: Trac
       ["customer_visible_label", "customerVisibleLabel"],
       hasPendingCustomerMessage
         ? "Tu mensaje quedo pendiente para el equipo"
-        : "El equipo esta al dia con este reclamo",
+        : "El equipo está al día con este reclamo",
     ),
     pendingCustomerMessages,
     hasPendingCustomerMessage,
@@ -1234,7 +1234,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
           >
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">Documentacion vinculada</p>
+                <p className="text-xs font-semibold text-muted-foreground">Documentación vinculada</p>
                 <h2 id="tracking-evidence-title" className="mt-1 text-lg font-black">Evidencia del reclamo</h2>
               </div>
               <span className="text-xs font-semibold text-muted-foreground">
@@ -1371,7 +1371,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                 </div>
 
                 <div className="mt-4">
-                  <h3 className="text-sm font-bold">Conversacion</h3>
+                  <h3 className="text-sm font-bold">Conversación</h3>
                   <div className="mt-2 max-h-44 space-y-2 overflow-y-auto pr-1">
                   {support.messages.length ? (
                     support.messages.map((item) => (
@@ -1393,7 +1393,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                     ))
                   ) : (
                     <div className="border-l-2 border-border px-3 py-2 text-sm text-muted-foreground">
-                      Todavia no hay mensajes publicos en este reclamo.
+                      Todavía no hay mensajes públicos en este reclamo.
                     </div>
                   )}
                   </div>
@@ -1441,7 +1441,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                   />
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p id="tracking-support-message-help" className="text-xs text-muted-foreground">
-                      {support.requiresPin ? "El PIN mantiene la conversacion asociada a este reclamo." : "Mensaje asociado al seguimiento."}
+                      {support.requiresPin ? "El PIN mantiene la conversación asociada a este reclamo." : "Mensaje asociado al seguimiento."}
                     </p>
                     <Button
                       type="submit"
@@ -1602,7 +1602,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                       : realtimeState === "connecting"
                         ? "Conectando canal en vivo"
                         : realtimeState === "fallback"
-                          ? "Actualizacion automatica de respaldo"
+                          ? "Actualización automática de respaldo"
                           : support.operationalStateLabel}
                   </span>
                 </div>

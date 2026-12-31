@@ -384,7 +384,7 @@ describe('demo session API', () => {
         { sector: 'gobierno', tenant_slug: 'municipio' },
         { expectedTenantSlug: 'municipio' },
       ),
-    ).rejects.toThrow('conversacion utilizable');
+    ).rejects.toThrow('conversación utilizable');
 
     expect(safeLocalStorage.getItem(DEMO_SESSION_STORAGE_KEY)).toBeNull();
     expect(safeLocalStorage.getItem(DEMO_CHAT_SESSION_STORAGE_KEY)).toBeNull();

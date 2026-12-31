@@ -83,7 +83,7 @@ const DEFAULT_ROLE_OPTIONS = ['empleado', 'operador', 'supervisor', 'analista', 
 const PERMISSION_GROUPS = [
   {
     id: 'tickets',
-    label: 'Tickets y atencion',
+    label: 'Tickets y atención',
     icon: ClipboardList,
     items: [
       { value: 'tickets_read', label: 'Ver tickets' },
@@ -127,7 +127,7 @@ const PERMISSION_GROUPS = [
   },
   {
     id: 'admin',
-    label: 'Equipo y configuracion',
+    label: 'Equipo y configuración',
     icon: Settings,
     items: [
       { value: 'employees_read', label: 'Ver empleados' },

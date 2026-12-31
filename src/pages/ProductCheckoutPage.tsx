@@ -270,7 +270,7 @@ export default function ProductCheckoutPage() {
 
     try {
       if (requiresAuthForPoints) {
-        setCheckoutError('Inicia sesion para canjear tus puntos.');
+        setCheckoutError('Inicia sesión para canjear tus puntos.');
         setIsSubmitting(false);
         return;
       }
@@ -335,7 +335,7 @@ export default function ProductCheckoutPage() {
         return;
       }
 
-      setCheckoutError(response.message || 'El servidor no confirmo la creacion del pedido.');
+      setCheckoutError(response.message || 'El servidor no confirmo la creación del pedido.');
     } catch (err) {
       if (err instanceof ApiError) {
         const code = err.body?.code || err.body?.error_code || err.body?.errorCode;

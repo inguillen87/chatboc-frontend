@@ -545,7 +545,7 @@ export const downgradeSurveyConditionalLogicV2ToV1 = (
   if (leaves.length !== 1 || leaves[0].kind !== 'option_selected') {
     throw new SurveyDocumentError(
       'lossless_upgrade_required',
-      'La expresion v2 no admite downgrade sin perdida: se requiere exactamente una condicion hoja',
+      'La expresión v2 no admite downgrade sin perdida: se requiere exactamente una condición hoja',
     );
   }
   const leaf = leaves[0];
@@ -562,7 +562,7 @@ export const downgradeSurveyConditionalLogicV2ToV1 = (
   ) {
     throw new SurveyDocumentError(
       'invalid_conditional_reference',
-      'La expresion v2 apunta a referencias inexistentes, posteriores o no seleccionables',
+      'La expresión v2 apunta a referencias inexistentes, posteriores o no seleccionables',
     );
   }
   return {

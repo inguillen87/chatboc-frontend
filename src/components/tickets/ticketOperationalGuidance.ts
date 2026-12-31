@@ -90,7 +90,7 @@ export const deriveTicketOperationalGuidance = (ticket: Ticket): OperationalGuid
 
   if (status === 'resuelto') {
     return {
-      label: 'Verificar cierre, enviar historial y dejar el seguimiento listo para auditoria.',
+      label: 'Verificar cierre, enviar historial y dejar el seguimiento listo para auditoría.',
       source: 'ui',
       tags: ['cierre', 'historial'],
     };
@@ -98,7 +98,7 @@ export const deriveTicketOperationalGuidance = (ticket: Ticket): OperationalGuid
 
   if (hasUnread) {
     return {
-      label: 'Responder la ultima consulta del vecino o cliente desde la conversación del caso.',
+      label: 'Responder la última consulta del vecino o cliente desde la conversación del caso.',
       source: 'ui',
       tags: ['respuesta pendiente'],
     };
@@ -122,7 +122,7 @@ export const deriveTicketOperationalGuidance = (ticket: Ticket): OperationalGuid
 
   if (!hasAssignedOperator(ticket)) {
     return {
-      label: 'Asignar responsable del area y confirmar el primer contacto desde el chat.',
+      label: 'Asignar responsable del área y confirmar el primer contacto desde el chat.',
       source: 'ui',
       tags: ['asignacion'],
     };
@@ -138,7 +138,7 @@ export const deriveTicketOperationalGuidance = (ticket: Ticket): OperationalGuid
 
   if (hasAttachments) {
     return {
-      label: 'Revisar la evidencia adjunta y responder con el proximo paso claro para el vecino.',
+      label: 'Revisar la evidencia adjunta y responder con el próximo paso claro para el vecino.',
       source: 'ui',
       tags: ['evidencia'],
     };
@@ -158,11 +158,11 @@ export const buildOperationalReplyDraft = (ticket: Ticket, guidance: Operational
   const tags = new Set(guidance.tags.map((tag) => tag.toLowerCase()));
 
   if (tags.has('ubicacion')) {
-    return `Gracias por el aviso${ticketLabel}. Para derivar el caso${category}, necesitamos que nos confirmes la ubicacion exacta o una referencia cercana.`;
+    return `Gracias por el aviso${ticketLabel}. Para derivar el caso${category}, necesitamos que nos confirmes la ubicación exacta o una referencia cercana.`;
   }
 
   if (tags.has('respuesta pendiente')) {
-    return `Gracias por escribirnos${ticketLabel}. Estamos revisando tu consulta y te respondemos el proximo paso por este mismo chat.`;
+    return `Gracias por escribirnos${ticketLabel}. Estamos revisando tu consulta y te respondemos el próximo paso por este mismo chat.`;
   }
 
   if (tags.has('riesgo') || tags.has('sla')) {
@@ -178,8 +178,8 @@ export const buildOperationalReplyDraft = (ticket: Ticket, guidance: Operational
   }
 
   if (tags.has('evidencia')) {
-    return `Gracias por la evidencia enviada${ticketLabel}. La vamos a revisar y te respondemos con el proximo paso operativo.`;
+    return `Gracias por la evidencia enviada${ticketLabel}. La vamos a revisar y te respondemos con el próximo paso operativo.`;
   }
 
-  return `Gracias por contactarnos${ticketLabel}. Registramos tu consulta${category} y te respondemos el proximo paso por este mismo canal.`;
+  return `Gracias por contactarnos${ticketLabel}. Registramos tu consulta${category} y te respondemos el próximo paso por este mismo canal.`;
 };

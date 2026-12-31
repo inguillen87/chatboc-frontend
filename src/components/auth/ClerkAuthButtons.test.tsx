@@ -247,7 +247,7 @@ describe('ClerkAuthButtons', () => {
     const navigation=vi.spyOn(console,'log').mockImplementation(()=>{});
     renderWithRuntime();
 
-    fireEvent.click(screen.getByRole('button', { name: /cerrar sesion/i }));
+    fireEvent.click(screen.getByRole('button', { name: /cerrar sesión/i }));
 
     await waitFor(() => {
       expect(clerkMocks.logoutChatbocSession).toHaveBeenCalledTimes(1);

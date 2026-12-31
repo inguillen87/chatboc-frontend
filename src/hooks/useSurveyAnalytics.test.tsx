@@ -87,7 +87,7 @@ describe('useSurveyAnalytics fallback heatmap contract', () => {
       source: 'frontend_demo_fallback',
       synthetic: true,
       affected_modules: ['summary', 'timeseries', 'heatmap'],
-      disclaimer: 'Datos sinteticos de demostracion; no representan respuestas reales.',
+      disclaimer: 'Datos sintéticos de demostración; no representan respuestas reales.',
     });
   });
 });
