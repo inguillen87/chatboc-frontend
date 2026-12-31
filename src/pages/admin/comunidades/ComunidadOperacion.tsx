@@ -162,7 +162,7 @@ export default function ComunidadOperacion({ comunidadId, unidades, onCambio }: 
             : fecha(item.publicado_en) && <span className="text-muted-foreground"> · {fecha(item.publicado_en)}</span>}
           <p className="mt-1 whitespace-pre-line text-muted-foreground">{item.cuerpo}</p>
           {!item.programado && typeof item.leido_por === 'number' && <LecturasAviso base={base} avisoId={item.id} leido={item.leido_por} total={item.unidades ?? 0} />}
-          <button type="button" className="mt-1 min-h-9 text-xs underline sm:min-h-0" disabled={ocupado} aria-label={`${item.programado ? 'Cancelar' : 'Archivar'} el aviso ${item.titulo}`}
+          <button type="button" className="mt-1 min-h-9 text-xs underline sm:min-h-7" disabled={ocupado} aria-label={`${item.programado ? 'Cancelar' : 'Archivar'} el aviso ${item.titulo}`}
             onClick={() => void enviar(`${base}/avisos/${item.id}/archivar`, {}, item.programado ? 'Aviso cancelado: no va a salir.' : 'Aviso archivado.', () => undefined)}>{item.programado ? 'Cancelar' : 'Archivar'}</button>
         </li>)}</ul>}
     </section>

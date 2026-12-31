@@ -56,7 +56,7 @@ export default function CartelWhatsapp({ comunidad, telefono, administracion, al
           <p className="text-2xl font-bold tabular-nums">{telefono}</p>
           <ol className="grid w-full gap-2 text-left text-base">
             {['Escaneá el código con la cámara.', 'Decí en qué unidad vivís.', 'Listo: expensas, reclamos, reservas y visitas, desde tu WhatsApp.'].map((paso, i) =>
-              <li key={paso} className="flex items-start gap-3"><span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">{i + 1}</span><span>{paso}</span></li>)}
+              <li key={paso} className="flex items-start gap-3"><span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white">{i + 1}</span><span>{paso}</span></li>)}
           </ol>
         </div>
       </div>

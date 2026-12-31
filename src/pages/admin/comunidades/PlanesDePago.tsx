@@ -89,7 +89,7 @@ export default function PlanesDePago({ comunidadId, moneda, deudores, onCambio }
           {plan.estado === 'cumplido' ? <><CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />Plan cumplido</>
             : plan.atrasado ? <><AlertCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />Cuota atrasada · {plan.cuotas_pagadas} de {plan.cuotas} pagas</>
             : <>{plan.cuotas_pagadas} de {plan.cuotas} pagas ({pct} %){plan.proxima ? ` · la ${plan.proxima.numero} vence el ${fechaCorta(plan.proxima.vence)}` : ''}</>}</p>
-        {plan.estado === 'vigente' && <button type="button" className="mt-2 text-xs text-muted-foreground underline" disabled={ocupado} onClick={() => void anular(plan)}>Anular plan</button>}
+        {plan.estado === 'vigente' && <button type="button" className="min-h-7 mt-2 text-xs text-muted-foreground underline" disabled={ocupado} onClick={() => void anular(plan)}>Anular plan</button>}
       </li>;
     })}</ul>}
     {planes && planes.length === 0 && !elegibles.length && <p className="mt-3 text-sm text-muted-foreground">Nadie debe en esta comunidad: no hace falta ningún plan.</p>}

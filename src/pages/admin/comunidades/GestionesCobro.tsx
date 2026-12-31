@@ -47,9 +47,9 @@ export default function GestionesCobro({ comunidadId, moneda }: { comunidadId: n
       {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
       {!vista ? <p className="text-sm text-muted-foreground">Cargando…</p> : <>
         <ul className="grid gap-3 sm:grid-cols-3">
-          {[{ n: vista.resumen.con_deuda, t: 'unidades con deuda vencida', c: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', I: PhoneCall },
-            { n: vista.resumen.sin_gestion, t: 'sin ninguna gestión', c: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', I: AlarmClock },
-            { n: vista.resumen.compromisos_vencidos, t: 'compromisos que no se cumplieron', c: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', I: CheckCircle2 }]
+          {[{ n: vista.resumen.con_deuda, t: 'unidades con deuda vencida', c: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', I: PhoneCall },
+            { n: vista.resumen.sin_gestion, t: 'sin ninguna gestión', c: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', I: AlarmClock },
+            { n: vista.resumen.compromisos_vencidos, t: 'compromisos que no se cumplieron', c: 'bg-rose-500/15 text-rose-800 dark:text-rose-300', I: CheckCircle2 }]
             .map(({ n, t, c, I }) => <li key={t} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
               <span className={`rounded-lg p-2 ${c}`}><I className="h-5 w-5" aria-hidden="true" /></span>
               <p><span className="block text-2xl font-bold leading-none">{n}</span><span className="text-xs text-muted-foreground">{t}</span></p></li>)}

@@ -43,7 +43,7 @@ export default function BeneficiosPanel({ comunidadId }: { comunidadId: number }
       void operar('/canjes/usar', { codigo }, (r) => `✅ Canje usado: ${r.canje?.titulo} · Unidad ${r.canje?.unidad}`, () => setCodigo('')); }}>
       <Input aria-label="Código del canje" inputMode="numeric" autoComplete="off" maxLength={7} placeholder="Código de 6 cifras" value={codigo}
         onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ''))} className="h-12 w-48 text-center font-mono text-xl font-bold tracking-[0.3em]" />
-      <Button type="submit" disabled={ocupado || codigo.replace(/\D/g, '').length !== 6} className="h-12 bg-rose-500 px-6 text-base font-bold text-white hover:bg-rose-600">Marcar como usado</Button>
+      <Button type="submit" disabled={ocupado || codigo.replace(/\D/g, '').length !== 6} className="h-12 bg-rose-600 px-6 text-base font-bold text-white hover:bg-rose-700">Marcar como usado</Button>
     </form>
     {estado && <p role="status" className="mt-3 text-sm text-muted-foreground">{estado}</p>}
 
@@ -64,7 +64,7 @@ export default function BeneficiosPanel({ comunidadId }: { comunidadId: number }
         : <ul className="mt-4 divide-y divide-border text-sm">{datos.beneficios.map((b) => <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span className={b.disponible ? '' : 'text-muted-foreground'}><span className="font-medium">{b.titulo}</span> · {b.comercio}
             <span className="block text-xs text-muted-foreground">{b.puntos} puntos · {b.canjeados} canjeados{b.quedan != null ? ` · quedan ${b.quedan}` : ''}{b.vence ? ` · vence ${b.vence}` : ''}{b.estado === 'pausado' ? ' · pausado' : ''}</span></span>
-          <button type="button" className="text-xs underline" disabled={ocupado}
+          <button type="button" className="min-h-7 text-xs underline" disabled={ocupado}
             onClick={() => void operar(`/${b.id}/${b.estado === 'pausado' ? 'activar' : 'pausar'}`, {}, () => (b.estado === 'pausado' ? 'Beneficio activado.' : 'Beneficio pausado.'))}>
             {b.estado === 'pausado' ? 'Activar' : 'Pausar'}</button>
         </li>)}</ul>}

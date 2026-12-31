@@ -28,9 +28,9 @@ export default function MercadoModeracion({ comunidadId, moneda = 'ARS' }: { com
 
   return <section aria-labelledby={`${id}-t`} className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
     <h3 id={`${id}-t`} className="flex items-center gap-2 font-semibold">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white"><Store className="h-5 w-5" aria-hidden="true" /></span>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white"><Store className="h-5 w-5" aria-hidden="true" /></span>
       Mercado vecinal
-      {datos?.en_revision ? <span className="flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />{datos.en_revision} para revisar</span> : null}</h3>
+      {datos?.en_revision ? <span className="flex items-center gap-1 rounded-full bg-rose-600 px-2 py-0.5 text-xs text-white"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />{datos.en_revision} para revisar</span> : null}</h3>
     <p className="mt-1 text-sm text-muted-foreground">Los vecinos publican desde su portal. Tres denuncias ocultan una publicación hasta que la revises.</p>
     {estado && <p role="status" className="mt-3 rounded-md bg-muted p-3 text-sm">{estado}</p>}
     {!datos ? <p className="mt-3 text-sm text-muted-foreground">Cargando…</p>
@@ -41,8 +41,8 @@ export default function MercadoModeracion({ comunidadId, moneda = 'ARS' }: { com
             <span className="font-medium">{p.titulo}</span>{p.precio ? <span className="text-muted-foreground"> · {dinero(p.precio, moneda)}</span> : null}
             <span className="block text-xs text-muted-foreground">{p.vendedor} · {ESTADOS[p.estado] ?? p.estado} · {p.interesados} interesados{p.denuncias ? ` · ${p.denuncias} denuncia${p.denuncias === 1 ? '' : 's'}` : ''}</span></span>
           <span className="flex gap-2">
-            {p.estado !== 'quitada' && <button type="button" disabled={ocupado} onClick={() => void moderar(p, 'quitar')} className="rounded-lg bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">Quitar</button>}
-            {(p.estado === 'quitada' || p.estado === 'en_revision') && <button type="button" disabled={ocupado} onClick={() => void moderar(p, 'restaurar')} className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Restaurar</button>}
+            {p.estado !== 'quitada' && <button type="button" disabled={ocupado} onClick={() => void moderar(p, 'quitar')} className="rounded-lg bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300">Quitar</button>}
+            {(p.estado === 'quitada' || p.estado === 'en_revision') && <button type="button" disabled={ocupado} onClick={() => void moderar(p, 'restaurar')} className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">Restaurar</button>}
           </span></li>)}</ul>}
   </section>;
 }

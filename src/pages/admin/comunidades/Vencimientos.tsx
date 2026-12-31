@@ -40,8 +40,8 @@ export default function Vencimientos({ comunidadId }: { comunidadId: number }) {
   const vencidos = datos.vencimientos.filter((v) => v.semaforo === 'vencido').length;
   return <section aria-labelledby={`${id}-t`} className="mt-4 rounded-2xl border border-border bg-card p-5">
     <h3 id={`${id}-t`} className="flex items-center gap-2 font-semibold">
-      <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${vencidos ? 'bg-rose-500' : 'bg-emerald-600'}`}><AlarmClock className="h-5 w-5" aria-hidden="true" /></span>
-      Vencimientos{vencidos ? <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{vencidos} vencido{vencidos === 1 ? '' : 's'}</span> : null}</h3>
+      <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${vencidos ? 'bg-rose-600' : 'bg-emerald-700'}`}><AlarmClock className="h-5 w-5" aria-hidden="true" /></span>
+      Vencimientos{vencidos ? <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs text-white">{vencidos} vencido{vencidos === 1 ? '' : 's'}</span> : null}</h3>
     {estado && <p role="status" className="mt-2 rounded-md bg-muted p-2 text-sm">{estado}</p>}
     {!datos.vencimientos.length ? <p className="mt-2 text-sm text-muted-foreground">Cargá los vencimientos del edificio y te avisamos antes de que se pasen.</p>
       : <ul className="mt-3 space-y-2">{datos.vencimientos.map((v, i) => <motion.li key={v.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/50 p-3"
@@ -79,8 +79,8 @@ export function VencimientosTablero({ onAbrir }: { onAbrir: (id: number, area?: 
   if (!datos || !datos.vencimientos.length) return null;
   return <section aria-label="Vencimientos" className="rounded-2xl border border-border bg-card p-5">
     <h2 className="flex items-center gap-2 font-semibold"><AlarmClock className="h-5 w-5 text-rose-500" aria-hidden="true" />Vencimientos
-      {datos.vencidos ? <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{datos.vencidos} vencidos</span> : null}
-      {datos.pronto ? <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs text-white">{datos.pronto} en 30 días</span> : null}</h2>
+      {datos.vencidos ? <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs text-white">{datos.vencidos} vencidos</span> : null}
+      {datos.pronto ? <span className="rounded-full bg-amber-700 px-2 py-0.5 text-xs text-white">{datos.pronto} en 30 días</span> : null}</h2>
     <ul className="mt-3 space-y-1.5">{datos.vencimientos.slice(0, 8).map((v) => <li key={v.id}>
       <button type="button" onClick={() => onAbrir(v.comunidad_id, 'resumen')} className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-sm hover:bg-muted/60">
         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLOR_SEMAFORO[v.semaforo]}`} aria-hidden="true" />

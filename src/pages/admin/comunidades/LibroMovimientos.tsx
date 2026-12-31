@@ -71,10 +71,10 @@ export default function LibroMovimientos({ comunidadId, comunidad }: { comunidad
       {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
       {!vista || !t ? (!estado && <p className="text-sm text-muted-foreground">Cargando…</p>) : <>
         <ul className="grid gap-3 sm:grid-cols-2">
-          {[{ n: dinero(t.ingresos, vista.moneda), e: 'cobrado', c: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', I: ArrowDownCircle },
-            { n: dinero(t.egresos, vista.moneda), e: 'gastado en períodos liquidados', c: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', I: ArrowUpCircle },
-            { n: dinero(t.resultado, vista.moneda), e: 'cobrado menos gastado en estos meses', c: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', I: Scale },
-            { n: `${t.egresos_con_comprobante} de ${t.egresos_cantidad}`, e: 'gastos con comprobante', c: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', I: FileCheck2 }]
+          {[{ n: dinero(t.ingresos, vista.moneda), e: 'cobrado', c: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', I: ArrowDownCircle },
+            { n: dinero(t.egresos, vista.moneda), e: 'gastado en períodos liquidados', c: 'bg-rose-500/15 text-rose-800 dark:text-rose-300', I: ArrowUpCircle },
+            { n: dinero(t.resultado, vista.moneda), e: 'cobrado menos gastado en estos meses', c: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', I: Scale },
+            { n: `${t.egresos_con_comprobante} de ${t.egresos_cantidad}`, e: 'gastos con comprobante', c: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', I: FileCheck2 }]
             .map(({ n, e, c, I }) => <li key={e} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
               <span className={`rounded-lg p-2 ${c}`}><I className="h-5 w-5" aria-hidden="true" /></span>
               <p className="min-w-0"><span className="block break-words text-xl font-bold leading-tight">{n}</span><span className="text-xs text-muted-foreground">{e}</span></p></li>)}

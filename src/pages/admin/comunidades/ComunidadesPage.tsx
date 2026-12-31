@@ -229,11 +229,11 @@ export default function ComunidadesPage() {
         </div>}
       </div>) : <><Prioridades onAbrir={irA} primera={comunidades[0]?.id} /><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
       <SeccionesInicio secciones={[
-        { id: 'cierre', titulo: 'Cierre del mes', icono: CalendarCheck, tono: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', contenido: <CierreDelMes onAbrir={irA} /> },
-        { id: 'numeros', titulo: 'Morosidad', icono: BarChart3, tono: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', contenido: <AnaliticaAdministracion onAbrir={irA} /> },
-        { id: 'vencimientos', titulo: 'Vencimientos', icono: AlarmClock, tono: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', contenido: <VencimientosTablero onAbrir={irA} /> },
-        { id: 'participacion', titulo: 'Participación', icono: Vote, tono: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', contenido: <ParticipacionComunidades onAbrir={irA} /> },
-        { id: 'portal', titulo: 'Uso del portal', icono: Smartphone, tono: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', contenido: <UsoPortal /> },
+        { id: 'cierre', titulo: 'Cierre del mes', icono: CalendarCheck, tono: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', contenido: <CierreDelMes onAbrir={irA} /> },
+        { id: 'numeros', titulo: 'Morosidad', icono: BarChart3, tono: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', contenido: <AnaliticaAdministracion onAbrir={irA} /> },
+        { id: 'vencimientos', titulo: 'Vencimientos', icono: AlarmClock, tono: 'bg-rose-500/15 text-rose-800 dark:text-rose-300', contenido: <VencimientosTablero onAbrir={irA} /> },
+        { id: 'participacion', titulo: 'Participación', icono: Vote, tono: 'bg-violet-500/15 text-violet-800 dark:text-violet-300', contenido: <ParticipacionComunidades onAbrir={irA} /> },
+        { id: 'portal', titulo: 'Uso del portal', icono: Smartphone, tono: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', contenido: <UsoPortal /> },
       ]} />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
@@ -268,13 +268,14 @@ export default function ComunidadesPage() {
       </div>}
 
       <Tabs value={pestana} onValueChange={(value) => { setPestana(value as Pestana); registrarUso(`c:${detalle.id}:${value}`); }} className="mt-5">
-        <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none]">
+        {/* On a phone the row slides and the cut tab says there is more; with a mouse nothing says so, so there every tab stays in sight. */}
+        <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible">
           {([['resumen', 'Resumen'], ['expensas', `${vocabularioDe(detalle.tipo).Expensas} del mes`], ['cobranza', 'Cobranza'],
              ['atencion', 'Reclamos y avisos'], ['vida', 'Vida en común'], ['facturas', 'Proveedores y personal'],
              ['vecinos', `${vocabularioDe(detalle.tipo).Unidades} y ${vocabularioDe(detalle.tipo).vecinos}`], ['consejo', 'Consejo']] as [Pestana, string][])
             .map(([valor, texto]) => { const area = AREAS[valor]; const Icono = area.icono; return (
               <TabsTrigger key={valor} value={valor}
-                className={`shrink-0 gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors data-[state=active]:shadow-none ${area.activo}`}>
+                className={`min-h-11 shrink-0 gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors data-[state=active]:shadow-none md:min-h-10 ${area.activo}`}>
                 <Icono className={`h-4 w-4 ${area.texto}`} aria-hidden="true" />{texto}
               </TabsTrigger>); })}
         </TabsList>
@@ -344,7 +345,7 @@ export default function ComunidadesPage() {
         <h3 className="mt-6 font-semibold">Personas de la comunidad</h3>
         <ul className="mt-2 space-y-1 text-sm">{detalle.personas_comunidad!.map((persona) => <li key={persona.id}>
           {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
-          <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
+          <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
             aria-label={`Dar de baja a ${persona.nombre}`}>Dar de baja</button>
         </li>)}</ul>
       </>}
@@ -365,11 +366,11 @@ export default function ComunidadesPage() {
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
             <td className="p-3 align-top">{unidad.codigo}{unidad.piso != null && unidad.piso !== '' && <span className="block text-xs text-muted-foreground sm:hidden">Piso {unidad.piso}</span>}
               <span className="block text-xs text-muted-foreground sm:hidden">{porcentaje(unidad.coeficiente)}</span>
-              <button type="button" className="mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
+              <button type="button" className="min-h-7 mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
                 aria-label={`Probar la conversación de la unidad ${unidad.codigo}`}>Probar el chat</button></td><td className="hidden p-3 align-top sm:table-cell">{unidad.piso ?? '—'}</td>
             <td className="p-3 align-top">{unidad.personas?.length ? <ul className="space-y-1">{unidad.personas.map((persona) => <li key={persona.id}>
               {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
-              <button type="button" className="text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
+              <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
                 aria-label={`Dar de baja a ${persona.nombre} de la unidad ${unidad.codigo}`}>Dar de baja</button>
               <EnlacePortal comunidadId={detalle.id} persona={persona} />
             </li>)}</ul> : <span className="text-muted-foreground">Sin cargar</span>}</td>

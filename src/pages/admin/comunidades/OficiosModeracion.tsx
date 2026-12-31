@@ -26,7 +26,7 @@ export default function OficiosModeracion() {
     <h3 id={`${id}-t`} className="flex items-center gap-2 font-semibold">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white"><BadgeCheck className="h-5 w-5" aria-hidden="true" /></span>
       Oficios de confianza
-      {datos?.en_revision ? <span className="flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />{datos.en_revision} para revisar</span> : null}</h3>
+      {datos?.en_revision ? <span className="flex items-center gap-1 rounded-full bg-rose-600 px-2 py-0.5 text-xs text-white"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />{datos.en_revision} para revisar</span> : null}</h3>
     <p className="mt-1 text-sm text-muted-foreground">La red es de toda tu administración: lo que recomienda un edificio lo ven todos. Tus proveedores con teléfono aparecen solos.</p>
     {estado && <p role="status" className="mt-3 rounded-md bg-muted p-3 text-sm">{estado}</p>}
     {!datos ? <p className="mt-3 text-sm text-muted-foreground">Cargando…</p>
@@ -36,8 +36,8 @@ export default function OficiosModeracion() {
             <span className="text-muted-foreground"> · {o.oficio_texto}</span>
             <span className="block text-xs text-muted-foreground">{estrellasTexto(o.estrellas, o.recomendaciones)}{o.estado !== 'activo' ? ` · ${o.estado === 'en_revision' ? 'para revisar' : 'quitado'}` : ''}{o.denuncias ? ` · ${o.denuncias} denuncia${o.denuncias === 1 ? '' : 's'}` : ''}</span></span>
           <span className="flex gap-2">
-            {o.estado !== 'quitado' && <button type="button" disabled={ocupado} onClick={() => void moderar(o, 'quitar')} className="rounded-lg bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">Quitar</button>}
-            {o.estado !== 'activo' && <button type="button" disabled={ocupado} onClick={() => void moderar(o, 'restaurar')} className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Restaurar</button>}
+            {o.estado !== 'quitado' && <button type="button" disabled={ocupado} onClick={() => void moderar(o, 'quitar')} className="rounded-lg bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300">Quitar</button>}
+            {o.estado !== 'activo' && <button type="button" disabled={ocupado} onClick={() => void moderar(o, 'restaurar')} className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">Restaurar</button>}
           </span></li>)}</ul>}
   </section>;
 }

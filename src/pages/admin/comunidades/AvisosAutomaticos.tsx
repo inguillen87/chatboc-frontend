@@ -25,7 +25,7 @@ const ESTADO: Record<string, { texto: string; color: string }> = {
   pendiente: { texto: 'En espera', color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
   enviado: { texto: 'Enviado', color: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' },
   fallido: { texto: 'No salió', color: 'bg-rose-500/15 text-rose-800 dark:text-rose-300' },
-  vencido: { texto: 'Venció', color: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' },
+  vencido: { texto: 'Venció', color: 'bg-slate-500/15 text-slate-800 dark:text-slate-300' },
 };
 const hora = (iso: string | null) => iso ? new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 const motivo = (clave: string | null) => clave ? (MOTIVO[clave] ?? 'Meta rechazó el envío.') : null;
@@ -54,10 +54,10 @@ export default function AvisosAutomaticos() {
   if (!cola) return <p className="text-sm text-muted-foreground">{estado ?? 'Cargando avisos…'}</p>;
   const { resumen } = cola;
   const tiles = [
-    { icono: Hourglass, valor: resumen.pendiente, texto: 'en espera', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
-    { icono: CheckCircle2, valor: resumen.enviado, texto: resumen.enviado === 1 ? 'enviado' : 'enviados', color: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-    { icono: AlertTriangle, valor: resumen.fallido, texto: resumen.fallido === 1 ? 'no salió' : 'no salieron', color: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' },
-    { icono: Clock, valor: resumen.vencido, texto: resumen.vencido === 1 ? 'venció' : 'vencieron', color: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' },
+    { icono: Hourglass, valor: resumen.pendiente, texto: 'en espera', color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
+    { icono: CheckCircle2, valor: resumen.enviado, texto: resumen.enviado === 1 ? 'enviado' : 'enviados', color: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' },
+    { icono: AlertTriangle, valor: resumen.fallido, texto: resumen.fallido === 1 ? 'no salió' : 'no salieron', color: 'bg-rose-500/15 text-rose-800 dark:text-rose-300' },
+    { icono: Clock, valor: resumen.vencido, texto: resumen.vencido === 1 ? 'venció' : 'vencieron', color: 'bg-slate-500/15 text-slate-800 dark:text-slate-300' },
   ];
 
   return <div className="space-y-5">
@@ -78,7 +78,7 @@ export default function AvisosAutomaticos() {
       <h2 id="avisos-reglas" className="text-lg font-semibold">Qué se avisa solo</h2>
       <ul className="mt-3 grid gap-3 md:grid-cols-2">
         {cola.reglas.map((regla) => <li key={regla.evento} className="flex items-start gap-3 rounded-xl border border-border bg-background p-4">
-          <span className="rounded-lg bg-emerald-500/15 p-2 text-emerald-700 dark:text-emerald-300">{regla.a === 'unidad' ? <Home className="h-5 w-5" aria-hidden="true" /> : <Users className="h-5 w-5" aria-hidden="true" />}</span>
+          <span className="rounded-lg bg-emerald-500/15 p-2 text-emerald-800 dark:text-emerald-300">{regla.a === 'unidad' ? <Home className="h-5 w-5" aria-hidden="true" /> : <Users className="h-5 w-5" aria-hidden="true" />}</span>
           <p className="text-sm"><span className="block font-semibold">{regla.titulo}</span>
             <span className="text-muted-foreground">{CUANDO[regla.evento] ?? regla.evento}. Le llega a {regla.a === 'unidad' ? 'quienes viven en esa unidad' : 'toda la comunidad'}.</span></p>
         </li>)}

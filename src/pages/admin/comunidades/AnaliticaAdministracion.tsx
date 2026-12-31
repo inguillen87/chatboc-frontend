@@ -19,7 +19,10 @@ export interface Analitica {
 
 // Debt gets warmer the older it is: green, yellow, orange, red.
 export const COLOR_TRAMO: Record<string, string> = { '0-30': '#10b981', '31-60': '#eab308', '61-90': '#f97316', '90+': '#dc2626' };
+/** The words on each of those colours: dark on green, yellow and orange, white on red. White on the first three cannot be read. */
+export const LETRA_TRAMO: Record<string, string> = { '0-30': '#022c22', '31-60': '#422006', '61-90': '#431407', '90+': '#ffffff' };
 const TEXTO_TRAMO: Record<string, string> = { '0-30': 'Hasta 30 días', '31-60': '31 a 60 días', '61-90': '61 a 90 días', '90+': 'Más de 90 días' };
+export const tramoDe = (dias: number) => dias <= 30 ? '0-30' : dias <= 60 ? '31-60' : dias <= 90 ? '61-90' : '90+';
 const mes = (periodo: string) => new Date(`${periodo}-15T12:00:00`).toLocaleDateString('es-AR', { month: 'short' }).replace('.', '');
 const compacto = (valor: number) => valor >= 1_000_000 ? `${(valor / 1_000_000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} M`
   : valor >= 1_000 ? `${Math.round(valor / 1_000).toLocaleString('es-AR')} k` : valor.toLocaleString('es-AR');
@@ -86,12 +89,13 @@ export default function AnaliticaAdministracion({ onAbrir, version = 0 }: { onAb
           <div className="mt-4 flex h-5 overflow-hidden rounded-full" role="img" aria-label="Deuda vencida repartida por antigüedad">
             {datos.antiguedad.filter((t) => Number(t.importe) > 0).map((t) => <div key={t.tramo} title={`${TEXTO_TRAMO[t.tramo]}: ${dinero(t.importe, m)}`}
               style={{ width: `${(Number(t.importe) / totalVencido) * 100}%`, backgroundColor: COLOR_TRAMO[t.tramo] }} />)}</div>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{datos.antiguedad.map((t) =>
+          {/* Two columns: with four, an amount of millions breaks in the middle of the number. */}
+          <ul className="mt-4 grid grid-cols-2 gap-3">{datos.antiguedad.map((t) =>
             <li key={t.tramo} className="rounded-xl bg-muted/50 p-3">
-              <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLOR_TRAMO[t.tramo] }} aria-hidden="true" />{TEXTO_TRAMO[t.tramo]}</span>
+              <span className="flex items-center gap-2 text-xs font-medium text-foreground/80">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLOR_TRAMO[t.tramo] }} aria-hidden="true" />{TEXTO_TRAMO[t.tramo]}</span>
               <span className="mt-1 block break-words text-base font-bold tabular-nums xl:text-lg">{dinero(t.importe, m)}</span>
-              <span className="text-xs text-muted-foreground">{t.unidades === 1 ? '1 unidad' : `${t.unidades} unidades`}</span></li>)}</ul>
+              <span className="text-xs text-foreground/80">{t.unidades === 1 ? '1 unidad' : `${t.unidades} unidades`}</span></li>)}</ul>
         </>}
       </motion.div>
     </div>
@@ -122,7 +126,7 @@ export default function AnaliticaAdministracion({ onAbrir, version = 0 }: { onAb
               <span className="min-w-0"><span className="font-semibold">{d.unidad}</span>{d.titular ? ` · ${d.titular}` : ''}
                 <span className="block truncate text-xs text-muted-foreground">{d.comunidad}</span></span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className="rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: COLOR_TRAMO[d.dias <= 30 ? '0-30' : d.dias <= 60 ? '31-60' : d.dias <= 90 ? '61-90' : '90+'] }}>
+                <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ backgroundColor: COLOR_TRAMO[tramoDe(d.dias)], color: LETRA_TRAMO[tramoDe(d.dias)] }}>
                   {d.dias} días</span>
                 <span className="font-bold tabular-nums">{dinero(d.vencido, d.moneda)}</span></span>
             </button></li>)}</ul>}
@@ -150,7 +154,7 @@ export default function AnaliticaAdministracion({ onAbrir, version = 0 }: { onAb
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{datos.reclamos.espera.map((e, i) =>
         <li key={e.tramo} className="rounded-xl p-3" style={{ backgroundColor: ['#10b98122', '#eab30822', '#f9731622', '#dc262622'][i] }}>
           <span className="block text-2xl font-bold tabular-nums">{e.cantidad}</span>
-          <span className="text-xs text-muted-foreground">{e.tramo}</span></li>)}</ul>
+          <span className="text-xs text-foreground/80">{e.tramo}</span></li>)}</ul>
     </motion.div>}
   </section>;
 }

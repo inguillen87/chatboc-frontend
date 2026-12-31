@@ -36,9 +36,9 @@ export default function NumerosWhatsapp() {
   if (!vista) return <p className="text-sm text-muted-foreground">{estado ?? 'Cargando números…'}</p>;
   const { resumen } = vista;
   const tiles = [
-    { icono: Phone, valor: resumen.numeros, texto: resumen.numeros === 1 ? 'número conectado' : 'números conectados', color: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-    { icono: Link2, valor: resumen.con_comunidad, texto: 'con su comunidad', color: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
-    { icono: Building2, valor: resumen.sin_numero, texto: resumen.sin_numero === 1 ? 'comunidad sin número propio' : 'comunidades sin número propio', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+    { icono: Phone, valor: resumen.numeros, texto: resumen.numeros === 1 ? 'número conectado' : 'números conectados', color: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' },
+    { icono: Link2, valor: resumen.con_comunidad, texto: 'con su comunidad', color: 'bg-sky-500/15 text-sky-800 dark:text-sky-300' },
+    { icono: Building2, valor: resumen.sin_numero, texto: resumen.sin_numero === 1 ? 'comunidad sin número propio' : 'comunidades sin número propio', color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
   ];
 
   return <div className="space-y-5">
@@ -58,7 +58,7 @@ export default function NumerosWhatsapp() {
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {[['Conectá un número', 'Desde Canales, con la cuenta de Meta de la administración.'], ['Elegí su comunidad', 'Acá mismo, un número para cada una.'], ['Compartilo con los vecinos', 'Al escribir, quedan asociados a su unidad.']].map(([titulo, texto], i) =>
               <li key={titulo} className="rounded-xl border border-border bg-background p-4">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">{i + 1}</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white">{i + 1}</span>
                 <p className="mt-2 font-semibold">{titulo}</p><p className="text-sm text-muted-foreground">{texto}</p>
               </li>)}
           </ol>
@@ -70,7 +70,7 @@ export default function NumerosWhatsapp() {
                 <p className="text-lg font-semibold tabular-nums">{numero.telefono ?? 'Número sin cargar'}</p>
                 {numero.nombre && <p className="text-sm text-muted-foreground">{numero.nombre}</p>}
               </div>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${numero.conectado ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${numero.conectado ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}`}>
                 {numero.conectado && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}{numero.conectado ? 'Conectado' : 'Falta conectar'}</span>
             </div>
             <label className="grid gap-1 text-sm font-medium">

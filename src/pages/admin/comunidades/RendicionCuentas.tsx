@@ -88,10 +88,10 @@ export default function RendicionCuentas({ comunidadId, organizacion }: { comuni
   };
   const m = r?.moneda ?? 'ARS';
   const tarjetas: [string, string, string][] = r ? [
-    ['Ingresos', r.resumen.ingresos, 'from-emerald-500/20 text-emerald-700 dark:text-emerald-300'],
-    ['Egresos', r.resumen.egresos, 'from-amber-500/20 text-amber-700 dark:text-amber-300'],
-    ['Resultado', r.resumen.resultado, Number(r.resumen.resultado) >= 0 ? 'from-sky-500/20 text-sky-700 dark:text-sky-300' : 'from-rose-500/20 text-rose-700 dark:text-rose-300'],
-    ['A cobrar al cierre', r.resumen.a_cobrar_al_cierre, 'from-violet-500/20 text-violet-700 dark:text-violet-300'],
+    ['Ingresos', r.resumen.ingresos, 'from-emerald-500/20 text-emerald-800 dark:text-emerald-300'],
+    ['Egresos', r.resumen.egresos, 'from-amber-500/20 text-amber-800 dark:text-amber-300'],
+    ['Resultado', r.resumen.resultado, Number(r.resumen.resultado) >= 0 ? 'from-sky-500/20 text-sky-800 dark:text-sky-300' : 'from-rose-500/20 text-rose-800 dark:text-rose-300'],
+    ['A cobrar al cierre', r.resumen.a_cobrar_al_cierre, 'from-violet-500/20 text-violet-800 dark:text-violet-300'],
   ] : [];
 
   return <section aria-labelledby={`${id}-t`} className="rounded-xl border border-border border-t-4 border-t-indigo-500 bg-card p-5 lg:col-span-2">
