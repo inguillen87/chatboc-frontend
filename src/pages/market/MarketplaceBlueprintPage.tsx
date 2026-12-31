@@ -52,9 +52,9 @@ const MarketplaceBlueprintPage: React.FC = () => {
         <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background">
           <CardHeader className="space-y-3 pb-2">
             <Badge variant="secondary" className="w-fit">Blueprint del marketplace multitenant</Badge>
-            <CardTitle className="text-3xl font-semibold leading-tight">
+            <h1 className="text-3xl font-semibold leading-tight tracking-tight">
               Playbook listo para desplegar el mejor marketplace multitenant
-            </CardTitle>
+            </h1>
             <CardDescription className="text-base text-muted-foreground">
               Rutas públicas por tenant, carrito aislado y checkout express listos para compartir por QR o WhatsApp.
               Este blueprint resume lo que ya está en producción y lo que sigue en el roadmap inmediato.
@@ -63,7 +63,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Avance del rollout</p>
-              <Progress value={progressValue} className="h-2" />
+              <Progress value={progressValue} className="h-2" aria-label="Avance del rollout" />
               <p className="text-sm font-medium text-foreground">{progressValue}% completado</p>
             </div>
             <div className="space-y-3">
@@ -94,7 +94,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Acciones rápidas</CardTitle>
+            <h2 className="text-2xl font-semibold leading-none tracking-tight">Acciones rápidas</h2>
             <CardDescription>Entradas clave para probar y operar el marketplace.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">

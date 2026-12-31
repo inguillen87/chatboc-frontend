@@ -13,6 +13,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 
 const genderData = [
   { name: "Masculino", value: 400 },
@@ -30,7 +31,7 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 const OpinarArPage: React.FC = () => {
   return (
     <div className="bg-background text-foreground min-h-screen">
-      <main className="max-w-6xl mx-auto px-4 py-16 sm:py-24">
+      <ContenidoPrincipal className="max-w-6xl mx-auto px-4 py-16 sm:py-24">
         <div className="text-center">
           <img
             src="/images/opinar-icon.svg"
@@ -123,7 +124,7 @@ const OpinarArPage: React.FC = () => {
             </a>
           </div>
         </div>
-      </main>
+      </ContenidoPrincipal>
     </div>
   );
 };

@@ -7,6 +7,7 @@ import ScrollToTopButton from '../ui/ScrollToTopButton';
 import DemoModeBanner from './DemoModeBanner';
 import { useTenant } from '@/context/TenantContext';
 import { isNeighbourPagePath, isTenantShellManagedPath, isTenantStorefrontPath } from '@/utils/pageTitles';
+import { DentroDelPrincipal } from '@/components/layout/ContenidoPrincipal';
 
 const Layout = () => {
   const location = useLocation();
@@ -79,7 +80,7 @@ const Layout = () => {
     return (
       <div className="flex flex-col min-h-screen bg-transparent">
         <main id="main-content" tabIndex={-1} className="flex-1 w-full">
-          <Outlet />
+          <DentroDelPrincipal><Outlet /></DentroDelPrincipal>
         </main>
       </div>
     );
@@ -138,7 +139,7 @@ const Layout = () => {
         {!hostBinding && !isViewportWorkspace && !isFocusedPublicExperience ? (
           <div className={`mb-3 overflow-hidden rounded-lg${isFullBleedPage ? ' empty:hidden' : ''}`}><DemoModeBanner /></div>
         ) : null}
-        <Outlet />
+        <DentroDelPrincipal><Outlet /></DentroDelPrincipal>
         {isFullBleedPage && normalizedPath.endsWith('/probar') ? <SeguimientoDemo key={normalizedPath} /> : null}
       </main>
       {!isFooterlessWorkspace ? (

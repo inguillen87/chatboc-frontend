@@ -38,6 +38,7 @@ import { subscribeChatbocSessionRevision } from '@/utils/chatbocSessionRevision'
 import { usePanelSessionStore } from '@/stores';
 import { useSessionAuthority } from '@/components/access/SessionAuthorityContext';
 import { readVerifiedOrganizationIdentity } from '@/utils/verifiedOrganizationIdentity';
+import ContenidoPrincipal from "@/components/layout/ContenidoPrincipal";
 
 // Si SendPayload no está en @/types/chat.ts o necesita ser específico aquí:
 // interface SendPayload {
@@ -586,7 +587,7 @@ const ChatPage = () => {
   return (
     <div className="min-h-screen flex flex-col w-full bg-background text-foreground">
       <Navbar />
-      <main className="flex-grow flex flex-col items-center justify-center py-4 sm:py-6 md:py-8">
+      <ContenidoPrincipal className="flex-grow flex flex-col items-center justify-center py-4 sm:py-6 md:py-8">
         <div
           className={`
             w-full max-w-2xl lg:max-w-3xl
@@ -708,7 +709,7 @@ const ChatPage = () => {
             )}
           </footer>
         </div>
-      </main>
+      </ContenidoPrincipal>
     </div>
   );
 };

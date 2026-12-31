@@ -525,7 +525,7 @@ const WhiteLabelShowcaseSection = () => {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-3xl">
-              <div className="chatboc-section-kicker mb-4">Marca blanca</div>
+              <div className="chatboc-section-kicker mb-4 text-slate-700 dark:text-slate-300">Marca blanca</div>
               <h2
                 id="whitelabel-title"
                 className="chatboc-section-heading text-balance"

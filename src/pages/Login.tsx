@@ -36,6 +36,7 @@ import { PanelLoginBoundaryError } from "@/utils/panelLoginResponse";
 import { readPanelLoginScope } from "@/utils/panelLoginScope";
 import {SessionRetirementNotice} from '@/components/auth/SessionRetirementNotice';
 import {captureChatbocSessionRevision,isChatbocSessionRevisionCurrent} from '@/utils/chatbocSessionRevision';
+import Campo from "@/components/ui/campo";
 
 
 const isDevEnvironment = () => {
@@ -627,6 +628,7 @@ const LoginSession = () => {
           <p className="text-xs text-center text-muted-foreground mb-4">{franchisePartner.partnerName}</p>
         ) : null}
         <div className="mb-4">
+          <span id="login-idioma" className="mb-1 block text-xs font-medium text-foreground/80">Idioma</span>
           <Select
             value={locale}
             onValueChange={(nextLocale) => {
@@ -634,7 +636,7 @@ const LoginSession = () => {
               if (nextOption) updateSettings(nextOption.timezone, nextOption.locale);
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger aria-labelledby="login-idioma">
               <SelectValue placeholder="Idioma / Language" />
             </SelectTrigger>
             <SelectContent>
@@ -648,28 +650,25 @@ const LoginSession = () => {
           <p className="text-xs text-muted-foreground mt-2">Zona horaria activa: {timezone}</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
+          <Campo etiqueta="Correo electrónico"><Input
             type="email"
-            aria-label="Correo electrónico"
-            placeholder="Correo electrónico"
+            placeholder="nombre@ejemplo.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             disabled={isLoading || isPasskeyLoading}
             autoComplete="username"
             className="bg-input border-input text-foreground placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-primary focus:ring-primary"
-          />
-          <Input
+          /></Campo>
+          <Campo etiqueta="Contraseña"><Input
             type="password"
-            aria-label="Contraseña"
-            placeholder="Contraseña"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             disabled={isLoading || isPasskeyLoading}
             autoComplete="current-password"
             className="bg-input border-input text-foreground placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-primary focus:ring-primary"
-          />
+          /></Campo>
           {error && <p role="alert" className="text-destructive text-sm text-center">{error}</p>}
           <Button
             type="submit"

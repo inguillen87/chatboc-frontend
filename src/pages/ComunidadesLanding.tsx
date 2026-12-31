@@ -198,7 +198,7 @@ export default function ComunidadesLanding() {
         <motion.h2 {...aparecer()} className="text-3xl font-black sm:text-4xl">Lo que cambia frente a una app de consorcio.</motion.h2>
         <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800">
           <table className="w-full text-left">
-            <thead className="bg-slate-50 text-sm dark:bg-slate-900"><tr><th scope="col" className="p-4"> </th>
+            <thead className="bg-slate-50 text-sm dark:bg-slate-900"><tr><th scope="col" className="p-4"><span className="sr-only">Qué se compara</span></th>
               <th scope="col" className="p-4 text-center">Apps de consorcio habituales</th><th scope="col" className="p-4 text-center text-[#0B1B3A] dark:text-[#FFB547]">Chatboc Comunidades</th></tr></thead>
             <tbody>{COMPARACION.map(([texto, otra, nuestra], i) => <motion.tr key={texto} {...aparecer(i)} className="border-t border-slate-200 dark:border-slate-800">
               <th scope="row" className="p-4 font-medium">{texto}</th>

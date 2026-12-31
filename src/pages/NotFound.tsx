@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import ContenidoPrincipal from "@/components/layout/ContenidoPrincipal";
 
 /**
  * Pantalla para direcciones que no existen o que la cuenta actual no puede
@@ -11,7 +12,7 @@ const NotFound = () => {
   const canGoBack = typeof window !== "undefined" && window.history.length > 1;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16 text-foreground">
+    <ContenidoPrincipal className="flex min-h-screen items-center justify-center bg-background px-6 py-16 text-foreground">
       <div className="w-full max-w-md">
         <p className="text-sm font-medium text-muted-foreground">Error 404</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -31,7 +32,7 @@ const NotFound = () => {
           </Button>
         </div>
       </div>
-    </main>
+    </ContenidoPrincipal>
   );
 };
 
