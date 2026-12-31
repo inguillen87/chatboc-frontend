@@ -49,10 +49,13 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
   const [deskState, setDeskState] = useState<'idle' | 'loading' | 'failed'>('idle');
   const [asking, setAsking] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  // Staff at the desk see who comes; the kinds of appointment are the administrators' to change.
+  const [canEdit, setCanEdit] = useState(true);
 
   const take = (body: unknown) => {
     const parsed = parseAgendas(body);
     setAgendas(parsed.agendas); setClosed(parsed.closed); setCounts(parseCounts(body)); setUi(turnosWords((body as { ui?: unknown }).ui));
+    setCanEdit((body as { can_edit?: unknown } | null)?.can_edit !== false);
   };
   const load = async () => {
     setState('loading');
@@ -103,11 +106,17 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
     : <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && agendas === null && state !== 'loading') void load(); }} data-testid="appointments">
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Turnos</summary>{content}</details>;
   return frame(<>
-    <p className={`${standalone ? '' : 'mt-2 '}text-sm text-muted-foreground`}>Cargá para qué se puede sacar turno (un trámite, un servicio, una entrevista), dónde y en qué horarios. Cada persona elige día y hora sola, desde una página pública; cuando alguien escribe «turno» en la web o por WhatsApp, el asistente le pasa el enlace. De cada persona se guarda el nombre y los últimos tres números del documento.</p>
+    <p className={`${standalone ? '' : 'mt-2 '}text-sm text-muted-foreground`}>{canEdit ? 'Cargá para qué se puede sacar turno (un trámite, un servicio, una entrevista), dónde y en qué horarios. Cada persona elige día y hora sola, desde una página pública; cuando alguien escribe «turno» en la web o por WhatsApp, el asistente le pasa el enlace. De cada persona se guarda el nombre y los últimos tres números del documento.'
+      : 'Acá ves quién viene cada día y podés cancelar un turno. Los tipos de turno y los horarios los cambia quien administra la organización.'}</p>
     {state === 'loading' ? <p role="status" className="mt-3 text-sm">Leyendo los turnos…</p> : null}
     {state === 'failed' ? <div role="alert" className="mt-3 text-sm"><p>No se pudo leer o guardar. Lo que escribiste sigue acá.</p>
       {agendas === null ? <button type="button" className={`mt-2 ${quiet}`} onClick={() => void load()}>Reintentar</button> : null}</div> : null}
+    {agendas && !canEdit ? (agendas.length ? <ul className="mt-3 grid gap-2" data-testid="appointments-summary">{agendas.map((agenda) => <li key={agenda.id ?? agenda.name} className="rounded-md border border-border p-3 text-sm">
+      <p className="text-base font-medium">{agenda.name}</p>
+      <p className="text-muted-foreground">{agenda.days.map((day) => WEEKDAYS[day]).join(', ')}, de {agenda.start} a {agenda.end}{agenda.place ? `. ${agenda.place}` : ''}</p></li>)}</ul>
+      : <p className="mt-3 text-sm">Todavía no hay turnos para ofrecer.</p>) : null}
     {agendas ? <>
+      {canEdit ? <>
       {agendas.length ? <ol className="mt-3 grid gap-4">{agendas.map((agenda, index) => <li key={index} className="rounded-md border border-border p-3">
         <fieldset><legend className="text-sm font-semibold">Tipo de turno {index + 1}</legend>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -156,6 +165,7 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
       </div>
       {refusal ? <p role="alert" className="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{refusal}</p> : null}
       <p role="status" className="mt-2 min-h-5 text-sm">{state === 'saved' ? (agendas.length ? 'Guardado. Ya se pueden sacar turnos.' : 'Guardado. Ya no se ofrecen turnos.') : ''}</p>
+      </> : null}
       {saved.length ? <div className="mt-2 rounded-md bg-muted p-3 text-sm"><p className="font-semibold">Página para sacar turno</p>
         <p className="break-all"><a className="inline-flex min-h-11 items-center underline" href={link} target="_blank" rel="noreferrer">{link}</a></p>
         <button type="button" className={`mt-2 ${quiet}`} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />Copiar el enlace</button>
