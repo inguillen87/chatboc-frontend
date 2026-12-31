@@ -48,9 +48,9 @@ function Edificio() {
 }
 
 const PANTALLAS = [
-  { quien: 'El vecino, por WhatsApp', color: 'from-[#25D366] to-emerald-700', puntos: ['Saldo y cómo pagar, sin app ni contraseña', 'Reclamos con foto y seguimiento', 'Reservas, votaciones y visitas', 'Responde en español, portugués e inglés'] },
-  { quien: 'El vecino, en su portal', color: 'from-[#3BA9FF] to-indigo-700', puntos: ['Todos sus edificios, barrios y clubes juntos', '«¿En qué se gastó?» con cada comprobante', 'Obras con fotos de antes y después', 'Mercado vecinal y oficios de confianza'] },
-  { quien: 'La administración', color: 'from-[#FFB547] to-orange-600', puntos: ['Prioridades de hoy, armadas con los datos', 'Expensas, cobranza y planes de pago', 'Vencimientos obligatorios con semáforo', 'Rendición de cuentas lista para el consejo'] },
+  { quien: 'El vecino, por WhatsApp', color: 'from-[#008069] to-emerald-800', puntos: ['Saldo y cómo pagar, sin app ni contraseña', 'Reclamos con foto y seguimiento', 'Reservas, votaciones y visitas', 'Responde en español, portugués e inglés'] },
+  { quien: 'El vecino, en su portal', color: 'from-blue-600 to-indigo-700', puntos: ['Todos sus edificios, barrios y clubes juntos', '«¿En qué se gastó?» con cada comprobante', 'Obras con fotos de antes y después', 'Mercado vecinal y oficios de confianza'] },
+  { quien: 'La administración', color: 'from-amber-700 to-orange-700', puntos: ['Prioridades de hoy, armadas con los datos', 'Expensas, cobranza y planes de pago', 'Vencimientos obligatorios con semáforo', 'Rendición de cuentas lista para el consejo'] },
 ];
 
 // What property-management apps usually offer, as their own store pages describe it; «a veces» where some do.
@@ -116,7 +116,7 @@ function Porteria({ quieto }: { quieto: boolean | null }) {
           <span className="flex items-center rounded-2xl bg-violet-600 px-4 font-bold text-white">Dejar pasar</span></div>
         <motion.p initial={quieto ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9, type: 'spring', stiffness: 260, damping: 16 }}
           className="mt-4 rounded-2xl bg-emerald-100 p-4 text-center text-lg font-bold text-emerald-800">✅ Ingresó Carla · Lote 8</motion.p>
-        <p className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><Package className="h-4 w-4" aria-hidden="true" />Los paquetes se entregan igual: con el código de 4 cifras del dueño.</p>
+        <p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><Package className="h-4 w-4" aria-hidden="true" />Los paquetes se entregan igual: con el código de 4 cifras del dueño.</p>
       </motion.div>}
     </div>
   </div>;
@@ -159,7 +159,7 @@ export default function ComunidadesLanding() {
 
     <section id="tablero" className="bg-gradient-to-b from-[#EAF4FF] to-[#F7F9FC] px-6 py-20 dark:from-slate-950 dark:to-[#0B1B3A]">
       <div className="mx-auto max-w-6xl">
-        <motion.p {...aparecer()} className="font-semibold text-[#3BA9FF]">Para la asamblea y el consejo</motion.p>
+        <motion.p {...aparecer()} className="font-semibold text-sky-700 dark:text-[#3BA9FF]">Para la asamblea y el consejo</motion.p>
         <motion.h2 {...aparecer(1)} className="mt-2 text-3xl font-black sm:text-4xl">Mostrá cuánto participa tu comunidad.</motion.h2>
         <motion.p {...aparecer(2)} className="mb-8 mt-3 max-w-2xl text-lg text-slate-600 dark:text-slate-300">Vecinos activos, pago a término, votos y avisos leídos, mes a mes. Elegí una comunidad de ejemplo:</motion.p>
         <motion.div {...aparecer(3)}><TableroEjemplo /></motion.div>
@@ -178,7 +178,7 @@ export default function ComunidadesLanding() {
           ].map(([titulo, texto], i) => <motion.li key={titulo} {...aparecer(i + 2)} className="flex gap-3">
             <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-[#0B1B3A]"><Check className="h-4 w-4" aria-hidden="true" /></span>
             <span><span className="block text-lg font-bold">{titulo}</span><span className="block text-emerald-50/80">{texto}</span></span></motion.li>)}</ul>
-          <motion.p {...aparecer(5)} className="mt-6 text-sm text-emerald-50/70">Son formularios nativos de WhatsApp (WhatsApp Flows), con la marca de cada administración.</motion.p>
+          <motion.p {...aparecer(5)} className="mt-6 text-sm text-emerald-50/85">Son formularios nativos de WhatsApp (WhatsApp Flows), con la marca de cada administración.</motion.p>
         </div>
         <AgendaFlowPreview />
       </div>

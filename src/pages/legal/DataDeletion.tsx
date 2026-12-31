@@ -5,28 +5,28 @@ export default function DataDeletionPage() {
         <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Chatboc.ar</p>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Eliminación de datos</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-          Esta pagina informa como solicitar la eliminacion, rectificacion o acceso a datos personales
-          tratados por Chatboc.ar o por una organizacion que usa Chatboc.ar como plataforma de atencion.
+          Esta página informa cómo solicitar la eliminación, rectificación o acceso a datos personales
+          tratados por Chatboc.ar o por una organización que usa Chatboc.ar como plataforma de atención.
         </p>
 
         <div className="mt-10 space-y-8 text-sm leading-7 sm:text-base">
           <section>
-            <h2 className="text-xl font-semibold">Como pedir la eliminación</h2>
+            <h2 className="text-xl font-semibold">Cómo pedir la eliminación</h2>
             <p className="mt-3 text-muted-foreground">
-              Envia un email a{" "}
+              Enviá un email a{" "}
               <a className="text-primary underline underline-offset-4" href="mailto:info@chatboc.ar">
                 info@chatboc.ar
               </a>{" "}
-              con el asunto "Eliminacion de datos". Inclui el canal usado, por ejemplo WhatsApp, widget
-              web, email, llamada o cuenta de plataforma, y el telefono o email asociado.
+              con el asunto "Eliminación de datos". Incluí el canal usado, por ejemplo WhatsApp, widget
+              web, email, llamada o cuenta de plataforma, y el teléfono o email asociado.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold">Que verificamos</h2>
+            <h2 className="text-xl font-semibold">Qué verificamos</h2>
             <p className="mt-3 text-muted-foreground">
-              Para proteger a las personas y organizaciones, podemos pedir informacion adicional para
-              validar identidad, titularidad del dato o relacion con el tenant que recibio la conversacion.
+              Para proteger a las personas y organizaciones, podemos pedir información adicional para
+              validar identidad, titularidad del dato o relación con el tenant que recibió la conversación.
               Si el dato pertenece a un cliente de Chatboc.ar, coordinamos la solicitud con ese responsable.
             </p>
           </section>
@@ -34,29 +34,29 @@ export default function DataDeletionPage() {
           <section>
             <h2 className="text-xl font-semibold">Plazos y alcance</h2>
             <p className="mt-3 text-muted-foreground">
-              Procesamos las solicitudes en un plazo razonable segun complejidad, normativa aplicable y
-              obligaciones de conservacion. Algunos registros pueden mantenerse bloqueados o minimizados
-              cuando sean necesarios para seguridad, auditoria, prevencion de fraude o cumplimiento legal.
+              Procesamos las solicitudes en un plazo razonable según complejidad, normativa aplicable y
+              obligaciones de conservación. Algunos registros pueden mantenerse bloqueados o minimizados
+              cuando sean necesarios para seguridad, auditoría, prevención de fraude o cumplimiento legal.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold">Datos de terceros</h2>
             <p className="mt-3 text-muted-foreground">
-              Si una conversacion o archivo incluye datos de otra persona, podemos limitar la entrega o
-              eliminacion hasta confirmar autorizacion suficiente y evitar afectar derechos de terceros.
+              Si una conversación o archivo incluye datos de otra persona, podemos limitar la entrega o
+              eliminación hasta confirmar autorización suficiente y evitar afectar derechos de terceros.
             </p>
           </section>
         </div>
 
-        <nav className="mt-12 flex flex-wrap gap-4 text-sm">
-          <a className="text-primary underline underline-offset-4" href="/privacidad">
-            Politica de privacidad
+        <nav aria-label="Otras páginas legales" className="mt-12 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <a className="inline-flex min-h-11 items-center text-primary underline underline-offset-4" href="/privacidad">
+            Política de privacidad
           </a>
-          <a className="text-primary underline underline-offset-4" href="/terminos">
-            Terminos y condiciones
+          <a className="inline-flex min-h-11 items-center text-primary underline underline-offset-4" href="/terminos">
+            Términos y condiciones
           </a>
-          <a className="text-muted-foreground underline underline-offset-4" href="/">
+          <a className="inline-flex min-h-11 items-center text-foreground/80 underline underline-offset-4" href="/">
             Volver al inicio
           </a>
         </nav>

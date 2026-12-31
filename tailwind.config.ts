@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss"
+import plugin from "tailwindcss/plugin"
 
 const config = {
   darkMode: ["class"],
@@ -117,6 +118,12 @@ const config = {
     require("tailwindcss-animate"),
     require("tailwind-scrollbar"),
     require('@tailwindcss/typography'),
+    // Words kept only for a screen reader (`sr-only`) are taken out of the flow but stay at the column where they
+    // were written. Inside a box that scrolls sideways (a wide table, a row of chips) the ones far to the right are
+    // not clipped by that box unless it is positioned: they widen the whole page, and on a phone the screen slides
+    // sideways. Pinning them to the left edge keeps their line and their reading order (which follows the markup,
+    // not the position) and makes that impossible everywhere. Added here so every variant (`max-lg:sr-only`) gets it.
+    plugin(({ addUtilities }) => addUtilities({ '.sr-only': { left: '0' } })),
   ],
 }
 

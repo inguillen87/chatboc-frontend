@@ -93,7 +93,7 @@ const HeroPhoneDemo = () => {
               animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: punto * 0.15 }} />)}</p>}
           {terminada && <motion.div initial={sinMovimiento ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="flex flex-wrap gap-1.5 pt-1">
             {DEMOS.filter((_, index) => index !== activa).map((item) => <button key={item.id} type="button" onClick={() => elegir(DEMOS.indexOf(item))}
-              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              className="min-h-9 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               Ver {item.nombre.toLowerCase()}</button>)}
           </motion.div>}
         </div>

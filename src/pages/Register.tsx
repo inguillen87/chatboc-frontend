@@ -214,7 +214,7 @@ const Register = () => {
         </form>
         <div className="text-center text-sm mt-4 text-muted-foreground">
           ¿Ya tenés cuenta?{' '}
-          <button onClick={() => navigate(loginTarget)} className="text-primary hover:underline">Iniciar sesión</button>
+          <button type="button" onClick={() => navigate(loginTarget)} className="inline-flex min-h-9 items-center px-1 font-medium text-primary underline-offset-2 hover:underline">Iniciar sesión</button>
         </div>
       </div>
     </div>

@@ -23,7 +23,7 @@ const Documentacion = () => (
         <b>Importante:</b> el rubro y el <code>tipo_chat</code> deben coincidir en todas las consultas. Si tu rubro pertenece a los públicos, usá siempre el endpoint y la estética de municipio. Para el resto de los rubros, usá pyme.
       </div>
       <p className="mb-4 text-base">
-        Si tenés dudas frecuentes, visitá el <a href="/faqs" className="text-blue-500 underline">Centro de ayuda</a> o escribinos por WhatsApp.
+        Si tenés dudas frecuentes, visitá el <a href="/faqs" className="text-blue-700 underline dark:text-blue-300">Centro de ayuda</a> o escribinos por WhatsApp.
       </p>
 
       {/* ===================== DESARROLLADORES ===================== */}
@@ -135,8 +135,8 @@ print(response.json())
       <h2 className="text-xl font-semibold mb-2 mt-10 text-primary">Soporte y consultas</h2>
       <p className="mb-2">
         ¿Dudas técnicas, problemas de integración o querés acceso a la API? <br />
-        Escribinos a <a href="mailto:info@chatboc.ar" className="text-blue-500 underline">info@chatboc.ar</a> o consultá el{" "}
-        <a href="/faqs" className="text-blue-500 underline">Centro de ayuda</a>.
+        Escribinos a <a href="mailto:info@chatboc.ar" className="text-blue-700 underline dark:text-blue-300">info@chatboc.ar</a> o consultá el{" "}
+        <a href="/faqs" className="text-blue-700 underline dark:text-blue-300">Centro de ayuda</a>.
       </p>
       <p className="text-xs text-muted-foreground mt-8">
         *Todos los endpoints requieren autenticación y plan activo. El acceso a la API REST está sujeto a condiciones comerciales y límites según plan.
