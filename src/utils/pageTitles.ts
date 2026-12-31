@@ -63,6 +63,7 @@ export function isTenantShellManagedPath(pathname: string): boolean {
     rest === '/' ||
     rest === '/noticias' ||
     rest === '/eventos' ||
+    rest === '/turnos' ||
     rest === '/reclamos/nuevo' ||
     rest === '/encuestas' ||
     /^\/encuestas\/[^/]+$/.test(rest)
@@ -118,6 +119,7 @@ export function resolveTenantRouteSection(pathname: string): string | null {
   if (rest === '/') return 'Portal';
   if (rest === '/noticias') return 'Noticias';
   if (rest === '/eventos') return 'Eventos';
+  if (rest === '/turnos') return 'Turnos';
   if (rest === '/encuestas' || /^\/encuestas\/[^/]+$/.test(rest)) return 'Encuestas';
   if (rest === '/reclamos/nuevo') return 'Nuevo reclamo';
   if (rest === '/market' || rest === '/productos' || /^\/product\/[^/]+$/.test(rest)) return 'Catálogo';

@@ -8,7 +8,9 @@ import InstitutionalAssistant from './InstitutionalAssistant';
 
 const PHONES=[{name:'Emergencias médicas',phone:'000 0001'}];
 const ZONES=[{name:'Centro',lines:[{service:'Recolección de residuos',when:'lunes y jueves, de noche'}]},{name:'Barrio Norte',lines:[{service:'Poda',when:'agosto'}]}];
-const route=(loaded:{phones?:unknown;zones?:unknown})=>mocks.fetch.mockImplementation(async(path:string)=>{
+const AGENDAS=[{id:'licencia-de-conducir',name:'Licencia de conducir',place:'Av. Ejemplo 123',note:''}];
+const route=(loaded:{phones?:unknown;zones?:unknown;agendas?:unknown})=>mocks.fetch.mockImplementation(async(path:string)=>{
+  if(path.endsWith('/appointments'))return {agendas:loaded.agendas??[],ui:{title:'Sacar un turno',choose_day:'Elegí el día'}};
   if(path.endsWith('/help-lines'))return {lines:loaded.phones??[]};
   if(path.endsWith('/zone-calendar'))return {zones:loaded.zones??[]};
   const w=workspace({visibility:'public',can_edit:false});
@@ -48,6 +50,18 @@ describe('what the organization loaded is answered in the reader without asking 
     expect(answers()).toBe(0);
   });
 
+  it('offers the way to book when someone writes «turno» and the organization has agendas',async()=>{
+    route({agendas:AGENDAS});
+    render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
+    await ask('Quiero sacar un turno');
+    expect(await screen.findByRole('heading',{name:'Sacar un turno'})).toBeInTheDocument();
+    expect(screen.getByText('Licencia de conducir (Av. Ejemplo 123)')).toBeInTheDocument();
+    expect(screen.getByRole('link',{name:'Elegí el día'})).toHaveAttribute('href','/t/qa-knowledge/turnos');
+    expect(answers()).toBe(0);
+    fireEvent.click(screen.getByRole('button',{name:'Cerrar y seguir consultando'}));
+    expect(screen.queryByRole('heading',{name:'Sacar un turno'})).not.toBeInTheDocument();
+  });
+
   it('asks the assistant as always when nothing was loaded, or the message is a claim',async()=>{
     route({});
     render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
@@ -57,13 +71,18 @@ describe('what the organization loaded is answered in the reader without asking 
     await ask('recolección Centro');
     await waitFor(()=>expect(answers()).toBe(2));
     expect(screen.queryByRole('heading',{name:'Zona Centro'})).not.toBeInTheDocument();
+    await ask('turno');
+    await waitFor(()=>expect(answers()).toBe(3));
+    expect(screen.queryByRole('heading',{name:'Sacar un turno'})).not.toBeInTheDocument();
   });
 
   it('does not look anything up for an ordinary question',async()=>{
-    route({phones:PHONES,zones:ZONES});
+    route({phones:PHONES,zones:ZONES,agendas:AGENDAS});
     render(<InstitutionalAssistant tenantSlug="qa-knowledge" mode="public"/>);
     await ask('no pasó la recolección en Centro');
     await waitFor(()=>expect(answers()).toBe(1));
-    expect(mocks.fetch.mock.calls.some(call=>/help-lines|zone-calendar/.test(String(call[0])))).toBe(false);
+    await ask('perdí mi turno de ayer');
+    await waitFor(()=>expect(answers()).toBe(2));
+    expect(mocks.fetch.mock.calls.some(call=>/help-lines|zone-calendar|appointments/.test(String(call[0])))).toBe(false);
   });
 });

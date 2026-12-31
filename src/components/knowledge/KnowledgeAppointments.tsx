@@ -1,0 +1,180 @@
+import { useId, useState } from 'react';
+import { CalendarCheck, Copy, Plus, Trash2 } from 'lucide-react';
+import { apiFetch } from '@/utils/api';
+import type { KnowledgeWorkspace } from './institutionalAssistantContract';
+import { parseAgendas, parseCounts, parseDeskDay, turnosEndpoint, turnosPath, turnosProblem, turnosRequest, turnosWords,
+  type Agenda, type DayCount, type DeskBooking, type TurnosUi } from './municipalTurnos';
+
+const MAX_AGENDAS = 12;
+const MAX_CLOSED = 80;
+const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const EVERY = [10, 15, 20, 30, 45, 60];
+const BLANK: Agenda = { name: '', place: '', note: '', days: [0, 1, 2, 3, 4], start: '08:00', end: '12:00', every: 30, capacity: 1, ahead: 14 };
+const minutes = (value: string) => { const match = /^(\d\d):(\d\d)$/.exec(value); return match ? Number(match[1]) * 60 + Number(match[2]) : NaN; };
+const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Why an agenda cannot be saved yet, in words; null when it can. */
+export function agendaProblem(agenda: Agenda, all: Agenda[]): string | null {
+  if (!agenda.name.trim()) return 'Falta el nombre del trámite.';
+  if (all.filter((other) => plain(other.name) === plain(agenda.name)).length > 1) return 'Hay dos trámites con ese nombre.';
+  if (!agenda.days.length) return 'Elegí al menos un día de atención.';
+  const [start, end] = [minutes(agenda.start), minutes(agenda.end)];
+  if (Number.isNaN(start) || Number.isNaN(end)) return 'Completá desde y hasta qué hora se atiende.';
+  if (end - start < agenda.every) return 'El horario de cierre tiene que ser posterior al de apertura.';
+  if ((end - start) / agenda.every > 96) return 'Son demasiados horarios en un día: achicá la franja o espaciá los turnos.';
+  if (!Number.isInteger(agenda.capacity) || agenda.capacity < 1 || agenda.capacity > 20) return 'Las personas por horario van de 1 a 20.';
+  if (!Number.isInteger(agenda.ahead) || agenda.ahead < 1 || agenda.ahead > 60) return 'La anticipación va de 1 a 60 días.';
+  return null;
+}
+
+/** How many appointments a day of this agenda offers, to show the team what they are opening. */
+export const slotsPerDay = (agenda: Agenda) => Math.max(0, Math.floor((minutes(agenda.end) - minutes(agenda.start)) / agenda.every)) * agenda.capacity || 0;
+
+/**
+ * Appointments for the organization's procedures. The team says what for, where and when; neighbours book alone
+ * on the public page, which the assistant links when somebody writes «turno» on the web or on WhatsApp. The desk
+ * sees who comes each day. Nothing is offered by default: every agenda is the organization's.
+ */
+export default function KnowledgeAppointments({ workspace }: { workspace: KnowledgeWorkspace }) {
+  const id = useId();
+  const slug = workspace.tenant.slug;
+  const [agendas, setAgendas] = useState<Agenda[] | null>(null);
+  const [closed, setClosed] = useState<string[]>([]);
+  const [counts, setCounts] = useState<Record<string, DayCount[]>>({});
+  const [ui, setUi] = useState<TurnosUi>(turnosWords(null));
+  const [state, setState] = useState<'idle' | 'loading' | 'failed' | 'saving' | 'saved' | 'rejected'>('idle');
+  const [refusal, setRefusal] = useState('');
+  const [desk, setDesk] = useState<{ agenda: string; date: string; label: string; bookings: DeskBooking[] } | null>(null);
+  const [deskState, setDeskState] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const [asking, setAsking] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const take = (body: unknown) => {
+    const parsed = parseAgendas(body);
+    setAgendas(parsed.agendas); setClosed(parsed.closed); setCounts(parseCounts(body)); setUi(turnosWords((body as { ui?: unknown }).ui));
+  };
+  const load = async () => {
+    setState('loading');
+    try { take(await apiFetch(turnosEndpoint(slug, 'admin'), turnosRequest(slug))); setState('idle'); } catch { setState('failed'); }
+  };
+  const edit = (change: (now: Agenda[]) => Agenda[]) => { setAgendas((now) => change(now ?? [])); setState('idle'); setRefusal(''); };
+  const editAgenda = (index: number, change: Partial<Agenda>) => edit((now) => now.map((agenda, i) => (i === index ? { ...agenda, ...change } : agenda)));
+  const problems = (agendas ?? []).map((agenda) => agendaProblem(agenda, agendas ?? []));
+  const save = async () => {
+    if (!agendas || problems.some(Boolean)) { setState('rejected'); return; }
+    setState('saving'); setRefusal('');
+    try {
+      const body = { agendas: agendas.map((agenda) => ({ ...(agenda.id ? { id: agenda.id } : {}), name: agenda.name.trim(), place: agenda.place.trim(), note: agenda.note.trim(),
+        days: [...agenda.days].sort(), start: agenda.start, end: agenda.end, every: agenda.every, capacity: agenda.capacity, ahead: agenda.ahead })), closed: closed.filter(Boolean) };
+      take(await apiFetch(turnosEndpoint(slug, 'admin'), { ...turnosRequest(slug), method: 'PUT', headers: { 'X-Chatboc-Knowledge': '1' }, body }));
+      setState('saved');
+    } catch (error) {
+      const text = turnosProblem(ui, error);
+      if (text === ui.agenda_has_bookings) { setRefusal(text); setState('idle'); } else setState('failed');
+    }
+  };
+  const openDay = async (agenda: string, date: string) => {
+    setDeskState('loading'); setAsking(null);
+    try {
+      const day = parseDeskDay(await apiFetch(`${turnosEndpoint(slug, 'admin')}/day?agenda=${encodeURIComponent(agenda)}&date=${encodeURIComponent(date)}`, turnosRequest(slug)));
+      setDesk({ agenda, date, ...day }); setDeskState('idle');
+    } catch { setDeskState('failed'); }
+  };
+  const cancel = async (booking: DeskBooking) => {
+    if (!desk) return;
+    setDeskState('loading');
+    try {
+      await apiFetch(`${turnosEndpoint(slug, 'admin')}/${booking.id}/cancel`, { ...turnosRequest(slug), method: 'POST', headers: { 'X-Chatboc-Knowledge': '1' } });
+      setDesk({ ...desk, bookings: desk.bookings.filter((row) => row.id !== booking.id) });
+      setCounts((now) => ({ ...now, [desk.agenda]: (now[desk.agenda] ?? []).map((day) => (day.date === desk.date ? { ...day, count: day.count - 1 } : day)).filter((day) => day.count > 0) }));
+      setAsking(null); setDeskState('idle');
+    } catch { setDeskState('failed'); }
+  };
+  const link = `${typeof window === 'undefined' ? '' : window.location.origin}${turnosPath(slug)}`;
+  const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setCopied(false); } };
+
+  const field = 'mt-1 h-11 w-full rounded-md border border-slate-500 bg-background px-3 text-base text-foreground dark:border-slate-400';
+  const quiet = 'inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold disabled:opacity-60';
+  const saved = (agendas ?? []).filter((agenda) => agenda.id);
+  return <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && agendas === null && state !== 'loading') void load(); }} data-testid="appointments">
+    <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Turnos</summary>
+    <p className="mt-2 text-sm text-muted-foreground">Cargá para qué trámites se puede sacar turno, dónde y en qué horarios. Cada persona elige día y hora sola, desde una página pública; cuando alguien escribe «turno» en la web o por WhatsApp, el asistente le pasa el enlace. De cada persona se guarda el nombre y los últimos tres números del documento.</p>
+    {state === 'loading' ? <p role="status" className="mt-3 text-sm">Leyendo los turnos…</p> : null}
+    {state === 'failed' ? <div role="alert" className="mt-3 text-sm"><p>No se pudo leer o guardar. Lo que escribiste sigue acá.</p>
+      {agendas === null ? <button type="button" className={`mt-2 ${quiet}`} onClick={() => void load()}>Reintentar</button> : null}</div> : null}
+    {agendas ? <>
+      {agendas.length ? <ol className="mt-3 grid gap-4">{agendas.map((agenda, index) => <li key={index} className="rounded-md border border-border p-3">
+        <fieldset><legend className="text-sm font-semibold">Trámite {index + 1}</legend>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm" htmlFor={`${id}-n-${index}`}>Para qué es el turno<input id={`${id}-n-${index}`} className={field} value={agenda.name} maxLength={60}
+              placeholder="Por ejemplo: Licencia de conducir" onChange={(event) => editAgenda(index, { name: event.target.value })} /></label>
+            <label className="text-sm" htmlFor={`${id}-p-${index}`}>Dónde se atiende<input id={`${id}-p-${index}`} className={field} value={agenda.place} maxLength={120}
+              placeholder="Dirección y oficina" onChange={(event) => editAgenda(index, { place: event.target.value })} /></label>
+          </div>
+          <label className="mt-3 block text-sm" htmlFor={`${id}-t-${index}`}>Qué tiene que traer la persona (opcional)<input id={`${id}-t-${index}`} className={field} value={agenda.note} maxLength={200}
+            placeholder="Por ejemplo: documento y una foto carnet" onChange={(event) => editAgenda(index, { note: event.target.value })} /></label>
+          <fieldset className="mt-3"><legend className="text-sm">Días de atención</legend>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">{WEEKDAYS.map((weekday, day) => <label key={weekday} className="inline-flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" className="h-5 w-5" checked={agenda.days.includes(day)}
+                onChange={(event) => editAgenda(index, { days: event.target.checked ? [...agenda.days, day].sort() : agenda.days.filter((other) => other !== day) })} />{weekday}</label>)}</div>
+          </fieldset>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <label className="text-sm" htmlFor={`${id}-s-${index}`}>Desde<input id={`${id}-s-${index}`} type="time" step={300} className={field} value={agenda.start}
+              onChange={(event) => editAgenda(index, { start: event.target.value })} /></label>
+            <label className="text-sm" htmlFor={`${id}-e-${index}`}>Hasta<input id={`${id}-e-${index}`} type="time" step={300} className={field} value={agenda.end}
+              onChange={(event) => editAgenda(index, { end: event.target.value })} /></label>
+            <label className="text-sm" htmlFor={`${id}-v-${index}`}>Un turno cada<select id={`${id}-v-${index}`} className={field} value={agenda.every}
+              onChange={(event) => editAgenda(index, { every: Number(event.target.value) })}>{[...new Set([...EVERY, agenda.every])].sort((a, b) => a - b).map((value) => <option key={value} value={value}>{value} minutos</option>)}</select></label>
+            <label className="text-sm" htmlFor={`${id}-c-${index}`}>Personas por horario<input id={`${id}-c-${index}`} type="number" min={1} max={20} className={field} value={agenda.capacity}
+              onChange={(event) => editAgenda(index, { capacity: Number(event.target.value) })} /></label>
+            <label className="text-sm sm:col-span-2" htmlFor={`${id}-a-${index}`}>Con cuántos días de anticipación se puede pedir<input id={`${id}-a-${index}`} type="number" min={1} max={60} className={field} value={agenda.ahead}
+              onChange={(event) => editAgenda(index, { ahead: Number(event.target.value) })} /></label>
+          </div>
+          {!problems[index] ? <p className="mt-2 text-sm text-muted-foreground">Abre {slotsPerDay(agenda)} {slotsPerDay(agenda) === 1 ? 'turno' : 'turnos'} por día de atención.</p> : null}
+          {state === 'rejected' && problems[index] ? <p role="alert" className="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{problems[index]}</p> : null}
+          <button type="button" className={`mt-3 ${quiet}`} onClick={() => edit((now) => now.filter((_, i) => i !== index))}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" />Quitar trámite<span className="sr-only"> {index + 1}{agenda.name ? `, ${agenda.name}` : ''}</span></button>
+        </fieldset></li>)}</ol> : <p className="mt-3 text-sm">Todavía no hay trámites con turno.</p>}
+      <fieldset className="mt-4"><legend className="text-sm font-semibold">Días sin atención (feriados, asuetos)</legend>
+        {closed.length ? <ul className="mt-2 grid gap-2">{closed.map((day, index) => <li key={index} className="flex flex-wrap items-end gap-3">
+          <label className="text-sm" htmlFor={`${id}-x-${index}`}>Día {index + 1}<input id={`${id}-x-${index}`} type="date" className={field} value={day}
+            onChange={(event) => { setClosed((now) => now.map((other, i) => (i === index ? event.target.value : other))); setState('idle'); }} /></label>
+          <button type="button" className={quiet} onClick={() => { setClosed((now) => now.filter((_, i) => i !== index)); setState('idle'); }}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" />Quitar<span className="sr-only"> el día {index + 1}</span></button></li>)}</ul> : null}
+        <button type="button" disabled={closed.length >= MAX_CLOSED} className={`mt-2 ${quiet}`} onClick={() => { setClosed((now) => [...now, '']); setState('idle'); }}>
+          <Plus className="h-4 w-4" aria-hidden="true" />Agregar día sin atención</button>
+      </fieldset>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" disabled={agendas.length >= MAX_AGENDAS} className={quiet} onClick={() => edit((now) => [...now, { ...BLANK }])}>
+          <Plus className="h-4 w-4" aria-hidden="true" />Agregar trámite</button>
+        <button type="button" disabled={state === 'saving'} className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60" onClick={() => void save()}>{state === 'saving' ? 'Guardando…' : 'Guardar'}</button>
+      </div>
+      {refusal ? <p role="alert" className="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{refusal}</p> : null}
+      <p role="status" className="mt-2 min-h-5 text-sm">{state === 'saved' ? (agendas.length ? 'Guardado. Ya se pueden sacar turnos.' : 'Guardado. Ya no se ofrecen turnos.') : ''}</p>
+      {saved.length ? <div className="mt-2 rounded-md bg-muted p-3 text-sm"><p className="font-semibold">Página para sacar turno</p>
+        <p className="break-all"><a className="inline-flex min-h-11 items-center underline" href={link} target="_blank" rel="noreferrer">{link}</a></p>
+        <button type="button" className={`mt-2 ${quiet}`} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />Copiar el enlace</button>
+        <p role="status" className="mt-1 min-h-5">{copied ? 'Enlace copiado.' : ''}</p></div> : null}
+      {saved.length ? <section className="mt-4" aria-labelledby={`${id}-desk`}><h3 id={`${id}-desk`} className="text-sm font-semibold">Quién viene</h3>
+        {saved.every((agenda) => !(counts[agenda.id ?? ''] ?? []).length) ? <p className="mt-1 text-sm">Nadie sacó turno para los próximos días.</p>
+          : saved.map((agenda) => (counts[agenda.id ?? ''] ?? []).length ? <div key={agenda.id} className="mt-2"><p className="text-sm">{agenda.name}</p>
+            <ul className="mt-1 flex flex-wrap gap-2">{counts[agenda.id ?? ''].map((day) => <li key={day.date}>
+              <button type="button" className={`${quiet} aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground`} aria-pressed={desk?.agenda === agenda.id && desk?.date === day.date} onClick={() => void openDay(agenda.id ?? '', day.date)}>
+                {day.label}: {day.count} {day.count === 1 ? 'turno' : 'turnos'}</button></li>)}</ul></div> : null)}
+        {deskState === 'loading' ? <p role="status" className="mt-2 text-sm">Leyendo…</p> : null}
+        {deskState === 'failed' ? <p role="alert" className="mt-2 text-sm">No se pudo leer o cancelar. Probá de nuevo.</p> : null}
+        {desk ? <div className="mt-3" data-testid="appointments-desk">
+          <h4 className="text-sm font-semibold first-letter:uppercase">{desk.label}</h4>
+          {desk.bookings.length ? <ol className="mt-1 divide-y divide-border border-y border-border">{desk.bookings.map((row) => <li key={row.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[4rem_1fr_auto] sm:items-start">
+            <span className="text-base font-semibold">{row.time}</span>
+            <div><p className="text-base font-medium">{row.name}</p>
+              <p className="text-muted-foreground">Documento termina en {row.document_end} · Código <span className="font-mono text-foreground">{row.code}</span></p></div>
+            {asking === row.id ? <div role="group" aria-label={`Cancelar el turno de ${row.name}`} className="sm:max-w-xs"><p>{ui.staff_cancel_note}</p>
+              <div className="mt-2 flex flex-wrap gap-2"><button type="button" className={quiet} onClick={() => void cancel(row)}>Sí, cancelar</button>
+                <button type="button" className={quiet} onClick={() => setAsking(null)}>No</button></div></div>
+              : <button type="button" className={`${quiet} justify-self-start`} onClick={() => setAsking(row.id)}>Cancelar<span className="sr-only"> el turno de {row.name}</span></button>}
+          </li>)}</ol> : <p className="mt-1 text-sm">No queda nadie con turno ese día.</p>}</div> : null}
+      </section> : null}
+    </> : null}
+  </details>;
+}
