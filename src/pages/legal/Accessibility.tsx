@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, CircleDashed, Mail, MessageCircle } from 'lucide-react';
 
-const REVISADA = '29 de diciembre de 2026';
+const REVISADA = '31 de diciembre de 2026';
 
 /** What works today, grouped by what a person needs. Only things that exist in the product. */
 const HECHO: { titulo: string; puntos: string[] }[] = [
@@ -54,7 +54,7 @@ export default function Accessibility() {
       <CircleDashed className="mt-1.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" /><span>{punto}</span></li>)}</ul>
 
     <h2 className="chatboc-display mt-12 text-2xl font-bold">Cómo lo revisamos</h2>
-    <p className="mt-4 text-pretty text-base leading-7 text-slate-700 dark:text-slate-300">Medimos el contraste de los textos y el tamaño de los botones en celular y en computadora, recorremos las páginas con teclado y corregimos con lo que nos cuentan las personas que usan los asistentes.</p>
+    <p className="mt-4 text-pretty text-base leading-7 text-slate-700 dark:text-slate-300">Medimos el contraste de los textos y el tamaño de los botones en celular y en computadora, recorremos las páginas con teclado y corregimos con lo que nos cuentan las personas que usan los asistentes. Además, pruebas automáticas nos avisan si aparece letra blanca sobre un fondo claro o una palabra escrita sin su tilde, que un lector de pantalla pronuncia mal.</p>
 
     <h2 className="chatboc-display mt-12 text-2xl font-bold">¿Algo te frena?</h2>
     <p className="mt-4 text-pretty text-base leading-7 text-slate-700 dark:text-slate-300">Contanos en qué página estabas y qué quisiste hacer. No hace falta que sepas el nombre técnico del problema.</p>

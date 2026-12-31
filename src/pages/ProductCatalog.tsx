@@ -22,6 +22,7 @@ import { addMarketItem } from '@/api/market';
 import { apiClient } from '@/api/client';
 import { UploadCloud } from 'lucide-react';
 import type { TenantPublicInfo } from '@/types/tenant';
+import { plano } from '@/utils/buscar';
 
 interface ProductCatalogProps {
   tenantSlug?: string;
@@ -206,7 +207,7 @@ const canRenderTenantCatalogProduct = (
 };
 
 const productMatchesSearch = (product: ProductDetails, searchTerm: string): boolean => {
-  const query = searchTerm.trim().toLowerCase();
+  const query = plano(searchTerm).trim();
   if (!query) return true;
 
   return [
@@ -216,7 +217,7 @@ const productMatchesSearch = (product: ProductDetails, searchTerm: string): bool
     product.sku,
     product.marca,
     product.presentacion,
-  ].some((value) => typeof value === 'string' && value.toLowerCase().includes(query));
+  ].some((value) => typeof value === 'string' && plano(value).includes(query));
 };
 
 export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCatalogProps) {

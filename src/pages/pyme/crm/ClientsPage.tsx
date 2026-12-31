@@ -15,6 +15,7 @@ import {useUser} from '@/hooks/useUser';
 import {captureChatbocSessionRevision,isChatbocSessionRevisionCurrent,subscribeChatbocSessionRevision} from '@/utils/chatbocSessionRevision';
 import {ApiError,getErrorMessage} from '@/utils/api';
 import {ViewState} from '@/components/app-shell/ViewState';
+import { contiene } from '@/utils/buscar';
 
 interface Contact {
   id: string;
@@ -75,7 +76,7 @@ const ClientsPage = () => {
   };
 
   const filteredContacts = contacts.filter(c =>
-    (c.name||'').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    contiene(c.name, searchTerm) ||
     (c.phone||'').includes(searchTerm)
   );
 

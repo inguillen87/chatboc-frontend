@@ -39,6 +39,7 @@ import {
   UserPlus,
   Users2,
 } from 'lucide-react';
+import { contiene } from '@/utils/buscar';
 
 const EMPLOYEES_API_BASE = '/api/admin/employees';
 
@@ -525,9 +526,8 @@ const SearchableOptionGroup = ({
 }) => {
   const [query, setQuery] = useState('');
   const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return options;
-    return options.filter((option) => `${option.label} ${option.value}`.toLowerCase().includes(term));
+    if (!query.trim()) return options;
+    return options.filter((option) => contiene(`${option.label} ${option.value}`, query));
   }, [options, query]);
 
   return (

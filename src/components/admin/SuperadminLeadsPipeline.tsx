@@ -22,6 +22,7 @@ import {
 import { trackFrontendEvent } from "@/utils/frontendTelemetry";
 import { getEmployeeRoutingV2 } from "@/api/v2/saas";
 import LeadAutoAssignmentButton, { type LeadAssignmentRoutingSnapshot } from "./LeadAutoAssignmentButton";
+import { plano } from '@/utils/buscar';
 
 type LeadStage =
   | "nuevo"
@@ -405,7 +406,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
 
   const items = data.items || [];
   const filteredItems = useMemo(() => {
-    const query = leadSearch.trim().toLowerCase();
+    const query = plano(leadSearch).trim();
     const base = items.filter((item) => {
       const matchesStage = activeStage
         ? (item.stage || "nuevo") === activeStage
@@ -421,9 +422,8 @@ const SuperadminLeadsPipeline: React.FC = () => {
         normalizeLeadField(item, "stage"),
         normalizeLeadField(item, "ticket_type"),
       ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(query);
+        .join(" ");
+      return plano(haystack).includes(query);
     });
     const sorted =
       sortBy === "relevance"
