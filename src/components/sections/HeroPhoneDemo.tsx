@@ -12,6 +12,7 @@ import { DEMOS } from "./solutionsDemos";
 const HeroPhoneDemo = () => {
   const sinMovimiento = useMovimientoReducido();
   const zona = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(typeof IntersectionObserver === "undefined");
   const [activa, setActiva] = useState(0);
   const [paso, setPaso] = useState(0);
@@ -22,6 +23,16 @@ const HeroPhoneDemo = () => {
   const mostrados = sinMovimiento ? total : paso;
   const terminada = mostrados >= total;
   const ficha = terminada ? demo.pasos[total - 1].ficha : undefined;
+
+  // The latest message stays in view, like in a chat; the earlier ones remain a scroll away.
+  useEffect(() => {
+    const caja = lista.current;
+    if (!caja) return undefined;
+    caja.scrollTop = caja.scrollHeight;
+    if (typeof window.requestAnimationFrame !== "function") return undefined;
+    const cuadro = window.requestAnimationFrame(() => { caja.scrollTop = caja.scrollHeight; });
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [activa, mostrados, terminada]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined" || !zona.current) return undefined;
@@ -81,7 +92,11 @@ const HeroPhoneDemo = () => {
             className="-m-1.5 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
             {pausa ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</span></button>}
         </motion.div>
-        <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 bg-muted/40 p-3">
+        {/* Like a real chat: the latest message stays in view and the earlier ones can be scrolled back to. With
+            more space between lines (the «Lectura espaciada» aid, or a person's own text spacing) the conversation
+            used to be cut at the top of the phone with no way to reach it (WCAG 1.4.12). The first child takes
+            the spare room (mt-auto) so short conversations still sit at the bottom. */}
+        <div ref={lista} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-muted/40 p-3 [scrollbar-width:thin] [&>:first-child]:mt-auto">
           <AnimatePresence initial={false} mode="popLayout">
             {demo.pasos.slice(0, mostrados).map((item, index) => <motion.p key={`${demo.id}-${index}`} layout
               initial={sinMovimiento ? false : { opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.3 }}

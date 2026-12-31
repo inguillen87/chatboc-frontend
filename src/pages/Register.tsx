@@ -180,8 +180,11 @@ const Register = () => {
               <option value="">Elegí tu rubro</option>
               {rubrosDisponibles.map((r) => (<option key={r.id} value={r.nombre}>{r.nombre}</option>))}
             </select></div>
-          <div className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" id="terms" checked={accepted} onChange={() => setAccepted(!accepted)} required disabled={isLoading || isPasskeyLoading} className="form-checkbox h-6 w-6 shrink-0 cursor-pointer rounded border-slate-500 bg-input dark:border-slate-400 text-primary focus:ring-primary" />
+          <div className="flex min-h-11 items-center gap-1.5">
+            {/* The box is 24 px; the label around it makes the place to tap 36 × 44. */}
+            <label htmlFor="terms" className="-ml-1.5 flex h-11 w-9 shrink-0 cursor-pointer items-center justify-center">
+              <input type="checkbox" id="terms" checked={accepted} onChange={() => setAccepted(!accepted)} required disabled={isLoading || isPasskeyLoading} className="form-checkbox h-6 w-6 shrink-0 cursor-pointer rounded border-slate-500 bg-input dark:border-slate-400 text-primary focus:ring-primary" />
+            </label>
             <label htmlFor="terms" className="text-sm text-slate-700 dark:text-slate-300">Acepto los <a href="/terminos" target="_blank" rel="noreferrer" className="underline text-primary hover:text-primary/80">Términos</a> y la <a href="/privacidad" target="_blank" rel="noreferrer" className="underline text-primary hover:text-primary/80">Política de Privacidad</a>.</label>
           </div>
           {error && <p role="alert" className="text-destructive text-sm">{error}</p>}

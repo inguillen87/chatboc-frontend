@@ -1034,6 +1034,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
               disabled={trackingCodeLabel === "-"}
               aria-label="Copiar código de seguimiento"
               title="Copiar código de seguimiento"
+              className="shrink-0"
             >
               <Clipboard />
             </Button>
