@@ -550,7 +550,7 @@ describe("WhatsappOperationsHub", () => {
     fireEvent.click(publishButton);
 
     expect(
-      await screen.findByText(/Meta publico y verifico el Flow 1232445823264765/i),
+      await screen.findByText(/Meta publicó y verificó el Flow 1232445823264765/i),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Meta Flow ID publicado/i)).toHaveValue(
       "1232445823264765",
@@ -642,7 +642,7 @@ describe("WhatsappOperationsHub", () => {
     expect(validateSend).toBeEnabled();
     fireEvent.click(validateSend);
 
-    expect(await screen.findByText(/backend habilito el envio para \*\*\*6789/i)).toBeInTheDocument();
+    expect(await screen.findByText(/backend habilitó el envío para \*\*\*6789/i)).toBeInTheDocument();
     expect(recipientInput).toHaveAttribute("aria-invalid", "false");
     expect(screen.getByText(/Dry-run aprobado por el backend/i)).toBeInTheDocument();
     const previewBody = JSON.parse(String(apiFetchMock.mock.calls[0][1]?.body));
@@ -780,7 +780,7 @@ describe("WhatsappOperationsHub", () => {
     fireEvent.click(screen.getByRole("button", { name: /Validar envio/i }));
 
     expect(
-      await screen.findByText(/Envio bloqueado: el backend devolvió un contexto de encuesta incompatible/i),
+      await screen.findByText(/Envío bloqueado: el backend devolvió un contexto de encuesta incompatible/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/backend no autorizo este contexto de encuesta/i)).toBeInTheDocument();
     expect(surveyInput).toHaveAttribute("aria-invalid", "true");
@@ -907,10 +907,10 @@ describe("WhatsappOperationsHub", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Validar envio/i }));
 
-    const backendError = await screen.findByText(/Envio bloqueado: Recipient Not Allowed/i);
+    const backendError = await screen.findByText(/Envío bloqueado: Recipient Not Allowed/i);
     expect(backendError).toHaveAttribute("aria-live", "polite");
     expect(recipientInput).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText(/backend no autorizo el envio/i)).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByText(/backend no autorizó el envío/i)).toHaveAttribute("aria-live", "polite");
   });
 
   it("does not mark the recipient as invalid when the dry-run cannot reach the backend", async () => {
@@ -954,7 +954,7 @@ describe("WhatsappOperationsHub", () => {
       target: { value: "5491123456789" },
     });
     expect(screen.getByLabelText(/Número destino/i)).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText(/Revisa la estructura E\.164/i)).toBeInTheDocument();
+    expect(screen.getByText(/Revisá la estructura E\.164/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Validar envio/i })).toBeDisabled();
 
     rerender(

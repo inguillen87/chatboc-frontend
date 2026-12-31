@@ -731,7 +731,7 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
       id: "content",
       label: "Módulos de contenido",
       ok: Object.values(modules).some((value) => boolish(asRecord(value).enabled)),
-      detail: "catalogo, encuestas, novedades o links",
+      detail: "catálogo, encuestas, novedades o links",
     },
     {
       id: "tracking",
@@ -1408,13 +1408,13 @@ const MetaPlatformPanel = ({
   const recipientApproved = recipientValidation === "accepted";
   const recipientHelpId = "meta-flow-test-recipient-help";
   const recipientHelpText = !hasTestRecipient
-    ? "Formato E.164, por ejemplo +5491123456789. El backend confirma si el envio puede ejecutarse."
+    ? "Formato E.164, por ejemplo +5491123456789. El backend confirma si el envío puede ejecutarse."
     : !recipientHasE164Shape
-      ? "Revisa la estructura E.164: signo +, código de país y numero, sin 0 inicial."
+      ? "Revisá la estructura E.164: signo +, código de país y número, sin 0 inicial."
       : recipientApproved
         ? "Dry-run aprobado por el backend para el destino enmascarado."
         : recipientValidation === "rejected"
-          ? "El backend no autorizo el envio a este destino. Revisa el detalle operativo."
+          ? "El backend no autorizó el envío a este destino. Revisá el detalle operativo."
           : "Estructura lista para consultar. Todavía no fue validada por el backend.";
   const surveyHelpId = "meta-flow-test-survey-help";
   const surveyContextAuthorized = Boolean(
@@ -1425,7 +1425,7 @@ const MetaPlatformPanel = ({
   );
   const surveyContextRejected = isSurveyVoteFlow && surveyContextValidation === "rejected";
   const surveyHelpText = !hasSurveySlug
-    ? "Ingresa el slug o token publico de la encuesta."
+    ? "Ingresá el slug o token público de la encuesta."
     : surveyContextAuthorized && authorizedSurveyContext
       ? `Contexto listo. Encuesta autorizada: ${authorizedSurveyContext.slug} (ID ${authorizedSurveyContext.id}).`
       : surveyContextRejected
@@ -1610,7 +1610,7 @@ const MetaPlatformPanel = ({
         setPublishAcknowledged(false);
         setMetaResultMessage(
           confirmation
-            ? "Contrato listo. Revisa la inmutabilidad antes de publicar o verificar en Meta."
+            ? "Contrato listo. Revisá la inmutabilidad antes de publicar o verificar en Meta."
             : blockers.length
               ? `Publicación bloqueada: ${blockers.map(formatKey).join(", ")}.`
               : "Meta no habilito la publicación.",
@@ -1626,7 +1626,7 @@ const MetaPlatformPanel = ({
         setResultMessage("");
         setMetaResultMessage(
           attestation
-            ? `Meta publico y verifico el Flow ${publishedMetaFlowId}. Ya podés crear el wrapper de Twilio.`
+            ? `Meta publicó y verificó el Flow ${publishedMetaFlowId}. Ya podés crear el wrapper de Twilio.`
             : "Meta completo la operación, pero no emitió una verificación utilizable.",
         );
       }
@@ -1643,11 +1643,11 @@ const MetaPlatformPanel = ({
 
   const syncFlow = async (mode: "dry" | "execute") => {
     if (!selectedFlowId || !validMetaFlowId) {
-      setResultMessage("Ingresa el Flow ID numérico publicado por Meta antes de validar.");
+      setResultMessage("Ingresá el Flow ID numérico publicado por Meta antes de validar.");
       return;
     }
     if (mode === "execute" && !executeConfirmation) {
-      setResultMessage("Valida el Flow primero para obtener la confirmación de ejecución.");
+      setResultMessage("Validá el Flow primero para obtener la confirmación de ejecución.");
       return;
     }
 
@@ -1690,7 +1690,7 @@ const MetaPlatformPanel = ({
                 "El payload es válido, pero la ejecución requiere plan Full y sender configurado."
             : confirmation
               ? "Wrapper validado. La confirmación real ya está lista."
-              : "El backend valido el wrapper, pero no habilito su ejecución.",
+              : "El backend validó el wrapper, pero no habilitó su ejecución.",
         );
       } else {
         const registry = asRecord(record.registry);
@@ -1728,7 +1728,7 @@ const MetaPlatformPanel = ({
 
   const sendTestFlow = async (mode: "dry" | "execute") => {
     if (!selectedFlowId || !recipientHasE164Shape) {
-      setSendResultMessage("Ingresa un destino con estructura E.164 antes de consultar al backend.");
+      setSendResultMessage("Ingresá un destino con estructura E.164 antes de consultar al backend.");
       return;
     }
     if (isSurveyVoteFlow && !hasSurveySlug) {
@@ -1736,11 +1736,11 @@ const MetaPlatformPanel = ({
       setApprovedSendFingerprint("");
       setSurveyContextValidation("rejected");
       setAuthorizedSurveyContext(null);
-      setSendResultMessage("Ingresa el slug o token publico de la encuesta antes de validar.");
+      setSendResultMessage("Ingresá el slug o token público de la encuesta antes de validar.");
       return;
     }
     if (mode === "execute" && !sendDryRunApproved) {
-      setSendResultMessage("Valida el envio primero; la confirmación es de corta duración.");
+      setSendResultMessage("Validá el envío primero; la confirmación es de corta duración.");
       return;
     }
 
@@ -1814,12 +1814,12 @@ const MetaPlatformPanel = ({
         }
         setSendResultMessage(
           successfulDryRun
-            ? `El backend habilito el envio para ${readText(record.recipient_hint) || "el destino indicado"}.`
+            ? `El backend habilitó el envío para ${readText(record.recipient_hint) || "el destino indicado"}.`
             : blockers.length
-              ? `Envio bloqueado: ${blockers.map(formatKey).join(", ")}.`
+              ? `Envío bloqueado: ${blockers.map(formatKey).join(", ")}.`
               : !surveyContextCompatible
-                ? "Envio bloqueado: el backend devolvió un contexto de encuesta incompatible."
-              : "El backend no habilito el envio real.",
+                ? "Envío bloqueado: el backend devolvió un contexto de encuesta incompatible."
+              : "El backend no habilitó el envío real.",
         );
       } else {
         const interaction = asRecord(record.interaction);
@@ -1917,7 +1917,7 @@ const MetaPlatformPanel = ({
           <div className="rounded-2xl border border-border/60 bg-muted/20 p-4">
             <p className="text-sm font-semibold text-foreground">Administración protegida</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Podés consultar el estado del canal. La activación y los envios de prueba requieren una cuenta administradora del tenant.
+              Podés consultar el estado del canal. La activación y los envíos de prueba requieren una cuenta administradora del tenant.
             </p>
           </div>
         ) : candidates.length ? (
@@ -1980,7 +1980,7 @@ const MetaPlatformPanel = ({
               <FlowLifecycleStep
                 index={2}
                 title="Meta"
-                detail={effectiveMetaPublished ? `Publicado - ID ${normalizedMetaFlowId || "verificado"}` : "Carga, validacion y publicacion pendientes"}
+                detail={effectiveMetaPublished ? `Publicado - ID ${normalizedMetaFlowId || "verificado"}` : "Carga, validación y publicación pendientes"}
                 ready={effectiveMetaPublished}
                 current={artifactReady && !effectiveMetaPublished}
               />
@@ -2476,7 +2476,7 @@ const TemplateBlueprintPanel = ({
     if (mode === "execute" && !templateConfirmations[templateId]) {
       setSyncResults((current) => ({
         ...current,
-        [templateId]: "Valida el payload primero para obtener la confirmación de ejecución.",
+        [templateId]: "Validá el payload primero para obtener la confirmación de ejecución.",
       }));
       return;
     }
@@ -2754,7 +2754,7 @@ const TemplateBlueprintPanel = ({
                       {metaBusiness.recommended_surface ? (
                         <p className="mt-2 text-xs leading-5 text-muted-foreground">
                           Superficie sugerida: {formatKey(String(metaBusiness.recommended_surface))}
-                          {boolish(metaBusiness.outside_24h_requires_approval) ? ". Requiere aprobacion para recontacto fuera de 24h." : "."}
+                          {boolish(metaBusiness.outside_24h_requires_approval) ? ". Requiere aprobación para recontacto fuera de 24h." : "."}
                         </p>
                       ) : null}
                       {canManageFlows ? (
@@ -2884,7 +2884,7 @@ const TemplateBlueprintPanel = ({
                 <div>
                   <p className="text-sm font-semibold text-foreground">Flujos transaccionales desde WhatsApp</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatNumber(webviewSummary.ready_flows)} de {formatNumber(webviewSummary.flows_total)} listos con sesion firmada.
+                    {formatNumber(webviewSummary.ready_flows)} de {formatNumber(webviewSummary.flows_total)} listos con sesión firmada.
                   </p>
                 </div>
                 <StatusPill>{formatNumber(webviewSummary.flows_total)} flows</StatusPill>
@@ -3232,7 +3232,7 @@ const TrackingExperienceLookup = ({
       });
       setResult(asRecord(response));
     } catch (err) {
-      setError(getErrorMessage(err, "No se pudo cargar el tracking publico."));
+      setError(getErrorMessage(err, "No se pudo cargar el tracking público."));
     } finally {
       setLoading(false);
     }
