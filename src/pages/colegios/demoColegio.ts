@@ -16,6 +16,11 @@ export const AVISOS: Record<TipoAviso, { boton: string; dice: string; titulo: st
   retiro: { boton: 'Pedir un retiro', dice: 'Hoy se retira a las 11, va el abuelo', titulo: 'Retiro a las 11', recibe: 'Lo pasamos a dirección para autorizarlo.', accion: 'Autorizar', responde: 'Retiro autorizado para hoy a las 11. Llevar DNI. ✅', listo: 'Autorizado' },
 };
 
+/** What a family (or a student) can book in the demo. Invented desks. */
+export const ENTREVISTAS_DE_EJEMPLO = [{ id: 'direccion', name: 'Entrevista con dirección', place: 'Dirección', note: '' },
+  { id: 'preceptoria', name: 'Reunión con preceptoría', place: 'Preceptoría', note: '' },
+  { id: 'inscripciones', name: 'Inscripciones', place: 'Secretaría', note: 'Traé el documento del estudiante.' }];
+
 export function armarColegio(nombre: string, nivel: Nivel): Colegio {
   const [curso, otro, tercero] = NIVELES[nivel].cursos;
   return { nombre: nombre || 'Tu colegio', nivel, curso, familias: 240, van: 131, confirmo: false, comunicado: false,

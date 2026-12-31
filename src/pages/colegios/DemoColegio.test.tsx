@@ -24,4 +24,21 @@ describe('demo with the visitor’s own school', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mandar un comunicado/ })); expect(log.getByText(/📣 Escuela Prueba/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Comunicado enviado' })).toBeDisabled();
   });
+
+  it('lets a family book an invented interview that goes nowhere', async () => {
+    const red = vi.spyOn(globalThis, 'fetch');
+    render(<DemoColegio />);
+    expect(screen.getByRole('heading', { level: 2, name: '3. La familia pide una entrevista sola' })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('radio', { name: 'Entrevista con dirección' }));
+    fireEvent.click(within(await screen.findByRole('group', { name: '2. Elegí el día' })).getAllByRole('radio')[0]);
+    fireEvent.click(within(screen.getByRole('group', { name: '3. Elegí el horario' })).getAllByRole('radio')[0]);
+    fireEvent.change(screen.getByLabelText('Nombre y apellido'), { target: { value: 'Ana Ejemplo' } });
+    fireEvent.change(screen.getByLabelText('Número de documento'), { target: { value: '30111222' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar turno' }));
+    expect(await screen.findByRole('heading', { level: 3, name: 'Turno confirmado' })).toBeInTheDocument();
+    expect(screen.getByText('EJEMPLO')).toBeInTheDocument();
+    expect(screen.getByText(/En tu colegio el turno queda anotado/)).toBeInTheDocument();
+    expect(red).not.toHaveBeenCalled();
+    red.mockRestore();
+  });
 });
