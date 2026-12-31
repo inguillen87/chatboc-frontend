@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import KnowledgeAppointments, { agendaProblem, slotsPerDay } from './KnowledgeAppointments';
+import KnowledgeAppointments, { agendaProblem, deskDocument, slotsPerDay } from './KnowledgeAppointments';
 import type { KnowledgeWorkspace } from './institutionalAssistantContract';
 import type { Agenda } from './municipalTurnos';
 
@@ -46,9 +46,10 @@ describe('KnowledgeAppointments', () => {
   });
 
   it('keeps the id of a saved agenda, and shows the desk who comes and lets it cancel after asking', async () => {
-    apiFetch.mockResolvedValueOnce({ agendas: [LICENCIA], closed: ['2027-01-01'], counts: { 'licencia-de-conducir': [{ date: '2026-12-31', label: 'jueves 31 de diciembre', count: 2 }] } });
+    apiFetch.mockResolvedValueOnce({ agendas: [LICENCIA], closed: ['2027-01-01'], month: { booked: 12, whatsapp: 7, cancelled: 1 }, counts: { 'licencia-de-conducir': [{ date: '2026-12-31', label: 'jueves 31 de diciembre', count: 2 }] } });
     render(<KnowledgeAppointments workspace={workspace} />); open();
     expect(await screen.findByDisplayValue('Licencia de conducir')).toBeInTheDocument();
+    expect(screen.getByTestId('appointments-month')).toHaveTextContent('Este mes: 12 turnos pedidos, 7 desde WhatsApp, 1 cancelado.');
     expect(screen.getByLabelText('Día 1')).toHaveValue('2027-01-01');
     apiFetch.mockResolvedValueOnce({ label: 'jueves 31 de diciembre', bookings: [{ id: 4, time: '08:30', name: 'Ana Ejemplo', document_end: '222', code: 'K7M2QP' },
       { id: 5, time: '09:00', name: 'Bruno Ejemplo', document_end: '333', code: 'R4T8WX' }] });
@@ -58,6 +59,7 @@ describe('KnowledgeAppointments', () => {
     expect(within(desk).getByText('Ana Ejemplo')).toBeInTheDocument();
     expect(within(desk).getAllByRole('listitem')).toHaveLength(2);
     expect(within(desk).getByText('K7M2QP')).toBeInTheDocument();
+    expect(within(desk).getByRole('button', { name: 'Imprimir la lista' })).toBeInTheDocument();
     fireEvent.click(within(desk).getByRole('button', { name: 'Cancelar el turno de Ana Ejemplo' }));
     // Nothing is cancelled on the first press: it asks, and says the person is not told.
     expect(apiFetch).toHaveBeenCalledTimes(2);
@@ -101,6 +103,15 @@ describe('KnowledgeAppointments', () => {
     // What the desk needs is there: the public page and who comes.
     expect(screen.getByRole('link', { name: /\/t\/municipio-demo\/turnos$/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'jueves 31 de diciembre: 1 turno' })).toBeInTheDocument();
+  });
+
+  it('builds a printable list of the day with a box to tick who came, escaping what people typed', () => {
+    const page = deskDocument('Licencia de conducir', 'jueves 31 de diciembre', [{ id: 4, time: '08:30', name: 'Ana <b>Ejemplo</b>', document_end: '222', code: 'K7M2QP' }]);
+    expect(page).toContain('<h1>Licencia de conducir</h1>');
+    expect(page).toContain('Jueves 31 de diciembre · 1 turno');
+    expect(page).toContain('<td>Ana &lt;b&gt;Ejemplo&lt;/b&gt;</td>');
+    expect(page).toContain('<th scope="col">Vino</th>');
+    expect(page).not.toContain('<b>Ejemplo</b>');
   });
 
   it('names each problem of an agenda', () => {

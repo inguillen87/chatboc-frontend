@@ -26,6 +26,7 @@ const WORDS: TurnosUi = {
   staff_cancel_note: 'Al cancelar desde acá no se le avisa a la persona: no guardamos su teléfono.',
   add_calendar: 'Agregar a mi calendario', copy_code: 'Copiar el código', code_copied: 'Código copiado.', searching: 'Buscando turnos…',
   slots_failed: 'No pudimos leer los turnos disponibles.', retry: 'Reintentar', saving: 'Guardando…', cancelling: 'Cancelando…', at: 'a las',
+  share_whatsapp: 'Enviar por WhatsApp',
 };
 const REASONS: Record<string, string> = {
   appointments_slot_taken: 'slot_taken', appointments_slot_unknown: 'slot_taken', appointments_already_booked: 'already_booked', appointments_invalid_name: 'invalid_name',
@@ -88,6 +89,13 @@ export function parseCounts(value: unknown): Record<string, DayCount[]> {
   return result;
 }
 
+/** This month's count for the panel; null when the server sent none or it is not three whole numbers. */
+export function parseMonth(value: unknown): { booked: number; whatsapp: number; cancelled: number } | null {
+  const month = (value as { month?: { booked?: unknown; whatsapp?: unknown; cancelled?: unknown } } | null)?.month;
+  return month && whole(month.booked, 0, 1e6) && whole(month.whatsapp, 0, 1e6) && whole(month.cancelled, 0, 1e6)
+    ? { booked: month.booked, whatsapp: month.whatsapp, cancelled: month.cancelled } : null;
+}
+
 export function parseDeskDay(value: unknown): { label: string; bookings: DeskBooking[] } {
   const body = value as { label?: unknown; bookings?: unknown } | null;
   if (!body || !str(body.label, 60) || !Array.isArray(body.bookings) || !body.bookings.every((row) => row && whole(row.id, 1, Number.MAX_SAFE_INTEGER) && clock(row.time) && str(row.name, 80)
@@ -119,6 +127,12 @@ export function turnosProblem(ui: TurnosUi, error: unknown): string {
   const code = (error as { body?: { reason_code?: unknown } } | null)?.body?.reason_code;
   const reason = typeof code === 'string' ? REASONS[code] : undefined;
   return ui[reason ?? 'unavailable'] ?? WORDS.unavailable;
+}
+
+/** The booking in one line, for the person to send to themselves or to whoever goes with them. */
+export function bookingText(booking: Booking, ui: TurnosUi): string {
+  return [`${ui.booked}: ${booking.agenda}.`, `${booking.label.charAt(0).toUpperCase()}${booking.label.slice(1)}, ${ui.at} ${booking.time}.`, booking.place ? `${booking.place}.` : '',
+    booking.note, `${ui.code}: ${booking.code}.`].filter(Boolean).join(' ');
 }
 
 /** A calendar file for the booking. Argentina keeps UTC−3 all year, so the hour is written in UTC and every calendar shows it right. */

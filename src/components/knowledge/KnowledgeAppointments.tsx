@@ -1,8 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { CalendarCheck, Copy, Plus, Trash2 } from 'lucide-react';
+import { CalendarCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import type { KnowledgeWorkspace } from './institutionalAssistantContract';
-import { parseAgendas, parseCounts, parseDeskDay, turnosEndpoint, turnosPath, turnosProblem, turnosRequest, turnosWords,
+import { parseAgendas, parseCounts, parseDeskDay, parseMonth, turnosEndpoint, turnosPath, turnosProblem, turnosRequest, turnosWords,
   type Agenda, type DayCount, type DeskBooking, type TurnosUi } from './municipalTurnos';
 
 const MAX_AGENDAS = 12;
@@ -25,6 +25,37 @@ export function agendaProblem(agenda: Agenda, all: Agenda[]): string | null {
   if (!Number.isInteger(agenda.capacity) || agenda.capacity < 1 || agenda.capacity > 20) return 'Las personas por horario van de 1 a 20.';
   if (!Number.isInteger(agenda.ahead) || agenda.ahead < 1 || agenda.ahead > 60) return 'La anticipación va de 1 a 60 días.';
   return null;
+}
+
+const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] as string));
+
+/** The day's list as a page of its own, to print for the counter: black on white, with a box to tick who came. */
+export function deskDocument(agenda: string, label: string, bookings: DeskBooking[]): string {
+  const day = `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escape(`${agenda} · ${day}`)}</title>
+<style>@page{margin:16mm}body{font:12pt/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#000;margin:0}h1{font-size:18pt;margin:0}p{margin:2pt 0 10pt}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6pt 4pt;border-bottom:1px solid #888}th{border-bottom:2px solid #000}.box{width:14pt;height:14pt;border:1.5px solid #000;display:inline-block}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}tr{break-inside:avoid}</style></head><body>
+<h1>${escape(agenda)}</h1><p>${escape(day)} · ${bookings.length} ${bookings.length === 1 ? 'turno' : 'turnos'}</p>
+<table><thead><tr><th scope="col">Hora</th><th scope="col">Nombre</th><th scope="col">Documento termina en</th><th scope="col">Código</th><th scope="col">Vino</th></tr></thead>
+<tbody>${bookings.map((row) => `<tr><td>${escape(row.time)}</td><td>${escape(row.name)}</td><td>${escape(row.document_end)}</td><td class="mono">${escape(row.code)}</td><td><span class="box"></span></td></tr>`).join('')}</tbody></table>
+</body></html>`;
+}
+
+/** Print the list alone, from a frame of its own, so nothing of the panel comes along. */
+function printDesk(html: string) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  frame.srcdoc = html;
+  frame.onload = () => {
+    const view = frame.contentWindow;
+    if (!view) return;
+    view.onafterprint = () => frame.remove();
+    view.focus();
+    view.print();
+  };
+  document.body.appendChild(frame);
 }
 
 /** How many appointments a day of this agenda offers, to show the team what they are opening. */
@@ -51,11 +82,13 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
   const [copied, setCopied] = useState(false);
   // Staff at the desk see who comes; the kinds of appointment are the administrators' to change.
   const [canEdit, setCanEdit] = useState(true);
+  const [month, setMonth] = useState<{ booked: number; whatsapp: number; cancelled: number } | null>(null);
 
   const take = (body: unknown) => {
     const parsed = parseAgendas(body);
     setAgendas(parsed.agendas); setClosed(parsed.closed); setCounts(parseCounts(body)); setUi(turnosWords((body as { ui?: unknown }).ui));
     setCanEdit((body as { can_edit?: unknown } | null)?.can_edit !== false);
+    setMonth(parseMonth(body));
   };
   const load = async () => {
     setState('loading');
@@ -171,6 +204,8 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
         <button type="button" className={`mt-2 ${quiet}`} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />Copiar el enlace</button>
         <p role="status" className="mt-1 min-h-5">{copied ? 'Enlace copiado.' : ''}</p></div> : null}
       {saved.length ? <section className="mt-4" aria-labelledby={`${id}-desk`}><h3 id={`${id}-desk`} className="text-sm font-semibold">Quién viene</h3>
+        {month && month.booked ? <p className="mt-1 text-sm text-muted-foreground" data-testid="appointments-month">Este mes: {month.booked} {month.booked === 1 ? 'turno pedido' : 'turnos pedidos'}
+          {month.whatsapp ? `, ${month.whatsapp} desde WhatsApp` : ''}{month.cancelled ? `, ${month.cancelled} ${month.cancelled === 1 ? 'cancelado' : 'cancelados'}` : ''}.</p> : null}
         {saved.every((agenda) => !(counts[agenda.id ?? ''] ?? []).length) ? <p className="mt-1 text-sm">Nadie sacó turno para los próximos días.</p>
           : saved.map((agenda) => (counts[agenda.id ?? ''] ?? []).length ? <div key={agenda.id} className="mt-2"><p className="text-sm">{agenda.name}</p>
             <ul className="mt-1 flex flex-wrap gap-2">{counts[agenda.id ?? ''].map((day) => <li key={day.date}>
@@ -179,7 +214,9 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
         {deskState === 'loading' ? <p role="status" className="mt-2 text-sm">Leyendo…</p> : null}
         {deskState === 'failed' ? <p role="alert" className="mt-2 text-sm">No se pudo leer o cancelar. Probá de nuevo.</p> : null}
         {desk ? <div className="mt-3" data-testid="appointments-desk">
-          <h4 className="text-sm font-semibold first-letter:uppercase">{desk.label}</h4>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold first-letter:uppercase">{desk.label}</h4>
+            {desk.bookings.length ? <button type="button" className={quiet} onClick={() => printDesk(deskDocument((agendas ?? []).find((agenda) => agenda.id === desk.agenda)?.name ?? '', desk.label, desk.bookings))}>
+              <Printer className="h-4 w-4" aria-hidden="true" />Imprimir la lista</button> : null}</div>
           {desk.bookings.length ? <ol className="mt-1 divide-y divide-border border-y border-border">{desk.bookings.map((row) => <li key={row.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[4rem_1fr_auto] sm:items-start">
             <span className="text-base font-semibold">{row.time}</span>
             <div><p className="text-base font-medium">{row.name}</p>
