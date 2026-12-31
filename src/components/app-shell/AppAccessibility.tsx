@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import {
@@ -27,6 +27,27 @@ const PUBLIC_TICKET_SEGMENTS = new Set(["chat", "ticket"]);
 /** Organization home (/t/<slug>) and the embedded assistant: pages that open with the query box. */
 export function hasAssistantQuery(pathname: string) {
   return /^\/t\/[^/]+\/?$/i.test(pathname) || /^\/iframe\/asistente\/[^/]+\/?$/i.test(pathname);
+}
+
+const QUERY_BOX = '.institutional-assistant__composer textarea';
+
+/**
+ * The query box is really on the page. «Ir a la consulta» is only offered then: on an organization that does
+ * not exist, or while its page is still loading, the link pointed nowhere and a keyboard or screen-reader
+ * user pressed it and nothing happened.
+ */
+function useQueryBoxOnPage(enabled: boolean) {
+  const [present, setPresent] = useState(false);
+  useEffect(() => {
+    if (!enabled || typeof document === "undefined") { setPresent(false); return undefined; }
+    const look = () => setPresent(Boolean(document.querySelector(QUERY_BOX)));
+    look();
+    if (typeof MutationObserver === "undefined") return undefined;
+    const observer = new MutationObserver(look);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [enabled]);
+  return present;
 }
 
 function isPortalRoute(pathname: string) {
@@ -76,6 +97,7 @@ function isAuthorityRejection(error: unknown) {
 
 export function AppAccessibility() {
   const location = useLocation();
+  const queryBoxOnPage = useQueryBoxOnPage(hasAssistantQuery(location.pathname));
   const { user } = useUser();
   const { hostBinding } = useTenant();
   const accountUserId = user?.id;
@@ -223,12 +245,12 @@ export function AppAccessibility() {
         Saltar al contenido principal
       </a>
       {/* Where people come to ask, the box is one keystroke away (screen-reader review, TDF). */}
-      {hasAssistantQuery(location.pathname) ? (
+      {queryBoxOnPage ? (
         <a
           className="chatboc-skip-link chatboc-skip-link--second"
           href="#consulta"
           onClick={(event) => {
-            const box = document.querySelector<HTMLTextAreaElement>('.institutional-assistant__composer textarea');
+            const box = document.querySelector<HTMLTextAreaElement>(QUERY_BOX);
             if (!box) return;
             event.preventDefault();
             box.scrollIntoView?.({ block: 'center' });

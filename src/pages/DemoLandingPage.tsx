@@ -8,6 +8,7 @@ import type { DemoSector, DemoSessionResponse } from "@/features/demo/demoTypes"
 import { ApiError, getErrorMessage } from "@/utils/api";
 import { CHATBOC_ORBIT_AVATAR } from "@/utils/brandAssets";
 import { clearDemoRuntimeStorage } from "@/features/demo/demoStorage";
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 
 type DemoPageError = {
   message: string;
@@ -150,13 +151,13 @@ export default function DemoLandingPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center px-4 text-center">
+        <ContenidoPrincipal className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center px-4 text-center">
           <Loader2 className="mb-4 h-10 w-10 animate-spin text-primary" />
           <p className="text-base font-semibold">Preparando la demo...</p>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
             Estamos abriendo una sesión real para esta demo.
           </p>
-        </main>
+        </ContenidoPrincipal>
       </div>
     );
   }
@@ -164,7 +165,7 @@ export default function DemoLandingPage() {
   if (error || !session) {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-4 text-center">
+        <ContenidoPrincipal className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-4 text-center">
           <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="h-6 w-6" />
           </span>
@@ -185,14 +186,14 @@ export default function DemoLandingPage() {
               Reintentar
             </Button>
           </div>
-        </main>
+        </ContenidoPrincipal>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+      <ContenidoPrincipal className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Button variant="ghost" className="px-2" onClick={() => navigate("/demo")}>
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -228,7 +229,7 @@ export default function DemoLandingPage() {
           rubro={session.tenant?.tipo ?? null}
           workspace={session.workspace ?? null}
         />
-      </main>
+      </ContenidoPrincipal>
     </div>
   );
 }

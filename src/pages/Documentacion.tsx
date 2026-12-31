@@ -71,7 +71,7 @@ const Documentacion = () => (
       </ul>
 
       <h3 className="text-lg font-semibold mt-4 mb-2 text-primary">Ejemplo: consulta al bot vía API (Python)</h3>
-      <div className="bg-black rounded-lg text-green-300 text-sm p-4 font-mono mb-4 overflow-auto">
+      <div tabIndex={0} role="region" aria-label="Código de ejemplo: consulta al bot por API" className="bg-black rounded-lg text-green-300 text-sm p-4 font-mono mb-4 overflow-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
 {`import requests
 
 url = "https://api.chatboc.ar/ask/municipio"  # o "/ask/pyme" según corresponda
@@ -94,7 +94,7 @@ print(response.json())  # Respuesta del bot
       </p>
 
       <h3 className="text-lg font-semibold mt-6 mb-2 text-primary">Ejemplo: subir catálogo por API (Python)</h3>
-      <div className="bg-black rounded-lg text-yellow-200 text-sm p-4 font-mono mb-4 overflow-auto">
+      <div tabIndex={0} role="region" aria-label="Código de ejemplo: subir catálogo por API" className="bg-black rounded-lg text-yellow-200 text-sm p-4 font-mono mb-4 overflow-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
 {`import requests
 
 url = "https://api.chatboc.ar/catalogo/cargar"
@@ -107,7 +107,7 @@ print(response.json())
       </div>
 
       <h3 className="text-lg font-semibold mt-6 mb-2 text-primary">Ejemplo de respuesta de producto</h3>
-      <div className="bg-black rounded-lg text-green-300 text-sm p-4 font-mono mb-4 overflow-auto">
+      <div tabIndex={0} role="region" aria-label="Ejemplo de respuesta de producto" className="bg-black rounded-lg text-green-300 text-sm p-4 font-mono mb-4 overflow-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
 {`{
   "nombre": "Taladro Percutor Black+Decker 500W",
   "categoria": "Herramientas eléctricas",

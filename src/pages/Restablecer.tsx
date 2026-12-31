@@ -2,6 +2,7 @@ import React, { useId, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiFetch } from '@/utils/api';
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 
 const MIN_LENGTH = 8;
 
@@ -68,7 +69,7 @@ const Restablecer = () => {
   };
 
   return (
-    <main id="main-content" className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center px-4 py-12">
+    <ContenidoPrincipal className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center px-4 py-12">
       <h1 className="chatboc-display text-2xl font-bold tracking-tight text-foreground">Elegí tu contraseña nueva</h1>
 
       {state === 'done' ? (
@@ -130,7 +131,7 @@ const Restablecer = () => {
           </Button>
         </form>
       )}
-    </main>
+    </ContenidoPrincipal>
   );
 };
 

@@ -43,8 +43,8 @@ export default function TableroEjemplo() {
       onKeyDown={(e) => { if (e.key === 'ArrowRight') mover(1); if (e.key === 'ArrowLeft') mover(-1); }}>
       {EJEMPLOS.map((e, i) => <button key={e.id} type="button" role="tab" id={`${id}-tab-${e.id}`} aria-selected={i === elegido}
         aria-controls={`${id}-panel`} tabIndex={i === elegido ? 0 : -1} onClick={() => setElegido(i)}
-        className={`relative min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3BA9FF] ${i === elegido
-          ? 'text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'}`}>
+        className={`relative min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1] dark:focus-visible:outline-[#3BA9FF] ${i === elegido
+          ? 'text-white dark:text-[#0B1B3A]' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'}`}>
         {i === elegido && <motion.span layoutId={quieto ? undefined : `${id}-pastilla`} className="absolute inset-0 rounded-full bg-[#0B1B3A] dark:bg-[#3BA9FF]"
           transition={{ type: 'spring', stiffness: 380, damping: 30 }} aria-hidden="true" />}
         <span className="relative"><span aria-hidden="true">{e.emoji} </span>{e.nombre}</span></button>)}
