@@ -116,6 +116,17 @@ describe('HTML entrypoints and PWA manifests metadata', () => {
     );
   });
 
+  it('writes the static legal pages with their accents and links tall enough to tap', () => {
+    // These three are plain HTML served without the app (what a reviewer or a visitor without scripts gets).
+    // A text without accents reads as careless and a screen reader mispronounces it.
+    for (const file of ['public/privacidad/index.html', 'public/terminos/index.html', 'public/eliminacion-datos/index.html']) {
+      const text = readRepoFile(file).replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ');
+      expect(text).not.toMatch(/\b(Terminos|atencion|politicas?|informacion|eliminacion|rectificacion|organizacion|Ultima|actualizacion|Verificacion|telefono)\b/);
+      expect(readRepoFile(file)).toContain('nav a { display: inline-flex; align-items: center; min-height: 44px; }');
+      expect(readRepoFile(file)).toContain('prefers-color-scheme: dark');
+    }
+  });
+
   it('aligns PWA manifests with the product branding', () => {
     for (const file of ['manifest.json', 'public/manifest.json']) {
       const manifest = JSON.parse(readRepoFile(file)) as { name: string; description: string };
