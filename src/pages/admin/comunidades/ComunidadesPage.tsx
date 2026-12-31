@@ -321,8 +321,8 @@ export default function ComunidadesPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           Pegá las filas desde tu planilla o escribí una unidad por línea: código; piso; coeficiente. Si una unidad ya existe, se actualiza.
         </p>
-        <Label htmlFor={`${formId}-unidades`} className="sr-only">Unidades, una por línea</Label>
-        <Textarea id={`${formId}-unidades`} className="mt-3 font-mono text-sm" rows={6} value={texto}
+        <Label htmlFor={`${formId}-unidades`} className="mt-3 block text-xs font-medium text-foreground/80">Unidades, una por línea</Label>
+        <Textarea id={`${formId}-unidades`} className="mt-1 font-mono text-sm" rows={6} value={texto}
           placeholder={'1º A; 1; 12,5\n1º B; 1; 12,5\nCochera 1'} onChange={(event) => setTexto(event.target.value)} />
         {erroresTexto.length > 0 && <ul role="alert" className="mt-2 list-disc pl-5 text-sm text-destructive">
           {erroresTexto.map((error) => <li key={error}>{error}</li>)}</ul>}
@@ -337,8 +337,8 @@ export default function ComunidadesPage() {
           Una persona por línea: unidad; nombre; rol; teléfono; email. Sin rol, queda como propietario. Para el consejo,
           el encargado o un proveedor, dejá la unidad vacía. El teléfono va con código de país: es el que después reconoce el asistente de WhatsApp.
         </p>
-        <Label htmlFor={`${formId}-personas`} className="sr-only">Personas, una por línea</Label>
-        <Textarea id={`${formId}-personas`} className="mt-3 font-mono text-sm" rows={5} value={textoPersonas}
+        <Label htmlFor={`${formId}-personas`} className="mt-3 block text-xs font-medium text-foreground/80">Personas, una por línea</Label>
+        <Textarea id={`${formId}-personas`} className="mt-1 font-mono text-sm" rows={5} value={textoPersonas}
           placeholder={'1º A; Ana Pérez; propietario; 54 9 11 5555 0101\n1º A; Luis Gómez; inquilino\n; Raúl Díaz; encargado'}
           onChange={(event) => setTextoPersonas(event.target.value)} />
         {erroresPersonas.length > 0 && <ul role="alert" className="mt-2 list-disc pl-5 text-sm text-destructive">

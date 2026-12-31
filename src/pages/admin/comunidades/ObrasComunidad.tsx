@@ -8,6 +8,7 @@ import { dinero } from './ComunidadExpensas';
 import { mensaje, panel } from './comunidadesApi';
 import ComparadorPresupuestos from '@/pages/vecino/ComparadorPresupuestos';
 import type { Presupuesto } from '@/pages/vecino/ComparadorPresupuestos';
+import Campo from './Campo';
 
 export interface Obra {
   id: number; titulo: string; descripcion: string | null; estado: string; estado_texto: string; avance: number;
@@ -121,11 +122,11 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
     {nuevo && <form className="mt-3 grid gap-2 rounded-xl bg-muted/50 p-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault();
       void presupuestar('', { proveedor: nuevo.proveedor, importe: nuevo.importe, plazo_dias: nuevo.plazo ? Number(nuevo.plazo) : undefined,
         garantia_meses: nuevo.garantia ? Number(nuevo.garantia) : undefined, detalle: nuevo.detalle || undefined }, 'Presupuesto cargado: los vecinos ven la comparación en su portal.'); }}>
-      <Input aria-label="Proveedor" required maxLength={120} placeholder="Proveedor" value={nuevo.proveedor} onChange={(e) => setNuevo({ ...nuevo, proveedor: e.target.value })} />
-      <Input aria-label="Importe" required inputMode="decimal" placeholder="Importe" value={nuevo.importe} onChange={(e) => setNuevo({ ...nuevo, importe: e.target.value })} />
-      <Input aria-label="Plazo en días" type="number" min={1} placeholder="Plazo en días (opcional)" value={nuevo.plazo} onChange={(e) => setNuevo({ ...nuevo, plazo: e.target.value })} />
-      <Input aria-label="Garantía en meses" type="number" min={1} placeholder="Garantía en meses (opcional)" value={nuevo.garantia} onChange={(e) => setNuevo({ ...nuevo, garantia: e.target.value })} />
-      <Input aria-label="Qué incluye" maxLength={300} placeholder="Qué incluye (opcional)" className="sm:col-span-2" value={nuevo.detalle} onChange={(e) => setNuevo({ ...nuevo, detalle: e.target.value })} />
+      <Campo etiqueta="Proveedor"><Input required maxLength={120} value={nuevo.proveedor} onChange={(e) => setNuevo({ ...nuevo, proveedor: e.target.value })} /></Campo>
+      <Campo etiqueta="Importe"><Input required inputMode="decimal" value={nuevo.importe} onChange={(e) => setNuevo({ ...nuevo, importe: e.target.value })} /></Campo>
+      <Campo etiqueta="Plazo en días (opcional)"><Input type="number" min={1} value={nuevo.plazo} onChange={(e) => setNuevo({ ...nuevo, plazo: e.target.value })} /></Campo>
+      <Campo etiqueta="Garantía en meses (opcional)"><Input type="number" min={1} value={nuevo.garantia} onChange={(e) => setNuevo({ ...nuevo, garantia: e.target.value })} /></Campo>
+      <Campo etiqueta="Qué incluye (opcional)" className="sm:col-span-2"><Input maxLength={300} value={nuevo.detalle} onChange={(e) => setNuevo({ ...nuevo, detalle: e.target.value })} /></Campo>
       <div className="flex gap-2 sm:col-span-2"><Button type="submit" size="sm" disabled={ocupado}>Guardar presupuesto</Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setNuevo(null)}>Cancelar</Button></div>
     </form>}
@@ -148,9 +149,9 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
       <Button type="submit" disabled={ocupado} className="gap-2 bg-amber-700 text-white hover:bg-amber-800">
         <Megaphone className="h-4 w-4" aria-hidden="true" />{avance === 100 ? 'Publicar y dar por terminada' : 'Publicar novedad'}</Button>
     </form>}
-    <div className="mt-3 flex flex-wrap items-center gap-2">
-      <select aria-label="Momento de la foto" value={momento} onChange={(e) => setMomento(e.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-sm">
-        <option value="antes">Antes</option><option value="durante">Durante</option><option value="despues">Después</option></select>
+    <div className="mt-3 flex flex-wrap items-end gap-2">
+      <Campo etiqueta="Momento de la foto"><select value={momento} onChange={(e) => setMomento(e.target.value)} className="h-10 rounded-md border border-input bg-background px-2 text-sm text-foreground">
+        <option value="antes">Antes</option><option value="durante">Durante</option><option value="despues">Después</option></select></Campo>
       <input ref={foto} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden"
         aria-label={`Foto de ${obra.titulo}`} onChange={(e) => void subir(e.target.files?.[0])} />
       <Button type="button" variant="secondary" disabled={ocupado || obra.fotos.length >= 12} onClick={() => foto.current?.click()} className="gap-2">

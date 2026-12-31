@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { Lightbulb, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { mensaje, panel } from './comunidadesApi';
+import Campo from './Campo';
 
 interface Propuesta { id: number; titulo: string; detalle: string | null; estado: string; estado_texto: string; respuesta: string | null;
   fecha: string | null; apoyos: number; meta: number; para_asamblea: boolean; unidad?: string | null }
@@ -55,9 +56,9 @@ export default function PropuestasPanel({ comunidadId }: { comunidadId: number }
           <div className={`h-full ${p.para_asamblea ? 'bg-emerald-500' : 'bg-amber-500'}`} style={{ width: `${Math.min(100, (p.apoyos * 100) / Math.max(1, p.meta))}%` }} /></div>
           {p.apoyos} de {p.meta} apoyos</div>
         {p.respuesta && <p className="mt-2 rounded-lg bg-sky-500/10 p-2 text-sm"><span className="font-semibold">Respuesta: </span>{p.respuesta}</p>}
-        <textarea aria-label={`Respuesta a «${p.titulo}»`} rows={2} maxLength={1000} placeholder="Respuesta para los vecinos (opcional)"
+        <Campo etiqueta="Respuesta para los vecinos (opcional)" detalle={`sobre «${p.titulo}»`} className="mt-3"><textarea rows={2} maxLength={1000}
           value={respuestas[p.id] ?? ''} onChange={(e) => setRespuestas({ ...respuestas, [p.id]: e.target.value })}
-          className="mt-3 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground" /></Campo>
         <div className="mt-2 flex flex-wrap gap-2">{ACCIONES.filter((a) => a.estado !== p.estado).map((a) => <Button key={a.estado} type="button" size="sm"
           disabled={ocupado} className={a.clase} onClick={() => void responder(p, a.estado)}>{a.texto}</Button>)}</div>
       </li>)}</ul>}

@@ -3,6 +3,7 @@ import { Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { mensaje, panel } from './comunidadesApi';
+import Campo from './Campo';
 
 interface Actividad { id: number; nombre: string; horario: string | null; lugar: string | null; a_cargo: string | null; cupo: number | null; cuota: string | null;
   estado: string; inscriptos: number; en_espera: number; quedan: number | null; lista: { id: number; nombre: string; unidad: string | null; estado: string }[] }
@@ -33,18 +34,18 @@ export default function ActividadesPanel({ comunidadId }: { comunidadId: number 
       <h3 id={`${id}-t`} className="font-semibold">Actividades e inscripciones</h3></div>
     <p className="text-xs text-muted-foreground">Clases, escuelitas o talleres. Los vecinos se anotan desde su portal; con el cupo lleno quedan en lista de espera y entran solos cuando se libera un lugar.</p>
     {estado && <p role="status" className="mt-3 text-sm text-muted-foreground">{estado}</p>}
-    <form className="mt-4 grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault();
+    <form className="mt-4 grid gap-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault();
       void operar('', { nombre: nueva.nombre, horario: nueva.horario || undefined, lugar: nueva.lugar || undefined, a_cargo: nueva.a_cargo || undefined,
         detalle: nueva.detalle || undefined, cupo: nueva.cupo ? Number(nueva.cupo) : undefined, cuota: nueva.cuota || undefined },
         () => 'Actividad publicada: ya se pueden anotar desde el portal.', () => setNueva(VACIO)); }}>
-      <Input aria-label="Actividad" required maxLength={120} placeholder="Actividad (ej.: Escuelita de fútbol)" className="sm:col-span-2" value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} />
-      <Input aria-label="Días y horario" maxLength={120} placeholder="Días y horario" value={nueva.horario} onChange={(e) => setNueva({ ...nueva, horario: e.target.value })} />
-      <Input aria-label="Lugar" maxLength={120} placeholder="Lugar" value={nueva.lugar} onChange={(e) => setNueva({ ...nueva, lugar: e.target.value })} />
-      <Input aria-label="A cargo de" maxLength={120} placeholder="A cargo de" value={nueva.a_cargo} onChange={(e) => setNueva({ ...nueva, a_cargo: e.target.value })} />
-      <Input aria-label="Cupo" type="number" min={1} placeholder="Cupo (opcional)" value={nueva.cupo} onChange={(e) => setNueva({ ...nueva, cupo: e.target.value })} />
-      <Input aria-label="Cuota mensual" inputMode="decimal" placeholder="Cuota mensual (opcional)" value={nueva.cuota} onChange={(e) => setNueva({ ...nueva, cuota: e.target.value })} />
-      <Input aria-label="Detalle" maxLength={300} placeholder="Detalle (opcional)" value={nueva.detalle} onChange={(e) => setNueva({ ...nueva, detalle: e.target.value })} />
-      <Button type="submit" variant="secondary" disabled={ocupado}>Publicar actividad</Button>
+      <Campo etiqueta="Actividad" className="sm:col-span-2"><Input required maxLength={120} placeholder="Ej.: Escuelita de fútbol" value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} /></Campo>
+      <Campo etiqueta="Días y horario"><Input maxLength={120} value={nueva.horario} onChange={(e) => setNueva({ ...nueva, horario: e.target.value })} /></Campo>
+      <Campo etiqueta="Lugar"><Input maxLength={120} value={nueva.lugar} onChange={(e) => setNueva({ ...nueva, lugar: e.target.value })} /></Campo>
+      <Campo etiqueta="A cargo de"><Input maxLength={120} value={nueva.a_cargo} onChange={(e) => setNueva({ ...nueva, a_cargo: e.target.value })} /></Campo>
+      <Campo etiqueta="Cupo (opcional)"><Input type="number" min={1} value={nueva.cupo} onChange={(e) => setNueva({ ...nueva, cupo: e.target.value })} /></Campo>
+      <Campo etiqueta="Cuota mensual (opcional)"><Input inputMode="decimal" value={nueva.cuota} onChange={(e) => setNueva({ ...nueva, cuota: e.target.value })} /></Campo>
+      <Campo etiqueta="Detalle (opcional)"><Input maxLength={300} value={nueva.detalle} onChange={(e) => setNueva({ ...nueva, detalle: e.target.value })} /></Campo>
+      <Button type="submit" variant="secondary" disabled={ocupado} className="self-end">Publicar actividad</Button>
     </form>
     {lista === null ? <p className="mt-4 text-sm text-muted-foreground">Cargando…</p>
       : !lista.length ? <p className="mt-4 text-sm text-muted-foreground">Todavía no hay actividades.</p>

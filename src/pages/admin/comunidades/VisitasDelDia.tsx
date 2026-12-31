@@ -2,8 +2,8 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { DoorOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
+import Campo from './Campo';
 
 interface Visita { id: number; unidad: string; nombre: string; fecha: string; nota: string | null; estado: string; estado_texto: string; origen: string; ingreso_en: string | null }
 const hoyIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -46,28 +46,28 @@ export default function VisitasDelDia({ comunidadId, unidades }: { comunidadId: 
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h3 id={`${id}-titulo`} className="font-semibold">Visitas autorizadas</h3>
         <p className="text-xs text-muted-foreground">Las que piden los vecinos por chat o en su portal aparecen solas, con un código de 6 cifras que la visita dice al llegar. {lista ? `${pendientes} por llegar.` : ''}</p></div>
-      <div><Label htmlFor={`${id}-fecha`} className="sr-only">Día</Label>
-        <Input id={`${id}-fecha`} type="date" className="w-44" value={fecha} onChange={(event) => setFecha(event.target.value || hoyIso())} /></div>
+      <Campo etiqueta="Día" className="w-44">
+        <Input type="date" value={fecha} onChange={(event) => setFecha(event.target.value || hoyIso())} /></Campo>
     </div>
-    <form className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-violet-500/10 p-3" onSubmit={(event) => { event.preventDefault(); void porCodigo(); }}>
-      <DoorOpen className="h-6 w-6 text-violet-600 dark:text-violet-300" aria-hidden="true" />
-      <Input aria-label="Código de ingreso de la visita" inputMode="numeric" autoComplete="off" maxLength={7} placeholder="Código de 6 cifras"
+    <form className="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-violet-500/10 p-3" onSubmit={(event) => { event.preventDefault(); void porCodigo(); }}>
+      <DoorOpen className="mb-3 h-6 w-6 text-violet-800 dark:text-violet-300" aria-hidden="true" />
+      <Campo etiqueta="Código de la visita (6 cifras)" className="w-56"><Input inputMode="numeric" autoComplete="off" maxLength={7}
         value={codigo} onChange={(event) => setCodigo(event.target.value.replace(/[^\d ]/g, ''))}
-        className="h-12 w-48 text-center font-mono text-xl font-bold tracking-[0.3em]" />
+        className="h-12 text-center font-mono text-xl font-bold tracking-[0.3em]" /></Campo>
       <Button type="submit" disabled={ocupado || codigo.replace(/\D/g, '').length !== 6} className="h-12 bg-violet-600 px-6 text-base font-bold text-white hover:bg-violet-700">Dejar pasar</Button>
       {entro && <p role="status" className="w-full text-sm font-semibold text-emerald-700 dark:text-emerald-300">✅ Ingresó {entro}</p>}
     </form>
     {estado && <p role="status" className="mt-3 text-sm text-muted-foreground">{estado}</p>}
-    <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_2fr_auto]" onSubmit={(event) => {
+    <form className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr_auto]" onSubmit={(event) => {
       event.preventDefault();
       void operar(base, { unidad: nueva.unidad, nombre: nueva.nombre, fecha }, 'Visita autorizada.', () => setNueva({ unidad: nueva.unidad, nombre: '' }));
     }}>
-      <select aria-label="Unidad que autoriza" required className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={nueva.unidad}
+      <Campo etiqueta="Unidad que autoriza"><select required className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={nueva.unidad}
         onChange={(event) => setNueva({ ...nueva, unidad: event.target.value })}>
-        <option value="">Unidad</option>{unidades.map((codigo) => <option key={codigo}>{codigo}</option>)}</select>
-      <Input aria-label="Nombre de quien viene" required maxLength={120} placeholder="Nombre de quien viene" value={nueva.nombre}
-        onChange={(event) => setNueva({ ...nueva, nombre: event.target.value })} />
-      <Button type="submit" variant="secondary" disabled={ocupado}>Autorizar</Button>
+        <option value="">Elegí</option>{unidades.map((codigo) => <option key={codigo}>{codigo}</option>)}</select></Campo>
+      <Campo etiqueta="Nombre de quien viene"><Input required maxLength={120} value={nueva.nombre}
+        onChange={(event) => setNueva({ ...nueva, nombre: event.target.value })} /></Campo>
+      <Button type="submit" variant="secondary" disabled={ocupado} className="self-end">Autorizar</Button>
     </form>
     {lista === null ? <p className="mt-4 text-sm text-muted-foreground">Cargando…</p>
       : !lista.length ? <p className="mt-4 text-sm text-muted-foreground">No hay visitas para este día.</p>

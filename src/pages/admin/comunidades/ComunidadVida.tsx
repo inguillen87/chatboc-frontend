@@ -15,6 +15,7 @@ import OficiosModeracion from './OficiosModeracion';
 import PropuestasPanel from './PropuestasPanel';
 import BeneficiosPanel from './BeneficiosPanel';
 import ActividadesPanel from './ActividadesPanel';
+import Campo from './Campo';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
@@ -74,8 +75,8 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
 
     <section aria-labelledby={`${id}-reservas`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-reservas`} className="font-semibold">Reservas de espacios</h3>
-      <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); void operar(`${base}/espacios`, { nombre: espacio }, 'Espacio agregado.', () => setEspacio('')); }}>
-        <Input aria-label="Nombre del espacio nuevo" required maxLength={120} value={espacio} placeholder="SUM, parrilla, cancha…" onChange={(event) => setEspacio(event.target.value)} />
+      <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void operar(`${base}/espacios`, { nombre: espacio }, 'Espacio agregado.', () => setEspacio('')); }}>
+        <Campo etiqueta="Nombre del espacio nuevo" className="min-w-0 flex-1"><Input required maxLength={120} value={espacio} placeholder="Ej.: SUM, parrilla, cancha" onChange={(event) => setEspacio(event.target.value)} /></Campo>
         <Button type="submit" variant="secondary" disabled={ocupado}>Agregar espacio</Button>
       </form>
       {vida.espacios.length > 0 && <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => {
@@ -104,7 +105,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
 
     <section aria-labelledby={`${id}-votaciones`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-votaciones`} className="font-semibold">Votaciones</h3>
-      <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
+      <form className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
         event.preventDefault();
         const propias = opciones.map((o) => o.trim()).filter(Boolean);
         void operar(`${base}/votaciones`, { pregunta, mayoria: reglas.mayoria, ...(reglas.quorum_pct.trim() ? { quorum_pct: reglas.quorum_pct.trim() } : {}),
@@ -114,23 +115,23 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
             : 'Votación abierta: los vecinos ya pueden votar desde el chat y desde su portal.',
           () => { setPregunta(''); setOpciones(['', '', '']); setReglas({ ...reglas, cierra_el: '' }); });
       }}>
-        <Input aria-label="Pregunta de la votación" required maxLength={300} value={pregunta} placeholder="¿Aprobamos pintar el frente?" onChange={(event) => setPregunta(event.target.value)} />
-        <Button type="submit" variant="secondary" disabled={ocupado}>Abrir</Button>
-        <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <Input aria-label="Quórum mínimo en porcentaje (opcional)" inputMode="decimal" className="w-44" placeholder="Quórum % (opcional)"
-            value={reglas.quorum_pct} onChange={(event) => setReglas({ ...reglas, quorum_pct: event.target.value })} />
-          <select aria-label="Mayoría necesaria" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={reglas.mayoria}
+        <Campo etiqueta="Pregunta de la votación"><Input required maxLength={300} value={pregunta} placeholder="Ej.: ¿Aprobamos pintar el frente?" onChange={(event) => setPregunta(event.target.value)} /></Campo>
+        <Button type="submit" variant="secondary" disabled={ocupado} className="self-end">Abrir</Button>
+        <div className="flex flex-wrap items-end gap-3 sm:col-span-2">
+          <Campo etiqueta="Quórum mínimo en % (opcional)" className="w-44"><Input inputMode="decimal"
+            value={reglas.quorum_pct} onChange={(event) => setReglas({ ...reglas, quorum_pct: event.target.value })} /></Campo>
+          <Campo etiqueta="Mayoría necesaria"><select className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={reglas.mayoria}
             onChange={(event) => setReglas({ ...reglas, mayoria: event.target.value })}>
-            <option value="simple">Mayoría simple</option><option value="dos_tercios">Dos tercios</option></select>
-          <label className="flex items-center gap-2 text-sm">Último día para votar (opcional)
-            <Input type="date" className="w-44" value={reglas.cierra_el} onChange={(event) => setReglas({ ...reglas, cierra_el: event.target.value })} /></label>
+            <option value="simple">Mayoría simple</option><option value="dos_tercios">Dos tercios</option></select></Campo>
+          <Campo etiqueta="Último día para votar (opcional)" className="w-44">
+            <Input type="date" value={reglas.cierra_el} onChange={(event) => setReglas({ ...reglas, cierra_el: event.target.value })} /></Campo>
         </div>
       </form>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer py-2.5 font-medium">Opciones propias (por ejemplo, para elegir un día o un color)</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">{opciones.map((valor, i) =>
-          <Input key={i} aria-label={`Opción ${i + 1}`} maxLength={20} value={valor} placeholder={['Lunes 19 h', 'Martes 19 h', 'Jueves 19 h'][i]}
-            onChange={(event) => setOpciones(opciones.map((o, j) => (j === i ? event.target.value : o)))} />)}</div>
+          <Campo key={i} etiqueta={i < 2 ? `Opción ${i + 1}` : `Opción ${i + 1} (opcional)`}><Input maxLength={20} value={valor} placeholder={`Ej.: ${['Lunes 19 h', 'Martes 19 h', 'Jueves 19 h'][i]}`}
+            onChange={(event) => setOpciones(opciones.map((o, j) => (j === i ? event.target.value : o)))} /></Campo>)}</div>
         <p className="mt-1 text-xs text-muted-foreground">De 2 a 3 opciones de hasta 20 letras, para que entren como botones en WhatsApp. Vacías: a favor, en contra o abstención.</p>
       </details>
       <p className="mt-1 text-xs text-muted-foreground">Vota una vez cada unidad y pesa su coeficiente.</p>

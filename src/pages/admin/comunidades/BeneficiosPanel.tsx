@@ -3,6 +3,7 @@ import { Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { mensaje, panel } from './comunidadesApi';
+import Campo from './Campo';
 
 interface Beneficio { id: number; comercio: string; titulo: string; detalle: string | null; puntos: number; cupo: number | null; quedan: number | null;
   canjeados: number; vence: string | null; estado: string; disponible: boolean }
@@ -39,24 +40,24 @@ export default function BeneficiosPanel({ comunidadId }: { comunidadId: number }
       <h3 id={`${id}-t`} className="font-semibold">Beneficios del barrio</h3></div>
     <p className="text-xs text-muted-foreground">Acordá con comercios cercanos un beneficio y cargalo acá. Los vecinos lo canjean con los puntos que ganan por participar y muestran un código de 6 cifras en el comercio. No se mueve plata por Chatboc.</p>
 
-    <form className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-rose-500/10 p-3" onSubmit={(e) => { e.preventDefault();
+    <form className="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-rose-500/10 p-3" onSubmit={(e) => { e.preventDefault();
       void operar('/canjes/usar', { codigo }, (r) => `✅ Canje usado: ${r.canje?.titulo} · Unidad ${r.canje?.unidad}`, () => setCodigo('')); }}>
-      <Input aria-label="Código del canje" inputMode="numeric" autoComplete="off" maxLength={7} placeholder="Código de 6 cifras" value={codigo}
-        onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ''))} className="h-12 w-48 text-center font-mono text-xl font-bold tracking-[0.3em]" />
+      <Campo etiqueta="Código del canje (6 cifras)" className="w-48"><Input inputMode="numeric" autoComplete="off" maxLength={7} value={codigo}
+        onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ''))} className="h-12 text-center font-mono text-xl font-bold tracking-[0.3em]" /></Campo>
       <Button type="submit" disabled={ocupado || codigo.replace(/\D/g, '').length !== 6} className="h-12 bg-rose-600 px-6 text-base font-bold text-white hover:bg-rose-700">Marcar como usado</Button>
     </form>
     {estado && <p role="status" className="mt-3 text-sm text-muted-foreground">{estado}</p>}
 
-    <form className="mt-4 grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault();
+    <form className="mt-4 grid gap-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault();
       void operar('', { comercio: nuevo.comercio, titulo: nuevo.titulo, detalle: nuevo.detalle || undefined, puntos: Number(nuevo.puntos),
         cupo: nuevo.cupo ? Number(nuevo.cupo) : undefined, vence: nuevo.vence || undefined }, () => 'Beneficio publicado: los vecinos ya lo ven en su portal.', () => setNuevo(VACIO)); }}>
-      <Input aria-label="Comercio" required maxLength={120} placeholder="Comercio" value={nuevo.comercio} onChange={(e) => setNuevo({ ...nuevo, comercio: e.target.value })} />
-      <Input aria-label="Beneficio" required maxLength={120} placeholder="Beneficio (ej.: 15 % de descuento)" className="sm:col-span-2" value={nuevo.titulo} onChange={(e) => setNuevo({ ...nuevo, titulo: e.target.value })} />
-      <Input aria-label="Puntos" required type="number" min={1} placeholder="Puntos" value={nuevo.puntos} onChange={(e) => setNuevo({ ...nuevo, puntos: e.target.value })} />
-      <Input aria-label="Cupo" type="number" min={1} placeholder="Cupo (opcional)" value={nuevo.cupo} onChange={(e) => setNuevo({ ...nuevo, cupo: e.target.value })} />
-      <Input aria-label="Vence" type="date" value={nuevo.vence} onChange={(e) => setNuevo({ ...nuevo, vence: e.target.value })} />
-      <Input aria-label="Condiciones" maxLength={300} placeholder="Condiciones (opcional)" className="sm:col-span-2" value={nuevo.detalle} onChange={(e) => setNuevo({ ...nuevo, detalle: e.target.value })} />
-      <Button type="submit" variant="secondary" disabled={ocupado}>Publicar beneficio</Button>
+      <Campo etiqueta="Comercio"><Input required maxLength={120} value={nuevo.comercio} onChange={(e) => setNuevo({ ...nuevo, comercio: e.target.value })} /></Campo>
+      <Campo etiqueta="Beneficio" className="sm:col-span-2"><Input required maxLength={120} placeholder="Ej.: 15 % de descuento" value={nuevo.titulo} onChange={(e) => setNuevo({ ...nuevo, titulo: e.target.value })} /></Campo>
+      <Campo etiqueta="Puntos"><Input required type="number" min={1} value={nuevo.puntos} onChange={(e) => setNuevo({ ...nuevo, puntos: e.target.value })} /></Campo>
+      <Campo etiqueta="Cupo (opcional)"><Input type="number" min={1} value={nuevo.cupo} onChange={(e) => setNuevo({ ...nuevo, cupo: e.target.value })} /></Campo>
+      <Campo etiqueta="Vence"><Input type="date" value={nuevo.vence} onChange={(e) => setNuevo({ ...nuevo, vence: e.target.value })} /></Campo>
+      <Campo etiqueta="Condiciones (opcional)" className="sm:col-span-2"><Input maxLength={300} value={nuevo.detalle} onChange={(e) => setNuevo({ ...nuevo, detalle: e.target.value })} /></Campo>
+      <Button type="submit" variant="secondary" disabled={ocupado} className="self-end">Publicar beneficio</Button>
     </form>
 
     {datos === null ? <p className="mt-4 text-sm text-muted-foreground">Cargando…</p> : <>
