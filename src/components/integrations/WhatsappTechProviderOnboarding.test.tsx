@@ -52,7 +52,7 @@ describe('WhatsApp activation readiness evidence', () => {
       expect(screen.getByRole('button', { name: label })).toBeDisabled();
     }
     expect(screen.getByText(/Comprobación de configuración sin envío \(dry run\)/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /ejecutar prueba de conexion/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ejecutar prueba de conexión/i }));
     await waitFor(() => expect(mockedTenantService.runWhatsappTechProviderSmokeTest).toHaveBeenCalledWith('junin-1', 'template_registry', {
       source: 'tenant_panel', dry_run: true,
     }));
@@ -65,7 +65,7 @@ describe('WhatsApp activation readiness evidence', () => {
     mockedTenantService.getWhatsappTechProvider.mockResolvedValue({ contract: { ...baseContract, automation: { live_enabled: true, env: {} } } });
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
     await screen.findByText('Bloqueado por plataforma');
-    expect(screen.getByRole('button', { name: /ejecutar prueba de conexion/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /ejecutar prueba de conexión/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Registrar sender' })).toBeDisabled();
     expect(mockedTenantService.runWhatsappTechProviderSmokeTest).not.toHaveBeenCalled();
   });
@@ -360,7 +360,7 @@ describe("R15 operation availability contract", () => {
     const button = screen.getByRole("button", { name: label });
     expect(button).toBeDisabled(); fireEvent.click(button);
     expect(mockedTenantService[method]).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /ejecutar prueba de conexion/i }));
+    fireEvent.click(screen.getByRole("button", { name: /ejecutar prueba de conexión/i }));
     await waitFor(() => expect(mockedTenantService.runWhatsappTechProviderSmokeTest).toHaveBeenCalledExactlyOnceWith("junin-1", "template_registry", {
       source: "tenant_panel", dry_run: true,
     }));
@@ -442,7 +442,7 @@ describe("R15 operation availability contract", () => {
     } });
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
     await screen.findByTestId("whatsapp-primary-action");
-    expect(screen.getByRole("button", { name: /ejecutar prueba de conexion/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /ejecutar prueba de conexión/i })).toBeDisabled();
     fireEvent.click(screen.getByText(/controles avanzados y detalles técnicos/i));
     const check = screen.getByRole("button", { name: "Ejecutar prueba" });
     expect(check).toBeDisabled(); fireEvent.click(check);
@@ -458,7 +458,7 @@ describe("R15 operation availability contract", () => {
     } });
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
     await screen.findByTestId("whatsapp-primary-action");
-    expect(screen.getByRole("button", { name: /ejecutar prueba de conexion/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /ejecutar prueba de conexión/i })).toBeDisabled();
     fireEvent.click(screen.getByText(/controles avanzados y detalles técnicos/i));
     expect(screen.getByRole("button", { name: "Prueba real no habilitada" })).toBeDisabled();
     expect(screen.getAllByText(liveUnavailableMessage).length).toBeGreaterThan(0);
@@ -644,7 +644,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(await findEnabledAction(/^registrar sender$/i)).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /^actualizar estado$/i }));
     await waitFor(() => expect(mockedTenantService.refreshWhatsappSenderStatus).toHaveBeenCalledExactlyOnceWith("junin-1"));
-    fireEvent.click(screen.getByRole("button", { name: /ejecutar prueba de conexion/i }));
+    fireEvent.click(screen.getByRole("button", { name: /ejecutar prueba de conexión/i }));
     await waitFor(() => expect(mockedTenantService.runWhatsappTechProviderSmokeTest).toHaveBeenCalledExactlyOnceWith("junin-1", "template_registry", {
       source: "tenant_panel", dry_run: true,
     }));
@@ -755,7 +755,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     const { rerender } = render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
     await screen.findByText("XEFIRSTA");
     fireEvent.click(screen.getByText(/controles avanzados y detalles técnicos/i));
-    const label = operation === "smoke" ? /ejecutar prueba de conexion/i : /ejecutar qa read-only/i;
+    const label = operation === "smoke" ? /ejecutar prueba de conexión/i : /ejecutar qa read-only/i;
     fireEvent.click(await findEnabledAction(label));
     expect((await screen.findAllByText("prior_tenant_result")).length).toBeGreaterThan(0);
     fireEvent.click(await findEnabledAction(label));
@@ -899,7 +899,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(screen.getByText("Configuración con pendientes")).toBeInTheDocument();
     expect(screen.getByText("Prueba de conexión")).toBeInTheDocument();
     expect(screen.getByText(/Cerrar pendiente: Configurar plantillas, menu y webviews del tenant/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /ejecutar prueba de conexion/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /ejecutar prueba de conexión/i })).toBeEnabled();
     expect(screen.getByText("Activación guiada por Chatboc")).toBeInTheDocument();
     expect(screen.getByText("123456789")).toBeInTheDocument();
     expect(screen.getByText("987654321")).toBeInTheDocument();
@@ -1002,7 +1002,7 @@ describe("WhatsappTechProviderOnboarding", () => {
   it("runs a safe smoke test and renders the result inline", async () => {
     render(<WhatsappTechProviderOnboarding tenantSlug="junin-1" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: /ejecutar prueba de conexion/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /ejecutar prueba de conexión/i }));
 
     await waitFor(() => {
       expect(mockedTenantService.runWhatsappTechProviderSmokeTest).toHaveBeenCalledWith("junin-1", "template_registry", {
@@ -1094,7 +1094,7 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(screen.getByText("promos y combos")).toBeInTheDocument();
     expect(screen.getByText("pedido asistido")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /^administrar catalogo$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^administrar catálogo$/i }));
     expect(window.open).toHaveBeenCalledWith("/t/junin-1/admin/catalog", "_self");
 
     fireEvent.click(screen.getByRole("button", { name: /^ver marketplace$/i }));
@@ -1259,6 +1259,6 @@ describe("WhatsappTechProviderOnboarding", () => {
     expect(screen.getByText("Configurar plantillas, menu y webviews del tenant")).toBeInTheDocument();
     expect(screen.getByText("Preparar voz y rutas de asistencia")).toBeInTheDocument();
     expect(screen.getByText("El backend todavía no informo una prueba segura ejecutable.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /ejecutar prueba de conexion/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /ejecutar prueba de conexión/i })).toBeDisabled();
   });
 });

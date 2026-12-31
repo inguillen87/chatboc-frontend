@@ -1417,7 +1417,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   onClick={() => void handleRunSmokeTest(primarySmokeTestId)}
                 >
                   {runningSmokeTest === primarySmokeTestId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                  Ejecutar prueba de conexion
+                  Ejecutar prueba de conexión
                 </Button>
                 {connectionResultStatus ? (
                   <p className="mt-2 text-xs leading-5 text-muted-foreground">
@@ -2026,7 +2026,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   variant={catalogIsPrimary ? "default" : "outline"}
                   onClick={() => window.open(catalogAdminPath, "_self")}
                 >
-                  Administrar catalogo
+                  Administrar catálogo
                 </Button>
                 <Button className="w-full sm:w-auto" type="button" variant="ghost" onClick={() => window.open(marketplacePath, "_blank", "noopener,noreferrer")}>
                   <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />

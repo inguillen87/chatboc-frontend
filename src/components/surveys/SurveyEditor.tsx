@@ -1050,7 +1050,7 @@ export const SurveyEditor = ({
       {structureLocked && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground">
           Esta encuesta ya está publicada. Podés corregir textos, fechas y configuración, pero para agregar o quitar
-          preguntas/opciones tenes que crear una nueva version editable.
+          preguntas/opciones tenés que crear una nueva versión editable.
         </div>
       )}
       <Card className={`transition-colors border-l-4 ${formValues.tipo === 'votacion' ? 'border-l-blue-500 bg-blue-50/10' : 'border-l-primary bg-primary/5'}`}>

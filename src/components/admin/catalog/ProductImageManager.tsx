@@ -205,7 +205,7 @@ export default function ProductImageManager({
               </Button>
               <Button type="button" onClick={handleSave} disabled={saving}>
                 {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                Guardar imagenes
+                Guardar imágenes
               </Button>
             </div>
           </div>

@@ -101,7 +101,7 @@ export const TransparencyTab = ({
           <p className="font-semibold">Evidencia local, no publicación blockchain</p>
           <p>
             Estos cortes permiten comprobar inclusión y consistencia Merkle dentro de Chatboc. No certifican
-            resultados ni acreditan una transaccion en una red externa.
+            resultados ni acreditan una transacción en una red externa.
           </p>
         </div>
       </div>

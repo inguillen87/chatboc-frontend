@@ -650,7 +650,7 @@ const CrmOperatorActionsPanel = ({
                 <p className="font-semibold">{label}</p>
                 {action.requires_review ? (
                   <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">
-                    Requiere revision
+                    Requiere revisión
                   </Badge>
                 ) : null}
               </div>

@@ -532,7 +532,7 @@ describe("WhatsappOperationsHub", () => {
     expect(lifecycle).toHaveTextContent("SHA-256");
     expect(screen.getByRole("button", { name: /Descargar Flow JSON/i })).toBeEnabled();
 
-    fireEvent.click(screen.getByRole("button", { name: /Preparar publicacion/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Preparar publicación/i }));
     expect(
       await screen.findByText(/Contrato listo.*inmutabilidad/i),
     ).toBeInTheDocument();
@@ -631,10 +631,10 @@ describe("WhatsappOperationsHub", () => {
     expect(validateSend).toBeDisabled();
     expect(executeSend).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText(/Numero destino/i), {
+    fireEvent.change(screen.getByLabelText(/Número destino/i), {
       target: { value: "+54 9 11 2345-6789" },
     });
-    const recipientInput = screen.getByLabelText(/Numero destino/i);
+    const recipientInput = screen.getByLabelText(/Número destino/i);
     const recipientHelp = screen.getByText(/Todavía no fue validada por el backend/i);
     expect(recipientInput).not.toHaveAttribute("aria-invalid");
     expect(recipientHelp).toHaveAttribute("aria-live", "polite");
@@ -706,7 +706,7 @@ describe("WhatsappOperationsHub", () => {
       />,
     );
 
-    const recipientInput = screen.getByLabelText(/Numero destino/i);
+    const recipientInput = screen.getByLabelText(/Número destino/i);
     const surveyInput = screen.getByLabelText(/Slug o token público de encuesta/i);
     const validateSend = screen.getByRole("button", { name: /Validar envio/i });
     const executeSend = screen.getByRole("button", { name: /Enviar Flow de prueba/i });
@@ -770,7 +770,7 @@ describe("WhatsappOperationsHub", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText(/Numero destino/i), {
+    fireEvent.change(screen.getByLabelText(/Número destino/i), {
       target: { value: "+54 9 11 2345-6789" },
     });
     const surveyInput = screen.getByLabelText(/Slug o token público de encuesta/i);
@@ -829,7 +829,7 @@ describe("WhatsappOperationsHub", () => {
     expect(screen.queryByText(/Wrapper validado/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Crear wrapper en Twilio/i })).toBeDisabled();
     expect(screen.getByLabelText(/Flow de Chatboc/i)).toHaveValue("order_checkout");
-    expect(screen.getByLabelText(/Numero destino/i)).toHaveValue("");
+    expect(screen.getByLabelText(/Número destino/i)).toHaveValue("");
     expect(screen.getByRole("button", { name: /Enviar Flow de prueba/i })).toBeDisabled();
   });
 
@@ -901,7 +901,7 @@ describe("WhatsappOperationsHub", () => {
       />,
     );
 
-    const recipientInput = screen.getByLabelText(/Numero destino/i);
+    const recipientInput = screen.getByLabelText(/Número destino/i);
     fireEvent.change(recipientInput, { target: { value: "+54 9 11 2345 6789" } });
     expect(recipientInput).not.toHaveAttribute("aria-invalid");
 
@@ -923,7 +923,7 @@ describe("WhatsappOperationsHub", () => {
       />,
     );
 
-    const recipientInput = screen.getByLabelText(/Numero destino/i);
+    const recipientInput = screen.getByLabelText(/Número destino/i);
     fireEvent.change(recipientInput, { target: { value: "+54 9 11 2345 6789" } });
     fireEvent.click(screen.getByRole("button", { name: /Validar envio/i }));
 
@@ -950,10 +950,10 @@ describe("WhatsappOperationsHub", () => {
 
     expect(screen.getByRole("button", { name: /Probar canal/i })).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Numero destino/i), {
+    fireEvent.change(screen.getByLabelText(/Número destino/i), {
       target: { value: "5491123456789" },
     });
-    expect(screen.getByLabelText(/Numero destino/i)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/Número destino/i)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText(/Revisa la estructura E\.164/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Validar envio/i })).toBeDisabled();
 
