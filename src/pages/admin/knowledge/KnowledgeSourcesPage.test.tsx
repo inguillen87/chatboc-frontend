@@ -1,6 +1,6 @@
 import React from 'react';
 import {MemoryRouter,Route,Routes} from 'react-router-dom';
-import {cleanup,render,screen} from '@testing-library/react';
+import {cleanup,render,screen,within} from '@testing-library/react';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {workspace} from '../../../../tests/fixtures/institutional-assistant.synthetic';
 const mocks=vi.hoisted(()=>({fetch:vi.fn(),verified:true,profileVerified:true,currentSlug:'qa-knowledge',role:'tenant_admin',sessionSlug:'qa-knowledge'}));
@@ -20,6 +20,13 @@ describe('knowledge source console uses real state',()=>{
   expect(screen.queryByText('Normativa Municipal V2.pdf')).not.toBeInTheDocument();
   expect(screen.queryByText(/Chunks indexados: 145|Hoy 10:30 AM|Ayer 18:45 PM/)).not.toBeInTheDocument();
   expect(screen.getByText(workspace().tenant.name)).toBeVisible();
+ });
+ it('groups the tools that answer with the team\'s own data under one named section and asks for none of them until opened',async()=>{
+  show();const group=await screen.findByRole('region',{name:/Respuestas listas para tus vecinos/});
+  expect(within(group).getByText('Nuevo')).toBeInTheDocument();
+  expect(within(group).getByText(/Mientras no cargues nada, ninguna respuesta cambia\./)).toBeInTheDocument();
+  for(const id of ['help-lines','zone-calendar','appointments'])expect(within(group).getByTestId(id)).toBeInTheDocument();
+  expect(mocks.fetch).toHaveBeenCalledOnce();
  });
  it('does not query without a verified session',()=>{mocks.verified=false;show();expect(mocks.fetch).not.toHaveBeenCalled();});
  it('does not trust a stored organization before /api/me has been verified',()=>{mocks.profileVerified=false;show();expect(mocks.fetch).not.toHaveBeenCalled();});

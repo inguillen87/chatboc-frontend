@@ -16,6 +16,7 @@ import {
   BarChart3,
   BookOpen,
   Building2,
+  CalendarCheck,
   ClipboardList,
   CreditCard,
   Database,
@@ -306,6 +307,13 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
         icon: ClipboardList,
         requiredAnyCapabilities: ORDER_READ_CAPABILITIES,
       },
+      // Appointments any organization can offer. Communities book their shared places from their own panel.
+      ...(organizationType !== "Comunidades" ? [{
+        to: "/admin/turnos",
+        label: "Turnos",
+        icon: CalendarCheck,
+        roles: ["tenant_admin"],
+      }] : []),
       {
         to: "/usuarios",
         label: "Usuarios",

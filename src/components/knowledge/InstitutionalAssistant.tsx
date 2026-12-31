@@ -694,9 +694,15 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {mode==='admin'&&workspace.can_edit?<KnowledgeContentReview key={`review:${workspace.revision}`} workspace={workspace} onOpenTopic={(id,origin)=>{void navigate(id,undefined,origin);}}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeMonthlyReport workspace={workspace}/>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeHelpLines workspace={workspace}/>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeZoneCalendar workspace={workspace}/>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeAppointments workspace={workspace}/>:null}
+    {mode==='admin'&&workspace.can_edit?<section aria-labelledby={`knowledge-extras-${questionId}`} className="mt-6 rounded-xl border border-border p-4" data-testid="knowledge-extras">
+      {/* Three tools that answer with what the team loads. Grouped and named so a team finds them without being told. */}
+      <h3 id={`knowledge-extras-${questionId}`} className="flex flex-wrap items-center gap-2 text-base font-semibold">Respuestas listas para tus vecinos
+        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-100">Nuevo</span></h3>
+      <p className="mt-1 text-sm text-muted-foreground">Teléfonos de ayuda, qué pasa en cada zona y turnos para trámites. Responden en la web y por WhatsApp con los datos que cargue tu equipo. Mientras no cargues nada, ninguna respuesta cambia.</p>
+      <KnowledgeHelpLines workspace={workspace}/>
+      <KnowledgeZoneCalendar workspace={workspace}/>
+      <KnowledgeAppointments workspace={workspace}/>
+    </section>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeWhatsAppForm key={`form:${workspace.revision}`} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeAnnouncements workspace={workspace}/>:null}

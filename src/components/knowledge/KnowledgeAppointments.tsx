@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { CalendarCheck, Copy, Plus, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import type { KnowledgeWorkspace } from './institutionalAssistantContract';
@@ -15,8 +15,8 @@ const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[
 
 /** Why an agenda cannot be saved yet, in words; null when it can. */
 export function agendaProblem(agenda: Agenda, all: Agenda[]): string | null {
-  if (!agenda.name.trim()) return 'Falta el nombre del trámite.';
-  if (all.filter((other) => plain(other.name) === plain(agenda.name)).length > 1) return 'Hay dos trámites con ese nombre.';
+  if (!agenda.name.trim()) return 'Falta para qué es el turno.';
+  if (all.filter((other) => plain(other.name) === plain(agenda.name)).length > 1) return 'Hay dos con el mismo nombre.';
   if (!agenda.days.length) return 'Elegí al menos un día de atención.';
   const [start, end] = [minutes(agenda.start), minutes(agenda.end)];
   if (Number.isNaN(start) || Number.isNaN(end)) return 'Completá desde y hasta qué hora se atiende.';
@@ -31,13 +31,14 @@ export function agendaProblem(agenda: Agenda, all: Agenda[]): string | null {
 export const slotsPerDay = (agenda: Agenda) => Math.max(0, Math.floor((minutes(agenda.end) - minutes(agenda.start)) / agenda.every)) * agenda.capacity || 0;
 
 /**
- * Appointments for the organization's procedures. The team says what for, where and when; neighbours book alone
+ * Appointments an organization offers. The team says what for, where and when; people book alone
  * on the public page, which the assistant links when somebody writes «turno» on the web or on WhatsApp. The desk
  * sees who comes each day. Nothing is offered by default: every agenda is the organization's.
  */
-export default function KnowledgeAppointments({ workspace }: { workspace: KnowledgeWorkspace }) {
+export default function KnowledgeAppointments({ workspace, tenantSlug, standalone = false }: { workspace?: KnowledgeWorkspace; tenantSlug?: string; standalone?: boolean }) {
   const id = useId();
-  const slug = workspace.tenant.slug;
+  // In the knowledge panel it is one folded card among others; on its own page it is the page, open from the start.
+  const slug = tenantSlug ?? workspace?.tenant.slug ?? '';
   const [agendas, setAgendas] = useState<Agenda[] | null>(null);
   const [closed, setClosed] = useState<string[]>([]);
   const [counts, setCounts] = useState<Record<string, DayCount[]>>({});
@@ -57,6 +58,7 @@ export default function KnowledgeAppointments({ workspace }: { workspace: Knowle
     setState('loading');
     try { take(await apiFetch(turnosEndpoint(slug, 'admin'), turnosRequest(slug))); setState('idle'); } catch { setState('failed'); }
   };
+  useEffect(() => { if (standalone && slug) void load(); }, [standalone, slug]); // eslint-disable-line react-hooks/exhaustive-deps -- read once per organization
   const edit = (change: (now: Agenda[]) => Agenda[]) => { setAgendas((now) => change(now ?? [])); setState('idle'); setRefusal(''); };
   const editAgenda = (index: number, change: Partial<Agenda>) => edit((now) => now.map((agenda, i) => (i === index ? { ...agenda, ...change } : agenda)));
   const problems = (agendas ?? []).map((agenda) => agendaProblem(agenda, agendas ?? []));
@@ -96,15 +98,18 @@ export default function KnowledgeAppointments({ workspace }: { workspace: Knowle
   const field = 'mt-1 h-11 w-full rounded-md border border-slate-500 bg-background px-3 text-base text-foreground dark:border-slate-400';
   const quiet = 'inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold disabled:opacity-60';
   const saved = (agendas ?? []).filter((agenda) => agenda.id);
-  return <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && agendas === null && state !== 'loading') void load(); }} data-testid="appointments">
-    <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Turnos</summary>
-    <p className="mt-2 text-sm text-muted-foreground">Cargá para qué trámites se puede sacar turno, dónde y en qué horarios. Cada persona elige día y hora sola, desde una página pública; cuando alguien escribe «turno» en la web o por WhatsApp, el asistente le pasa el enlace. De cada persona se guarda el nombre y los últimos tres números del documento.</p>
+  const frame = (content: ReactNode) => standalone
+    ? <div className="rounded-xl border border-border bg-card p-4 sm:p-6" data-testid="appointments">{content}</div>
+    : <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && agendas === null && state !== 'loading') void load(); }} data-testid="appointments">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Turnos</summary>{content}</details>;
+  return frame(<>
+    <p className={`${standalone ? '' : 'mt-2 '}text-sm text-muted-foreground`}>Cargá para qué se puede sacar turno (un trámite, un servicio, una entrevista), dónde y en qué horarios. Cada persona elige día y hora sola, desde una página pública; cuando alguien escribe «turno» en la web o por WhatsApp, el asistente le pasa el enlace. De cada persona se guarda el nombre y los últimos tres números del documento.</p>
     {state === 'loading' ? <p role="status" className="mt-3 text-sm">Leyendo los turnos…</p> : null}
     {state === 'failed' ? <div role="alert" className="mt-3 text-sm"><p>No se pudo leer o guardar. Lo que escribiste sigue acá.</p>
       {agendas === null ? <button type="button" className={`mt-2 ${quiet}`} onClick={() => void load()}>Reintentar</button> : null}</div> : null}
     {agendas ? <>
       {agendas.length ? <ol className="mt-3 grid gap-4">{agendas.map((agenda, index) => <li key={index} className="rounded-md border border-border p-3">
-        <fieldset><legend className="text-sm font-semibold">Trámite {index + 1}</legend>
+        <fieldset><legend className="text-sm font-semibold">Tipo de turno {index + 1}</legend>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <label className="text-sm" htmlFor={`${id}-n-${index}`}>Para qué es el turno<input id={`${id}-n-${index}`} className={field} value={agenda.name} maxLength={60}
               placeholder="Por ejemplo: Licencia de conducir" onChange={(event) => editAgenda(index, { name: event.target.value })} /></label>
@@ -133,8 +138,8 @@ export default function KnowledgeAppointments({ workspace }: { workspace: Knowle
           {!problems[index] ? <p className="mt-2 text-sm text-muted-foreground">Abre {slotsPerDay(agenda)} {slotsPerDay(agenda) === 1 ? 'turno' : 'turnos'} por día de atención.</p> : null}
           {state === 'rejected' && problems[index] ? <p role="alert" className="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{problems[index]}</p> : null}
           <button type="button" className={`mt-3 ${quiet}`} onClick={() => edit((now) => now.filter((_, i) => i !== index))}>
-            <Trash2 className="h-4 w-4" aria-hidden="true" />Quitar trámite<span className="sr-only"> {index + 1}{agenda.name ? `, ${agenda.name}` : ''}</span></button>
-        </fieldset></li>)}</ol> : <p className="mt-3 text-sm">Todavía no hay trámites con turno.</p>}
+            <Trash2 className="h-4 w-4" aria-hidden="true" />Quitar<span className="sr-only"> el tipo de turno {index + 1}{agenda.name ? `, ${agenda.name}` : ''}</span></button>
+        </fieldset></li>)}</ol> : <p className="mt-3 text-sm">Todavía no cargaste ningún tipo de turno.</p>}
       <fieldset className="mt-4"><legend className="text-sm font-semibold">Días sin atención (feriados, asuetos)</legend>
         {closed.length ? <ul className="mt-2 grid gap-2">{closed.map((day, index) => <li key={index} className="flex flex-wrap items-end gap-3">
           <label className="text-sm" htmlFor={`${id}-x-${index}`}>Día {index + 1}<input id={`${id}-x-${index}`} type="date" className={field} value={day}
@@ -146,7 +151,7 @@ export default function KnowledgeAppointments({ workspace }: { workspace: Knowle
       </fieldset>
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" disabled={agendas.length >= MAX_AGENDAS} className={quiet} onClick={() => edit((now) => [...now, { ...BLANK }])}>
-          <Plus className="h-4 w-4" aria-hidden="true" />Agregar trámite</button>
+          <Plus className="h-4 w-4" aria-hidden="true" />Agregar tipo de turno</button>
         <button type="button" disabled={state === 'saving'} className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60" onClick={() => void save()}>{state === 'saving' ? 'Guardando…' : 'Guardar'}</button>
       </div>
       {refusal ? <p role="alert" className="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{refusal}</p> : null}
@@ -176,5 +181,5 @@ export default function KnowledgeAppointments({ workspace }: { workspace: Knowle
           </li>)}</ol> : <p className="mt-1 text-sm">No queda nadie con turno ese día.</p>}</div> : null}
       </section> : null}
     </> : null}
-  </details>;
+  </>);
 }

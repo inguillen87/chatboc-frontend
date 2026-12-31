@@ -189,6 +189,8 @@ describe('Navbar account menu routing', () => {
     expect(screen.getByRole('link', {name: 'Panel de Verified institution'})).toHaveAttribute('href', '/perfil');
     expect(screen.getByRole('link', {name: 'Perfil y organización'})).toHaveAttribute('href', '/perfil?tab=perfil&tenant_slug=junin&section=general');
     expect(screen.getByRole('link', {name: 'Pedidos'})).toHaveAttribute('href', '/perfil?tab=pedidos&tenant_slug=junin');
+    // Appointments are offered to any organization's administrator; the page takes the organization from the session.
+    expect(screen.getByRole('link', {name: 'Turnos'})).toHaveAttribute('href', '/admin/turnos');
     expect(JSON.stringify(user)).toBe(before);
   });
 
