@@ -19,7 +19,8 @@ const TARJETAS: { viaje: Viaje; titulo: string; detalle: string; Icono: typeof C
 ];
 // 0 chat · 1 menu sheet · 2 form opens · 3-5 the form fills in · 6 sent · 7 confirmation in the chat
 const TIEMPOS = [1400, 1500, 900, 900, 900, 1000, 900, 3600];
-const VERDE = '#00a884';
+// WhatsApp's own darker green: white words on it read at 4.9 to 1 (on the lighter #00a884 they stay at 3).
+const VERDE = '#008069';
 
 const Radio = ({ activo, titulo, detalle }: { activo: boolean; titulo: string; detalle?: string }) => (
   <div className="flex items-center gap-2.5 border-b border-slate-100 py-2 last:border-0">
@@ -40,10 +41,10 @@ function Calendario({ elegido, tachados }: { elegido: number | null; tachados: n
   return <div className="rounded-lg border border-slate-200 p-2">
     <p className="mb-1 text-center text-[10px] font-semibold text-slate-700">Diciembre</p>
     <div className="grid grid-cols-7 gap-y-0.5 text-center text-[9px]">
-      {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i} className="text-slate-400">{d}</span>)}
+      {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i} className="text-slate-600">{d}</span>)}
       {Array.from({ length: 14 }, (_, i) => i + 14).map((dia) => {
         const no = tachados.includes(dia);
-        return <span key={dia} className={`relative mx-auto flex h-5 w-5 items-center justify-center rounded-full ${no ? 'text-slate-300 line-through' : 'text-slate-800'}`}>
+        return <span key={dia} className={`relative mx-auto flex h-5 w-5 items-center justify-center rounded-full ${no ? 'text-slate-500 line-through' : 'text-slate-800'}`}>
           {elegido === dia && <motion.span layoutId="dia" className="absolute inset-0 rounded-full" style={{ backgroundColor: VERDE }} />}
           <span className={`relative ${elegido === dia ? 'font-bold text-white' : ''}`}>{dia}</span></span>;
       })}
@@ -56,7 +57,7 @@ function Formulario({ viaje, paso }: { viaje: Viaje; paso: number }) {
     <div><p className="text-[10px] font-semibold text-slate-500">Espacio</p>
       <Radio activo={paso >= 3} titulo="SUM" detalle="Turnos: mañana, tarde o noche" /><Radio activo={false} titulo="Parrilla" detalle="Turnos: mañana, tarde o noche" /></div>
     <div><p className="mb-1 text-[10px] font-semibold text-slate-500">Día</p><Calendario elegido={paso >= 4 ? 20 : null} tachados={[19, 24, 25]} />
-      <p className="mt-0.5 text-[9px] text-slate-400">Los días tachados ya están completos</p></div>
+      <p className="mt-0.5 text-[9px] text-slate-600">Los días tachados ya están completos</p></div>
     <div><p className="mb-1 text-[10px] font-semibold text-slate-500">Turno</p>
       <div className="grid grid-cols-3 gap-1.5">{['Mañana', 'Tarde', 'Noche'].map((t) => <span key={t}
         className="rounded-full border py-1 text-center text-[10px] font-semibold transition-colors"
@@ -67,7 +68,7 @@ function Formulario({ viaje, paso }: { viaje: Viaje; paso: number }) {
       <Radio activo={paso >= 3} titulo="Escuelita de fútbol" detalle="Martes y jueves 18 h · quedan 3 lugares" />
       <Radio activo={false} titulo="Yoga en el SUM" detalle="Sábados 10 h · sin cupo: lista de espera" /></div>
     <Campo etiqueta="¿Quién va?" valor={paso >= 5 ? 'Juli (mi hija)' : paso === 4 ? 'Juli' : ''} escribiendo={paso === 4} />
-    <p className="text-[9px] text-slate-400">Dejalo vacío si vas vos. Si no quedan lugares, quedás en lista de espera.</p>
+    <p className="text-[9px] text-slate-600">Dejalo vacío si vas vos. Si no quedan lugares, quedás en lista de espera.</p>
   </div>;
   return <div className="space-y-2.5">
     <Campo etiqueta="¿Quién viene?" valor={paso >= 3 ? 'Carla' : ''} escribiendo={paso === 3} />
@@ -148,9 +149,9 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
                 : <motion.div key={`form-${viaje}`} className="absolute inset-0 flex flex-col p-3" initial={quieto ? false : { x: '100%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
                   <div className="flex-1"><Formulario viaje={viaje} paso={paso} /></div>
                   <motion.span animate={paso === 6 && !quieto ? { scale: [1, 0.94, 1] } : undefined}
-                    className="mt-2 flex items-center justify-center gap-1.5 rounded-full py-2 text-[12px] font-bold text-white transition-colors"
-                    style={{ backgroundColor: paso >= 5 ? VERDE : '#cbd5e1' }}>{paso === 6 && <Check className="h-3.5 w-3.5" aria-hidden="true" />}{v.cierre}</motion.span>
-                  <p className="mt-1 text-center text-[8px] text-slate-400">Administrado por la empresa</p>
+                    className="mt-2 flex items-center justify-center gap-1.5 rounded-full py-2 text-[12px] font-bold transition-colors"
+                    style={paso >= 5 ? { backgroundColor: VERDE, color: '#fff' } : { backgroundColor: '#e2e8f0', color: '#475569' }}>{paso === 6 && <Check className="h-3.5 w-3.5" aria-hidden="true" />}{v.cierre}</motion.span>
+                  <p className="mt-1 text-center text-[9px] text-slate-600">Administrado por la empresa</p>
                 </motion.div>}
             </AnimatePresence>
           </div>
