@@ -99,6 +99,7 @@ const NewSurveyPage = React.lazy(() => import('@/pages/admin/encuestas/new'));
 const SurveyDetailPage = React.lazy(() => import('@/pages/admin/encuestas/[id]'));
 const SurveyAnalyticsPage = React.lazy(() => import('@/pages/admin/encuestas/[id]/analytics'));
 const TenantHomePage = React.lazy(() => import('@/pages/tenant/TenantHomePage'));
+const TenantTurnosPage = React.lazy(() => import('@/pages/tenant/TenantTurnosPage'));
 const PublicCatalogPage = React.lazy(() => import('@/pages/PublicCatalogPage'));
 const TenantNewsPage = React.lazy(() => import('@/pages/tenant/TenantNewsPage'));
 const TenantEventsPage = React.lazy(() => import('@/pages/tenant/TenantEventsPage'));
@@ -401,6 +402,7 @@ const routes: RouteConfig[] = [
   // Tenant Portal Sections
   ...withTenantPrefixes('/:tenant/noticias', { tenantHost: 'public', element: <TenantNewsPage /> }),
   ...withTenantPrefixes('/:tenant/eventos', { tenantHost: 'public', element: <TenantEventsPage /> }),
+  ...withTenantPrefixes('/:tenant/turnos', { tenantHost: 'public', element: <TenantTurnosPage /> }),
   ...withTenantPrefixes('/:tenant/reclamos/nuevo', { tenantHost: 'public', element: <TenantTicketFormPage /> }),
 
   // Explicit aliases to match user mental model
