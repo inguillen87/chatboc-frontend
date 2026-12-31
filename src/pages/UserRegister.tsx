@@ -56,6 +56,7 @@ const UserRegister = () => {
     <ErrorBoundary fallbackMessage="Ocurrió un problema al cargar el formulario de registro. Por favor, intente recargar la página o deshabilitar extensiones del navegador que puedan interferir.">
       <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 bg-gradient-to-br from-background via-card to-muted text-foreground">
         <ChatUserRegisterPanel
+          headingLevel={1}
           onSuccess={(rol?: Role) => {
             if (redirectTo) {
               navigate(redirectTo);

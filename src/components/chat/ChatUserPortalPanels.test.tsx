@@ -86,13 +86,13 @@ describe('paneles de acceso del portal', () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('Nombre y apellido'), {
+    fireEvent.change(screen.getByLabelText('Nombre y apellido'), {
       target: { value: 'Marcelo Prueba' },
     });
-    fireEvent.change(screen.getByPlaceholderText('Correo electrónico'), {
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), {
       target: { value: 'marcelo@example.com' },
     });
-    fireEvent.change(screen.getByPlaceholderText('Contraseña'), {
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
       target: { value: 'clave-segura' },
     });
     fireEvent.click(screen.getByRole('checkbox'));
@@ -129,10 +129,10 @@ describe('paneles de acceso del portal', () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('Correo electrónico'), {
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), {
       target: { value: 'vecina@example.com' },
     });
-    fireEvent.change(screen.getByPlaceholderText('Contraseña'), {
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
       target: { value: 'clave-segura' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));

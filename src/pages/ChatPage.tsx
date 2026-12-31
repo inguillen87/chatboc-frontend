@@ -608,7 +608,7 @@ const ChatPage = () => {
                 <h1 className="text-base sm:text-lg font-semibold text-foreground">
                   {rubroNormalizado ? `Asistente ${rubroNormalizado}` : "Chat de soporte"}
                 </h1>
-                <p className="text-xs text-green-500">En línea</p>
+                <p className="text-xs font-medium text-green-700 dark:text-green-400">En línea</p>
               </div>
             </div>
           </header>

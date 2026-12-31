@@ -28,6 +28,8 @@ interface Props {
   entityToken?: string;
   tenantSlug?: string | null;
   returnTo?: string | null;
+  /** The page shows this panel alone, so its title is the page title; inside the chat it stays a section. */
+  headingLevel?: 1 | 2;
 }
 
 const ChatUserRegisterPanel: React.FC<Props> = ({
@@ -36,6 +38,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({
   entityToken,
   tenantSlug,
   returnTo,
+  headingLevel = 2,
 }) => {
   const { refreshUser } = useUser();
   const [name, setName] = useState("");
@@ -202,54 +205,64 @@ const ChatUserRegisterPanel: React.FC<Props> = ({
     }
   };
 
+  const Titulo = headingLevel === 1 ? "h1" : "h2";
+
   return (
     <div className="p-4 flex flex-col gap-4 w-full max-w-md mx-auto animate-fade-in">
-      <h2 className="text-xl font-extrabold text-center tracking-tight text-primary">
+      <Titulo className="text-xl font-extrabold text-center tracking-tight text-primary">
         Registrarme
-      </h2>
+      </Titulo>
       <form
         onSubmit={handleSubmit}
         className="space-y-3"
         autoComplete="off"
         spellCheck={false}
       >
-        <Input
-          ref={nameRef}
-          type="text"
-          placeholder="Nombre y apellido"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          autoComplete="name"
-          required
-          disabled={loading}
-        />
-        <Input
-          type="email"
-          placeholder="Correo electrónico"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-          disabled={loading}
-        />
-        <Input
-          type="password"
-          placeholder="Contraseña"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          autoComplete="new-password"
-          required
-          disabled={loading}
-        />
-        <Input
-          type="tel"
-          placeholder="Teléfono (opcional)"
-          value={phone}
-          onChange={e => setPhone(e.target.value)}
-          autoComplete="tel"
-          disabled={loading}
-        />
-        <div className="flex items-center space-x-2">
+        <label className="grid gap-1 text-sm font-medium text-foreground/90">
+          <span>Nombre y apellido</span>
+          <Input
+            ref={nameRef}
+            type="text"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            autoComplete="name"
+            required
+            disabled={loading}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium text-foreground/90">
+          <span>Correo electrónico</span>
+          <Input
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+            disabled={loading}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium text-foreground/90">
+          <span>Contraseña</span>
+          <Input
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+            disabled={loading}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium text-foreground/90">
+          <span>Teléfono (opcional)</span>
+          <Input
+            type="tel"
+            value={phone}
+            onChange={e => setPhone(e.target.value)}
+            autoComplete="tel"
+            disabled={loading}
+          />
+        </label>
+        <div className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             id="terms"
@@ -257,15 +270,15 @@ const ChatUserRegisterPanel: React.FC<Props> = ({
             onChange={() => setAccepted(!accepted)}
             required
             disabled={loading}
-            className="form-checkbox h-4 w-4 text-primary bg-input border-border rounded focus:ring-primary cursor-pointer"
+            className="form-checkbox h-5 w-5 shrink-0 text-primary bg-input border-border rounded focus:ring-primary cursor-pointer"
           />
-          <label htmlFor="terms" className="text-xs text-muted-foreground">
+          <label htmlFor="terms" className="text-sm text-foreground/80">
             Acepto los{' '}
-            <a href="/legal/terms" target="_blank" className="underline text-primary hover:text-primary/80">
+            <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">
               Términos
             </a>{' '}
             y{' '}
-            <a href="/legal/privacy" target="_blank" className="underline text-primary hover:text-primary/80">
+            <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">
               Política de Privacidad
             </a>
             .
@@ -295,7 +308,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({
             disabled={loading || !effectiveTenantSlug || !accepted}
           />
           {!effectiveTenantSlug ? (
-            <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
+            <p role="status" aria-live="polite" className="text-xs text-foreground/80">
               Para continuar con una red social, abrí este formulario desde el portal de la organización.
             </p>
           ) : null}
@@ -303,7 +316,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({
       </form>
       <div className="text-center text-sm">
         ¿Ya tenés cuenta?{' '}
-        <button onClick={onShowLogin} className="underline text-primary">
+        <button type="button" onClick={onShowLogin} className="inline-flex min-h-9 items-center px-1 font-medium underline text-primary">
           Iniciar sesión
         </button>
       </div>

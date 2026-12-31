@@ -32,6 +32,8 @@ interface Props {
   entityToken?: string;
   tenantSlug?: string | null;
   returnTo?: string | null;
+  /** The page shows this panel alone, so its title is the page title; inside the chat it stays a section. */
+  headingLevel?: 1 | 2;
 }
 
 const ChatUserLoginPanel: React.FC<Props> = ({
@@ -40,6 +42,7 @@ const ChatUserLoginPanel: React.FC<Props> = ({
   entityToken,
   tenantSlug,
   returnTo,
+  headingLevel = 2,
 }) => {
   const { refreshUser } = useUser();
   const [email, setEmail] = useState("");
@@ -197,29 +200,35 @@ const ChatUserLoginPanel: React.FC<Props> = ({
     }
   };
 
+  const Titulo = headingLevel === 1 ? "h1" : "h2";
+
   return (
     <div className="p-4 flex flex-col gap-4 w-full max-w-md mx-auto animate-fade-in">
-      <h2 className="text-xl font-extrabold text-center tracking-tight text-primary">Iniciar sesión</h2>
+      <Titulo className="text-xl font-extrabold text-center tracking-tight text-primary">Iniciar sesión</Titulo>
       <form onSubmit={handleSubmit} className="space-y-3" autoComplete="off" spellCheck={false}>
-        <Input
-          ref={emailRef}
-          type="email"
-          placeholder="Correo electrónico"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-          disabled={loading}
-        />
-        <Input
-          type="password"
-          placeholder="Contraseña"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-          disabled={loading}
-        />
+        <label className="grid gap-1 text-sm font-medium text-foreground/90">
+          <span>Correo electrónico</span>
+          <Input
+            ref={emailRef}
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+            disabled={loading}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium text-foreground/90">
+          <span>Contraseña</span>
+          <Input
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+            disabled={loading}
+          />
+        </label>
         {error && (
           <div role="alert" aria-live="assertive" className="text-destructive text-sm px-2">
             {error}
@@ -237,7 +246,7 @@ const ChatUserLoginPanel: React.FC<Props> = ({
             disabled={loading || !effectiveTenantSlug}
           />
           {!effectiveTenantSlug ? (
-            <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
+            <p role="status" aria-live="polite" className="text-xs text-foreground/80">
               Para continuar con una red social, abrí este formulario desde el portal de la organización.
             </p>
           ) : null}
@@ -245,7 +254,7 @@ const ChatUserLoginPanel: React.FC<Props> = ({
       </form>
       <div className="text-center text-sm">
         ¿No tenés cuenta?{' '}
-        <button onClick={onShowRegister} className="underline text-primary">
+        <button type="button" onClick={onShowRegister} className="inline-flex min-h-9 items-center px-1 font-medium underline text-primary">
           Registrate
         </button>
       </div>

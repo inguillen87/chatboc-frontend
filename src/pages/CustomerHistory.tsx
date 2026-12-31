@@ -198,8 +198,24 @@ export default function CustomerHistory() {
     return Object.entries(byDate);
   }, [displayed]);
 
-  if (loading) return <p className="p-4">Cargando...</p>;
-  if (error) return <p className="p-4 text-destructive">{error}</p>;
+  if (loading) return <p role="status" className="p-4">Cargando…</p>;
+  if (error) {
+    // The browser's own words for a dropped connection («Failed to fetch») say nothing to the person: say what
+    // happened and what to do, in their language, and keep the page title so they know where they are.
+    const sinConexion = /failed to fetch|networkerror|load failed|network request failed/i.test(error);
+    return (
+      <div className="p-4 max-w-3xl mx-auto space-y-3">
+        <h1 className="text-2xl font-bold">Historial completo</h1>
+        <p role="alert" className="text-destructive">
+          {sinConexion ? 'No pudimos cargar tu historial. Revisá tu conexión y probá de nuevo.' : error}
+        </p>
+        <button type="button" onClick={() => window.location.reload()}
+          className="inline-flex min-h-11 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          Reintentar
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 max-w-3xl mx-auto space-y-4">

@@ -43,26 +43,26 @@ const CookiesPolicy = () => (
         <p className="mb-6 text-gray-700 dark:text-gray-300">
           Al usar Chatboc, aceptás el uso de estas tecnologías según esta política.
         </p>
-        <div className="mt-8 flex flex-wrap gap-4">
+        <nav aria-label="Otras páginas legales" className="mt-8 flex flex-wrap gap-x-5 gap-y-1">
           <a
             href="/legal/privacy"
-            className="text-blue-600 dark:text-blue-400 underline hover:text-blue-800 dark:hover:text-blue-300 transition"
+            className="inline-flex min-h-11 items-center text-blue-700 underline transition hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200"
           >
             Política de Privacidad
           </a>
           <a
             href="/legal/terms"
-            className="text-blue-600 dark:text-blue-400 underline hover:text-blue-800 dark:hover:text-blue-300 transition"
+            className="inline-flex min-h-11 items-center text-blue-700 underline transition hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200"
           >
             Términos y Condiciones
           </a>
           <a
             href="/"
-            className="text-gray-700 dark:text-gray-300 underline hover:text-gray-900 dark:hover:text-white transition"
+            className="inline-flex min-h-11 items-center text-gray-700 underline transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
           >
             Volver al inicio
           </a>
-        </div>
+        </nav>
       </div>
     </section>
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400 text-xs sm:text-sm text-center py-6 transition-colors">

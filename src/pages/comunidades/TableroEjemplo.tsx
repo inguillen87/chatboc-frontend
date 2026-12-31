@@ -62,7 +62,7 @@ export default function TableroEjemplo() {
           ] as const).map(([titulo, Icono, valor, sufijo, pie, color]) => <div key={titulo} className={`rounded-2xl bg-gradient-to-br to-transparent p-4 ${color}`}>
             <dt className="flex items-center gap-2 text-sm font-semibold"><Icono className="h-4 w-4" aria-hidden="true" />{titulo}</dt>
             <dd className="mt-1"><Contador valor={valor} sufijo={sufijo} className="text-3xl font-black tabular-nums text-[#0B1B3A] dark:text-white" /></dd>
-            <dd className="text-xs text-slate-500 dark:text-slate-400">{pie}</dd></div>)}
+            <dd className="text-xs text-slate-600 dark:text-slate-400">{pie}</dd></div>)}
         </dl>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -75,7 +75,7 @@ export default function TableroEjemplo() {
               <motion.path d={linea} fill="none" stroke="#0d9488" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
                 initial={quieto ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: 'easeOut' }} />
             </svg>
-            <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400" aria-hidden="true">{MESES.map((m) => <span key={m}>{m}</span>)}</div>
+            <div className="flex justify-between text-[11px] text-slate-600 dark:text-slate-400" aria-hidden="true">{MESES.map((m) => <span key={m}>{m}</span>)}</div>
           </figure>
 
           <figure className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
@@ -85,7 +85,7 @@ export default function TableroEjemplo() {
                 <motion.span className="w-full rounded-t-lg" style={{ backgroundColor: tono(v) }} initial={quieto ? false : { height: 0 }}
                   animate={{ height: `${v}%` }} transition={{ delay: 0.06 * i, duration: 0.6, ease: [0.16, 1, 0.3, 1] }} /></div>)}
             </div>
-            <div className="mt-1 flex justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400" aria-hidden="true">{MESES.map((m) => <span key={m} className="flex-1 text-center">{m}</span>)}</div>
+            <div className="mt-1 flex justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400" aria-hidden="true">{MESES.map((m) => <span key={m} className="flex-1 text-center">{m}</span>)}</div>
           </figure>
 
           <figure className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
@@ -99,6 +99,6 @@ export default function TableroEjemplo() {
         </div>
       </motion.div>
     </AnimatePresence>
-    <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">Datos inventados de las comunidades de demostración. Con tus comunidades, el tablero se arma solo con lo que pasa en el chat y el portal, y nunca muestra quién es cada vecino.</p>
+    <p className="mt-4 text-xs text-slate-600 dark:text-slate-400">Datos inventados de las comunidades de demostración. Con tus comunidades, el tablero se arma solo con lo que pasa en el chat y el portal, y nunca muestra quién es cada vecino.</p>
   </div>;
 }

@@ -66,7 +66,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     tagline: "Atención ciudadana, trámites y reclamos con identidad institucional.",
     domain: "portal.municipio-demo.gob",
     assistantName: "Asistente ciudadano",
-    palette: ["#0F766E", "#0284C7", "#10B981", "#38BDF8"],
+    palette: ["#0F766E", "#0369A1", "#10B981", "#38BDF8"],
     gradientStops: [
       { color: "#0F766E", x: 0.16, y: 0.18 },
       { color: "#0284C7", x: 0.86, y: 0.14 },
@@ -228,7 +228,7 @@ const DEMO_IDENTITIES: DemoBrandIdentity[] = [
     tagline: "Expensas, reclamos, reservas y votaciones del edificio, todo por WhatsApp.",
     domain: "vecinos.consorcio-demo.ar",
     assistantName: "Asistente del edificio",
-    palette: ["#1D4ED8", "#06B6D4", "#6366F1", "#14B8A6"],
+    palette: ["#1D4ED8", "#0E7490", "#6366F1", "#14B8A6"],
     gradientStops: [
       { color: "#1D4ED8", x: 0.14, y: 0.2 },
       { color: "#06B6D4", x: 0.88, y: 0.18 },
