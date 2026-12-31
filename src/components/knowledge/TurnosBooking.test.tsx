@@ -42,15 +42,21 @@ describe('TurnosBooking', () => {
     const done = await screen.findByRole('heading', { name: 'Turno confirmado' });
     await waitFor(() => expect(done).toHaveFocus());
     expect(apiFetch.mock.calls[1][1]).toMatchObject({ method: 'POST', body: { agenda: 'licencia-de-conducir', date: '2026-12-31', time: '08:30', name: 'Ana Ejemplo', document: '30111222' } });
+    expect(apiFetch.mock.calls[1][1].body).not.toHaveProperty('via');
     expect(screen.getByText('K7M2QP')).toBeInTheDocument();
     // The code is also there letter by letter, for a screen reader.
     expect(screen.getByText('K, 7, M, 2, Q, P.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agregar a mi calendario' })).toBeInTheDocument();
+    // The person can send the appointment to any chat they choose; the link carries the text and no recipient.
+    const share = screen.getByRole('link', { name: /Enviar por WhatsApp/ });
+    expect(share).toHaveAttribute('href', expect.stringMatching(/^https:\/\/wa\.me\/\?text=Turno%20confirmado%3A%20Licencia%20de%20conducir\./));
+    expect(decodeURIComponent(share.getAttribute('href') ?? '')).toContain('Tu código: K7M2QP.');
+    expect(share).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('starts on the days when there is a single procedure, and reads the hours again when the chosen one was just taken', async () => {
     apiFetch.mockResolvedValueOnce(DAYS);
-    render(<TurnosBooking tenantSlug="municipio-demo" organization="" agendas={[LICENCIA]} ui={ui} />);
+    render(<TurnosBooking tenantSlug="municipio-demo" organization="" agendas={[LICENCIA]} ui={ui} via="wa" />);
     fireEvent.click(await screen.findByRole('radio', { name: 'jueves 31 de diciembre' }));
     fireEvent.click(screen.getByRole('radio', { name: '08:30' }));
     fireEvent.change(screen.getByLabelText('Nombre y apellido'), { target: { value: 'Ana Ejemplo' } });
@@ -59,6 +65,8 @@ describe('TurnosBooking', () => {
     apiFetch.mockResolvedValueOnce({ days: [DAYS.days[1]] });
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar turno' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Ese horario se acaba de ocupar. Elegí otro.');
+    // Arriving from a link handed on WhatsApp travels with the booking, so the organization can count it.
+    expect(apiFetch.mock.calls[1][1].body).toMatchObject({ via: 'wa', time: '08:30' });
     await waitFor(() => expect(screen.queryByRole('radio', { name: 'jueves 31 de diciembre' })).not.toBeInTheDocument());
     expect(screen.getByRole('radio', { name: 'lunes 4 de enero' })).toBeInTheDocument();
     // What the person typed is still there for the next try.
@@ -92,6 +100,7 @@ describe('TurnosBooking with its own backend', () => {
     expect(apiFetch).not.toHaveBeenCalled();
     expect(screen.getByText('Demostración: no se guardó nada.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Agregar a mi calendario' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Enviar por WhatsApp/ })).not.toBeInTheDocument();
   });
 });
 

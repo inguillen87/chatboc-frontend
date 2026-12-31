@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { CalendarCheck, CalendarPlus, Check, Copy, MapPin } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, Check, Copy, MapPin, MessageCircle } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
-import { calendarFile, parseBooking, parseDays, turnosEndpoint, turnosProblem, turnosRequest, type Booking, type PublicAgenda, type SlotDay, type TurnosUi } from './municipalTurnos';
+import { bookingText, calendarFile, parseBooking, parseDays, turnosEndpoint, turnosProblem, turnosRequest, type Booking, type PublicAgenda, type SlotDay, type TurnosUi } from './municipalTurnos';
 
 const FIELD = 'mt-1 h-12 w-full rounded-md border border-slate-500 bg-background px-3 text-base text-foreground dark:border-slate-400';
 const PRIMARY = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground disabled:opacity-60';
@@ -28,8 +28,10 @@ export type TurnosBackend = {
  * before is answered, and a quiet status line tells a screen reader what just appeared, without moving the focus
  * while the person is still choosing with the arrow keys.
  */
-export default function TurnosBooking({ tenantSlug, organization, agendas, ui, backend, headingLevel = 2, demoNote }: {
+export default function TurnosBooking({ tenantSlug, organization, agendas, ui, backend, headingLevel = 2, demoNote, via }: {
   tenantSlug: string; organization: string; agendas: PublicAgenda[]; ui: TurnosUi; backend?: TurnosBackend; headingLevel?: 2 | 3; demoNote?: string;
+  /** Set when the person arrived from a link handed on WhatsApp: the organization counts it. Nothing about the person. */
+  via?: 'wa';
 }) {
   const id = useId();
   const Heading = `h${headingLevel}` as 'h2' | 'h3';
@@ -73,7 +75,7 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui, b
     setState('sending'); setProblem('');
     try {
       const command = { agenda: agenda.id, date, time, name: name.trim(), document: document.trim() };
-      setBooked(backend ? await backend.book(command) : parseBooking(await apiFetch(turnosEndpoint(tenantSlug, 'public'), { ...turnosRequest(tenantSlug), method: 'POST', body: command })));
+      setBooked(backend ? await backend.book(command) : parseBooking(await apiFetch(turnosEndpoint(tenantSlug, 'public'), { ...turnosRequest(tenantSlug), method: 'POST', body: via ? { ...command, via } : command })));
     } catch (error) {
       setProblem(turnosProblem(ui, error));
       // The hour may be gone: read the free hours again so the person chooses among what is left.
@@ -110,6 +112,9 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui, b
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" className={QUIET} onClick={download}><CalendarPlus className="h-4 w-4" aria-hidden="true" />{ui.add_calendar}</button>
         <button type="button" className={QUIET} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />{ui.copy_code}</button>
+        {/* The person chooses the chat: their own, or the relative who will take them. Nothing is sent by us. */}
+        <a className={QUIET} href={`https://wa.me/?text=${encodeURIComponent(bookingText(booked, ui))}`} target="_blank" rel="noopener noreferrer">
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />{ui.share_whatsapp}<span className="sr-only"> (se abre en otra pestaña)</span></a>
       </div>
       <p role="status" className="mt-2 min-h-5 text-sm">{copied ? ui.code_copied : ''}</p>
     </>}
