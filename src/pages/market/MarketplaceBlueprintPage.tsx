@@ -48,7 +48,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10">
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background">
           <CardHeader className="space-y-3 pb-2">
             <Badge variant="secondary" className="w-fit">Blueprint del marketplace multitenant</Badge>
@@ -60,7 +60,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
               Este blueprint resume lo que ya está en producción y lo que sigue en el roadmap inmediato.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Avance del rollout</p>
               <Progress value={progressValue} className="h-2" aria-label="Avance del rollout" />
@@ -111,7 +111,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
         </Card>
       </div>
 
-      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {marketplacePillars.map((pillar) => (
           <Card key={pillar.title} className="h-full">
             <CardHeader className="space-y-3">
@@ -128,7 +128,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
         ))}
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <CardHeader className="pb-4">
             <CardTitle>Roadmap operativo</CardTitle>
@@ -191,7 +191,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
           <CardTitle>Checklist de despliegue por tenant</CardTitle>
           <CardDescription>Aseguramos el enfoque white label: nada hardcodeado por municipio o pyme.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-6 md:grid-cols-3">
+        <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {readinessChecklist.map((section) => (
             <div key={section.title} className="space-y-4 rounded-xl border bg-muted/30 p-4">
               <div className="flex items-center gap-2">
@@ -225,7 +225,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
             Pilares para operar múltiples tenants sin fricción: catálogos vivos, pagos, soporte y observabilidad.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {automationTracks.map((track) => (
             <div key={track.title} className="space-y-3 rounded-xl border bg-background/80 p-4">
               <div className="flex items-center justify-between gap-2">
@@ -253,7 +253,7 @@ const MarketplaceBlueprintPage: React.FC = () => {
           <CardTitle>Checklist de riesgos y soporte</CardTitle>
           <CardDescription>Anticipamos bloqueos antes del lanzamiento masivo.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {[ 
             {
               title: 'Observabilidad',

@@ -197,14 +197,14 @@ export default function ComunidadesLanding() {
       <div className="mx-auto max-w-4xl">
         <motion.h2 {...aparecer()} className="text-3xl font-black sm:text-4xl">Lo que cambia frente a una app de consorcio.</motion.h2>
         <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800">
-          <table className="w-full text-left">
-            <thead className="bg-slate-50 text-sm dark:bg-slate-900"><tr><th scope="col" className="p-4"><span className="sr-only">Qué se compara</span></th>
-              <th scope="col" className="p-4 text-center">Apps de consorcio habituales</th><th scope="col" className="p-4 text-center text-[#0B1B3A] dark:text-[#FFB547]">Chatboc Comunidades</th></tr></thead>
+          <table className="w-full table-fixed text-left" lang="es">
+            <thead className="bg-slate-50 text-sm dark:bg-slate-900"><tr><th scope="col" className="w-[44%] p-2.5 sm:p-4"><span className="sr-only">Qué se compara</span></th>
+              <th scope="col" className="hyphens-auto p-2.5 text-center text-xs [overflow-wrap:anywhere] sm:p-4 sm:text-sm">Apps de consorcio habituales</th><th scope="col" className="hyphens-auto p-2.5 text-center text-xs text-[#0B1B3A] [overflow-wrap:anywhere] dark:text-[#FFB547] sm:p-4 sm:text-sm">Chatboc Comunidades</th></tr></thead>
             <tbody>{COMPARACION.map(([texto, otra, nuestra], i) => <motion.tr key={texto} {...aparecer(i)} className="border-t border-slate-200 dark:border-slate-800">
-              <th scope="row" className="p-4 font-medium">{texto}</th>
-              <td className="p-4 text-center">{otra === 'a veces' ? <span className="text-sm text-slate-600 dark:text-slate-300">A veces</span>
+              <th scope="row" className="p-2.5 text-sm font-medium sm:p-4 sm:text-base">{texto}</th>
+              <td className="p-2.5 text-center sm:p-4">{otra === 'a veces' ? <span className="text-sm text-slate-600 dark:text-slate-300">A veces</span>
                 : otra ? <Check className="mx-auto h-5 w-5 text-emerald-600" aria-label="Sí" /> : <X className="mx-auto h-5 w-5 text-slate-400" aria-label="No" />}</td>
-              <td className="p-4 text-center">{nuestra ? <Check className="mx-auto h-6 w-6 text-emerald-600" aria-label="Sí" /> : <X className="mx-auto h-5 w-5" aria-label="No" />}</td>
+              <td className="p-2.5 text-center sm:p-4">{nuestra ? <Check className="mx-auto h-6 w-6 text-emerald-600" aria-label="Sí" /> : <X className="mx-auto h-5 w-5" aria-label="No" />}</td>
             </motion.tr>)}</tbody>
           </table>
         </div>
