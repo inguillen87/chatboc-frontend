@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { CalendarClock, CheckCircle2, Hourglass, MapPin, Plus, Trophy, User, X } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { traducir } from './idioma';
@@ -23,7 +24,7 @@ export default function Actividades({ token, comunidadId, actividades, moneda, o
   onCambio: (lista: Actividad[]) => void; onFestejo?: (texto: string) => void;
 }) {
   const id = useId();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const t = (clave: Clave, vars?: Record<string, string | number>) => traducir(idioma, clave, vars);
   const base = `/api/v1/comunidades/vecino/${encodeURIComponent(token)}/actividades`;
   const [otro, setOtro] = useState<{ id: number; nombre: string } | null>(null);

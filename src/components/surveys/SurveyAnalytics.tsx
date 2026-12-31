@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { Activity, AlertTriangle, Layers, MapPin, Radio, Radar, ShieldCheck, Target, type LucideIcon } from 'lucide-react';
 import {
   Bar,
@@ -934,7 +934,7 @@ function SurveyTerritoryCommandCenter({
   categoryLayerCount: number;
   evidenceGate: SurveyTerritoryEvidenceGate;
 }) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMovimientoReducido();
   const reactId = useId().replace(/:/g, '');
   const gridId = `${reactId}-survey-grid`;
   const heatGradientId = `${reactId}-survey-heat`;
@@ -1125,7 +1125,7 @@ export const SurveyAnalytics = ({
   tenantId,
   route = '/admin/encuestas/:id/analytics',
 }: SurveyAnalyticsProps) => {
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = Boolean(useMovimientoReducido());
   const palette = useBrandChartPalette(FALLBACK_PALETTE);
   const timeseriesData = useMemo(() => buildTimeseriesData(timeseries), [timeseries]);
   const summaryRecord = useMemo(

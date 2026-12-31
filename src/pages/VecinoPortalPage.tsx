@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { Award, BadgeCheck, Home, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { useTenantWebAppManifest } from '@/hooks/useTenantWebAppManifest';
@@ -170,7 +171,7 @@ function Seccion({ id, titulo, Icono, color, children }: { id: string; titulo: s
 /** The neighbour's portal: every place of theirs, and in each one what they owe, what was spent, what is going on. */
 export default function VecinoPortalPage() {
   const { token = '' } = useParams();
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const [portal, setPortal] = useState<Portal | null>(null);
   const [fallo, setFallo] = useState<'vencido' | 'otro' | null>(null);
   const [elegido, setElegido] = useState(0);

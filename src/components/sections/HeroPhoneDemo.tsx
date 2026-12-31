@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 import { BatteryFull, Mic, Pause, Play, Signal, Wifi } from "lucide-react";
 import { DEMOS } from "./solutionsDemos";
 
@@ -9,7 +10,7 @@ import { DEMOS } from "./solutionsDemos";
  * It moves on by itself, stops when the person takes over, and can be paused.
  */
 const HeroPhoneDemo = () => {
-  const sinMovimiento = useReducedMotion();
+  const sinMovimiento = useMovimientoReducido();
   const zona = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(typeof IntersectionObserver === "undefined");
   const [activa, setActiva] = useState(0);

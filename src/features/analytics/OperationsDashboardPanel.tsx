@@ -3925,7 +3925,7 @@ function OperationsHeatmapPanel({
                       return next;
                     });
                   }}
-                  className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary"
                 >
                   <option value="historical">{uiLabels.period_historical || 'Histórico completo'}</option>
                   <option value="365">{uiLabels.period_365 || 'Últimos 365 días'}</option>
@@ -3962,7 +3962,7 @@ function OperationsHeatmapPanel({
                             return next;
                           });
                         }}
-                        className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary"
                       >
                         <option value="">{allLabel}</option>
                         {config.options.map((option) => (

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { useSitioPideMenosMovimiento } from './movimientoDelSitio';
+
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const serverSnapshot = () => false;
 const readSystemPreference = () =>
@@ -21,8 +23,10 @@ const subscribe = (onChange: () => void) => {
   return () => {};
 };
 
-/** Local reduction supplements the operating system; false never overrides it. */
+/** Local reduction supplements the operating system; false never overrides it. The site's own switches
+ * («Menos movimiento», «Sin movimiento» of an organization's accessibility bar) count too. */
 export function useEffectiveReducedMotion(localReducedMotion = false): boolean {
   const systemReducedMotion = useSyncExternalStore(subscribe, readSystemPreference, serverSnapshot);
-  return Boolean(localReducedMotion || systemReducedMotion);
+  const siteReducedMotion = useSitioPideMenosMovimiento();
+  return Boolean(localReducedMotion || systemReducedMotion || siteReducedMotion);
 }

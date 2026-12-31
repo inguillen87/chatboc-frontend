@@ -6,7 +6,8 @@ import TicketFilterPopover from './TicketFilterPopover';
 import ConversationPanel from './ConversationPanel';
 import DetailsPanel from './DetailsPanel';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { useTickets } from '@/context/TicketContext';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -484,7 +485,7 @@ const TicketInspectorResizeHandle = ({
     tabIndex={0}
     onPointerDown={onPointerDown}
     onKeyDown={onKeyDown}
-    className="group absolute inset-y-0 -left-2 z-40 flex w-4 touch-none cursor-col-resize items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+    className="group absolute inset-y-0 -left-2 z-40 flex w-4 touch-none cursor-col-resize items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     title="Arrastrá o usá las flechas para ajustar el inspector"
   >
     <span className="flex h-14 w-2 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground shadow-sm transition group-hover:border-primary/50 group-hover:text-primary group-focus-visible:border-primary">
@@ -508,7 +509,7 @@ const TicketInspectorDock = ({
     <button
       ref={buttonRef}
       type="button"
-      className="group flex h-full min-h-0 w-full flex-col items-center gap-3 px-1.5 py-3 text-muted-foreground transition-colors hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/70"
+      className="group flex h-full min-h-0 w-full flex-col items-center gap-3 px-1.5 py-3 text-muted-foreground transition-colors hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       onClick={onOpen}
       aria-label="Abrir cómo resolverlo"
       aria-expanded="false"
@@ -532,7 +533,7 @@ interface NewTicketsPanelProps {
 
 const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) => {
   const isMobile = useIsMobile();
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = Boolean(useMovimientoReducido());
   const effectiveMobileViewVariants = React.useMemo(
     () =>
       reduceMotion
@@ -1039,7 +1040,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
     disabled?: boolean,
   ) =>
     cn(
-      'flex h-11 items-center justify-center gap-1.5 rounded-[8px] border px-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none',
+      'flex h-11 items-center justify-center gap-1.5 rounded-[8px] border px-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none',
       mobileView === value
         ? 'border-primary bg-primary text-primary-foreground shadow-sm'
         : 'border-border/70 bg-muted/60 text-foreground/85 hover:border-primary/40 hover:text-foreground',
@@ -1171,7 +1172,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
               data-testid="tickets-access-contract"
               className="w-full rounded-lg border border-amber-500/30 bg-amber-500/10 text-left"
             >
-              <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 text-xs font-semibold text-amber-800 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:text-amber-200">
+              <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 text-xs font-semibold text-amber-800 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-amber-200">
                 Revisar datos de acceso
               </summary>
               <div className="border-t border-amber-500/20 p-3">
@@ -1183,7 +1184,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
                     <button
                       type="button"
                       onClick={() => void copyRequestId()}
-                      className="inline-flex min-h-11 items-center rounded-full border border-border bg-background/80 px-3 py-2 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="inline-flex min-h-11 items-center rounded-full border border-border bg-background/80 px-3 py-2 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Copiar identificador de soporte
                     </button>

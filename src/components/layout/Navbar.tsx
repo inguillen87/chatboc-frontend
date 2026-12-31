@@ -68,6 +68,7 @@ import { normalizeProfileTenantSlug, readExplicitTenantRequest } from '@/utils/p
 import { readCanonicalTenantSlugFromPath } from '@/utils/tenantPaths';
 import { hasOrganizationIdentityContracts, readVerifiedOrganizationIdentity } from '@/utils/verifiedOrganizationIdentity';
 import { isTenantShellManagedPath, isTenantStorefrontPath } from '@/utils/pageTitles';
+import { movimientoReducidoAhora } from "@/hooks/movimientoDelSitio";
 
 interface AdminNavLink {
   to: string;
@@ -89,8 +90,7 @@ const DESKTOP_NAVIGATION_QUERY = "(min-width: 768px)";
 
 const getScrollBehavior = (): ScrollBehavior => {
   if (typeof window === "undefined") return "auto";
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.classList.contains("a11y-reduced-motion")
+  return movimientoReducidoAhora()
     ? "auto"
     : "smooth";
 };

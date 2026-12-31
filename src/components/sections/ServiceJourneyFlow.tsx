@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 import { Check, Pause, Play } from "lucide-react";
 
 // One case followed from the first message to the closing survey. A diagram of
@@ -284,7 +285,7 @@ const SceneView = ({ scene, statuses, animate }: { scene: Scene; statuses: Journ
 };
 
 const ServiceJourneyFlow = () => {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMovimientoReducido();
   const [mode, setMode] = useState<JourneyMode>("gobierno");
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);

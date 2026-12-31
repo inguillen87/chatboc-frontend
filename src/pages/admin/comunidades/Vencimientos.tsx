@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { AlarmClock, CheckCircle2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,7 +23,7 @@ const fecha = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('e
 /** The building's recurring duties with a traffic light, for one community. */
 export default function Vencimientos({ comunidadId }: { comunidadId: number }) {
   const id = useId();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const base = `/api/v1/comunidades/${comunidadId}/vencimientos`;
   const [datos, setDatos] = useState<{ vencimientos: Vencimiento[]; sugeridos: { tipo: string; texto: string; emoji: string; cada_meses: number | null }[] } | null>(null);
   const [nuevo, setNuevo] = useState<{ tipo: string; texto: string; vence: string; proveedor: string } | null>(null);

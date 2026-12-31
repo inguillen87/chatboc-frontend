@@ -130,7 +130,7 @@ export function PwaInstallPrompt() {
         ) : null}
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-border/70 text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-border/70 text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={dismiss}
           aria-label="Cerrar aviso de instalación"
         >

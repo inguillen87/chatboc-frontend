@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 
 const COLORES = ['#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#8b5cf6', '#f97316'];
 const FORMAS = ['🎉', '⭐', '✨', '💚', '🗳️'];
@@ -13,7 +14,7 @@ export const piezas = (semilla: number, cantidad = 26) => Array.from({ length: c
 
 /** A short celebration (a vote counted, a badge earned) with a one-line message; silent when motion is reduced. */
 export default function Festejo({ clave, texto, onFin }: { clave: number | null; texto: string; onFin: () => void }) {
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const lista = useMemo(() => piezas(clave ?? 1), [clave]);
   return <AnimatePresence>{clave !== null && <motion.div key={clave} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
     initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onAnimationComplete={() => undefined} aria-hidden="true">

@@ -412,7 +412,7 @@ const ResponseTemplatePicker: React.FC<ResponseTemplatePickerProps> = ({
                             onFocus={() => setActiveIndex(currentIndex)}
                             onClick={() => void handleSelect(template)}
                             className={cn(
-                              'w-full rounded-xl border px-3 py-3 text-left outline-none transition-colors disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none',
+                              'w-full rounded-xl border px-3 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none',
                               currentIndex === activeIndex
                                 ? 'border-primary/45 bg-primary/5 ring-1 ring-primary/15'
                                 : 'border-transparent hover:border-border hover:bg-muted/45',

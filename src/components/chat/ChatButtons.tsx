@@ -164,8 +164,8 @@ const ChatButtons: React.FC<ChatButtonsProps> = ({
   };
 
   const baseClass = isDemoSelector
-    ? "w-full min-h-11 inline-flex items-center rounded-xl px-3 py-2 text-left text-sm font-semibold whitespace-normal break-words bg-background/95 text-foreground border border-primary/35 hover:bg-primary/10 hover:border-primary/60 hover:shadow transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-    : "min-h-11 inline-flex items-center justify-center rounded-xl px-3.5 py-2 text-sm font-semibold whitespace-normal break-words text-left bg-background/95 text-foreground border border-primary/35 hover:bg-primary/10 hover:border-primary/60 hover:shadow transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
+    ? "w-full min-h-11 inline-flex items-center rounded-xl px-3 py-2 text-left text-sm font-semibold whitespace-normal break-words bg-background/95 text-foreground border border-primary/35 hover:bg-primary/10 hover:border-primary/60 hover:shadow transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    : "min-h-11 inline-flex items-center justify-center rounded-xl px-3.5 py-2 text-sm font-semibold whitespace-normal break-words text-left bg-background/95 text-foreground border border-primary/35 hover:bg-primary/10 hover:border-primary/60 hover:shadow transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   const containerClass = isDemoSelector
     ? "grid grid-cols-1 gap-2 mt-3 w-full"

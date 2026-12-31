@@ -688,7 +688,7 @@ export function SurveyLiveHeatmapPreview({
                     <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                       Zona
                       <select
-                        className="min-h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-medium normal-case tracking-normal text-white outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-300/25"
+                        className="min-h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-medium normal-case tracking-normal text-white outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-300"
                         value={effectiveZone}
                         onChange={(event) => setSelectedZone(event.target.value)}
                       >
@@ -701,7 +701,7 @@ export function SurveyLiveHeatmapPreview({
                     <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                       Canal
                       <select
-                        className="min-h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-medium normal-case tracking-normal text-white outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-300/25"
+                        className="min-h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-medium normal-case tracking-normal text-white outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-300"
                         value={effectiveChannel}
                         onChange={(event) => setSelectedChannel(event.target.value)}
                       >

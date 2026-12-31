@@ -13,6 +13,7 @@ import { SurveyHeatmapPro } from './SurveyHeatmapPro';
 import { buildZones } from './zones';
 import { summarize } from './summary';
 import { SurveyWavesPanel } from './SurveyWavesPanel';
+import { movimientoReducidoAhora } from '@/hooks/movimientoDelSitio';
 
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
 
@@ -28,7 +29,7 @@ const num = (value: number | null | undefined) =>
 function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
   const [shown, setShown] = useState(value);
   useEffect(() => {
-    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof window === 'undefined' || movimientoReducidoAhora()) {
       setShown(value);
       return undefined;
     }

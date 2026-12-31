@@ -12,7 +12,8 @@ import { shiftDateByHours } from '@/utils/date';
 import { AlertTriangle, CheckCircle2, Clock, MapPin, Sparkles, UserRound } from 'lucide-react';
 import { IdentityAvatar } from '@/components/identity/IdentityAvatar';
 import { resolveConsentedAvatar } from '@/utils/avatarConsent';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { TicketSlaClocks } from './TicketSlaClocks';
 import { resolveTicketSlaSource } from '@/utils/ticketSla';
 
@@ -135,7 +136,7 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
   const normalizedStatus = normalizeTicketStatus(ticket.estado);
   const statusLabel = formatTicketStatusLabel(ticket.estado);
   
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = Boolean(useMovimientoReducido());
   const statusClass = cn(
     'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
     normalizedStatus === 'nuevo' && 'bg-primary/10 text-foreground border-primary/30',
@@ -248,7 +249,7 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
       whileTap={reduceMotion ? undefined : { scale: 0.99 }}
       transition={{ duration: reduceMotion ? 0 : 0.15 }}
       className={cn(
-        'relative w-full rounded-2xl border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 border-l-[5px]',
+        'relative w-full rounded-2xl border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary border-l-[5px]',
         categoryColors.border,
         'p-3.5 shadow-sm',
         isSelected

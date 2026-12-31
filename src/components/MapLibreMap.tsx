@@ -13,6 +13,7 @@ import {
   isTerritorialTenantScopeCompatible,
   resolveTerritorialTicketIdentity,
 } from "@/utils/territorialTicketIdentity";
+import { useSitioPideMenosMovimiento } from "@/hooks/movimientoDelSitio";
 
 const normalizeExternalMapLibreAsset = (value: unknown): string => {
   const trimmed = String(value ?? "").trim();
@@ -882,7 +883,9 @@ export default function MapLibreMap({
 }: MapLibreMapProps) {
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapGeneration, setMapGeneration] = useState(0);
-  const prefersReducedMotion = usePrefersReducedMotion();
+  // the device asks for it, or the site's own «Menos movimiento» / «Sin movimiento» switch does
+  const sitioPideQuietud = useSitioPideMenosMovimiento();
+  const prefersReducedMotion = usePrefersReducedMotion() || sitioPideQuietud;
   const normalizedHeatmap = useMemo(
     () =>
       (heatmapData ?? []).filter(

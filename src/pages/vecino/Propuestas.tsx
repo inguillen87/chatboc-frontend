@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { Lightbulb, Plus, ThumbsUp, Trophy } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { traducir } from './idioma';
@@ -23,7 +24,7 @@ export default function Propuestas({ token, comunidadId, propuestas, opciones, i
   onCambio: (lista: Propuesta[]) => void; onFestejo?: (texto: string) => void;
 }) {
   const id = useId();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const t = (clave: Clave, vars?: Record<string, string | number>) => traducir(idioma, clave, vars);
   const base = `/api/v1/comunidades/vecino/${encodeURIComponent(token)}/propuestas`;
   const [form, setForm] = useState<null | { titulo: string; detalle: string }>(null);

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { readTerritoryInitialView } from './territoryInitialView';
 import {
   Activity,
@@ -1509,7 +1509,7 @@ export function PremiumTerritoryHeatmap({
 }: PremiumTerritoryHeatmapProps) {
   const svgId = useId().replace(/:/g, '');
   const mapInstructionsId = `${svgId}-map-instructions`;
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMovimientoReducido();
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [comparisonEnabled, setComparisonEnabled] = useState(false);
   const [focusMode, setFocusMode] = useState<MapFocusMode>('territory');
@@ -3077,7 +3077,7 @@ export function PremiumTerritoryHeatmap({
             {commandLoopHref ? (
               <a
                 href={commandLoopHref}
-                className="inline-flex min-h-9 items-center justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                className="inline-flex min-h-9 items-center justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Abrir cola CRM
               </a>
@@ -3307,7 +3307,7 @@ export function PremiumTerritoryHeatmap({
               id={`${svgId}-category-filter`}
               aria-label="Filtrar mapa por categoría"
               aria-describedby={`${svgId}-category-filter-counts`}
-              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
               value={mapCategoryFilter ?? ''}
               onChange={(event) => {
                 setSelectedMapPoint(null);
@@ -3339,7 +3339,7 @@ export function PremiumTerritoryHeatmap({
               id={`${svgId}-zone-filter`}
               aria-label="Filtrar mapa por zona o barrio"
               aria-describedby={`${svgId}-zone-filter-counts`}
-              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
               value={mapZoneFilter ?? ''}
               onChange={(event) => {
                 setSelectedMapPoint(null);
@@ -3376,7 +3376,7 @@ export function PremiumTerritoryHeatmap({
               id={`${svgId}-location-filter`}
               aria-label="Filtrar mapa por corredor o celda"
               aria-describedby={`${svgId}-location-filter-counts`}
-              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
               value={mapAddressCellFilter ?? ''}
               onChange={(event) => {
                 setSelectedMapPoint(null);
@@ -3442,7 +3442,7 @@ export function PremiumTerritoryHeatmap({
           data-testid="territory-geocoding-queue"
           className="group order-3 rounded-xl border border-amber-300/70 bg-amber-50/50 shadow-sm dark:border-amber-900/70 dark:bg-amber-950/10"
         >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
             <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
               <DatabaseZap className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
               Cola de ubicaciones pendientes
@@ -4098,7 +4098,7 @@ export function PremiumTerritoryHeatmap({
 
         <aside data-testid="territory-executive-rail" className="w-full self-start">
           <details className="group rounded-xl border border-border bg-background p-4 shadow-sm">
-            <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 text-sm font-semibold">
                 Inspector territorial
                 <span data-testid="territory-inspector-summary" className="ml-2 hidden font-normal text-muted-foreground sm:inline">
@@ -4196,7 +4196,7 @@ export function PremiumTerritoryHeatmap({
         data-testid="territory-intelligence-details"
         className="group order-6 rounded-xl border border-border/80 bg-background shadow-sm"
       >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Layers className="h-4 w-4" aria-hidden="true" />
@@ -4372,7 +4372,7 @@ export function PremiumTerritoryHeatmap({
           ) : null}
 
           <details className="group rounded-xl border border-border bg-background p-4 shadow-sm">
-            <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Brain className="h-4 w-4 text-primary" />
               Capas de análisis
@@ -4506,7 +4506,7 @@ export function PremiumTerritoryHeatmap({
                               {action.href ? (
                                 <a
                                   href={action.href}
-                                  className="inline-flex rounded-full border border-primary/30 px-2 py-0.5 text-[10px] font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                  className="inline-flex rounded-full border border-primary/30 px-2 py-0.5 text-[10px] font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                                   Abrir en CRM
                                 </a>
@@ -4576,7 +4576,7 @@ export function PremiumTerritoryHeatmap({
                   <button
                     key={metric.zone.id}
                     type="button"
-                    className="w-full rounded-lg border border-border/70 p-3 text-left transition hover:border-primary/60 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="w-full rounded-lg border border-border/70 p-3 text-left transition hover:border-primary/60 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     onClick={() => setSelectedZoneId(metric.zone.id)}
                   >
                     <div className="flex items-center justify-between gap-3">

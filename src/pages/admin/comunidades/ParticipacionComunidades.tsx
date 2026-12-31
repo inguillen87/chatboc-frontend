@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { HeartHandshake } from 'lucide-react';
 import { panel } from './comunidadesApi';
 import type { Area } from './areas';
@@ -16,7 +17,7 @@ export const colorParticipacion = (pct: number) => (pct >= 50 ? 'bg-emerald-500'
 /** «Comunidades vivas»: which communities take part and which need a push, at a glance. */
 export default function ParticipacionComunidades({ onAbrir }: { onAbrir: (id: number, area?: Area) => void }) {
   const id = useId();
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const [datos, setDatos] = useState<Tablero | null>(null);
   useEffect(() => { panel<Tablero>('/api/v1/comunidades/tablero/participacion').then(setDatos).catch(() => setDatos(null)); }, []);
   if (!datos || !datos.comunidades.length) return null;

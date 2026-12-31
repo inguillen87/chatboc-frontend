@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { CalendarDays, Check, CheckCheck, ChevronRight, DoorOpen, Trophy, X } from 'lucide-react';
 
 type Viaje = 'espacio' | 'actividad' | 'visita';
@@ -82,7 +83,7 @@ function Formulario({ viaje, paso }: { viaje: Viaje; paso: number }) {
  * chat, the form fills in and the confirmation comes back as a message. The three journeys can be chosen.
  */
 export default function AgendaFlowPreview({ className = '' }: { className?: string }) {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const [viaje, setViaje] = useState<Viaje>('espacio');
   const [paso, setPaso] = useState(quieto ? 5 : 0);
   const [solo, setSolo] = useState(!quieto);
@@ -113,14 +114,15 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-[11px] font-bold" aria-hidden="true">EM</span>
         <span><span className="block text-[12px] font-semibold leading-tight">Edificio Mirador</span><span className="block text-[11px] text-white">Cuenta de empresa</span></span>
       </div>
-      <div className="space-y-2 p-2.5">
+      {/* While the sheet covers the chat, the chat is out of reach: no keyboard stop hidden behind it. */}
+      <div className="space-y-2 p-2.5" aria-hidden={hoja || undefined}>
         <motion.p key={`q-${viaje}`} initial={quieto ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           className="ml-auto w-fit max-w-[82%] rounded-lg rounded-tr-none bg-[#d9fdd3] px-2.5 py-1.5 text-[12px] text-slate-900 shadow-sm">{v.pregunta}
           <CheckCheck className="ml-1 inline h-3 w-3 text-[#53bdeb]" aria-hidden="true" /></motion.p>
         <motion.div key={`a-${viaje}`} initial={quieto ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: quieto ? 0 : 0.5 }}
           className="w-fit max-w-[86%] overflow-hidden rounded-lg rounded-tl-none bg-white text-[12px] text-slate-900 shadow-sm">
           <p className="px-2.5 py-1.5">Elegí todo sin salir de WhatsApp. 👇</p>
-          <button type="button" onClick={() => { setPaso(1); setSolo(false); }}
+          <button type="button" tabIndex={hoja ? -1 : undefined} onClick={() => { setPaso(1); setSolo(false); }}
             className={`flex min-h-11 w-full items-center justify-center gap-1 border-t border-slate-100 py-1.5 text-[12px] font-semibold text-[#006B57] ${paso === 0 && !quieto ? 'animate-pulse' : ''}`}>
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />Abrir la agenda</button>
         </motion.div>

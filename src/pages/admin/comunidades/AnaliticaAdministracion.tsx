@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AlertOctagon, FileWarning, Hourglass, ReceiptText, TrendingDown, TrendingUp, UserPlus } from 'lucide-react';
 import { panel } from './comunidadesApi';
@@ -38,7 +39,7 @@ export const comparacionMorosidad = (pct: string | null, referencia: string) => 
 
 /** The administration's numbers in one screen: collection, late payment by age, who owes most and what is waiting. */
 export default function AnaliticaAdministracion({ onAbrir, version = 0 }: { onAbrir: (id: number, area?: Area) => void; version?: number }) {
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const [datos, setDatos] = useState<Analitica | null>(null);
   useEffect(() => {
     panel<{ analitica: Analitica }>('/api/v1/comunidades/tablero/analitica').then((d) => setDatos(d.analitica)).catch(() => setDatos(null));

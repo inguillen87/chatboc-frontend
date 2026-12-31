@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 
 import { PARTICIPATION_STEPS } from "./participationStorySteps";
 
@@ -37,7 +37,7 @@ class StoryBoundaryImpl extends (React.Component as any)<StoryBoundaryProps, { f
 const StoryBoundary = StoryBoundaryImpl as unknown as React.ComponentType<StoryBoundaryProps>;
 
 export default function ParticipationStorySection() {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMovimientoReducido();
   const anchor = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
 

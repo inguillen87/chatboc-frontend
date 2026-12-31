@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import MapLibreMap from '@/components/LazyMapLibreMap';
 import TicketStatsCharts from '@/components/TicketStatsCharts';
 import { PremiumTerritoryHeatmap } from '@/features/analytics/PremiumTerritoryMap';
@@ -482,7 +482,7 @@ function IncidentsTelemetryOverlay({
   showHeatmap: boolean;
   isLoading: boolean;
 }) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMovimientoReducido();
   const reactId = useId().replace(/:/g, '');
   const gridId = `${reactId}-grid`;
   const heatGradientId = `${reactId}-heat`;

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { AlertTriangle, ArrowLeft, Building2, CalendarCheck, Check, Home, MessageCircle, Trees, Trophy, Wallet, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
@@ -25,7 +26,7 @@ const inicial = (e: EstadoDemo) => (e.unidades.find((u) => u.debe) ?? e.unidades
 
 /** «Mirá tu edificio funcionando»: the visitor's own community, with example data and nothing stored or sent. */
 export default function DemoPropia() {
-  const id = useId(), quieto = useReducedMotion();
+  const id = useId(), quieto = useMovimientoReducido();
   const [pedido, setPedido] = useState(() => pedidoDelEnlace().pedido);
   const [estado, setEstado] = useState<EstadoDemo | null>(() => { const e = pedidoDelEnlace(); return e.armado ? armar(e.pedido) : null; });
   const [elegida, setElegida] = useState(() => estado ? inicial(estado) : '');

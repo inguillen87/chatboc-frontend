@@ -17,6 +17,7 @@ import {
 import WhiteLabelRichCard, { type RichCardKind } from "./WhiteLabelRichCards";
 
 import BrandBotAvatar, { type BrandBotState } from "@/components/chat/BrandBotAvatar";
+import { useSitioPideMenosMovimiento } from "@/hooks/movimientoDelSitio";
 
 type BubbleShape = "globa" | "capsule" | "editorial" | "card";
 
@@ -285,7 +286,8 @@ const BOT_STATES: Array<{ value: BrandBotState; label: string; emoji: string }> 
 ];
 
 const usePrefersReducedMotion = () => {
-  const [reduced, setReduced] = useState(false);
+  const [reducedByDevice, setReduced] = useState(false);
+  const reduced = useSitioPideMenosMovimiento() || reducedByDevice;
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;

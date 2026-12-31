@@ -87,7 +87,7 @@ const TicketsIdentityCoverageAlert = ({
         <p className="min-w-0 leading-5">Faltan datos de tu cuenta para responder por todos los canales.</p>
       </div>
       <details className="w-full min-w-0 rounded-md border border-border/70 bg-background/70 sm:w-auto sm:min-w-[18rem]">
-        <summary className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+        <summary className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary">
           Datos para soporte
         </summary>
         <div className="flex min-w-0 flex-col gap-2 border-t border-border/70 p-2 sm:flex-row sm:items-center">

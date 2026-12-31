@@ -1082,7 +1082,7 @@ export function TerritorialPendingLocationsInbox({
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Buscar ticket, categoría o corredor"
-                    className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                   />
                 </label>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
@@ -1139,7 +1139,7 @@ export function TerritorialPendingLocationsInbox({
                       aria-current={active ? 'true' : undefined}
                       onClick={() => setSelectedId(candidate.id)}
                       className={cn(
-                        'mb-2 w-full rounded-lg border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+                        'mb-2 w-full rounded-lg border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         active ? 'border-primary bg-primary/5 shadow-sm' : 'bg-background hover:border-primary/40',
                       )}
                     >

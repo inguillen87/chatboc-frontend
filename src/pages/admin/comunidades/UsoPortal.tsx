@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, PolarAngleAxis, RadialBar, RadialBarChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -88,7 +89,7 @@ function Vacio() {
 /** «Uso del portal»: the numbers an administration shows to keep (and win) a community. */
 export default function UsoPortal() {
   const id = useId();
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const [comunidad, setComunidad] = useState<number | null>(null);
   const [datos, setDatos] = useState<UsoPortalDatos | null>(null);
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { type LucideIcon } from 'lucide-react';
+import { movimientoReducidoAhora } from '@/hooks/movimientoDelSitio';
 
 export interface SeccionInicio { id: string; titulo: string; icono: LucideIcon; tono: string; contenido: React.ReactNode }
 const ANGOSTO = '(max-width: 767px)';
@@ -21,7 +22,7 @@ export default function SeccionesInicio({ secciones }: { secciones: SeccionInici
   }, []);
   useEffect(() => {
     if (!abierta || !panel.current) return;
-    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const quieto = movimientoReducidoAhora();
     panel.current.scrollIntoView?.({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
   }, [abierta]);
 

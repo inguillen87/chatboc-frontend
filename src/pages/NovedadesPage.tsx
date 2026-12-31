@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { CalendarDays, HardHat, HeartHandshake, Megaphone, ReceiptText, Store, Vote, Wallet } from 'lucide-react';
 import PieVecino, { useTituloDeComunidad } from '@/pages/vecino/PieVecino';
 import { apiFetch } from '@/utils/api';
@@ -32,7 +33,7 @@ export const proporcion = (importe: string, total: string) => {
 };
 
 function Tarjeta({ titulo, Icono, color, children, i }: { titulo: string; Icono: typeof Wallet; color: string; children: React.ReactNode; i: number }) {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   return <motion.section initial={quieto ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
     transition={{ duration: 0.4, delay: 0.05 * i }} className="rounded-3xl bg-card p-5 shadow-sm">
     <h2 className="flex items-center gap-2 text-lg font-bold"><span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${color}`}>
@@ -44,7 +45,7 @@ function Tarjeta({ titulo, Icono, color, children, i }: { titulo: string; Icono:
 /** «Novedades de la comunidad»: the month at a glance, for the building's WhatsApp group. */
 export default function NovedadesPage() {
   const { token = '' } = useParams();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const [datos, setDatos] = useState<Novedades | null>(null);
   const [fallo, setFallo] = useState(false);
   useEffect(() => {

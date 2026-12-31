@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 import { apiClient } from "@/api/client";
 import { apiFetch } from "@/utils/api";
 import { getSuperadminCommandCenterV2, getSuperadminExecutiveSummaryV2 } from "@/api/v2/saas";
@@ -69,7 +70,7 @@ export default function SuperAdminDashboard() {
   };
   const [searchParams, setSearchParams] = useSearchParams();
   const section: Section = sections.some((item) => item.id === searchParams.get('section')) ? searchParams.get('section') as Section : 'overview';
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMovimientoReducido();
   const { socket, isConnected } = useSocket();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [total, setTotal] = useState<number | null>(null);
