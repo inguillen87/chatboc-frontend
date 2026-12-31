@@ -219,7 +219,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               csv(['Período', 'Gasto', 'Rubro', 'Proveedor', 'Importe', 'Comprobante'], liquidacion.gastos.map((g) => [
                 periodoTexto(liquidacion.periodo), g.concepto, RUBROS[g.rubro] ?? g.rubro, g.proveedor, numeroPlanilla(g.importe), g.comprobante_url?.startsWith('https://') ? g.comprobante_url : (g.con_comprobante ? 'Archivo adjunto' : '')]))
             )}>Descargar gastos</BotonPlanilla></div>
-          <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+          <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <caption className="sr-only">Gastos de {periodoTexto(liquidacion.periodo)}</caption>
             {/* On a phone the category goes under the expense, so the amount stays on screen. */}
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">Gasto</th>
@@ -245,7 +245,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
 
         {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
           <summary className="cursor-pointer py-2.5 text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
-          <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+          <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
               <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Coeficiente</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">{voc.Expensa}</th>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Interés</th>}
@@ -327,7 +327,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             p.fecha, p.unidad, numeroPlanilla(p.importe), MEDIOS[p.medio] ?? p.medio, p.referencia, p.estado === 'anulado' ? 'Anulado' : 'Registrado'])))}>
           Descargar pagos</BotonPlanilla>}
       </div>
-      <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table role="table" className="w-full text-sm max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:sr-only">
+      <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table role="table" className="w-full text-sm max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:sr-only">
         <caption className="sr-only">Saldo de cada unidad</caption>
         {/* On a phone the six columns did not fit and the balance was off screen: there the holder goes under the unit,
             what was paid under the balance, and the chat link under the status. */}

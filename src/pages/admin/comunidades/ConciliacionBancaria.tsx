@@ -71,7 +71,7 @@ export default function ConciliacionBancaria({ comunidadId, moneda, unidades, on
           {[['Créditos', resultado.resumen.creditos], ['Reconocidos', resultado.resumen.reconocidos], ['Sin reconocer', resultado.resumen.sin_reconocer], ['Ya registrados', resultado.resumen.ya_registrados]].map(([t, n]) =>
             <div key={t as string} className="rounded-lg border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-lg font-semibold tabular-nums">{n}</p></div>)}
         </div>
-        <div className="mt-3 overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm">
+        <div className="relative mt-3 overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm">
           <caption className="sr-only">Movimientos del extracto con la unidad que los pagó</caption>
           <thead className="bg-muted/50"><tr><th scope="col" className="p-2"><span className="sr-only">Incluir</span></th><th scope="col" className="p-2">Fecha</th>
             <th scope="col" className="p-2">Concepto</th><th scope="col" className="p-2 text-right">Importe</th><th scope="col" className="p-2">Unidad</th></tr></thead>

@@ -41,11 +41,11 @@ export default function RecordatoriosCobranza({ comunidadId, moneda }: { comunid
                 {dinero(item.estado === 'vencido' ? item.vencido : item.saldo, moneda)} {item.estado === 'vencido' ? 'vencido' : 'por vencer'}</span>
             </div>
             <p className="mt-1 text-muted-foreground">{item.mensaje}</p>
-            <div className="mt-2 flex flex-wrap gap-3 text-xs">
-              <button type="button" className="underline" onClick={() => void copiar(item)}
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              <button type="button" className="inline-flex min-h-9 items-center underline sm:min-h-7" onClick={() => void copiar(item)}
                 aria-label={`Copiar el mensaje para la unidad ${item.unidad}`}>{copiado === item.unidad_id ? 'Copiado' : 'Copiar mensaje'}</button>
               {item.telefono
-                ? <a className="underline" href={enlaceWhatsapp(item.telefono, item.mensaje)} target="_blank" rel="noopener noreferrer"
+                ? <a className="inline-flex min-h-9 items-center underline sm:min-h-7" href={enlaceWhatsapp(item.telefono, item.mensaje)} target="_blank" rel="noopener noreferrer"
                     aria-label={`Abrir en WhatsApp el mensaje para la unidad ${item.unidad}`}>Abrir en WhatsApp</a>
                 : <span className="text-muted-foreground">Sin teléfono cargado</span>}
             </div>
