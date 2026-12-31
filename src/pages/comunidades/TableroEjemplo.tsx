@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { BellRing, Users, Vote, Wallet } from 'lucide-react';
 import Contador from '@/pages/admin/comunidades/Contador';
 
@@ -28,7 +29,7 @@ const tono = (pct: number) => (pct >= 70 ? '#10b981' : pct >= 50 ? '#f59e0b' : '
 /** «Lo que mostrás en la asamblea»: the usage dashboard, in miniature and with invented data, for the product page. */
 export default function TableroEjemplo() {
   const id = useId();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const [elegido, setElegido] = useState(0);
   const c = EJEMPLOS[elegido];
   const activosHoy = c.activos[c.activos.length - 1];

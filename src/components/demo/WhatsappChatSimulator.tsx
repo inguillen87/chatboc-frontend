@@ -282,7 +282,7 @@ export const WhatsappChatSimulator: React.FC<{
         <button className="p-2 text-gray-500 hover:text-gray-700 transition-colors">
           <Paperclip className="w-5 h-5" />
         </button>
-        <div className="flex-1 bg-white dark:bg-[#2A3942] rounded-3xl px-4 py-2">
+        <div className="flex-1 bg-white dark:bg-[#2A3942] rounded-3xl px-4 py-2 focus-within:ring-2 focus-within:ring-[#008069] dark:focus-within:ring-[#25D366]">
           <input
             type="text"
             value={inputText}

@@ -182,6 +182,24 @@
     box-shadow: inset 0 0 22px rgba(102, 216, 255, 0.28);
     pointer-events: none;
   }
+  /* Keyboard focus on the launcher, always in two tones so it shows on any page and any brand colour.
+     On a page: a white and a blue ring around it (!important because the button carries an inline shadow that
+     was painting over the old ring). Inside the embedded widget's tight frame, where anything drawn outside
+     gets clipped: a white band on the rim and a dark line inside it. */
+  .chatboc-toggle-btn.chatboc-agent-launcher:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px hsl(var(--ring)) !important;
+  }
+  .chatboc-toggle-btn.chatboc-agent-launcher[data-launcher-mode="iframe"]:focus-visible {
+    outline: 4px solid #ffffff;
+    outline-offset: -4px;
+  }
+  .chatboc-toggle-btn.chatboc-agent-launcher[data-launcher-mode="iframe"]:focus-visible::before {
+    inset: 4px;
+    border: 3px solid #0b1b3a;
+    box-shadow: none;
+    z-index: 3;
+  }
   .chatboc-agent-launcher::after {
     content: "";
     position: absolute;
@@ -1737,8 +1755,9 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Solid, not translucent: at 72 % the ring dropped below 3:1 on dark sections of the public pages. */
   :focus-visible {
-    outline: 3px solid hsl(var(--ring) / 0.72);
+    outline: 3px solid hsl(var(--ring));
     outline-offset: 3px;
   }
 }
@@ -2634,7 +2653,7 @@ html {
 }
 
 .chatboc-scroll-guide__avatar-button:focus-visible {
-  outline: 3px solid hsl(var(--primary) / 0.45);
+  outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
 
@@ -2786,7 +2805,8 @@ html {
   transform-origin: 100% 100%;
   transition:
     opacity 0.24s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 .chatboc-scroll-guide__bubble::after {
@@ -2806,6 +2826,19 @@ html {
   opacity: 0;
   transform: translateX(12px) scale(0.92);
   pointer-events: none;
+  /* Folded means out of reach too: its buttons were still keyboard stops while invisible. */
+  visibility: hidden;
+  transition:
+    opacity 0.24s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s;
+}
+
+/* The guide steps aside while the keyboard is on something it would cover (WCAG 2.4.11, focus not obscured). */
+.chatboc-scroll-guide--aside {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0s linear 0.18s, top 0.58s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chatboc-scroll-guide__dismiss {
@@ -2945,7 +2978,7 @@ body.chatboc-widget-open .chatboc-scroll-guide {
   white-space: nowrap;
 }
 .chatboc-scroll-guide__next:hover { background: #1d4ed8; }
-.chatboc-scroll-guide__next:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 2px; }
+.chatboc-scroll-guide__next:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
 @keyframes chatboc-guide-trot {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
   50% { transform: translateY(-7px) rotate(2deg); }

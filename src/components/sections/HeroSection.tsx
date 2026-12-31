@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
@@ -839,7 +840,7 @@ const DEFAULT_HERO_MOCKUP_FLOW: ConversationFlow = {
 
 const HeroSection = ({ experience, preview }: HeroSectionProps) => {
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMovimientoReducido();
   const conversationDemoId = `hero-conversation-${React.useId().replace(/:/g, "")}`;
   const conversationPanelId = `${conversationDemoId}-panel`;
 

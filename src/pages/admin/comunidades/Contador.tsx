@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, useInView, useReducedMotion } from 'framer-motion';
+import { animate, useInView } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 
 /**
  * A number that counts up when it comes into view, and from its old value when it changes. With reduced motion it simply shows the value.
@@ -10,7 +11,7 @@ export default function Contador({ valor, decimales = 0, sufijo = '', className,
   /** How to write each step, e.g. as money; by default a number with the given decimals. */
   formato?: (n: number) => string;
 }) {
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const ref = useRef<HTMLSpanElement>(null);
   const visto = useInView(ref, { once: true, margin: '-40px' });
   const [mostrado, setMostrado] = useState(reducir ? valor : 0);

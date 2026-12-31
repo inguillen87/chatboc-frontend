@@ -912,7 +912,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               rounded-[18px] px-3.5 py-2 sm:rounded-[20px] sm:px-4 sm:py-3
               text-base
               outline-none transition-all duration-200
-              focus:ring-2 focus:ring-primary/50 focus:border-transparent
+              focus:ring-2 focus:ring-primary focus:border-transparent
               placeholder:text-sm placeholder:text-muted-foreground sm:placeholder:text-base
               font-medium
               disabled:cursor-not-allowed
@@ -996,7 +996,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
                 flex h-11 w-11 items-center justify-center
                 rounded-full p-2 sm:p-3
                 shadow-md transition-all duration-150
-                focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
+                focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-background
                 active:scale-95
                 border border-border/60 bg-background text-foreground hover:-translate-y-0.5 hover:bg-secondary hover:text-secondary-foreground hover:shadow-lg
                 ${disabled || isTyping || isLocating || !!attachmentPreview ? "opacity-50 cursor-not-allowed" : ""}
@@ -1036,7 +1036,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
                 flex h-11 w-11 items-center justify-center
                 rounded-full p-2 sm:p-3
                 shadow-md transition-all duration-150
-                focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
+                focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-background
                 active:scale-95
                 border border-border/60 hover:-translate-y-0.5 hover:shadow-lg
                 ${disabled || (!isRecording&&!isStarting&&(isTyping || isLocating || !!attachmentPreview)) ? "opacity-50 cursor-not-allowed" : ""}
@@ -1057,7 +1057,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
                 flex h-11 w-11 items-center justify-center
                 rounded-full p-2 sm:p-3
                 shadow-md transition-all duration-150
-                focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
+                focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-background
                 active:scale-95
                 border border-border/60 bg-background text-foreground hover:-translate-y-0.5 hover:bg-secondary hover:text-secondary-foreground hover:shadow-lg
                 ${disabled || isTyping || isLocating || !!attachmentPreview ? "opacity-50 cursor-not-allowed" : ""}
@@ -1075,7 +1075,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
               flex h-11 w-11 items-center justify-center
               rounded-full p-2.5 sm:p-3.5
               shadow-md transition-all duration-150
-              focus:outline-none focus:ring-2 focus:ring-primary/60 focus:ring-offset-1 focus:ring-offset-background
+              focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-background
               active:scale-95
               gap-1.5 bg-primary text-primary-foreground hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_14px_30px_rgba(0,122,255,0.28)]
               disabled:opacity-50 disabled:cursor-not-allowed

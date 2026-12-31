@@ -2634,7 +2634,8 @@ function ChatWidgetInner({
   const commonButtonStyles = cn(
     "chatboc-toggle-btn rounded-full flex items-center justify-center",
     "transition-transform duration-200 ease-out",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    // The focus mark lives in index.css (.chatboc-agent-launcher:focus-visible): a ring utility here was painted
+    // over by the button's own inline shadow, so the keyboard stop had no visible mark.
   );
 
   const launcherAssetSrc = CHATBOC_WIDGET_STATIC;
@@ -3958,6 +3959,7 @@ function ChatWidgetInner({
                 whileHover={{ scale: 1 }}
                 whileTap={{ scale: 1 }}
                 onClick={toggleChat}
+                data-launcher-mode={mode}
                 aria-busy={isHeaderIdentityLoading || undefined}
                 aria-label={isHeaderIdentityLoading ? "Abrir el asistente" : `Abrir el asistente ${headerTitle || brandFallbackTitle}`}
                 aria-controls={`${widgetId}-panel`}

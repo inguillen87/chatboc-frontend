@@ -1,5 +1,6 @@
 import React from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import type { LucideIcon } from 'lucide-react';
 import {
   Accessibility,
@@ -1326,7 +1327,7 @@ const FaroChatWidget = ({
 };
 
 const DisabilityAIAgentDemoPage = () => {
-  const operatingSystemReducedMotion = useReducedMotion() ?? false;
+  const operatingSystemReducedMotion = useMovimientoReducido() ?? false;
   const [userReducedMotion, setUserReducedMotion] = React.useState(false);
   const shouldReduceMotion = operatingSystemReducedMotion || userReducedMotion;
   const [activeScenarioId, setActiveScenarioId] = React.useState(content.scenarios[0].id);

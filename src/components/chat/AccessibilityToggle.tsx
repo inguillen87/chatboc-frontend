@@ -229,7 +229,7 @@ export default function AccessibilityToggle({
                   isHeaderVariant
                     ? "relative h-11 w-11 shrink-0 rounded-xl border border-white/25 bg-slate-950/25 text-white transition-colors hover:bg-slate-950/40 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                     : cn(
-                        "relative h-9 w-9 rounded-full border border-white/10 bg-white/10 text-white/90 backdrop-blur transition hover:bg-white/16 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-1 focus-visible:ring-offset-primary",
+                        "relative h-9 w-9 rounded-full border border-white/10 bg-white/10 text-white/90 backdrop-blur transition hover:bg-white/16 hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-primary",
                         compact && "h-9 w-9",
                         customActiveCount > 0 && "bg-amber-100 text-amber-950 hover:bg-amber-100 hover:text-amber-950",
                       ),
@@ -286,7 +286,7 @@ export default function AccessibilityToggle({
                   key={key}
                   type="button"
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                    "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                     active ? "border-primary/50 bg-primary/10" : "border-border bg-background hover:bg-muted/60",
                   )}
                   onClick={() => {

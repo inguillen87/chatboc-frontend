@@ -18,7 +18,8 @@ import {
   UserRound,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { buildFullAddress } from '@/utils/ticketLocationAddress';
 import TicketTimeline from './TicketTimeline';
 import TicketAttachments from './TicketAttachments';
@@ -511,7 +512,7 @@ const DetailsPanelContent: React.FC<DetailsPanelContentProps> = ({
   className,
   operationalWorkspace = false,
 }) => {
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = Boolean(useMovimientoReducido());
   const [isSendingEmail, setIsSendingEmail] = React.useState(false);
 
   const [timelineHistory, setTimelineHistory] = React.useState<TicketHistoryEvent[]>([]);

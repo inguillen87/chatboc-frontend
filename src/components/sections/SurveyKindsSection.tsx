@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 
 // The four kinds of survey the editor offers, each shown as a question the
 // visitor can actually answer. Saying "encuestas" explains little; answering
@@ -74,7 +75,7 @@ const READINGS: Array<[string, string]> = [
 const BASE_VOTES = 1284;
 
 const SurveyKindsSection = () => {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMovimientoReducido();
   const [kindId, setKindId] = useState<KindId>("votacion");
   const [picked, setPicked] = useState<number[]>([]);
   const [sent, setSent] = useState(false);

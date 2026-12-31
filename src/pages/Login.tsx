@@ -657,7 +657,7 @@ const LoginSession = () => {
             required
             disabled={isLoading || isPasskeyLoading}
             autoComplete="username"
-            className="bg-input border-input text-foreground placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-primary focus:ring-primary/50"
+            className="bg-input border-input text-foreground placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-primary focus:ring-primary"
           />
           <Input
             type="password"
@@ -668,7 +668,7 @@ const LoginSession = () => {
             required
             disabled={isLoading || isPasskeyLoading}
             autoComplete="current-password"
-            className="bg-input border-input text-foreground placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-primary focus:ring-primary/50"
+            className="bg-input border-input text-foreground placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-primary focus:ring-primary"
           />
           {error && <p role="alert" className="text-destructive text-sm text-center">{error}</p>}
           <Button

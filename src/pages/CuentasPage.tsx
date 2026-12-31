@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { CheckCircle2, FileText, Loader2, ReceiptText, TrendingDown, TrendingUp } from 'lucide-react';
 import PieVecino, { useTituloDeComunidad } from '@/pages/vecino/PieVecino';
@@ -60,7 +61,7 @@ export function VerComprobantePublico({ token, gastoId, grande = false }: { toke
 /** «Cuentas claras»: what every owner can check, month by month. No one's personal data. */
 export default function CuentasPage() {
   const { token = '' } = useParams();
-  const reducir = useReducedMotion();
+  const reducir = useMovimientoReducido();
   const [cuentas, setCuentas] = useState<Cuentas | null>(null);
   const [periodo, setPeriodo] = useState<string | null>(null);
   const [fallo, setFallo] = useState(false);

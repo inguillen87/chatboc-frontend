@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 
 export interface Globo { de: 'vecino' | 'chat'; texto: string }
 export interface BotonDemo { texto: string; detalle?: string; usada?: boolean; ir: () => void }
@@ -8,7 +9,7 @@ export interface BotonDemo { texto: string; detalle?: string; usada?: boolean; i
 export default function TelefonoDemo({ titulo, detalle, saludo, charla, botones, quien = 'Vecino', alto = 'h-64' }: {
   titulo: string; detalle: string; saludo: string; charla: Globo[]; botones: BotonDemo[]; quien?: string; alto?: string;
 }) {
-  const quieto = useReducedMotion(), log = useRef<HTMLDivElement>(null);
+  const quieto = useMovimientoReducido(), log = useRef<HTMLDivElement>(null);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [charla]);
   return <div data-demo-telefono className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-8 border-[#0B1B3A] bg-[#ECE5DD] text-[#0B1B3A] shadow-2xl dark:border-slate-600">
     <p className="bg-[#0B4F46] px-4 py-3 font-bold text-white">{titulo}<span className="block text-sm font-normal">{detalle}</span></p>

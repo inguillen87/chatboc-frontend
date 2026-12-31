@@ -2,10 +2,10 @@ import React from "react";
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 import { X } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
@@ -69,6 +69,14 @@ function normalizeText(value: string | null | undefined) {
 function truncateText(value: string, maxLength = 136) {
   if (value.length <= maxLength) return value;
   return `${value.slice(0, maxLength - 3).trim()}...`;
+}
+
+type Caja = { left: number; right: number; top: number; bottom: number; width: number; height: number };
+
+/** Two boxes on screen touch each other (a box with no size touches nothing). */
+export function seSuperponen(a: Caja, b: Caja) {
+  if (a.width <= 0 || a.height <= 0 || b.width <= 0 || b.height <= 0) return false;
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
 export function shouldShowGuideForPath(pathname: string) {
@@ -144,7 +152,7 @@ function collectGuideSections(): GuideSection[] {
 
 export default function ScrollMascotGuide() {
   const location = useLocation();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMovimientoReducido();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const springX = useSpring(pointerX, { stiffness: 170, damping: 18, mass: 0.42 });
@@ -163,6 +171,8 @@ export default function ScrollMascotGuide() {
   const [isPastHero, setIsPastHero] = React.useState(false);
   const [walking, setWalking] = React.useState<"up" | "down" | null>(null);
   const [hello, setHello] = React.useState(false);
+  const [aside, setAside] = React.useState(false);
+  const rootRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
     if (prefersReducedMotion) return undefined;
@@ -350,6 +360,41 @@ export default function ScrollMascotGuide() {
     return () => window.removeEventListener("pointerdown", onPointerDown);
   }, [expanded]);
 
+  // Using the page with the keyboard: when focus lands outside the guide the bubble folds, and if the mascot
+  // itself sits on top of that element it steps aside until focus moves on. Nothing a person tabs to stays
+  // hidden behind the guide (WCAG 2.4.11).
+  React.useEffect(() => {
+    const revisar = () => {
+      const root = rootRef.current;
+      const foco = document.activeElement as HTMLElement | null;
+      if (!root || !foco || foco === document.body || root.contains(foco)) { setAside(false); return; }
+      let conTeclado = true;
+      try { conTeclado = foco.matches(":focus-visible"); } catch { conTeclado = true; }
+      if (!conTeclado) { setAside(false); return; }
+      const avatar = root.querySelector(".chatboc-scroll-guide__avatar-button");
+      setAside(Boolean(avatar && seSuperponen(foco.getBoundingClientRect(), avatar.getBoundingClientRect())));
+    };
+    let pendiente = 0;
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.(".chatboc-scroll-guide")) { setAside(false); return; }
+      setExpanded(false);
+      revisar();
+      // the page scrolls the new stop into view and the guide follows the scroll: look again once both settle
+      window.clearTimeout(pendiente);
+      pendiente = window.setTimeout(revisar, 650);
+    };
+    document.addEventListener("focusin", onFocusIn);
+    window.addEventListener("scroll", revisar, { passive: true });
+    window.addEventListener("resize", revisar);
+    return () => {
+      window.clearTimeout(pendiente);
+      document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("scroll", revisar);
+      window.removeEventListener("resize", revisar);
+    };
+  }, []);
+
   if (!routeAllowsGuide || dismissed || sections.length < 1 || !isPastHero) return null;
 
   const current = sections[Math.min(activeIndex, sections.length - 1)];
@@ -359,6 +404,7 @@ export default function ScrollMascotGuide() {
     isWinking ? "chatboc-scroll-guide--wink" : "",
     walking ? `chatboc-scroll-guide--walking chatboc-scroll-guide--${walking}` : "",
     hello ? "chatboc-scroll-guide--hello" : "",
+    aside ? "chatboc-scroll-guide--aside" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -384,6 +430,7 @@ export default function ScrollMascotGuide() {
 
   return (
     <aside
+      ref={rootRef}
       className={rootClassName}
       style={{ "--chatboc-guide-top": `${guideTop}px` } as React.CSSProperties}
       aria-label="Chatboc, guía del recorrido"

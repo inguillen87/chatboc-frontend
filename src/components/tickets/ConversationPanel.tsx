@@ -17,7 +17,8 @@ import { Message as ChatMessageData, SendPayload, AttachmentInfo } from '@/types
 import ChatMessage from './ChatMessage';
 import DetailsPanel from './DetailsPanel';
 import CaseStrip from './CaseStrip';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import ResponseTemplatePicker from './ResponseTemplatePicker';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import { useSocket } from '@/context/SocketContext';
@@ -1518,7 +1519,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
   const [lastComposerActionResult, setLastComposerActionResult] = useState<ComposerActionResult | null>(null);
   const [shareActionDialogKind, setShareActionDialogKind] = useState<TicketShareActionKind | null>(null);
   const { user } = useUser();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMovimientoReducido();
   const { supported, listening, transcript, start, stop } = useSpeechRecognition();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const scrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
@@ -3836,7 +3837,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
             ref={composerRef}
             placeholder={composerPlaceholder}
             className={cn(
-              'min-w-0 flex-1 resize-none rounded-[8px] border-0 bg-transparent px-2 py-2 text-sm leading-5 shadow-none focus-visible:ring-1 focus-visible:ring-primary/40',
+              'min-w-0 flex-1 resize-none rounded-[8px] border-0 bg-transparent px-2 py-2 text-sm leading-5 shadow-none focus-visible:ring-1 focus-visible:ring-primary',
               isMobile ? 'min-h-11 max-h-24' : 'min-h-11 max-h-36',
             )}
             rows={1}

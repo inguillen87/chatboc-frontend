@@ -1,5 +1,6 @@
 import React from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 
 const TONOS = {
   azul: "hsl(var(--primary))", verde: "#0d9488", violeta: "#7c3aed", ambar: "#d97706",
@@ -13,7 +14,7 @@ const TONOS = {
 export function ScrollReveal({ children, tono, lado = "izquierda" }: {
   children: React.ReactNode; tono?: keyof typeof TONOS; lado?: "izquierda" | "derecha";
 }) {
-  const sinMovimiento = useReducedMotion();
+  const sinMovimiento = useMovimientoReducido();
   const fondo = tono ? <div aria-hidden="true" className={`pointer-events-none absolute top-1/4 -z-10 h-72 w-72 rounded-full opacity-[0.13] blur-3xl ${lado === "izquierda" ? "-left-20" : "-right-20"}`}
     style={{ backgroundColor: TONOS[tono] }} /> : null;
   const ref = React.useRef<HTMLDivElement>(null);
@@ -35,7 +36,7 @@ export function ScrollReveal({ children, tono, lado = "izquierda" }: {
 
 /** A thin bar under the top edge that fills as the page is read. Decorative: hidden from assistive tech. */
 export function ScrollProgress() {
-  const sinMovimiento = useReducedMotion();
+  const sinMovimiento = useMovimientoReducido();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
   if (sinMovimiento) return null;

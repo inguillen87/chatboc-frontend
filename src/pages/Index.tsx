@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useMovimientoReducido } from "@/hooks/useMovimientoReducido";
 import { safeSessionStorage } from "@/utils/safeLocalStorage";
 import HeroSection from "@/components/sections/HeroSection";
 import WhiteLabelShowcaseSection from "@/components/sections/WhiteLabelShowcaseSection";
@@ -24,7 +24,7 @@ const LegacyLandingAnchor = ({ id }: { id: string }) => (
 
 const Index = () => {
   const { experience: landingExperience } = useLandingExperience();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMovimientoReducido();
   useLandingSmoothScroll(!reduceMotion);
   useEffect(() => {
     document.title = LANDING_TITLE;

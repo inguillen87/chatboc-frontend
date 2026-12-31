@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Building2, CheckCircle2, MessageSquare, Activity, ArrowUpRight, Info, RefreshCw } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { useReducedMotion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import type { PlatformOverviewData } from './data';
 import { Button } from '@/components/ui/button';
 import { organizationTypeLabel } from '@/utils/organizationTypeLabel';
@@ -21,7 +21,7 @@ export function PlatformOverview({ data, directoryLoading, crmLoading, healthLoa
   onProfile: (slug: string) => void;
   onRefresh: () => void;
 }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMovimientoReducido();
   const [distribution, setDistribution] = useState('type');
   const metrics = [
     { label: 'Organizaciones', value: data.directory.total, loading: directoryLoading, icon: Building2, detail: 'Total informado por el directorio.' },

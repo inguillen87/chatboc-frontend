@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { AlertTriangle, CheckCircle2, ChefHat, CircleDot, MessageCircle, Pizza, Shirt, ShoppingBasket, Wrench, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
@@ -17,7 +18,7 @@ const leerEnlace = () => {
 
 /** «Mirá tu comercio funcionando»: an order goes from the customer's phone to the counter, stock included, and its news go back. */
 export default function DemoComercio() {
-  const id = useId(), quieto = useReducedMotion() ?? false;
+  const id = useId(), quieto = useMovimientoReducido() ?? false;
   const [datos, setDatos] = useState(leerEnlace);
   const [comercio, setComercio] = useState<Comercio | null>(() => { const e = leerEnlace(); return e.nombre ? armarComercio(e.nombre, e.rubro) : null; });
   const [charla, setCharla] = useState<Globo[]>([]);

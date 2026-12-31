@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { CheckCircle2, Copy, DoorOpen, MessageCircle, Plus, X } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { fechaCorta, traducir } from './idioma';
@@ -24,7 +25,7 @@ export default function MisVisitas({ token, comunidadId, comunidad, visitas, opc
   onCambio: (lista: Visita[]) => void;
 }) {
   const id = useId();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const t = (clave: Clave) => traducir(idioma, clave);
   const base = `/api/v1/comunidades/vecino/${encodeURIComponent(token)}/visitas`;
   const hoy = new Date();

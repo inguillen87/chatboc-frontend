@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { CheckCircle2, CircleDot, Loader2, MapPin, MessageCircle, Search, Truck, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
@@ -17,7 +18,7 @@ const datosDe = (c: Ciudad) => ({ ciudad: c.nombre, provincia: c.provincia, depa
 
 /** «Mirá tu ciudad funcionando»: a claim travels from the neighbour's phone to the map, and its news travel back. */
 export default function DemoCiudad() {
-  const id = useId(), quieto = useReducedMotion() ?? false;
+  const id = useId(), quieto = useMovimientoReducido() ?? false;
   const [escrito, setTexto] = useState(() => typeof window === 'undefined' ? '' : textoDemo(new URLSearchParams(window.location.search).get('ciudad')));
   const [opciones, setOpciones] = useState<Ciudad[] | null>(null);
   const [aviso, setAviso] = useState('');

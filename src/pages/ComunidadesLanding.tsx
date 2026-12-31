@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import AgendaFlowPreview from '@/components/comunidades/AgendaFlowPreview';
 import { Check, DoorOpen, MessageCircle, Package, Play, ShieldCheck, X } from 'lucide-react';
 import TableroEjemplo from './comunidades/TableroEjemplo';
@@ -19,7 +20,7 @@ export const ventanas = (pisos = PISOS, porPiso = VENTANAS) => Array.from({ leng
 const ETIQUETAS = ['¿Cuánto debo?', 'Pagado ✅', 'Reclamo #42', 'Voto: Sí', 'SUM sábado', 'Paquete 🔑 4821', 'Obra 60 %', 'Plomero ★4,8', 'Vendo bici'];
 
 function Edificio() {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   useEffect(() => {
     const antes = document.title;
     document.title = 'Chatboc Comunidades · Consorcios, barrios y clubes por WhatsApp';
@@ -124,7 +125,7 @@ function Porteria({ quieto }: { quieto: boolean | null }) {
 
 /** Chatboc Comunidades: the product page for property managers. */
 export default function ComunidadesLanding() {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const aparecer = (i = 0) => (quieto ? {} : { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' },
     transition: { duration: 0.45, delay: 0.06 * i } });
   return <div className="bg-[#F7F9FC] text-[#0B1B3A] dark:bg-[#0B1B3A] dark:text-slate-100">

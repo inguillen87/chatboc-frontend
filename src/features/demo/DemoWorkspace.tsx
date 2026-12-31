@@ -212,7 +212,7 @@ const DemoRubroToolsPanel = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       referrerPolicy="no-referrer"
-                      className="mt-3 inline-flex max-w-full items-center gap-1 whitespace-normal break-words rounded-lg border px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                      className="mt-3 inline-flex max-w-full items-center gap-1 whitespace-normal break-words rounded-lg border px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary"
                     >
                       {polishDemoCopy(tool.actionLabel)}
                       <ExternalLink className="h-3.5 w-3.5" />

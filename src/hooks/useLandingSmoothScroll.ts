@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { useSitioPideMenosMovimiento } from './movimientoDelSitio';
+
 /**
  * Inertial smooth scroll (Lenis) for the public landing only.
  *
@@ -8,8 +10,10 @@ import { useEffect } from 'react';
  * Lenis is a separate chunk loaded after the page is interactive.
  */
 export function useLandingSmoothScroll(enabled: boolean) {
+  // «Menos movimiento» switched on with the site's own button turns the inertia off right away, not on reload.
+  const sitioQuieto = useSitioPideMenosMovimiento();
   useEffect(() => {
-    if (!enabled || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (!enabled || sitioQuieto || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
 
@@ -41,5 +45,5 @@ export function useLandingSmoothScroll(enabled: boolean) {
       window.cancelAnimationFrame(frame);
       lenis?.destroy();
     };
-  }, [enabled]);
+  }, [enabled, sitioQuieto]);
 }

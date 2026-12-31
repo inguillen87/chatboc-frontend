@@ -1,5 +1,6 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { BadgeCheck, Clock, PiggyBank, ShieldCheck } from 'lucide-react';
 import { traducir } from './idioma';
 import type { Clave, Idioma } from './idioma';
@@ -19,7 +20,7 @@ const plata = (valor: string, moneda: string) => {
 export default function ComparadorPresupuestos({ presupuestos, moneda, idioma = 'es', acciones }: {
   presupuestos: Presupuesto[]; moneda: string; idioma?: Idioma; acciones?: (p: Presupuesto) => React.ReactNode;
 }) {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const t = (clave: Clave, vars?: Record<string, string | number>) => traducir(idioma, clave, vars);
   if (!presupuestos.length) return null;
   const mayor = Math.max(...presupuestos.map((p) => Number(p.importe)), 1);

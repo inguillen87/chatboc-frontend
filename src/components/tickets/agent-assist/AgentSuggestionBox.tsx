@@ -3,7 +3,8 @@ import { Sparkles, Check, X, Edit3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CitationDrawer } from '@/components/chat/stream';
 import { Citation } from '@/schemas/api';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 
 interface AgentSuggestionBoxProps {
   suggestion: string;
@@ -16,7 +17,7 @@ interface AgentSuggestionBoxProps {
 export const AgentSuggestionBox: React.FC<AgentSuggestionBoxProps> = ({
   suggestion, citations, onAccept, onReject, onEdit
 }) => {
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = Boolean(useMovimientoReducido());
   if (!suggestion) return null;
 
   return (

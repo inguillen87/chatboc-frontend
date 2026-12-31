@@ -52,6 +52,7 @@ import type {
 } from '@/features/demo/demoTypes';
 import { CHATBOC_ORBIT_AVATAR } from '@/utils/brandAssets';
 import { ApiError, apiFetch, getErrorMessage } from '@/utils/api';
+import { movimientoReducidoAhora } from '@/hooks/movimientoDelSitio';
 
 const MapLibreMap = React.lazy(() => import('@/components/MapLibreMap'));
 const EXECUTIVE_NUMBER_FORMATTER = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
@@ -1715,7 +1716,7 @@ const Demo = () => {
       const destination = document.getElementById(destinationId);
       if (!destination) return;
 
-      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const prefersReducedMotion = movimientoReducidoAhora();
       destination.scrollIntoView({
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
         block: 'start',
@@ -2317,7 +2318,7 @@ const Demo = () => {
         >
           <div
             id="demo-conversation-workspace"
-            className="min-w-0 scroll-mt-24 space-y-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            className="min-w-0 scroll-mt-24 space-y-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             tabIndex={-1}
             hidden={demoJourneyTarget !== 'conversation'}
           >
@@ -2371,7 +2372,7 @@ const Demo = () => {
 
           <aside
             id="demo-executive-workspace"
-            className="scroll-mt-24 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            className="scroll-mt-24 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             data-demo-admin-shell
             tabIndex={-1}
             hidden={demoJourneyTarget === 'conversation'}

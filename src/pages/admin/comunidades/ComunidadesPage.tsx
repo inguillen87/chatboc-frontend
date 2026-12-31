@@ -39,6 +39,7 @@ import CierreDelMes from './CierreDelMes';
 import PrimerosPasos from './PrimerosPasos';
 import SeccionesInicio from './SeccionesInicio';
 import RegistrosComunidad from './RegistrosComunidad';
+import { movimientoReducidoAhora } from '@/hooks/movimientoDelSitio';
 
 interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
@@ -187,7 +188,7 @@ export default function ComunidadesPage() {
 
   const irA = (id: number, area?: Area) => {
     setEquipo(false); setMensajes(false); setCreando(false); void abrir(id, area);
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: movimientoReducidoAhora() ? 'auto' : 'smooth' });
   };
   const destinos: Destino[] = [
     { clave: 'inicio', titulo: 'Inicio', detalle: 'Números de todas tus comunidades', ir: () => { setEquipo(false); setMensajes(false); setDetalle(null); setCreando(false); void cargar(); } },

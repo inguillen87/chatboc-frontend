@@ -979,7 +979,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowEmptyCategories((current) => !current)}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border/70 bg-background/75 px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border/70 bg-background/75 px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {showEmptyCategories
                     ? 'Ocultar rubros vacíos'

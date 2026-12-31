@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import SectionErrorBoundary from '@/components/errors/SectionErrorBoundary';
 import { useTenant } from '@/context/TenantContext';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +15,7 @@ const overviewChips = [
 
 export default function EstadisticasPage() {
   const { currentSlug } = useTenant();
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = Boolean(useMovimientoReducido());
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-1 py-5 sm:px-0">

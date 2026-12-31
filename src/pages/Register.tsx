@@ -161,13 +161,13 @@ const Register = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Every field has a visible name: a placeholder disappears as soon as you type and many screen readers skip it. */}
           <div><label htmlFor="registro-nombre" className="mb-1.5 block text-sm font-semibold text-foreground">Tu nombre</label>
-            <Input id="registro-nombre" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+            <Input id="registro-nombre" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary" /></div>
           <div><label htmlFor="registro-correo" className="mb-1.5 block text-sm font-semibold text-foreground">Correo electrónico</label>
-            <Input id="registro-correo" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+            <Input id="registro-correo" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary" /></div>
           <div><label htmlFor="registro-clave" className="mb-1.5 block text-sm font-semibold text-foreground">Contraseña</label>
-            <Input id="registro-clave" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+            <Input id="registro-clave" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary" /></div>
           <div><label htmlFor="registro-empresa" className="mb-1.5 block text-sm font-semibold text-foreground">Nombre de la empresa u organización</label>
-            <Input id="registro-empresa" type="text" autoComplete="organization" value={nombreEmpresa} onChange={(e) => setNombreEmpresa(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary/50" /></div>
+            <Input id="registro-empresa" type="text" autoComplete="organization" value={nombreEmpresa} onChange={(e) => setNombreEmpresa(e.target.value)} required disabled={isLoading || isPasskeyLoading} className="bg-input border-slate-500 dark:border-slate-400 text-foreground h-12 focus:border-primary focus:ring-primary" /></div>
           <div><label htmlFor="registro-rubro" className="mb-1.5 block text-sm font-semibold text-foreground">Rubro</label>
             <select
               id="registro-rubro"

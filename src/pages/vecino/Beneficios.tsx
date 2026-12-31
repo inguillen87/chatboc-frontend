@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { CheckCircle2, Gift, Store, Ticket } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { traducir } from './idioma';
@@ -16,7 +17,7 @@ export default function Beneficios<L>({ token, comunidadId, beneficios, canjes, 
   onLugar: (lugar: L) => void; onFestejo?: (texto: string) => void;
 }) {
   const id = useId();
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const t = (clave: Clave, vars?: Record<string, string | number>) => traducir(idioma, clave, vars);
   const [ocupado, setOcupado] = useState<number | null>(null);
   const [recien, setRecien] = useState<Canje | null>(null);

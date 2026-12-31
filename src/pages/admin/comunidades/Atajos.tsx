@@ -77,7 +77,7 @@ export function Buscador({ destinos }: { destinos: Destino[] }) {
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogContent className="max-w-lg gap-0 p-0" onOpenAutoFocus={(event) => { event.preventDefault(); entrada.current?.focus(); }}>
         <DialogTitle className="sr-only">Buscar o ir a</DialogTitle>
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3 focus-within:shadow-[inset_0_-2px_0_hsl(var(--ring))]">
           <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <input ref={entrada} value={consulta} onChange={(event) => setConsulta(event.target.value)} placeholder="Cobranza Mirador, reclamos, votación…"
             aria-label="Buscar" role="combobox" aria-expanded="true" aria-controls="atajos-lista"

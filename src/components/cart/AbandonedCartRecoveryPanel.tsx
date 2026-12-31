@@ -306,7 +306,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
                   rows={4}
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  className="w-full p-3 rounded-2xl border border-border/80 bg-background text-xs leading-5 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 shadow-inner"
+                  className="w-full p-3 rounded-2xl border border-border/80 bg-background text-xs leading-5 resize-none focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
                 />
               </div>
 

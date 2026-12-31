@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { ChevronRight } from 'lucide-react';
 import { Cell, Pie, PieChart, PolarAngleAxis, RadialBar, RadialBarChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { AREAS, type Area } from './areas';
@@ -26,7 +27,7 @@ export const ACCIONES: { area: Area; titulo: string; detalle: string }[] = [
 ];
 
 export default function ComunidadResumen({ comunidadId, estado, onIr }: { comunidadId: number; estado: Estado; onIr: (pestana: Pestana) => void }) {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const voc = useVocabulario();
   const [cuenta, setCuenta] = useState<Cuenta | null>(null);
   const [mes, setMes] = useState<Liquidacion | null>(null);

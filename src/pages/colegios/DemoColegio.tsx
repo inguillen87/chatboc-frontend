@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { Baby, BookOpen, CheckCircle2, CircleDot, GraduationCap, Megaphone, MessageCircle, School, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
@@ -18,7 +19,7 @@ const botonPanel = 'min-h-11 rounded-xl bg-[#0B1B3A] px-4 font-bold text-white h
 
 /** «Mirá tu colegio funcionando»: a family's message reaches the right desk, and the school's answers go back. No student is ever named. */
 export default function DemoColegio() {
-  const id = useId(), quieto = useReducedMotion() ?? false;
+  const id = useId(), quieto = useMovimientoReducido() ?? false;
   const [datos, setDatos] = useState(leerEnlace);
   const [colegio, setColegio] = useState<Colegio | null>(() => { const e = leerEnlace(); return e.nombre ? armarColegio(e.nombre, e.nivel) : null; });
   const [charla, setCharla] = useState<Globo[]>([]);

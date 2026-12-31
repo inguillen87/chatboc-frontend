@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { ChevronRight, Target } from 'lucide-react';
 import { panel } from './comunidadesApi';
 import type { Area } from './areas';
@@ -13,7 +14,7 @@ export const COLOR_PRIORIDAD: Record<string, string> = {
 
 /** «Prioridades de hoy»: the to-do list the data writes; one tap opens the place that solves each item. */
 export default function Prioridades({ onAbrir, primera }: { onAbrir: (id: number, area?: Area) => void; primera?: number }) {
-  const quieto = useReducedMotion();
+  const quieto = useMovimientoReducido();
   const [datos, setDatos] = useState<{ prioridades: Prioridad[]; total: number } | null>(null);
   useEffect(() => { panel<typeof datos>('/api/v1/comunidades/tablero/prioridades').then(setDatos).catch(() => setDatos(null)); }, []);
   if (!datos) return null;
