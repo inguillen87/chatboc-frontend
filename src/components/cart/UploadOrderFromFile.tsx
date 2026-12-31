@@ -293,7 +293,7 @@ const DOCUMENT_TYPES = [
   { value: 'handwritten_order', label: 'Nota manuscrita', helper: 'Foto de papel, mostrador o lista escrita a mano.' },
   { value: 'quote_request', label: 'Cotización', helper: 'Pedido para presupuestar o revisar stock.' },
   { value: 'receipt', label: 'Factura / recibo', helper: 'Pago, factura, recibo o constancia.' },
-  { value: 'tax_bill', label: 'Boleta / impuesto', helper: 'Tasa, impuesto, padron, periodo o vencimiento.' },
+  { value: 'tax_bill', label: 'Boleta / impuesto', helper: 'Tasa, impuesto, padrón, período o vencimiento.' },
   { value: 'certificate', label: 'Certificado / trámite', helper: 'Documentación, permiso o trámite para validar.' },
   { value: 'service_request', label: 'Reclamo vecinal', helper: 'Luminaria, bache, perdida de agua, limpieza o solicitud municipal.' },
   { value: 'other', label: 'Otro archivo', helper: 'El equipo lo clasifica antes de responder.' },

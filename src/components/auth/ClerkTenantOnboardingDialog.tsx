@@ -111,7 +111,7 @@ const fallbackGoalOptions: ClerkOnboardingOption[] = [
   { value: 'crm_reclamos', label: 'Gestionar reclamos/tickets' },
   { value: 'ventas', label: 'Vender y tomar pedidos' },
   { value: 'encuestas', label: 'Encuestas y analítica' },
-  { value: 'marketplace', label: 'Publicar catalogo / marketplace' },
+  { value: 'marketplace', label: 'Publicar catálogo / marketplace' },
   { value: 'omnicanal', label: 'Centralizar conversaciones' },
 ];
 

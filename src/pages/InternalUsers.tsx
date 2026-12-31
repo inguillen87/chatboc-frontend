@@ -107,7 +107,7 @@ const PERMISSION_GROUPS = [
   },
   {
     id: 'commerce',
-    label: 'Catalogo y pedidos',
+    label: 'Catálogo y pedidos',
     icon: Store,
     items: [
       { value: 'orders_read', label: 'Ver pedidos' },
@@ -157,7 +157,7 @@ const ROLE_TEMPLATES = [
   },
   {
     id: 'commerce',
-    label: 'Catalogo y pedidos',
+    label: 'Catálogo y pedidos',
     description: 'Gestiona pedidos, stock y catálogo.',
     roles: ['operador'],
     permisos: ['orders_read', 'orders_update', 'catalog_read', 'catalog_write'],
