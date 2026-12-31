@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiFetch } from '@/utils/api';
 import DemoCiudad from './DemoCiudad';
 import { arribosDeEjemplo, avanzar, buscarCiudades, elegirPuntos, esCalle, leerCiudades, reclamosDeEjemplo, sumarReclamo, type Punto } from './demoCiudad';
 
@@ -89,6 +90,31 @@ describe('demo with the visitor’s own town', () => {
     expect(log.getByText('Recolección Centro')).toBeInTheDocument();
     expect(log.getByText(/Zona Centro\.\s+Recolección de residuos: lunes, miércoles y viernes, de noche\.\s+Poda: primera semana de agosto\.\s+Días de ejemplo: cada municipio carga los suyos\./)).toBeInTheDocument();
     expect(screen.getByTestId('mapa')).toHaveTextContent('9');
+  });
+
+  it('hands the booking link in the chat and lets the visitor book an invented appointment that goes nowhere', async () => {
+    const red = responder(localidad('Ushuaia', 'Tierra del Fuego, Antártida e Islas del Atlántico Sur'));
+    render(<DemoCiudad />); buscar('Ushuaia');
+    await waitFor(() => expect(screen.getByTestId('mapa')).toHaveTextContent('9'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar un turno' }));
+    expect(within(screen.getByRole('log')).getByText(/Turnos\.\s+Podés sacar turno para: Licencia de conducir y Castración de mascotas\./)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: '3. El vecino saca un turno solo' })).toBeInTheDocument();
+    const pedidos = red.mock.calls.length, alServidor = vi.mocked(apiFetch).mock.calls.length;
+    fireEvent.click(await screen.findByRole('radio', { name: 'Licencia de conducir' }));
+    const dias = await screen.findByRole('group', { name: '2. Elegí el día' });
+    fireEvent.click(within(dias).getAllByRole('radio')[0]);
+    fireEvent.click(within(screen.getByRole('group', { name: '3. Elegí el horario' })).getAllByRole('radio')[0]);
+    expect(screen.getByText('En esta demostración no se guarda ni se envía lo que escribas.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Nombre y apellido'), { target: { value: 'Ana Ejemplo' } });
+    fireEvent.change(screen.getByLabelText('Número de documento'), { target: { value: '30111222' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar turno' }));
+    expect(await screen.findByRole('heading', { level: 3, name: 'Turno confirmado' })).toBeInTheDocument();
+    expect(screen.getByText('EJEMPLO')).toBeInTheDocument();
+    expect(screen.getByText(/Demostración: no se guardó nada y el código es inventado\./)).toBeInTheDocument();
+    // Nothing was asked to any server for the booking, and the demo offers no calendar file.
+    expect(red.mock.calls.length).toBe(pedidos);
+    expect(vi.mocked(apiFetch).mock.calls.length).toBe(alServidor);
+    expect(screen.queryByRole('button', { name: 'Agregar a mi calendario' })).not.toBeInTheDocument();
   });
 
   it('says so when the town is not found or the public service is down', async () => {

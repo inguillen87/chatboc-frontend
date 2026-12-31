@@ -4,9 +4,10 @@ import { CheckCircle2, CircleDot, Loader2, MapPin, MessageCircle, Search, Truck,
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
 import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
-import { AYUDA_DE_EJEMPLO, ESTADOS, PARADA_DEMO, TIPOS, ZONA_DE_EJEMPLO, arribosDeEjemplo, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
+import { AYUDA_DE_EJEMPLO, ESTADOS, PARADA_DEMO, TIPOS, TURNO_DE_EJEMPLO, ZONA_DE_EJEMPLO, arribosDeEjemplo, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
 
 const MapaCiudad = React.lazy(() => import('./MapaCiudad'));
+const TurnosDeEjemplo = React.lazy(() => import('./TurnosDeEjemplo'));
 const NUMERO = '5492613168608';
 /** One tap instead of typing: towns whose name is one of a kind in the public list. */
 const EJEMPLOS = ['Ushuaia', 'Trelew', 'Tandil', 'Rafaela'];
@@ -102,7 +103,9 @@ export default function DemoCiudad() {
             // The phones each municipality loads for itself, answered when someone writes «ayuda».
             { texto: 'Ayuda', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Ayuda' }, { de: 'chat', texto: AYUDA_DE_EJEMPLO }]) },
             // What the municipality does in a zone and when, as each one loads it.
-            { texto: 'Recolección en mi zona', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Recolección Centro' }, { de: 'chat', texto: ZONA_DE_EJEMPLO }]) }]} /></section>
+            { texto: 'Recolección en mi zona', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Recolección Centro' }, { de: 'chat', texto: ZONA_DE_EJEMPLO }]) },
+            // Appointments: the chat hands the link; the booking itself is the third step of this page.
+            { texto: 'Sacar un turno', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Quiero sacar un turno' }, { de: 'chat', texto: TURNO_DE_EJEMPLO }]) }]} /></section>
       <section aria-labelledby={`${id}-mapa`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-mapa`} className="text-xl font-bold">2. El municipio lo ve y responde</h2>
         <dl className="grid grid-cols-3 gap-2 sm:gap-3">{(Object.keys(ESTADOS) as EstadoReclamo[]).map((estado) => { const Icono = ICONO[estado]; return <div key={estado} className={`rounded-2xl p-3 sm:p-4 ${FONDO[estado]}`}><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{{ nuevo: 'Nuevos', en_camino: 'En camino', resuelto: 'Resueltos' }[estado]}</dt>
           <dd className="text-3xl font-black tabular-nums"><motion.span key={numeros[estado]} className="inline-block" initial={quieto ? false : { scale: 1.3 }} animate={{ scale: 1 }}>{numeros[estado]}</motion.span></dd></div>; })}</dl>
@@ -112,6 +115,10 @@ export default function DemoCiudad() {
             <div><button type="button" className="min-h-11 text-left font-bold underline-offset-4 hover:underline" aria-pressed={elegido === r.id} onClick={() => setElegido(r.id)}>{TIPOS[r.tipo].titulo} <span className="font-normal">n.º {r.id}{r.propio ? ', recién llegado' : ''}</span></button>
               <p className="flex items-center gap-1 text-sm"><Icono className="h-4 w-4" aria-hidden="true" />{ESTADOS[r.estado]}. {TIPOS[r.tipo].area}</p></div>
             {r.estado !== 'resuelto' && <button type="button" onClick={() => mover(r)} aria-label={`${r.estado === 'nuevo' ? 'Mandar cuadrilla' : 'Marcar resuelto'}, reclamo ${r.id}`} className="min-h-11 rounded-xl bg-[#0B1B3A] px-4 font-bold text-white hover:bg-[#16305f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-300 dark:text-[#0B1B3A] dark:hover:bg-sky-200">{r.estado === 'nuevo' ? 'Mandar cuadrilla' : 'Marcar resuelto'}</button>}</li>; })}</ul></div></section></div>
+    <section aria-labelledby={`${id}-turnos`} className="mt-10"><h2 id={`${id}-turnos`} className="text-xl font-bold">3. El vecino saca un turno solo</h2>
+      <p className="mt-1 text-slate-600 dark:text-slate-300">Elige trámite, día y horario desde el celular y recibe un código. El mostrador ve quién viene cada día. Probalo: es una demostración y no se guarda nada.</p>
+      <div className="mt-4 rounded-3xl bg-white p-4 text-foreground shadow-sm dark:bg-slate-900 sm:p-6">
+        <Suspense fallback={<p role="status">Cargando el formulario de turnos…</p>}><TurnosDeEjemplo ciudad={ciudad.nombre} /></Suspense></div></section>
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {ciudad.nombre}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para municipios y la quiero para ${ciudad.nombre}, ${ciudad.provincia}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=gobierno" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>

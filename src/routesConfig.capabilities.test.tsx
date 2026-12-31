@@ -197,7 +197,7 @@ describe('routesConfig route capabilities', () => {
 
     expect(content).toContain('canManageLegacyWhatsappInventory');
     expect(content).toContain('activeTab === "whatsapp" && canManageLegacyWhatsappInventory');
-    expect(content).toContain('Usá el onboarding oficial de arriba');
+    expect(content).toContain('Herramientas internas de Chatboc (solo superadmin)');
   });
 });
 

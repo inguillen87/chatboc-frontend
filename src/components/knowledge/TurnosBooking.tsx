@@ -17,13 +17,22 @@ function Choice({ name, value, chosen, onChoose, children }: { name: string; val
   </label>;
 }
 
+/** Where the free hours come from and where a booking goes. The demo passes its own, which stores nothing. */
+export type TurnosBackend = {
+  slots: (agendaId: string) => Promise<SlotDay[]>;
+  book: (command: { agenda: string; date: string; time: string; name: string; document: string }) => Promise<Booking>;
+};
+
 /**
  * A person books an appointment: what for, which day, which hour, and who they are. Each step appears when the one
  * before is answered, and a quiet status line tells a screen reader what just appeared, without moving the focus
  * while the person is still choosing with the arrow keys.
  */
-export default function TurnosBooking({ tenantSlug, organization, agendas, ui }: { tenantSlug: string; organization: string; agendas: PublicAgenda[]; ui: TurnosUi }) {
+export default function TurnosBooking({ tenantSlug, organization, agendas, ui, backend, headingLevel = 2, demoNote }: {
+  tenantSlug: string; organization: string; agendas: PublicAgenda[]; ui: TurnosUi; backend?: TurnosBackend; headingLevel?: 2 | 3; demoNote?: string;
+}) {
   const id = useId();
+  const Heading = `h${headingLevel}` as 'h2' | 'h3';
   const [agendaId, setAgendaId] = useState(agendas.length === 1 ? agendas[0].id : '');
   const [days, setDays] = useState<SlotDay[] | null>(null);
   const [daysState, setDaysState] = useState<'idle' | 'loading' | 'failed'>('idle');
@@ -45,14 +54,13 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui }:
     if (!agendaId) return undefined;
     let current = true;
     setDays(null); setDate(''); setTime(''); setDaysState('loading');
-    apiFetch(`${turnosEndpoint(tenantSlug, 'public')}/slots?agenda=${encodeURIComponent(agendaId)}`, turnosRequest(tenantSlug)).then((body) => {
+    (backend ? backend.slots(agendaId) : apiFetch(`${turnosEndpoint(tenantSlug, 'public')}/slots?agenda=${encodeURIComponent(agendaId)}`, turnosRequest(tenantSlug)).then(parseDays)).then((found) => {
       if (!current) return;
-      const found = parseDays(body);
       setDays(found); setDaysState('idle');
       setSaid(found.length ? `${ui.choose_day}. ${found.length === 1 ? 'Hay 1 día con turnos.' : `Hay ${found.length} días con turnos.`}` : ui.no_slots);
     }).catch(() => { if (current) setDaysState('failed'); });
     return () => { current = false; };
-  }, [agendaId, round, tenantSlug, ui.choose_day, ui.no_slots]);
+  }, [agendaId, round, tenantSlug, ui.choose_day, ui.no_slots]); // eslint-disable-line react-hooks/exhaustive-deps -- the backend is fixed for the life of the form
   useEffect(() => { if (booked) done.current?.focus(); }, [booked]);
 
   const chooseDay = (item: SlotDay) => {
@@ -64,8 +72,8 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui }:
     if (!agenda || !date || !time || state === 'sending') return;
     setState('sending'); setProblem('');
     try {
-      setBooked(parseBooking(await apiFetch(turnosEndpoint(tenantSlug, 'public'), { ...turnosRequest(tenantSlug), method: 'POST',
-        body: { agenda: agenda.id, date, time, name: name.trim(), document: document.trim() } })));
+      const command = { agenda: agenda.id, date, time, name: name.trim(), document: document.trim() };
+      setBooked(backend ? await backend.book(command) : parseBooking(await apiFetch(turnosEndpoint(tenantSlug, 'public'), { ...turnosRequest(tenantSlug), method: 'POST', body: command })));
     } catch (error) {
       setProblem(turnosProblem(ui, error));
       // The hour may be gone: read the free hours again so the person chooses among what is left.
@@ -85,8 +93,8 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui }:
   };
 
   if (booked) return <section aria-labelledby={`${id}-done`} className="rounded-xl border border-border bg-card p-5 sm:p-6" data-testid="turno-confirmado">
-    <h2 id={`${id}-done`} ref={done} tabIndex={-1} className="flex items-center gap-2 text-2xl font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-      <CalendarCheck className="h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />{ui.booked}</h2>
+    <Heading id={`${id}-done`} ref={done} tabIndex={-1} className="flex scroll-mt-28 items-center gap-2 text-2xl font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+      <CalendarCheck className="h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />{ui.booked}</Heading>
     <p className="mt-3 text-lg"><strong>{booked.agenda}</strong></p>
     <p className="mt-1 text-lg first-letter:uppercase">{booked.label}, {ui.at} {booked.time}.</p>
     {booked.place ? <div className="mt-1 flex items-start gap-2 text-base"><MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" /><p>{booked.place}</p></div> : null}
@@ -98,15 +106,17 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui }:
       <p className="sr-only">{booked.code.split('').join(', ')}.</p>
       <p className="mt-2 text-sm">{ui.keep_code}</p>
     </div>
-    <div className="mt-4 flex flex-wrap gap-3">
-      <button type="button" className={QUIET} onClick={download}><CalendarPlus className="h-4 w-4" aria-hidden="true" />{ui.add_calendar}</button>
-      <button type="button" className={QUIET} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />{ui.copy_code}</button>
-    </div>
-    <p role="status" className="mt-2 min-h-5 text-sm">{copied ? ui.code_copied : ''}</p>
+    {demoNote ? <p className="mt-4 rounded-md bg-muted p-3 text-sm">{demoNote}</p> : <>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" className={QUIET} onClick={download}><CalendarPlus className="h-4 w-4" aria-hidden="true" />{ui.add_calendar}</button>
+        <button type="button" className={QUIET} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />{ui.copy_code}</button>
+      </div>
+      <p role="status" className="mt-2 min-h-5 text-sm">{copied ? ui.code_copied : ''}</p>
+    </>}
   </section>;
 
   return <section aria-labelledby={`${id}-title`} data-testid="turnos-booking">
-    <h2 id={`${id}-title`} className="text-2xl font-semibold">{ui.title}</h2>
+    <Heading id={`${id}-title`} className="text-2xl font-semibold">{ui.title}</Heading>
     <form className="mt-4 grid gap-6" onSubmit={(event) => void submit(event)} noValidate>
       <fieldset>
         <legend className="text-lg font-semibold">1. {ui.choose_agenda}</legend>
@@ -149,7 +159,7 @@ export default function TurnosBooking({ tenantSlug, organization, agendas, ui }:
 }
 
 /** A person cancels with the code they were given and their document. The slot goes back to everybody. */
-export function TurnosCancel({ tenantSlug, ui }: { tenantSlug: string; ui: TurnosUi }) {
+export function TurnosCancel({ tenantSlug, ui, onCancelled }: { tenantSlug: string; ui: TurnosUi; onCancelled?: () => void }) {
   const id = useId();
   const [code, setCode] = useState('');
   const [document, setDocument] = useState('');
@@ -161,7 +171,7 @@ export function TurnosCancel({ tenantSlug, ui }: { tenantSlug: string; ui: Turno
     setState('sending'); setProblem('');
     try {
       await apiFetch(`${turnosEndpoint(tenantSlug, 'public')}/cancel`, { ...turnosRequest(tenantSlug), method: 'POST', body: { code: code.trim(), document: document.trim() } });
-      setState('done'); setCode(''); setDocument('');
+      setState('done'); setCode(''); setDocument(''); onCancelled?.();
     } catch (error) { setProblem(turnosProblem(ui, error)); setState('idle'); }
   };
   return <details className="rounded-xl border border-border bg-card p-4" data-testid="turnos-cancel">
