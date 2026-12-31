@@ -499,8 +499,8 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-muted-foreground">
-        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+      <div role="status" className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-muted-foreground">
+        <Loader2 aria-hidden="true" className="h-12 w-12 animate-spin motion-reduce:animate-none text-primary mb-4" />
         <p className="text-lg">Cargando productos...</p>
       </div>
     );
@@ -508,10 +508,10 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-destructive">
-        <AlertTriangle className="h-12 w-12 mb-4" />
-        <p className="text-lg font-semibold">No pudimos cargar el catálogo</p>
-        <p>{error}</p>
+      <div role="alert" className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-center text-destructive">
+        <AlertTriangle aria-hidden="true" className="h-12 w-12 mb-4" />
+        <h1 className="text-lg font-semibold">No pudimos cargar el catálogo</h1>
+        <p className="max-w-md text-muted-foreground">{error}</p>
         <Button onClick={() => window.location.reload()} className="mt-4">Reintentar</Button>
       </div>
     );

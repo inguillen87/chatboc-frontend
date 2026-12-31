@@ -137,7 +137,7 @@ const SessionBootstrapGuard: React.FC<SessionBootstrapGuardProps> = ({
   }
 
   if (decision.kind === 'pending') {
-    return <ViewState status="loading" title="Validando acceso seguro" />;
+    return <ViewState announce headingLevel={1} status="loading" title="Validando acceso seguro" />;
   }
 
   const hasVerifiedSession = resolveVerifiedSession({
