@@ -58,7 +58,7 @@ export default function Vencimientos({ comunidadId }: { comunidadId: number }) {
       <p className="text-xs font-semibold text-muted-foreground">Sumá los de siempre:</p>
       <div className="mt-2 flex flex-wrap gap-2">{datos.sugeridos.map((s) => <button key={s.tipo} type="button"
         onClick={() => setNuevo({ tipo: s.tipo, texto: s.texto, vence: '', proveedor: '' })}
-        className="flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-sm hover:bg-muted"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{s.emoji} {s.texto}</button>)}</div>
+        className="flex min-h-10 items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-sm hover:bg-muted sm:min-h-9"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{s.emoji} {s.texto}</button>)}</div>
     </div>}
     {nuevo && <form className="mt-4 grid gap-2 rounded-xl bg-muted/50 p-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={(e) => {
       e.preventDefault();

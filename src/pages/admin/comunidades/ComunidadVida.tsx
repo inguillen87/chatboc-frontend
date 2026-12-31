@@ -98,7 +98,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
       {!vida.reservas.length ? <p className="mt-4 text-sm text-muted-foreground">{vida.espacios.length ? 'No hay reservas próximas.' : 'Agregá el primer espacio para empezar a tomar reservas.'}</p>
         : <ul className="mt-4 divide-y divide-border text-sm">{vida.reservas.map((item) => <li key={item.id} className="flex items-center justify-between gap-2 py-2">
           <span><span className="font-medium">{item.espacio}</span> · {dia(item.fecha)}, {item.turno_texto.toLowerCase()}<span className="block text-muted-foreground">Unidad {item.unidad}</span></span>
-          <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} aria-label={`Cancelar la reserva de ${item.espacio} del ${dia(item.fecha)}`}
+          <button type="button" className="min-h-9 sm:min-h-7 text-xs underline" disabled={ocupado} aria-label={`Cancelar la reserva de ${item.espacio} del ${dia(item.fecha)}`}
             onClick={() => void operar(`${base}/reservas/${item.id}/cancelar`, {}, 'Reserva cancelada.')}>Cancelar</button></li>)}</ul>}
     </section>
 
@@ -127,7 +127,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
         </div>
       </form>
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer font-medium">Opciones propias (por ejemplo, para elegir un día o un color)</summary>
+        <summary className="cursor-pointer py-2.5 font-medium">Opciones propias (por ejemplo, para elegir un día o un color)</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">{opciones.map((valor, i) =>
           <Input key={i} aria-label={`Opción ${i + 1}`} maxLength={20} value={valor} placeholder={['Lunes 19 h', 'Martes 19 h', 'Jueves 19 h'][i]}
             onChange={(event) => setOpciones(opciones.map((o, j) => (j === i ? event.target.value : o)))} />)}</div>
@@ -140,7 +140,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
             <p className="text-sm font-medium">{item.pregunta}
               {item.cierra_el && item.estado === 'abierta' && <span className={`ml-2 rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.plazo_vencido ? 'bg-amber-500/20 text-amber-900 dark:text-amber-200' : 'bg-sky-500/15 text-sky-800 dark:text-sky-200'}`}>
                 {item.plazo_vencido ? 'Terminó el plazo: cerrala para dejar el resultado' : `Se vota hasta el ${new Date(`${item.cierra_el}T12:00:00`).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}`}</span>}</p>
-            {item.estado === 'abierta' ? <button type="button" className="min-h-7 shrink-0 text-xs underline" disabled={ocupado}
+            {item.estado === 'abierta' ? <button type="button" className="min-h-9 sm:min-h-7 shrink-0 text-xs underline" disabled={ocupado}
               onClick={() => void operar(`${base}/votaciones/${item.id}/cerrar`, {}, 'Votación cerrada.')}>Cerrar</button>
               : <span className="shrink-0 text-xs text-muted-foreground">Cerrada</span>}
           </div>
@@ -154,7 +154,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
             <span className={item.resultado_valido ? 'font-semibold' : 'text-muted-foreground'}>
               {item.ganadora ? `${item.estado === 'abierta' ? 'Va ganando' : 'Ganó'}: ${item.ganadora}${item.resultado_valido ? '' : ' (sin quórum)'}` : item.unidades_que_votaron ? 'Sin mayoría por ahora' : 'Sin votos todavía'}
               {item.mayoria_texto ? ` · ${item.mayoria_texto}` : ''}</span>
-            <button type="button" className="underline" onClick={() => setActa(item.id)}>Ver acta</button>
+            <button type="button" className="min-h-9 sm:min-h-7 underline" onClick={() => setActa(item.id)}>Ver acta</button>
           </div>
         </li>)}</ul>}
     </section>

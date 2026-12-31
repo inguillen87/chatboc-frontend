@@ -60,7 +60,7 @@ export default function ActividadesPanel({ comunidadId }: { comunidadId: number 
         </div>
         {abierta === a.id && (a.lista.length ? <ol className="mt-2 divide-y divide-border">{a.lista.map((i) => <li key={i.id} className="flex items-center justify-between gap-2 py-1.5">
           <span>{i.nombre} <span className="text-xs text-muted-foreground">· Unidad {i.unidad}{i.estado === 'espera' ? ' · en espera' : ''}</span></span>
-          <button type="button" className="min-h-7 text-xs text-destructive underline" disabled={ocupado}
+          <button type="button" className="min-h-9 sm:min-h-7 text-xs text-destructive underline" disabled={ocupado}
             onClick={() => void operar(`/${a.id}/inscripciones/${i.id}/baja`, {}, (r) => (r.entro ? `Baja hecha. Entró ${r.entro} desde la lista de espera.` : 'Baja hecha.'))}>Dar de baja</button>
         </li>)}</ol> : <p className="mt-2 text-xs text-muted-foreground">Nadie anotado todavía.</p>)}
       </li>)}</ul>}

@@ -83,7 +83,7 @@ export default function ComunidadTransparencia({ comunidadId, unidades, moneda, 
             <span className="block text-muted-foreground">{item.motivo} · {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}</span></span>
           {item.estado === 'anulada' ? <span className="text-xs text-muted-foreground">Anulada</span>
             : item.liquidada ? <span className="text-xs text-muted-foreground">Cobrada en la expensa</span>
-            : <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} aria-label={`Anular la sanción de la unidad ${item.unidad}`}
+            : <button type="button" className="min-h-9 sm:min-h-7 text-xs underline" disabled={ocupado} aria-label={`Anular la sanción de la unidad ${item.unidad}`}
               onClick={() => void operar(`${base}/sanciones/${item.id}/anular`, {}, 'Sanción anulada.')}>Anular</button>}</li>)}</ul>}
       <p className="mt-3 text-xs text-muted-foreground">Cada multa se suma a la expensa de su unidad en el próximo período que emitas. Una vez cobrada no se anula.</p>
     </section>
@@ -127,7 +127,7 @@ function CuentasClaras({ base }: { base: string }) {
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" size="lg" disabled={!url} onClick={() => void compartir()}>
           <Share2 className="mr-2 h-4 w-4" aria-hidden="true" />Compartir con los vecinos</Button>
-        {url && <Button asChild size="lg" className="bg-white/15 text-white hover:bg-white/25">
+        {url && <Button asChild size="lg" className="bg-black/25 text-white hover:bg-black/35">
           <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />Ver como vecino</a></Button>}
         {novedades && <Button type="button" size="lg" onClick={() => void compartirNovedades()} className="bg-emerald-700 text-white hover:bg-emerald-800">
           📰 Novedades del mes</Button>}

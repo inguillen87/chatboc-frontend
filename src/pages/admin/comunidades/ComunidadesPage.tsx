@@ -1,5 +1,5 @@
 import AvisoListaComunidades from './AvisoListaComunidades';
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AlarmClock, BarChart3, Building2, CalendarCheck, ChevronLeft, Plus, Smartphone, Vote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,6 +76,13 @@ export default function ComunidadesPage() {
   const [org, setOrg] = useState<Organizacion | null>(null);
   const [tablero, setTablero] = useState<Tablero | null>(null);
   const [pestana, setPestana] = useState<Pestana>('resumen');
+  const pestanas = useRef<HTMLDivElement>(null);
+  // On a phone the row of tabs slides: bring the chosen one into view, because a quick action can choose a tab that is off screen.
+  useEffect(() => {
+    const lista = pestanas.current, elegida = lista?.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+    if (!lista || !elegida || lista.scrollWidth <= lista.clientWidth) return;
+    lista.scrollTo({ left: Math.max(0, elegida.offsetLeft - (lista.clientWidth - elegida.offsetWidth) / 2), behavior: 'auto' });
+  }, [pestana, detalle?.id]);
   const [vecino, setVecino] = useState<{ id: number; codigo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [creando, setCreando] = useState(false);
@@ -269,7 +276,7 @@ export default function ComunidadesPage() {
 
       <Tabs value={pestana} onValueChange={(value) => { setPestana(value as Pestana); registrarUso(`c:${detalle.id}:${value}`); }} className="mt-5">
         {/* On a phone the row slides and the cut tab says there is more; with a mouse nothing says so, so there every tab stays in sight. */}
-        <TabsList className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible">
+        <TabsList ref={pestanas} className="-mx-1 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl bg-muted/40 p-1.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible">
           {([['resumen', 'Resumen'], ['expensas', `${vocabularioDe(detalle.tipo).Expensas} del mes`], ['cobranza', 'Cobranza'],
              ['atencion', 'Reclamos y avisos'], ['vida', 'Vida en común'], ['facturas', 'Proveedores y personal'],
              ['vecinos', `${vocabularioDe(detalle.tipo).Unidades} y ${vocabularioDe(detalle.tipo).vecinos}`], ['consejo', 'Consejo']] as [Pestana, string][])
@@ -310,7 +317,7 @@ export default function ComunidadesPage() {
         </TabsContent>
         <TabsContent value="vecinos" className="mt-4">
       <details className="rounded-lg border border-border bg-card p-5" open={!detalle.unidades.length}>
-        <summary className="cursor-pointer font-semibold">Cargar o actualizar unidades desde una planilla</summary>
+        <summary className="cursor-pointer py-2.5 font-semibold">Cargar o actualizar unidades desde una planilla</summary>
         <p className="mt-1 text-sm text-muted-foreground">
           Pegá las filas desde tu planilla o escribí una unidad por línea: código; piso; coeficiente. Si una unidad ya existe, se actualiza.
         </p>
@@ -325,7 +332,7 @@ export default function ComunidadesPage() {
       </details>
 
       {detalle.unidades.length > 0 && <details className="mt-3 rounded-lg border border-border bg-card p-5">
-        <summary className="cursor-pointer font-semibold">Cargar personas desde una planilla</summary>
+        <summary className="cursor-pointer py-2.5 font-semibold">Cargar personas desde una planilla</summary>
         <p className="mt-1 text-sm text-muted-foreground">
           Una persona por línea: unidad; nombre; rol; teléfono; email. Sin rol, queda como propietario. Para el consejo,
           el encargado o un proveedor, dejá la unidad vacía. El teléfono va con código de país: es el que después reconoce el asistente de WhatsApp.
@@ -345,7 +352,7 @@ export default function ComunidadesPage() {
         <h3 className="mt-6 font-semibold">Personas de la comunidad</h3>
         <ul className="mt-2 space-y-1 text-sm">{detalle.personas_comunidad!.map((persona) => <li key={persona.id}>
           {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
-          <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
+          <button type="button" className="min-h-9 sm:min-h-7 text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
             aria-label={`Dar de baja a ${persona.nombre}`}>Dar de baja</button>
         </li>)}</ul>
       </>}
@@ -366,11 +373,11 @@ export default function ComunidadesPage() {
           <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
             <td className="p-3 align-top">{unidad.codigo}{unidad.piso != null && unidad.piso !== '' && <span className="block text-xs text-muted-foreground sm:hidden">Piso {unidad.piso}</span>}
               <span className="block text-xs text-muted-foreground sm:hidden">{porcentaje(unidad.coeficiente)}</span>
-              <button type="button" className="min-h-7 mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
+              <button type="button" className="min-h-9 sm:min-h-7 mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
                 aria-label={`Probar la conversación de la unidad ${unidad.codigo}`}>Probar el chat</button></td><td className="hidden p-3 align-top sm:table-cell">{unidad.piso ?? '—'}</td>
             <td className="p-3 align-top">{unidad.personas?.length ? <ul className="space-y-1">{unidad.personas.map((persona) => <li key={persona.id}>
               {persona.nombre} <span className="text-muted-foreground">({ROLES[persona.rol] ?? persona.rol})</span>{' '}
-              <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
+              <button type="button" className="min-h-9 sm:min-h-7 text-xs underline" disabled={ocupado} onClick={() => darDeBaja(persona)}
                 aria-label={`Dar de baja a ${persona.nombre} de la unidad ${unidad.codigo}`}>Dar de baja</button>
               <EnlacePortal comunidadId={detalle.id} persona={persona} />
             </li>)}</ul> : <span className="text-muted-foreground">Sin cargar</span>}</td>
