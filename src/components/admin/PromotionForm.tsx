@@ -130,7 +130,7 @@ export const PromotionForm: React.FC<PromotionFormProps> = ({
           </Button>
           <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
             {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Enviar promocion
+            Enviar promoción
           </Button>
         </div>
       </form>

@@ -1576,7 +1576,7 @@ const IntegracionesPage = () => {
                   disabled={paymentTesting || paymentLoading || !paymentGateway?.configured}
                 >
                   {paymentTesting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                  Probar conexion
+                  Probar conexión
                 </Button>
               </div>
             </div>

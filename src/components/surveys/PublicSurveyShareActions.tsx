@@ -351,7 +351,7 @@ export const PublicSurveyShareActions = ({
             </span>
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Difusion operativa
+                Difusión operativa
               </p>
               <h2 className="mt-1 text-lg font-semibold tracking-normal text-foreground">
                 QR, share y resultados listos para operar

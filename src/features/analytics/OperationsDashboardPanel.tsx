@@ -3433,7 +3433,7 @@ function OperationsHeatmapPanel({
                   Centro territorial
                 </CardTitle>
                 <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-200">
-                  mapa en recuperacion
+                  mapa en recuperación
                 </Badge>
               </div>
               <CardDescription className="mt-1">

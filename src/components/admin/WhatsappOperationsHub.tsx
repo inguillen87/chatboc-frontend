@@ -750,7 +750,7 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
           Checklist de configuración
         </CardTitle>
         <CardDescription className="text-amber-900/80">
-          El canal no esta activo; se muestra una configuracion segura para completar la conexion.
+          El canal no está activo; se muestra una configuración segura para completar la conexión.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -2096,7 +2096,7 @@ const MetaPlatformPanel = ({
                     onClick={() => syncMetaFlow("dry")}
                   >
                     {metaOperation === "dry" ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-                    Preparar publicacion
+                    Preparar publicación
                   </Button>
                   <Button
                     type="button"
@@ -2190,7 +2190,7 @@ const MetaPlatformPanel = ({
                   data-testid="native-flow-test-controls"
                 >
                   <label className="grid gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-test-recipient">
-                    Numero destino
+                    Número destino
                     <Input
                       id="meta-flow-test-recipient"
                       type="tel"

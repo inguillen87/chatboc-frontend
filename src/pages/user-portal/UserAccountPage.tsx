@@ -343,7 +343,7 @@ const UserAccountPage = () => {
               <div className="md:col-span-3 flex flex-wrap items-center gap-3">
                 <Button type="submit" disabled={status === 'saving'}>
                   {status === 'saving' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Vincular sesion
+                  Vincular sesión
                 </Button>
                 {localError ? <p className="text-sm text-destructive">{localError}</p> : null}
                 {status === 'saved' ? (

@@ -1687,7 +1687,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     renderPanel();
 
     expect(await screen.findByText('Centro territorial')).toBeTruthy();
-    expect(screen.getByText('mapa en recuperacion')).toBeTruthy();
+    expect(screen.getByText('mapa en recuperación')).toBeTruthy();
     expect(screen.getByText('Mapa temporalmente no disponible')).toBeTruthy();
     expect(screen.getByText('El servidor no pudo responder correctamente.')).toBeTruthy();
     expect(screen.getByText('Esperando heatmap operativo')).toBeTruthy();
