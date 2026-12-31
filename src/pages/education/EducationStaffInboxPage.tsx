@@ -575,7 +575,7 @@ const EducationOperationsActions = ({ actions }: { actions: EducationOperationsA
       {casesMutation.data ? <EducationCasesPreview envelope={casesMutation.data} /> : null}
       {casesMutation.isError ? (
         <p className="rounded-md border bg-background px-2 py-2 text-[11px] text-destructive">
-          No se pudo abrir el listado de casos para la accion seleccionada.
+          No se pudo abrir el listado de casos para la acción seleccionada.
         </p>
       ) : null}
     </div>

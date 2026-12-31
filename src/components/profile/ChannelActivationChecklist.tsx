@@ -68,7 +68,7 @@ const channelIcons: Record<string, React.ComponentType<{ className?: string }>> 
 
 const statusLabels: Record<string, string> = {
   ready: 'Listo',
-  action_required: 'Requiere accion',
+  action_required: 'Requiere acción',
   pending: 'En proceso',
   locked: 'Bloqueado',
   blocked: 'Bloqueado',

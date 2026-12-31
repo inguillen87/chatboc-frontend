@@ -224,7 +224,7 @@ describe('AssistedRequestPanel', () => {
 
     const panel = screen.getByRole('region', { name: 'Solicitud asistida por IA' });
     expect(panel.getAttribute('aria-busy')).toBe('false');
-    expect(within(panel).getByRole('heading', { name: 'PRÓXIMA ACCION' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: 'PRÓXIMA ACCIÓN' })).toBeTruthy();
     expect(within(panel).getByText('Resolver faltantes y responder')).toBeTruthy();
     expect(within(panel).getByText('Confirmar stock, precio y alternativa antes de cotizar.', { exact: false })).toBeTruthy();
 

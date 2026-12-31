@@ -633,7 +633,7 @@ const candidateCopyText = (group: CandidateGroupView, candidate: AssistedCatalog
     .join('\n');
 
 const actionLabel = (action: Record<string, unknown>) =>
-  firstText(action.label, action.title, humanizeKey(action.id)) || 'Accion recomendada';
+  firstText(action.label, action.title, humanizeKey(action.id)) || 'Acción recomendada';
 
 function SectionHeading({
   id,
@@ -1052,7 +1052,7 @@ export function AssistedRequestPanel({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <h4 id={nextActionId} className="text-xs font-semibold text-blue-800 dark:text-blue-200">
-              PRÓXIMA ACCION
+              PRÓXIMA ACCIÓN
             </h4>
             <p className="mt-1 text-base font-semibold text-foreground">
               {primaryAction}

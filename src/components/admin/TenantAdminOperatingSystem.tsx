@@ -1350,7 +1350,7 @@ export const OpsQaCommandCenter = ({
                     </Button>
                   </div>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    <ContractLine label="Accion" value={String(check.next_action || "continue")} />
+                    <ContractLine label="Acción" value={String(check.next_action || "continue")} />
                     <ContractLine label="Modo" value="read_only" />
                   </div>
                   {result ? (
@@ -1360,7 +1360,7 @@ export const OpsQaCommandCenter = ({
                         <span className="font-semibold text-foreground">Resultado ejecutado</span>
                       </div>
                       <p className="mt-1 text-muted-foreground">
-                        {String(result.next_action || "Sin accion siguiente")} · Score {formatScore(result.playbook_score)}
+                        {String(result.next_action || "Sin acción siguiente")} · Score {formatScore(result.playbook_score)}
                       </p>
                     </div>
                   ) : null}
