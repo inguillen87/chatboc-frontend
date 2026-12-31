@@ -89,6 +89,20 @@ describe('KnowledgeAppointments', () => {
     expect(screen.getByDisplayValue('Castraciones')).toBeInTheDocument();
   });
 
+  it('shows the staff at the desk who comes, without the fields that only an administrator changes', async () => {
+    apiFetch.mockResolvedValueOnce({ agendas: [LICENCIA], closed: [], can_edit: false, counts: { 'licencia-de-conducir': [{ date: '2026-12-31', label: 'jueves 31 de diciembre', count: 1 }] } });
+    render(<KnowledgeAppointments tenantSlug="municipio-demo" standalone />);
+    const summary = await screen.findByTestId('appointments-summary');
+    expect(within(summary).getByText('Licencia de conducir')).toBeInTheDocument();
+    expect(within(summary).getByText('lunes, martes, miércoles, jueves, viernes, de 08:00 a 12:00. Av. Ejemplo 123')).toBeInTheDocument();
+    expect(screen.getByText(/Los tipos de turno y los horarios los cambia quien administra la organización\./)).toBeInTheDocument();
+    for (const name of ['Guardar', 'Agregar tipo de turno', 'Agregar día sin atención']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Para qué es el turno')).not.toBeInTheDocument();
+    // What the desk needs is there: the public page and who comes.
+    expect(screen.getByRole('link', { name: /\/t\/municipio-demo\/turnos$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'jueves 31 de diciembre: 1 turno' })).toBeInTheDocument();
+  });
+
   it('names each problem of an agenda', () => {
     const twice = [LICENCIA, { ...LICENCIA, id: undefined, name: ' LICENCIA DE CONDUCIR ' }];
     expect(agendaProblem(twice[0], twice)).toBe('Hay dos con el mismo nombre.');

@@ -602,8 +602,8 @@ const routes: RouteConfig[] = [
   { path: '/soluciones/empresas', element: <Navigate to="/demo?sector=empresas" replace /> },
   { path: '/perfil', tenantHost: 'private', element: <Perfil />, requiresSession: true },
   { path: '/enterprise', tenantHost: 'private', element: <EnterpriseOpsPage />, roles: ['tenant_admin', 'employee', 'superadmin'] },
-  // Appointments for any organization. The backend decides who may manage them (the organization's administrators).
-  { path: '/admin/turnos', tenantHost: 'private', element: <TurnosAdminPage />, requiresSession: true, roles: ['tenant_admin', 'superadmin'] },
+  // Appointments for any organization. The backend decides who may change them (administrators) and who attends the desk (its staff).
+  { path: '/admin/turnos', tenantHost: 'private', element: <TurnosAdminPage />, requiresSession: true, roles: ['tenant_admin', 'employee', 'superadmin'] },
   {
     path: '/admin/knowledge', tenantHost: 'private',
     element: <KnowledgeSourcesPage />,

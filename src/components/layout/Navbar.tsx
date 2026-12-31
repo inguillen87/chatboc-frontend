@@ -312,7 +312,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
         to: "/admin/turnos",
         label: "Turnos",
         icon: CalendarCheck,
-        roles: ["tenant_admin"],
+        roles: ["tenant_admin", "employee"],
       }] : []),
       {
         to: "/usuarios",
