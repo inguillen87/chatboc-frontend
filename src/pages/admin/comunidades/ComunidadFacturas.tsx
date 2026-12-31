@@ -157,7 +157,7 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
         <Comprobante url={f.comprobante_url} guardado={f.con_comprobante} ruta={`${base}/facturas/${f.id}/comprobante`} puedeAdjuntar etiqueta={`la factura ${f.numero}`}
           alCambiar={() => void cargar()} />
         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-          <span className={f.estado === 'pendiente' ? 'rounded bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300' : 'rounded bg-muted px-2 py-0.5'}>{f.estado_texto}</span>
+          <span className={f.estado === 'pendiente' ? 'rounded bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-800 dark:text-amber-300' : 'rounded bg-muted px-2 py-0.5'}>{f.estado_texto}</span>
           {f.estado === 'rechazada' && f.motivo && <span className="text-muted-foreground">Motivo: {f.motivo}</span>}
           {f.estado === 'pendiente' && rechazo?.id !== f.id && <>
             <button type="button" className="font-semibold underline" disabled={ocupado} onClick={() => void operar(`${base}/facturas/${f.id}/aprobar`, {}, 'Factura aprobada.')}>Aprobar</button>

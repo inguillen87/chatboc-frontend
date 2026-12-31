@@ -63,7 +63,7 @@ export default function HistorialCambios() {
           <h3 className="text-sm font-semibold capitalize text-muted-foreground">{grupo.titulo}</h3>
           <ul className="mt-2 divide-y divide-border">
             {grupo.cambios.map((c) => <li key={c.id} className="flex items-start gap-3 py-2.5">
-              <span className={`mt-0.5 rounded-lg p-2 ${c.dinero ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'}`}>
+              <span className={`mt-0.5 rounded-lg p-2 ${c.dinero ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-sky-500/15 text-sky-800 dark:text-sky-300'}`}>
                 {c.dinero ? <Banknote className="h-4 w-4" aria-hidden="true" /> : <PencilLine className="h-4 w-4" aria-hidden="true" />}
               </span>
               <p className="min-w-0 flex-1 text-sm"><span className="block font-semibold">{c.accion}</span>

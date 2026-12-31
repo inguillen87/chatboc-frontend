@@ -58,7 +58,7 @@ function Variacion({ delta, unidad = 'puntos' }: { delta: number | null; unidad?
   const sube = delta > 0;
   const Icono = sube ? ArrowUpRight : ArrowDownRight;
   return <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${sube
-    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}`}>
+    ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-800 dark:text-rose-300'}`}>
     <Icono className="h-3.5 w-3.5" aria-hidden="true" />{sube ? '+' : '−'}{Math.abs(delta)} {unidad}
     <span className="sr-only"> respecto del mes anterior</span></span>;
 }
@@ -146,18 +146,18 @@ export default function UsoPortal() {
     {estado === 'cargando' && !datos ? <Esqueleto /> : !datos || !datos.unidades || !hayMovimiento ? <Vacio /> : <div className={`space-y-4 transition-opacity ${estado === 'cargando' ? 'opacity-60' : ''}`}>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {([
-          { titulo: 'Vecinos activos', Icono: Users, color: 'from-teal-500/20 to-teal-500/5 text-teal-700 dark:text-teal-300',
+          { titulo: 'Vecinos activos', Icono: Users, color: 'from-teal-500/20 to-teal-500/5 text-teal-800 dark:text-teal-300',
             valor: datos.resumen.activos, sufijo: '', pie: datos.resumen.activos_pct !== null ? `${datos.resumen.activos_pct} % de ${datos.unidades} unidades este mes` : 'este mes',
             delta: datos.resumen.activos_delta },
-          { titulo: 'Pago a término', Icono: Wallet, color: 'from-emerald-500/20 to-emerald-500/5 text-emerald-700 dark:text-emerald-300',
+          { titulo: 'Pago a término', Icono: Wallet, color: 'from-emerald-500/20 to-emerald-500/5 text-emerald-800 dark:text-emerald-300',
             valor: datos.resumen.pago_a_termino_pct, sufijo: ' %', pie: 'sin deuda al vencimiento', delta: datos.resumen.pago_a_termino_delta },
-          { titulo: 'Participación', Icono: Vote, color: 'from-indigo-500/20 to-indigo-500/5 text-indigo-700 dark:text-indigo-300',
+          { titulo: 'Participación', Icono: Vote, color: 'from-indigo-500/20 to-indigo-500/5 text-indigo-800 dark:text-indigo-300',
             valor: datos.resumen.participacion_pct, sufijo: ' %', pie: 'votó en la última decisión', delta: null },
-          { titulo: 'Avisos leídos', Icono: BellRing, color: 'from-sky-500/20 to-sky-500/5 text-sky-700 dark:text-sky-300',
+          { titulo: 'Avisos leídos', Icono: BellRing, color: 'from-sky-500/20 to-sky-500/5 text-sky-800 dark:text-sky-300',
             valor: datos.resumen.avisos_pct, sufijo: ' %', pie: 'promedio de los últimos avisos', delta: null },
-          { titulo: 'Reclamos resueltos', Icono: MessageSquareWarning, color: 'from-orange-500/20 to-orange-500/5 text-orange-700 dark:text-orange-300',
+          { titulo: 'Reclamos resueltos', Icono: MessageSquareWarning, color: 'from-orange-500/20 to-orange-500/5 text-orange-800 dark:text-orange-300',
             valor: datos.resumen.reclamos_resueltos, sufijo: '', pie: datos.resumen.dias_promedio !== null ? `en ${datos.resumen.dias_promedio.toLocaleString('es-AR')} días promedio` : `${datos.resumen.reclamos_abiertos} abiertos`, delta: null },
-          { titulo: 'Vida vecinal', Icono: HeartHandshake, color: 'from-pink-500/20 to-pink-500/5 text-pink-700 dark:text-pink-300',
+          { titulo: 'Vida vecinal', Icono: HeartHandshake, color: 'from-pink-500/20 to-pink-500/5 text-pink-800 dark:text-pink-300',
             valor: datos.resumen.vida, sufijo: '', pie: 'mercado, oficios, ideas y apoyos', delta: null },
         ]).map((k, i) => <motion.div key={k.titulo} {...aparecer(i)} whileHover={reducir ? undefined : { y: -3 }}
           className={`rounded-2xl bg-gradient-to-br p-4 ${k.color}`}>
@@ -166,7 +166,7 @@ export default function UsoPortal() {
             {k.valor === null ? <span className="text-3xl font-bold text-foreground/50">—</span>
               : <Contador valor={k.valor} sufijo={k.sufijo} className="text-3xl font-black tabular-nums text-foreground" />}
             <Variacion delta={k.delta} unidad={k.sufijo ? 'pts' : ''} /></dd>
-          <dd className="mt-1 text-xs text-muted-foreground">{k.pie}</dd>
+          <dd className="mt-1 text-xs text-foreground/80">{k.pie}</dd>
         </motion.div>)}
       </dl>
 

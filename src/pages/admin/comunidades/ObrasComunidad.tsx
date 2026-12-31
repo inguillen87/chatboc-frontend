@@ -131,7 +131,7 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
     </form>}
     {obra.fotos.length > 0 && <ul className="mt-3 flex flex-wrap gap-2" aria-label="Fotos">{obra.fotos.map((f) =>
       <li key={f.n}><button type="button" onClick={() => void abrirFoto(() => panel(`${base}/obras/${obra.id}/fotos/${f.n}`))}
-        className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">
+        className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-800 dark:text-violet-300">
         <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />{f.momento_texto} · {dia(f.fecha)}</button></li>)}</ul>}
     {obra.novedades.length > 0 && <ol className="mt-3 space-y-1 border-l-2 border-amber-400 pl-3 text-sm">{obra.novedades.slice(0, 3).map((n, i) =>
       <li key={i}><span className="text-xs text-muted-foreground">{dia(n.fecha)} · {n.avance} %</span><span className="block">{n.texto}</span></li>)}</ol>}
@@ -143,9 +143,9 @@ function TarjetaObra({ obra, base, moneda, alCambiar }: { obra: Obra; base: stri
         <input id={`${id}-avance`} type="range" min={0} max={100} step={5} value={avance} onChange={(e) => setAvance(Number(e.target.value))} className="flex-1 accent-amber-500" />
         <span className="w-12 text-right text-sm font-bold tabular-nums">{avance} %</span>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} className="accent-amber-500" />
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 shrink-0 accent-amber-500" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} />
         Publicarla también como aviso (la ven en el chat y en el portal)</label>
-      <Button type="submit" disabled={ocupado} className="gap-2 bg-amber-500 text-white hover:bg-amber-600">
+      <Button type="submit" disabled={ocupado} className="gap-2 bg-amber-700 text-white hover:bg-amber-800">
         <Megaphone className="h-4 w-4" aria-hidden="true" />{avance === 100 ? 'Publicar y dar por terminada' : 'Publicar novedad'}</Button>
     </form>}
     <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -191,7 +191,7 @@ export default function ObrasComunidad({ comunidadId, moneda = 'ARS', votaciones
   return <section aria-labelledby={`${id}-t`} className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h3 id={`${id}-t`} className="flex items-center gap-2 font-semibold">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white"><HardHat className="h-5 w-5" aria-hidden="true" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-700 text-white"><HardHat className="h-5 w-5" aria-hidden="true" /></span>
         Obras{enCurso ? <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-800 dark:text-amber-300">{enCurso} en curso</span> : null}</h3>
       {!nueva && <Button type="button" onClick={() => setNueva({ titulo: '', descripcion: '', presupuesto: '', proveedor: '', votacion_id: '', fin_estimado: '' })} className="gap-2">
         <Plus className="h-4 w-4" aria-hidden="true" />Nueva obra</Button>}

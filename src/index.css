@@ -3288,3 +3288,13 @@ html.a11y-large-text .tenant-accessibility-fab { zoom: 1.12; }
   html.imprime-cartel .cartel-whatsapp { position: fixed; inset: 0; margin: auto; width: 100%; max-width: 180mm; height: fit-content; border: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html.imprime-cartel .cartel-no-imprime { display: none !important; }
 }
+
+/* Charts: the words wear the text colour and the swatch beside them carries the series colour. A legend written
+   in its series colour (a light blue, a yellow) cannot be read on a white card, nor the default grey ticks on a dark one. */
+.recharts-legend-item-text {
+  color: hsl(var(--foreground)) !important;
+}
+.recharts-cartesian-axis-tick-value,
+.recharts-polar-angle-axis-tick-value {
+  fill: hsl(var(--muted-foreground));
+}

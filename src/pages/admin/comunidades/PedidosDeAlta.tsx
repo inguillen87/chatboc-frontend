@@ -36,7 +36,7 @@ export default function PedidosDeAlta({ onCambio }: { onCambio?: () => void }) {
   return <section aria-labelledby={`${id}-t`} className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5">
     <div className="flex items-center gap-2"><UserPlus className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
       <h2 id={`${id}-t`} className="font-semibold">Vecinos que pidieron sumarse</h2>
-      {!!lista?.length && <span className="rounded-full bg-emerald-500/15 px-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">{lista.length}</span>}</div>
+      {!!lista?.length && <span className="rounded-full bg-emerald-500/15 px-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">{lista.length}</span>}</div>
     <p className="text-xs text-muted-foreground">Escribieron por WhatsApp desde un número nuevo. Al aprobar, ese número queda asociado a la unidad.</p>
     {estado && <p role="status" className="mt-3 text-sm">{estado}</p>}
     {!!lista?.length && <ul className="mt-3 divide-y divide-border">{lista.map((p) => <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -46,7 +46,7 @@ export default function PedidosDeAlta({ onCambio }: { onCambio?: () => void }) {
         <p className="text-xs text-muted-foreground">Pedido el {cuando(p.creado)}</p>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" disabled={ocupado !== null}
+        <Button size="sm" className="bg-emerald-700 text-white hover:bg-emerald-800" disabled={ocupado !== null}
           aria-label={`Aprobar a ${p.nombre}`} onClick={() => void resolver(p, 'aprobar')}><Check className="mr-1 h-4 w-4" aria-hidden="true" />Aprobar</Button>
         <Button size="sm" variant="outline" disabled={ocupado !== null}
           aria-label={`Rechazar a ${p.nombre}`} onClick={() => void resolver(p, 'rechazar')}><X className="mr-1 h-4 w-4" aria-hidden="true" />Rechazar</Button>

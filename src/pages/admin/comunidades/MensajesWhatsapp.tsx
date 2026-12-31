@@ -68,8 +68,8 @@ function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow;
     <div className="grid gap-6 p-6 lg:grid-cols-[1fr_auto]">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">Nuevo</span>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${agenda.enabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>
+          <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-white">Nuevo</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${agenda.enabled ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}`}>
             {agenda.enabled ? (agenda.draft ? 'Activa en modo borrador' : 'Activa') : 'Lista para publicar en Meta'}</span>
         </div>
         <h2 className="mt-3 text-xl font-bold">{flow.titulo}</h2>
@@ -77,7 +77,7 @@ function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow;
         <ul className="mt-3 flex flex-wrap gap-1.5">{(flow.pantallas ?? []).map((pantalla) => <li key={pantalla} className="rounded-full border border-border bg-background px-2.5 py-1 text-xs">{pantalla}</li>)}</ul>
         {!agenda.enabled && <div className="mt-5">
           <Button size="lg" disabled={ocupado || !publicacion.puede_publicar} onClick={() => void publicar()}
-            className="h-12 bg-emerald-600 px-6 text-base font-bold text-white hover:bg-emerald-700">
+            className="h-12 bg-emerald-700 px-6 text-base font-bold text-white hover:bg-emerald-800">
             <Workflow className="mr-2 h-5 w-5" aria-hidden="true" />{ocupado ? 'Publicando en Meta…' : 'Publicar en Meta y activar'}</Button>
           {!publicacion.puede_publicar && publicacion.motivo && <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">{publicacion.motivo}</p>}
           {agenda.problema && <p className="mt-2 text-sm text-destructive">Último intento: {agenda.problema}</p>}
@@ -85,12 +85,12 @@ function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow;
         {agenda.enabled && <div className="mt-5 flex flex-wrap items-center gap-3">
           <span className="font-mono text-xs text-muted-foreground">Flow en Meta: {agenda.flow_id}</span>
           <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => void guardar('')}>Apagar</Button></div>}
-        <button type="button" className="mt-3 text-xs text-muted-foreground underline" aria-expanded={manual} onClick={() => setManual(!manual)}>Hacerlo a mano</button>
+        <button type="button" className="min-h-7 mt-3 text-xs text-muted-foreground underline" aria-expanded={manual} onClick={() => setManual(!manual)}>Hacerlo a mano</button>
         {manual && <div className="mt-2 flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => descargar(flow.nombre, flow.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el formulario</Button>
           <Input aria-label="Id del Flow en Meta" inputMode="numeric" placeholder="Id del Flow en Meta" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} className="h-9 w-56 font-mono" />
           <Button size="sm" variant="secondary" disabled={ocupado || id.length < 6} onClick={() => void guardar(id)}>Guardar id</Button>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />En borrador</label>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" className="h-5 w-5 shrink-0" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />En borrador</label>
         </div>}
         {fallo && <p role="alert" className="mt-2 text-sm text-destructive">{fallo}</p>}
         <p className="mt-3 text-xs text-muted-foreground">Mientras esté apagada, el vecino reserva igual con los pasos del chat. La disponibilidad se vuelve a controlar al recibir el formulario.</p>
@@ -127,17 +127,17 @@ export default function MensajesWhatsapp() {
   return <section aria-labelledby="mensajes-titulo" className="space-y-5">
     <header className="rounded-2xl border border-border bg-gradient-to-br from-emerald-500/10 via-card to-card p-6">
       <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-600 dark:text-emerald-400"><MessageCircle className="h-6 w-6" aria-hidden="true" /></span>
+        <span className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-800 dark:text-emerald-400"><MessageCircle className="h-6 w-6" aria-hidden="true" /></span>
         <div>
           <h1 id="mensajes-titulo" className="text-2xl font-semibold">Mensajes de WhatsApp</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Todo lo que la administración le manda al vecino, ya escrito y validado con las reglas de Meta.
+          <p className="mt-1 max-w-2xl text-sm text-foreground/80">Todo lo que la administración le manda al vecino, ya escrito y validado con las reglas de Meta.
             Cada botón lleva al vecino al paso justo de la conversación. Cuando conectes el número, se envían a revisión tal cual.</p>
         </div>
       </div>
       <div role="tablist" aria-label="Tipo de mensaje" className="mt-5 inline-flex max-w-full flex-wrap rounded-xl border border-border bg-background p-1">
         {([['plantillas', `Plantillas${catalogo ? ` (${catalogo.plantillas.length})` : ''}`], ['flows', `Formularios${catalogo ? ` (${catalogo.flows.length})` : ''}`], ['numeros', 'Números por comunidad'], ['avisos', 'Avisos automáticos']] as const).map(([clave, texto]) =>
           <button key={clave} role="tab" type="button" aria-selected={vista === clave} onClick={() => setVista(clave)}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${vista === clave ? 'bg-emerald-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'}`}>{texto}</button>)}
+            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${vista === clave ? 'bg-emerald-700 text-white shadow' : 'text-muted-foreground hover:text-foreground'}`}>{texto}</button>)}
       </div>
     </header>
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
@@ -147,7 +147,7 @@ export default function MensajesWhatsapp() {
       : vista === 'plantillas'
         ? <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{catalogo.plantillas.map((p) => <li key={p.nombre}
             className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
-            <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+            <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'}`}>
               {p.problemas.length ? 'Revisar' : 'Lista para Meta'}</span>
             <h2 className="mt-2 font-semibold leading-snug">{p.titulo}</h2>
             <p className="text-xs text-muted-foreground">{p.momento}</p>
@@ -165,10 +165,10 @@ export default function MensajesWhatsapp() {
               alGuardar={(agenda, texto) => { setCatalogo({ ...catalogo, agenda }); setEstado(texto); }} />)}
           {catalogo.flows.filter((f) => f.nombre !== 'com_flow_agenda').map((f) => <li key={f.nombre} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-start gap-3">
-              <span className="rounded-xl bg-sky-500/15 p-2 text-sky-600 dark:text-sky-400"><Workflow className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="rounded-xl bg-sky-500/15 p-2 text-sky-800 dark:text-sky-400"><Workflow className="h-5 w-5" aria-hidden="true" /></span>
               <div className="min-w-0 flex-1"><h2 className="font-semibold">{f.titulo}</h2>
                 <p className="text-xs text-muted-foreground">Botón en el chat: «{f.boton}» · Flow JSON {f.version}</p></div>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${f.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${f.problemas.length ? 'bg-destructive/15 text-destructive' : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'}`}>
                 {f.problemas.length ? 'Revisar' : 'Listo'}</span>
             </div>
             <ul className="mt-4 flex flex-wrap gap-1.5">{f.campos.map((campo) => <li key={campo} className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs">{campo}</li>)}</ul>
@@ -177,7 +177,7 @@ export default function MensajesWhatsapp() {
               const puede = catalogo.publicacion?.puede_publicar === true;
               return <div className="mt-4 flex flex-wrap items-center gap-2">
                 {formulario && (formulario.enabled
-                  ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCheck className="h-4 w-4" aria-hidden="true" />Activo en el chat</span>
+                  ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-300"><CheckCheck className="h-4 w-4" aria-hidden="true" />Activo en el chat</span>
                   : <Button size="sm" disabled={!puede || publicando === f.nombre} onClick={() => void publicar(f, formulario)}>
                       {publicando === f.nombre ? 'Publicando…' : 'Publicar en Meta y activar'}</Button>)}
                 <Button size="sm" variant="outline" onClick={() => descargar(f.nombre, f.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el flow</Button>

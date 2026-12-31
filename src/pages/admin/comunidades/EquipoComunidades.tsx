@@ -11,8 +11,8 @@ interface Comunidad { id: number; nombre: string; tipo: string }
 
 export const NIVELES: { valor: Nivel; texto: string; activo: string }[] = [
   { valor: 'nada', texto: 'Sin acceso', activo: 'bg-muted text-foreground' },
-  { valor: 'ver', texto: 'Ver', activo: 'bg-sky-600 text-white' },
-  { valor: 'operar', texto: 'Operar', activo: 'bg-emerald-600 text-white' },
+  { valor: 'ver', texto: 'Ver', activo: 'bg-sky-700 text-white' },
+  { valor: 'operar', texto: 'Operar', activo: 'bg-emerald-700 text-white' },
 ];
 
 /** The grants to send: only communities with access, never «nada». */
@@ -70,12 +70,12 @@ export default function EquipoComunidades() {
         <ul className="space-y-2" aria-label="Personas del equipo">
           {miembros.filter((m) => m.rol === 'administrador').map((m) => <li key={m.id}
             className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-            <span className="rounded-xl bg-indigo-500/15 p-2 text-indigo-600 dark:text-indigo-300"><ShieldCheck className="h-4 w-4" aria-hidden="true" /></span>
+            <span className="rounded-xl bg-indigo-500/15 p-2 text-indigo-800 dark:text-indigo-300"><ShieldCheck className="h-4 w-4" aria-hidden="true" /></span>
             <span className="min-w-0"><span className="block truncate text-sm font-semibold">{m.nombre}</span>
               <span className="block text-xs text-muted-foreground">Administración · ve todo</span></span></li>)}
           {empleados.map((m) => <li key={m.id}><button type="button" onClick={() => abrir(m)} aria-pressed={m.id === elegido}
             className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${m.id === elegido ? 'border-emerald-500 bg-emerald-500/10' : 'border-border bg-card hover:bg-muted/50'}`}>
-            <span className="rounded-xl bg-teal-500/15 p-2 text-teal-600 dark:text-teal-300"><UserCog className="h-4 w-4" aria-hidden="true" /></span>
+            <span className="rounded-xl bg-teal-500/15 p-2 text-teal-800 dark:text-teal-300"><UserCog className="h-4 w-4" aria-hidden="true" /></span>
             <span className="min-w-0"><span className="block truncate text-sm font-semibold">{m.nombre}</span>
               <span className="block truncate text-xs text-muted-foreground">{resumen(m)}</span></span></button></li>)}
           {!empleados.length && <li className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
@@ -87,7 +87,7 @@ export default function EquipoComunidades() {
           : <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="font-semibold">{actual.nombre}</h2><p className="text-xs text-muted-foreground">{actual.email}</p></div>
-              <Button onClick={() => void guardar()} disabled={ocupado} className="bg-emerald-600 text-white hover:bg-emerald-700">Guardar permisos</Button>
+              <Button onClick={() => void guardar()} disabled={ocupado} className="bg-emerald-700 text-white hover:bg-emerald-800">Guardar permisos</Button>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Input aria-label="Buscar consorcio" placeholder="Buscar consorcio" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="h-9 w-full sm:w-64" />

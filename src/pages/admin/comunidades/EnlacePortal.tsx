@@ -39,11 +39,11 @@ export default function EnlacePortal({ comunidadId, persona }: { comunidadId: nu
 
   return <span className="mt-1 inline-flex flex-wrap items-center gap-1.5">
     <button type="button" onClick={() => void copiar()} aria-label={`Copiar el enlace del portal de ${persona.nombre}`}
-      className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+      className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 dark:text-indigo-300">
       {estado === 'copiado' ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
       {estado === 'copiado' ? 'Copiado' : 'Portal'}</button>
     <button type="button" onClick={() => void enviar()} aria-label={`Mandarle a ${persona.nombre} su portal por WhatsApp`}
-      className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+      className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
       <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />Enviar</button>
     {error && <span role="alert" className="w-full text-xs text-destructive">{error}</span>}
   </span>;

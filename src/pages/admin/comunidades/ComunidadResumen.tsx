@@ -86,8 +86,8 @@ export default function ComunidadResumen({ comunidadId, estado, onIr }: { comuni
           </div>
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-          <div className="rounded-lg bg-emerald-500/10 p-2"><dt className="text-xs text-muted-foreground">Cobrado</dt><dd className="font-semibold tabular-nums">{dinero(cuenta!.totales.cobrado, moneda)}</dd></div>
-          <div className="rounded-lg bg-rose-500/10 p-2"><dt className="text-xs text-muted-foreground">Vencido</dt><dd className="font-semibold tabular-nums">{dinero(cuenta!.totales.vencido, moneda)}</dd></div>
+          <div className="rounded-lg bg-emerald-500/10 p-2"><dt className="text-xs text-foreground/80">Cobrado</dt><dd className="font-semibold tabular-nums">{dinero(cuenta!.totales.cobrado, moneda)}</dd></div>
+          <div className="rounded-lg bg-rose-500/10 p-2"><dt className="text-xs text-foreground/80">Vencido</dt><dd className="font-semibold tabular-nums">{dinero(cuenta!.totales.vencido, moneda)}</dd></div>
         </dl>
       </>}
     </section>

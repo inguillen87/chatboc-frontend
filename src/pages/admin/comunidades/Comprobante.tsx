@@ -48,17 +48,17 @@ export default function Comprobante({ url, guardado = false, ruta, puedeAdjuntar
   };
 
   return <span className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-    {tipo === 'enlace' && <a className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-300"
+    {tipo === 'enlace' && <a className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-800 dark:text-emerald-300"
       href={url!} target="_blank" rel="noopener noreferrer"><FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />Ver comprobante</a>}
     {tipo === 'archivo' && <button type="button" onClick={() => void abrir()} disabled={ocupado}
-      className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-300">
+      className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-800 dark:text-emerald-300">
       {ocupado ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />}
       Ver comprobante</button>}
     {tipo === 'ninguno' && puedeAdjuntar && <>
       <input ref={archivo} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
         aria-label={`Comprobante de ${etiqueta}`} onChange={(event) => void subir(event.target.files?.[0])} />
       <button type="button" onClick={() => archivo.current?.click()} disabled={ocupado}
-        className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-800 dark:text-amber-300">
+        className="inline-flex min-h-7 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-800 dark:text-amber-300">
         {ocupado ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />}
         Adjuntar comprobante</button></>}
     {tipo === 'ninguno' && !puedeAdjuntar && <span className="text-muted-foreground">Sin comprobante</span>}

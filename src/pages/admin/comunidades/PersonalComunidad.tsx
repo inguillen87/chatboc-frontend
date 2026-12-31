@@ -44,9 +44,9 @@ export default function PersonalComunidad({ comunidadId }: { comunidadId: number
       {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
       {!vista ? (!estado && <p className="text-sm text-muted-foreground">Cargando…</p>) : <>
         <ul className="grid gap-3 sm:grid-cols-3">
-          {[{ n: vista.resumen.activos, t: 'personas trabajando', c: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', I: UsersRound },
-            { n: vista.resumen.ausentes_hoy, t: 'ausentes hoy', c: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', I: CalendarOff },
-            { n: `${vista.resumen.recibos_del_mes} de ${vista.resumen.activos}`, t: 'recibos firmados este mes', c: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', I: FileSignature }]
+          {[{ n: vista.resumen.activos, t: 'personas trabajando', c: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', I: UsersRound },
+            { n: vista.resumen.ausentes_hoy, t: 'ausentes hoy', c: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', I: CalendarOff },
+            { n: `${vista.resumen.recibos_del_mes} de ${vista.resumen.activos}`, t: 'recibos firmados este mes', c: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', I: FileSignature }]
             .map(({ n, t, c, I }) => <li key={t} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
               <span className={`rounded-lg p-2 ${c}`}><I className="h-5 w-5" aria-hidden="true" /></span>
               <p><span className="block text-2xl font-bold leading-none">{n}</span><span className="text-xs text-muted-foreground">{t}</span></p></li>)}

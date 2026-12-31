@@ -83,7 +83,7 @@ export default function ComunidadTransparencia({ comunidadId, unidades, moneda, 
             <span className="block text-muted-foreground">{item.motivo} · {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}</span></span>
           {item.estado === 'anulada' ? <span className="text-xs text-muted-foreground">Anulada</span>
             : item.liquidada ? <span className="text-xs text-muted-foreground">Cobrada en la expensa</span>
-            : <button type="button" className="text-xs underline" disabled={ocupado} aria-label={`Anular la sanción de la unidad ${item.unidad}`}
+            : <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} aria-label={`Anular la sanción de la unidad ${item.unidad}`}
               onClick={() => void operar(`${base}/sanciones/${item.id}/anular`, {}, 'Sanción anulada.')}>Anular</button>}</li>)}</ul>}
       <p className="mt-3 text-xs text-muted-foreground">Cada multa se suma a la expensa de su unidad en el próximo período que emitas. Una vez cobrada no se anula.</p>
     </section>
@@ -117,11 +117,11 @@ function CuentasClaras({ base }: { base: string }) {
       await navigator.clipboard.writeText(texto); setAviso('Mensaje copiado. Pegalo en el grupo o en un aviso.');
     } catch { /* the person closed the share sheet */ }
   };
-  return <section aria-label="Cuentas claras" className="rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 p-5 text-white shadow-sm lg:col-span-2">
+  return <section aria-label="Cuentas claras" className="rounded-xl bg-gradient-to-br from-sky-700 to-indigo-700 p-5 text-white shadow-sm lg:col-span-2">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="max-w-xl">
         <h3 className="flex items-center gap-2 text-lg font-bold"><ReceiptText className="h-5 w-5" aria-hidden="true" />Cuentas claras para los vecinos</h3>
-        <p className="mt-1 text-sm text-white/90">Cada gasto de los meses emitidos, con su factura, la fecha en que se aprobó y el comprobante.
+        <p className="mt-1 text-sm text-white">Cada gasto de los meses emitidos, con su factura, la fecha en que se aprobó y el comprobante.
           Cualquier vecino lo puede abrir sin usuario. El asistente de WhatsApp lo manda cuando alguien pregunta en qué se gastó.</p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -129,7 +129,7 @@ function CuentasClaras({ base }: { base: string }) {
           <Share2 className="mr-2 h-4 w-4" aria-hidden="true" />Compartir con los vecinos</Button>
         {url && <Button asChild size="lg" className="bg-white/15 text-white hover:bg-white/25">
           <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />Ver como vecino</a></Button>}
-        {novedades && <Button type="button" size="lg" onClick={() => void compartirNovedades()} className="bg-emerald-500 text-white hover:bg-emerald-600">
+        {novedades && <Button type="button" size="lg" onClick={() => void compartirNovedades()} className="bg-emerald-700 text-white hover:bg-emerald-800">
           📰 Novedades del mes</Button>}
         {novedades && <Button asChild size="lg" variant="ghost" className="text-white hover:bg-white/15">
           <a href={novedades} target="_blank" rel="noopener noreferrer">Ver novedades</a></Button>}

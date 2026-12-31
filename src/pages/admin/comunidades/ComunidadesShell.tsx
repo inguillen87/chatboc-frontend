@@ -7,9 +7,9 @@ export interface ItemComunidad { id: number; nombre: string; tipo: string; recla
 const ICONOS: Record<string, React.ComponentType<{ className?: string }>> = { consorcio: Building2, barrio_cerrado: Trees, complejo: Home, club: Trophy };
 // Same colours as the community cards: buildings sky, gated communities green, clubs violet.
 const TONOS: Record<string, string> = {
-  consorcio: 'bg-sky-500/15 text-sky-600 dark:text-sky-300', barrio_cerrado: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
-  complejo: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  club: 'bg-violet-500/15 text-violet-600 dark:text-violet-300' };
+  consorcio: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', barrio_cerrado: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+  complejo: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+  club: 'bg-violet-500/15 text-violet-800 dark:text-violet-300' };
 const Chip = ({ className, children }: { className: string; children: React.ReactNode }) =>
   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${className}`}>{children}</span>;
 
@@ -41,13 +41,13 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
       {/* On a phone the three sections sit in one row and the communities in another: the day's work starts on the first screen. */}
       <div className={`grid gap-1 lg:block ${onMensajes && onEquipo ? 'grid-cols-3' : onMensajes || onEquipo ? 'grid-cols-2' : 'grid-cols-1'} max-lg:[&>button]:flex-col max-lg:[&>button]:justify-center max-lg:[&>button]:gap-1 max-lg:[&>button]:px-1 max-lg:[&>button]:text-center max-lg:[&>button]:text-xs`}>
       <button type="button" className={item(activa === null && !mensajes && !equipo)} aria-current={activa === null && !mensajes && !equipo ? 'page' : undefined} onClick={onInicio}>
-        <Chip className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><Home className="h-4 w-4" aria-hidden="true" /></Chip>Inicio
+        <Chip className="bg-indigo-500/15 text-indigo-800 dark:text-indigo-300"><Home className="h-4 w-4" aria-hidden="true" /></Chip>Inicio
       </button>
       {onMensajes && <button type="button" className={item(mensajes)} aria-current={mensajes ? 'page' : undefined} onClick={onMensajes}>
-        <Chip className="bg-green-500/15 text-green-600 dark:text-green-300"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Chip><span>Mensajes<span className="max-lg:sr-only"> de WhatsApp</span></span>
+        <Chip className="bg-green-500/15 text-green-800 dark:text-green-300"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Chip><span>Mensajes<span className="max-lg:sr-only"> de WhatsApp</span></span>
       </button>}
       {onEquipo && <button type="button" className={item(equipo)} aria-current={equipo ? 'page' : undefined} onClick={onEquipo}>
-        <Chip className="bg-teal-500/15 text-teal-600 dark:text-teal-300"><UsersRound className="h-4 w-4" aria-hidden="true" /></Chip>Equipo
+        <Chip className="bg-teal-500/15 text-teal-800 dark:text-teal-300"><UsersRound className="h-4 w-4" aria-hidden="true" /></Chip>Equipo
       </button>}
       </div>
 
@@ -60,7 +60,7 @@ export default function ComunidadesShell({ buscador, organizacion, comunidades, 
             <button type="button" className={`${item(activa === comunidad.id)} max-lg:w-auto max-lg:border max-lg:border-border/70`} aria-current={activa === comunidad.id ? 'page' : undefined} onClick={() => onAbrir(comunidad.id)}>
               <Chip className={TONOS[comunidad.tipo] ?? TONOS.consorcio}><Icono className="h-4 w-4" aria-hidden="true" /></Chip>
               <span className="min-w-0 flex-1 truncate max-lg:max-w-[9rem]">{comunidad.nombre}</span>
-              {!!comunidad.reclamos && <span className="rounded-full bg-orange-500 px-1.5 text-xs font-semibold tabular-nums text-white"
+              {!!comunidad.reclamos && <span className="rounded-full bg-orange-700 px-1.5 text-xs font-semibold tabular-nums text-white"
                 aria-label={`${comunidad.reclamos} reclamos abiertos`}>{comunidad.reclamos}</span>}
             </button></li>;
         })}

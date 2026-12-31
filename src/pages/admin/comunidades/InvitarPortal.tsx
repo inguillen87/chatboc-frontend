@@ -46,7 +46,7 @@ export default function InvitarPortal({ comunidadId, comunidad }: { comunidadId:
   const hechos = filas ? filas.filter((f) => enviados.includes(f.persona_id)).length : 0;
   if (!filas) return <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-500/10 to-emerald-500/10 p-4">
     <div className="min-w-0 flex-1"><p className="font-semibold">Invitá a los vecinos a su portal</p>
-      <p className="text-sm text-muted-foreground">Cada uno recibe su enlace personal: cuenta, gastos, obras, votaciones, mercado y oficios.</p></div>
+      <p className="text-sm text-foreground/80">Cada uno recibe su enlace personal: cuenta, gastos, obras, votaciones, mercado y oficios.</p></div>
     <Button type="button" onClick={() => void abrir()} disabled={ocupado} className="gap-2"><Send className="h-4 w-4" aria-hidden="true" />Invitar a todos</Button>
     {error && <p role="alert" className="w-full text-sm text-destructive">{error}</p>}
   </div>;
@@ -68,7 +68,7 @@ export default function InvitarPortal({ comunidadId, comunidad }: { comunidadId:
         return <li key={f.persona_id} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span className="min-w-0"><span className="font-medium">{f.nombre}</span> <span className="text-muted-foreground">· {f.unidad}</span></span>
           <a href={`https://wa.me/${f.telefono.replace(/\D/g, '')}?text=${encodeURIComponent(f.mensaje)}`} target="_blank" rel="noopener noreferrer" onClick={() => marcar(f.persona_id)}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${listo ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-[#25D366] text-white'}`}>
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${listo ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-[#25D366] text-[#0B1B3A]'}`}>
             {listo ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />}{listo ? 'Enviada' : 'Enviar'}</a>
         </li>;
       })}</ul>}

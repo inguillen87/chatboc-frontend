@@ -7,8 +7,8 @@ interface Propuesta { id: number; titulo: string; detalle: string | null; estado
   fecha: string | null; apoyos: number; meta: number; para_asamblea: boolean; unidad?: string | null }
 
 const ACCIONES: { estado: string; texto: string; clase: string }[] = [
-  { estado: 'en_estudio', texto: 'La estudiamos', clase: 'bg-sky-600 hover:bg-sky-700 text-white' },
-  { estado: 'aceptada', texto: 'Aceptar', clase: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+  { estado: 'en_estudio', texto: 'La estudiamos', clase: 'bg-sky-700 hover:bg-sky-800 text-white' },
+  { estado: 'aceptada', texto: 'Aceptar', clase: 'bg-emerald-700 hover:bg-emerald-800 text-white' },
   { estado: 'descartada', texto: 'No se hará', clase: 'bg-slate-600 hover:bg-slate-700 text-white' },
   { estado: 'oculta', texto: 'Ocultar', clase: 'bg-transparent text-destructive underline' },
 ];
@@ -38,7 +38,7 @@ export default function PropuestasPanel({ comunidadId }: { comunidadId: number }
   return <section aria-labelledby={`${id}-t`} className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
     <div className="flex items-center gap-2"><Lightbulb className="h-5 w-5 text-amber-500" aria-hidden="true" />
       <h3 id={`${id}-t`} className="font-semibold">Ideas de los vecinos</h3>
-      {!!abiertas && <span className="rounded-full bg-amber-500/15 px-2 text-xs font-semibold text-amber-700 dark:text-amber-300">{abiertas} por responder</span>}</div>
+      {!!abiertas && <span className="rounded-full bg-amber-500/15 px-2 text-xs font-semibold text-amber-800 dark:text-amber-300">{abiertas} por responder</span>}</div>
     <p className="text-xs text-muted-foreground">Los vecinos proponen y apoyan desde su portal. Con el 25 % de las unidades, la idea queda lista para la asamblea. Ellos no ven quién propuso.</p>
     {estado && <p role="status" className="mt-3 text-sm text-muted-foreground">{estado}</p>}
     {lista === null ? <p className="mt-4 text-sm text-muted-foreground">Cargando…</p>
@@ -47,7 +47,7 @@ export default function PropuestasPanel({ comunidadId }: { comunidadId: number }
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-muted px-2 py-0.5 font-semibold">{p.estado_texto}</span>
           {p.unidad && <span className="text-muted-foreground">Propuso la unidad {p.unidad}</span>}
-          {p.para_asamblea && <span className="flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 font-semibold text-white"><Trophy className="h-3 w-3" aria-hidden="true" />Lista para asamblea</span>}
+          {p.para_asamblea && <span className="flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-0.5 font-semibold text-white"><Trophy className="h-3 w-3" aria-hidden="true" />Lista para asamblea</span>}
         </div>
         <p className="mt-2 font-semibold">{p.titulo}</p>
         {p.detalle && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{p.detalle}</p>}

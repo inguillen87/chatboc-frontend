@@ -78,17 +78,17 @@ export type Filtro = 'todas' | 'vencida' | 'debe' | 'al_dia';
 export const filtroDe = (fila: { saldo: string; vencido: string }): Exclude<Filtro, 'todas'> =>
   Number(fila.vencido) > 0 ? 'vencida' : Number(fila.saldo) > 0 ? 'debe' : 'al_dia';
 export const SITUACION_COLOR: Record<string, string> = {
-  'Con deuda vencida': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Debe, sin vencer': 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  'Saldo a favor': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', 'Al día': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
+  'Con deuda vencida': 'bg-rose-500/15 text-rose-800 dark:text-rose-300', 'Debe, sin vencer': 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+  'Saldo a favor': 'bg-sky-500/15 text-sky-800 dark:text-sky-300', 'Al día': 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' };
 const FILTROS: [Filtro, string, string][] = [
   ['todas', 'Todas', 'border-transparent bg-foreground text-background hover:bg-foreground'],
   ['vencida', 'Con deuda vencida', 'border-transparent bg-rose-600 text-white hover:bg-rose-600'],
-  ['debe', 'Deben, sin vencer', 'border-transparent bg-amber-500 text-white hover:bg-amber-500'],
-  ['al_dia', 'Al día', 'border-transparent bg-emerald-600 text-white hover:bg-emerald-600']];
+  ['debe', 'Deben, sin vencer', 'border-transparent bg-amber-700 text-white hover:bg-amber-700'],
+  ['al_dia', 'Al día', 'border-transparent bg-emerald-700 text-white hover:bg-emerald-800']];
 
 const BotonPlanilla = ({ onClick, children }: { onClick: () => void; children: string }) =>
   <button type="button" onClick={onClick}
-    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     <Download className="h-3.5 w-3.5" aria-hidden="true" />{children}</button>;
 
 export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino, nombre = 'Comunidad' }: {
@@ -157,7 +157,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
 
     {vista === 'cobranza' && <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{cifras.map(([label, value], i) =>
       <div key={label} className={`min-w-0 rounded-2xl bg-gradient-to-br p-3 sm:p-4 ${['from-sky-500/20 to-sky-500/5', 'from-rose-500/20 to-rose-500/5', 'from-emerald-500/20 to-emerald-500/5', 'from-indigo-500/20 to-indigo-500/5'][i]}`}>
-        <dt className="text-sm font-medium text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-nowrap text-[clamp(0.95rem,4.2vw,1.5rem)] font-bold tabular-nums sm:text-2xl">{value}</dd>
+        <dt className="text-sm font-medium text-foreground/80">{label}</dt><dd className="mt-1 whitespace-nowrap text-[clamp(0.95rem,4.2vw,1.5rem)] font-bold tabular-nums sm:text-2xl">{value}</dd>
       </div>)}</dl>}
 
     {vista === 'liquidacion' && <div className="mt-4 rounded-lg border border-border bg-card p-3 sm:p-5">
@@ -232,7 +232,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
                   puedeAdjuntar etiqueta={item.concepto} alCambiar={() => void abrir(liquidacion.id)} /></td>
               <td className="hidden p-3 sm:table-cell">{RUBROS[item.rubro] ?? item.rubro}</td>
               <td className="whitespace-nowrap p-2 text-right align-top text-[0.8125rem] font-medium tabular-nums sm:p-3 sm:align-middle sm:text-sm sm:font-normal">{dinero(item.importe, moneda)}</td>
-              {borrador && <td className="p-2 text-right align-top sm:p-3 sm:align-middle"><button type="button" className="min-h-9 text-xs underline sm:min-h-0" disabled={ocupado}
+              {borrador && <td className="p-2 text-right align-top sm:p-3 sm:align-middle"><button type="button" className="min-h-9 text-xs underline sm:min-h-7" disabled={ocupado}
                 aria-label={`Quitar el gasto ${item.concepto}`}
                 onClick={() => void operar(`${base}/liquidaciones/${liquidacion.id}/gastos/${item.id}/quitar`, {}, 'Gasto quitado.')}>Quitar</button></td>}
             </tr>)}</tbody>
@@ -257,7 +257,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               <td className="whitespace-nowrap p-2 text-right text-[0.8125rem] tabular-nums sm:p-3 sm:text-sm">{dinero(cargo.importe, moneda)}</td>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{dinero(cargo.interes ?? '0', moneda)}</td>}
               {Number(liquidacion.multas_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{Number(cargo.multas ?? 0) > 0 ? dinero(cargo.multas ?? '0', moneda) : '—'}</td>}
-              {!borrador && <td className="p-2 text-right sm:p-3"><button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:min-h-0"
+              {!borrador && <td className="p-2 text-right sm:p-3"><button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:min-h-7"
                 aria-label={`Ver la expensa de la unidad ${cargo.unidad}`} onClick={() => setImprimir({ liquidacionId: liquidacion.id, unidadId: cargo.unidad_id })}>Ver expensa</button></td>}</tr>)}</tbody>
           </table></div>
         </details>}
@@ -306,7 +306,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             {cuenta.medios.map((medio) => <option key={medio} value={medio}>{MEDIOS[medio] ?? medio}</option>)}</select></div>
         <div><Label htmlFor={`${id}-pago-ref`}>Comprobante (opcional)</Label>
           <Input id={`${id}-pago-ref`} maxLength={80} value={pago.referencia} onChange={(event) => setPago({ ...pago, referencia: event.target.value })} /></div>
-        <Button type="submit" disabled={ocupado} className="h-11 bg-emerald-600 px-6 text-base font-semibold text-white hover:bg-emerald-700">Registrar pago</Button>
+        <Button type="submit" disabled={ocupado} className="h-11 bg-emerald-700 px-6 text-base font-semibold text-white hover:bg-emerald-800">Registrar pago</Button>
       </form>
 
       <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por situación">
@@ -348,14 +348,14 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               {Number(fila.pagado) > 0 && <span className="block text-xs font-normal text-muted-foreground sm:hidden">Pagó {dinero(fila.pagado, moneda)}</span>}</td>
             <td role="cell" className="p-2 max-sm:w-full max-sm:px-3 max-sm:pb-3 max-sm:pt-1 sm:p-3"><span className="flex flex-wrap items-center gap-2">
               <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${SITUACION_COLOR[situacion]}`}>{situacion}</span>
-              {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-600 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:min-h-0 sm:px-2.5"
+              {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-700 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-800 sm:min-h-0 sm:px-2.5"
                 aria-label={`Cobrar ${dinero(fila.saldo, moneda)} a ${fila.unidad}`}
                 onClick={() => { setPago({ ...pago, unidad: fila.unidad, importe: Number(fila.saldo).toFixed(2).replace('.', ',') });
                   formPago.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Cobrar</button>}
               {onVerVecino && <button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:hidden"
                 aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button>}
             </span></td>
-            {onVerVecino && <td className="hidden p-3 text-right sm:table-cell"><button type="button" className="whitespace-nowrap text-xs underline"
+            {onVerVecino && <td className="hidden p-3 text-right sm:table-cell"><button type="button" className="min-h-7 whitespace-nowrap text-xs underline"
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></div>
@@ -378,7 +378,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             <button type="button" className="text-xs font-semibold text-primary underline-offset-2 hover:underline"
               aria-label={`Ver el recibo del pago de ${item.unidad} por ${dinero(item.importe, moneda)}`} onClick={() => setRecibo(item.id)}>Recibo</button>
             {item.estado === 'anulado' ? <span className="text-xs text-muted-foreground">Anulado</span>
-              : <button type="button" className="text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
+              : <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
                 onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
           </span>
         </li>)}</ul>

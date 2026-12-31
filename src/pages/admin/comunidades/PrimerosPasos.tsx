@@ -10,10 +10,10 @@ import { filasDeArchivo, leerPlanilla, partesIguales, unidadesDeEdificio, unidad
 import type { Area } from './areas';
 
 const TIPOS: { clave: string; titulo: string; detalle: string; ejemplo: string; icono: LucideIcon; color: string }[] = [
-  { clave: 'consorcio', titulo: 'Edificio', detalle: 'Consorcio con departamentos', ejemplo: 'Edificio Mirador', icono: Building2, color: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
-  { clave: 'barrio_cerrado', titulo: 'Barrio cerrado', detalle: 'Country o barrio con lotes', ejemplo: 'Barrio Los Álamos', icono: Trees, color: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-  { clave: 'complejo', titulo: 'Complejo', detalle: 'Dúplex o casas', ejemplo: 'Complejo Las Acacias', icono: Home, color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
-  { clave: 'club', titulo: 'Club', detalle: 'Club o asociación con socios', ejemplo: 'Club Social del Parque', icono: Trophy, color: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' },
+  { clave: 'consorcio', titulo: 'Edificio', detalle: 'Consorcio con departamentos', ejemplo: 'Edificio Mirador', icono: Building2, color: 'bg-sky-500/15 text-sky-800 dark:text-sky-300' },
+  { clave: 'barrio_cerrado', titulo: 'Barrio cerrado', detalle: 'Country o barrio con lotes', ejemplo: 'Barrio Los Álamos', icono: Trees, color: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' },
+  { clave: 'complejo', titulo: 'Complejo', detalle: 'Dúplex o casas', ejemplo: 'Complejo Las Acacias', icono: Home, color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
+  { clave: 'club', titulo: 'Club', detalle: 'Club o asociación con socios', ejemplo: 'Club Social del Parque', icono: Trophy, color: 'bg-violet-500/15 text-violet-800 dark:text-violet-300' },
 ];
 const PASOS = ['Comunidad', 'Unidades', 'Personas', 'Listo'];
 const PREFIJO: Record<string, string> = { barrio_cerrado: 'Lote', complejo: 'Dúplex', club: 'Socio' };
@@ -202,7 +202,7 @@ export default function PrimerosPasos({ existente, onCancelar, onCambio, onTermi
       <div className="grid gap-3 sm:grid-cols-2">{([['expensas', `Cargar los gastos del mes`, `Para calcular las ${voz.expensas}`, Receipt], ['atencion', 'Publicar un aviso', 'Lo ven todos los vecinos en su portal', Megaphone],
         ['vecinos', 'Invitar a los vecinos', 'Cada uno entra a su portal con un enlace', Send], ['resumen', 'Ver el resumen', 'Todo lo de esta comunidad en una pantalla', LayoutDashboard]] as [Area, string, string, LucideIcon][]).map(([area, texto, detalle, Icono]) =>
         <button key={area} type="button" onClick={() => onTerminar(comunidad!.id, area)} className="flex min-h-20 items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transform-none">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300"><Icono className="h-6 w-6" aria-hidden="true" /></span>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky-500/15 text-sky-800 dark:text-sky-300"><Icono className="h-6 w-6" aria-hidden="true" /></span>
           <span><b className="block">{texto}</b><span className="text-sm text-muted-foreground">{detalle}</span></span></button>)}</div>
     </div>}
     {error && <p role="alert" className="mt-4 rounded-xl border border-destructive/50 bg-destructive/10 p-3 font-medium">{error}</p>}

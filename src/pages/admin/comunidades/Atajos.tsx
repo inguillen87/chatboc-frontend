@@ -37,7 +37,7 @@ function Fila({ destino, activo, onElegir }: { destino: Destino; activo: boolean
   const Icono = area?.icono ?? Sparkles;
   return <button type="button" role="option" aria-selected={activo} onClick={onElegir}
     className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${activo ? 'bg-muted' : 'hover:bg-muted/60'}`}>
-    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${area?.chip ?? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'}`}>
+    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${area?.chip ?? 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300'}`}>
       <Icono className="h-4 w-4" aria-hidden="true" /></span>
     <span className="min-w-0"><span className="block truncate font-medium">{destino.titulo}</span>
       {destino.detalle && <span className="block truncate text-xs text-muted-foreground">{destino.detalle}</span>}</span>
@@ -108,7 +108,7 @@ export function MasUsados({ destinos }: { destinos: Destino[] }) {
       const Icono = area?.icono ?? Sparkles;
       return <button key={destino.clave} type="button" onClick={() => { registrarUso(destino.clave); destino.ir(); }}
         className={`rounded-2xl border border-border border-l-4 bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${area?.borde ?? 'border-l-indigo-500'}`}>
-        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${area?.chip ?? 'bg-indigo-500/15 text-indigo-600'}`}><Icono className="h-5 w-5" aria-hidden="true" /></span>
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${area?.chip ?? 'bg-indigo-500/15 text-indigo-800'}`}><Icono className="h-5 w-5" aria-hidden="true" /></span>
         <span className="mt-2 block truncate font-semibold">{destino.titulo}</span>
         {destino.detalle && <span className="block truncate text-xs text-muted-foreground">{destino.detalle}</span>}
       </button>;
