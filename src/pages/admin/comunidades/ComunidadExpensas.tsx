@@ -18,6 +18,7 @@ import { Download } from 'lucide-react';
 import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
 import ReciboPago from './ReciboPago';
 import Comprobante from './Comprobante';
+import { contiene } from '@/utils/buscar';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string; comprobante_url?: string | null; con_comprobante?: boolean }
@@ -337,7 +338,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           <th role="columnheader" scope="col" className="p-2 font-semibold sm:p-3">Situación</th>
           {onVerVecino && <th scope="col" className="hidden p-3 sm:table-cell"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
         <tbody>{cuenta.unidades.filter((fila) => (filtro === 'todas' || filtroDe(fila) === filtro)
-            && `${fila.unidad} ${fila.titular ?? ''}`.toLowerCase().includes(busqueda.trim().toLowerCase())).map((fila) => {
+            && contiene(`${fila.unidad} ${fila.titular ?? ''}`, busqueda)).map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = situacionDe(fila);
           return <tr role="row" key={fila.unidad_id} className="border-t border-border max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:justify-between max-sm:first:border-t-0">

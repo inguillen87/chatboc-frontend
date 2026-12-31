@@ -7,6 +7,7 @@ import { safeLocalStorage } from '@/utils/safeLocalStorage';
 import MapLibreMap from '@/components/LazyMapLibreMap';
 import { MeasuredContainer } from '@/components/analytics/MeasuredContainer';
 import { Activity, BarChart3, MessageCircle, Radio, Vote } from 'lucide-react';
+import { contiene } from '@/utils/buscar';
 
 interface Props {
   data: RealtimeHubResponse | null;
@@ -77,7 +78,7 @@ const RealtimeHubDashboard: React.FC<Props> = ({ data, loading }) => {
   const filteredComments = comments.filter((item) => {
     if (selectedChannel !== 'all' && item.channel !== selectedChannel) return false;
     if (selectedSentiment !== 'all' && item.sentiment !== selectedSentiment) return false;
-    if (search.trim() && !String(item.text || '').toLowerCase().includes(search.trim().toLowerCase())) return false;
+    if (search.trim() && !contiene(item.text, search)) return false;
     return true;
   });
   const mapPoints = React.useMemo(

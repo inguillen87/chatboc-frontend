@@ -4,6 +4,7 @@ import { ShieldCheck, UserCog, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { mensaje, panel } from './comunidadesApi';
+import { contiene } from '@/utils/buscar';
 
 export type Nivel = 'nada' | 'ver' | 'operar';
 interface Miembro { id: number; nombre: string; email: string; rol: 'administrador' | 'empleado'; accesos: { comunidad_id: number; nivel: 'ver' | 'operar' }[] }
@@ -43,7 +44,7 @@ export default function EquipoComunidades() {
     setElegido(m.id); setEstado(null); setBusqueda('');
     setMapa(Object.fromEntries(m.accesos.map((a) => [a.comunidad_id, a.nivel])));
   };
-  const visibles = useMemo(() => comunidades.filter((c) => c.nombre.toLowerCase().includes(busqueda.trim().toLowerCase())), [comunidades, busqueda]);
+  const visibles = useMemo(() => comunidades.filter((c) => contiene(c.nombre, busqueda)), [comunidades, busqueda]);
   const todos = (nivel: Nivel) => setMapa((previo) => ({ ...previo, ...Object.fromEntries(visibles.map((c) => [c.id, nivel])) }));
   const guardar = async () => {
     if (!actual) return;

@@ -5,6 +5,7 @@ import type { TenantCatalog, CatalogColumn, CatalogRow } from "@/types/catalog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { plano } from '@/utils/buscar';
 
 const normalizeColumns = (catalog: TenantCatalog | null): CatalogColumn[] => {
   return catalog?.columns ?? [];
@@ -46,11 +47,11 @@ const PublicCatalogPage: React.FC = () => {
 
   const filteredRows = useMemo(() => {
     if (!search) return rows;
-    const normalized = search.toLowerCase();
+    const normalized = plano(search).trim();
     return rows.filter((row) =>
       columns.some((column) => {
         const value = row.cells?.[column.key];
-        return String(value ?? "").toLowerCase().includes(normalized);
+        return plano(value).includes(normalized);
       }),
     );
   }, [columns, rows, search]);

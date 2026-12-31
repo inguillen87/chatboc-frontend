@@ -46,6 +46,7 @@ import {
   isUnreadQueueTicket,
   isUnassignedQueueTicket,
 } from '@/utils/ticketOperationalQueue';
+import { plano } from '@/utils/buscar';
 
 interface SidebarProps {
   className?: string;
@@ -215,7 +216,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       return baseCategories;
     }
     const filtered: { [key: string]: any[] } = {};
-    const term = debouncedSearchTerm.toLowerCase();
+    const term = plano(debouncedSearchTerm);
 
     // Iterate over merged categories
     for (const category in baseCategories) {
@@ -235,11 +236,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           ticket.direccion,
         ];
 
-        return fields.some((field) =>
-          String(field ?? '')
-            .toLowerCase()
-            .includes(term),
-        );
+        return fields.some((field) => plano(field).includes(term));
       });
       if (tickets.length > 0) {
         filtered[category] = tickets;

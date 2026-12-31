@@ -47,6 +47,7 @@ import {
   getProductPrimaryImage,
 } from '@/utils/marketImages';
 import Campo from '@/components/ui/campo';
+import { contiene } from '@/utils/buscar';
 
 type CatalogManagementPageProps = {
   tenantSlugOverride?: string | null;
@@ -354,8 +355,8 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
     const price = getCatalogPrice(product);
 
     const matchesSearch =
-      name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      desc.toLowerCase().includes(searchTerm.toLowerCase());
+      contiene(name, searchTerm) ||
+      contiene(desc, searchTerm);
     const matchesCategory = categoryFilter === 'all' || cat === categoryFilter;
     const matchesStock =
       stockFilter === 'all' ||

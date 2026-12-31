@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import useRequireRole from '@/hooks/useRequireRole';
 import type { Role } from '@/utils/roles';
 import { pickCollection } from '@/utils/responseShape';
+import { contiene } from '@/utils/buscar';
 
 interface Tramite {
   id: number;
@@ -42,9 +43,8 @@ export default function TramitesCatalog() {
   }, []);
 
   useEffect(() => {
-    const q = search.toLowerCase();
     setFiltered(
-      tramites.filter((t) => t.nombre.toLowerCase().includes(q))
+      tramites.filter((t) => contiene(t.nombre, search))
     );
   }, [search, tramites]);
 

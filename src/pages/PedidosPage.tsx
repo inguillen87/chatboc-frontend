@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { plano } from '@/utils/buscar';
 
 // ---------- Tipos ----------
 // Using Order from unified types
@@ -382,7 +383,7 @@ export default function PedidosPage({ tenantSlug: scopedTenant, embedded = false
   );
 
   const filteredCategories = React.useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = plano(search).trim();
     if (!term) return sortedCategories;
 
     return sortedCategories
@@ -398,7 +399,7 @@ export default function PedidosPage({ tenantSlug: scopedTenant, embedded = false
             (pedido as any).contact_name,
             ...(pedido.items || []).flatMap((item) => [item.name, item.quantity]),
           ];
-          return fields.some((field) => String(field ?? '').toLowerCase().includes(term));
+          return fields.some((field) => plano(field).includes(term));
         }),
       ] as [string, Order[]])
       .filter(([, pedidos]) => pedidos.length > 0);

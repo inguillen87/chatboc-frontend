@@ -23,6 +23,7 @@ import {
   Tag,
   FileDown,
 } from "lucide-react";
+import { contiene } from '@/utils/buscar';
 
 interface HistorialItem {
   id: number;
@@ -167,7 +168,7 @@ export default function CustomerHistory() {
   const filtered = useMemo(() => {
     return items.filter((it) => {
       if (filter !== 'Todos' && it.tipo !== filter) return false;
-      if (search && !JSON.stringify(it).toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !contiene(JSON.stringify(it), search)) return false;
       if (date && !it.fecha.startsWith(date)) return false;
       if (status && String(it.estado || '').toLowerCase() !== status.toLowerCase()) return false;
       if (tag) {

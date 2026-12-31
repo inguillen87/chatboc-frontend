@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { contiene } from '@/utils/buscar';
 
 type CommandContextValue = {
   search: string
@@ -250,7 +251,7 @@ const CommandItem = React.forwardRef<HTMLButtonElement, CommandItemProps>(
 
     const matches = React.useMemo(() => {
       if (!search) return true
-      return textValue.toLowerCase().includes(search.toLowerCase())
+      return contiene(textValue, search)
     }, [search, textValue])
 
     React.useEffect(() => {
