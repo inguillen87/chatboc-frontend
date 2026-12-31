@@ -119,8 +119,8 @@ describe('ChatInput accessible validation', () => {
     const oversized = new File([new Uint8Array(2 * 1024 * 1024)], 'evidencia.pdf', { type: 'application/pdf' });
     await user.upload(view.container.querySelector('input[type="file"]') as HTMLInputElement, oversized);
     expect(input()).toHaveValue('persona@example.invalid');
-    expect(screen.getByRole('alert')).toHaveTextContent('El archivo supera el limite permitido de 1 MB.');
-    expect(input()).toHaveAccessibleDescription('El archivo supera el limite permitido de 1 MB.');
+    expect(screen.getByRole('alert')).toHaveTextContent('El archivo supera el límite permitido de 1 MB.');
+    expect(input()).toHaveAccessibleDescription('El archivo supera el límite permitido de 1 MB.');
     expect(input()).not.toHaveAttribute('aria-invalid', 'true');
     expect(uploadChatAttachment).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();

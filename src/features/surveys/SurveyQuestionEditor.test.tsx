@@ -58,13 +58,13 @@ describe('SurveyQuestionEditor materializable questions', () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText('Opcion 1 de pregunta 1'), { target: { value: 'Portal web' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Agregar opcion' }));
+    fireEvent.change(screen.getByLabelText('Opción 1 de pregunta 1'), { target: { value: 'Portal web' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar opción' }));
 
     expect(screen.getByDisplayValue('Portal web')).toBeInTheDocument();
-    expect(screen.getByLabelText('Opcion 3 de pregunta 1')).toHaveValue('Opcion 3');
+    expect(screen.getByLabelText('Opción 3 de pregunta 1')).toHaveValue('Opción 3');
     expect(screen.getByLabelText('Máximo de selecciones')).toHaveValue(3);
-    expect(screen.getAllByRole('button', { name: /eliminar opcion/i })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: /eliminar opción/i })).toHaveLength(3);
   });
 
   it('marks unsupported question types as non-materializable instead of disguising them', () => {

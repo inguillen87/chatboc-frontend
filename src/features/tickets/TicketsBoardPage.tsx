@@ -299,7 +299,7 @@ export default function TicketsBoardPage() {
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Operación tenant-aware</p>
         <h1 className="text-2xl font-semibold tracking-tight">Bandeja operativa</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Casos abiertos de las fuentes autorizadas, ordenados por fecha de creacion y con estado vivo.
+          Casos abiertos de las fuentes autorizadas, ordenados por fecha de creación y con estado vivo.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -307,10 +307,10 @@ export default function TicketsBoardPage() {
         {queryEnabled && pages.length > 0 ? (
           <Badge variant="outline">
             {!isOnline
-              ? 'Actualizacion pausada sin conexion'
+              ? 'Actualización pausada sin conexión'
               : autoRefreshEnabled
                 ? 'Auto cada 30 s'
-                : 'Actualizacion manual con varias paginas'}
+                : 'Actualización manual con varias páginas'}
           </Badge>
         ) : null}
         {queueQuery.isFetching && !queueQuery.isFetchingNextPage ? <Badge variant="secondary">Actualizando</Badge> : null}
@@ -345,7 +345,7 @@ export default function TicketsBoardPage() {
         {filtersCard}
         <ViewState
           status="error"
-          title="Filtros no validos"
+          title="Filtros no válidos"
           description={searchState.errors.join(' ')}
           action={
             <Button
@@ -506,7 +506,7 @@ export default function TicketsBoardPage() {
           </div>
           <Button type="button" variant="outline" onClick={() => void refreshFromFirstPage()}>
             <RefreshCw className="h-4 w-4" />
-            Reintentar actualizacion
+            Reintentar actualización
           </Button>
         </div>
       ) : null}
@@ -519,7 +519,7 @@ export default function TicketsBoardPage() {
           </div>
           <Button type="button" variant="outline" onClick={() => void queueQuery.fetchNextPage()}>
             <RefreshCw className="h-4 w-4" />
-            Reintentar pagina
+            Reintentar página
           </Button>
         </div>
       ) : null}
@@ -533,7 +533,7 @@ export default function TicketsBoardPage() {
             onClick={() => void queueQuery.fetchNextPage()}
           >
             {queueQuery.isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ticket className="h-4 w-4" />}
-            {queueQuery.isFetchingNextPage ? 'Cargando pagina' : 'Cargar mas'}
+            {queueQuery.isFetchingNextPage ? 'Cargando página' : 'Cargar más'}
           </Button>
         </div>
       ) : null}

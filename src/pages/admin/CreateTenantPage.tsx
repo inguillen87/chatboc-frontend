@@ -123,7 +123,7 @@ export default function CreateTenantPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">Free / sin produccion</SelectItem>
+                  <SelectItem value="free">Free / sin producción</SelectItem>
                   <SelectItem value="pro">Pro</SelectItem>
                   <SelectItem value="full">Full operativo</SelectItem>
                   <SelectItem value="enterprise">Enterprise</SelectItem>

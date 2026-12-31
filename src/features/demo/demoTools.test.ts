@@ -12,7 +12,7 @@ describe('normalizeDemoRubroTools', () => {
           label: 'Catalogo',
           enabled: true,
           description: 'Productos publicados por el tenant.',
-          action_label: 'Ver catalogo',
+          action_label: 'Ver catálogo',
           endpoint: '/api/public/tenants/ferreteria/catalog',
           fields: [{ label: 'Items', value: 24 }],
         },
@@ -32,7 +32,7 @@ describe('normalizeDemoRubroTools', () => {
       kind: 'catalog',
       label: 'Catalogo',
       description: 'Productos publicados por el tenant.',
-      actionLabel: 'Ver catalogo',
+      actionLabel: 'Ver catálogo',
       endpoint: '/api/public/tenants/ferreteria/catalog',
       fields: [{ label: 'Items', value: '24' }],
     });
@@ -145,7 +145,7 @@ describe('normalizeDemoRubroTools', () => {
       label: 'Catalogo',
       enabled: true,
       description: 'Recursos publicados para tramites.',
-      action_label: 'Abrir catalogo',
+      action_label: 'Abrir catálogo',
       items: [{ url: '/api/v2/demo/catalogo.pdf' }],
       fields: [{ label: 'Recursos', value: 4 }],
     };

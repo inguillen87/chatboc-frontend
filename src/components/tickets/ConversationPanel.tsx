@@ -818,7 +818,7 @@ export const applyPublicRecipientReadConfirmation = (
           reason: 'recipient_read_confirmed',
           reply_status: 'sent_to_live_chat',
         }),
-    operator_message: 'Lectura del ciudadano confirmada para el ultimo mensaje.',
+    operator_message: 'Lectura del ciudadano confirmada para el último mensaje.',
   };
 };
 
@@ -3389,7 +3389,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-border/60 bg-background/80 px-2.5 py-1">
               <p className="text-xs font-medium text-muted-foreground">Actividad reciente</p>
               <p className="text-sm font-semibold text-foreground">
-                {isLoading ? 'Sincronizando conversacion' : lastActivityLabel}
+                {isLoading ? 'Sincronizando conversación' : lastActivityLabel}
               </p>
               {!isLoading && lastMessageSnippet && (
                 <p className="hidden max-w-[16rem] truncate text-xs text-muted-foreground xl:block">{lastMessageSnippet}</p>
@@ -3493,7 +3493,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
               ) : messages.length === 0 ? (
                 <EmptyState
                   icon={MessageSquare}
-                  title={timelinePartial ? 'Historial en sincronizacion' : 'No hay mensajes'}
+                  title={timelinePartial ? 'Historial en sincronización' : 'No hay mensajes'}
                   description={
                     timelinePartial
                       ? 'El historial completo todavía no está disponible. Podés contestar igual; la conversación se actualizará automáticamente.'

@@ -166,7 +166,7 @@ export default function ChatComposer({
     }
     const endpoint = mode?.upload_endpoint?.trim();
     if (!endpoint) {
-      setError('Esta acción no esta disponible en esta demo.');
+      setError('Esta acción no está disponible en esta demo.');
       return null;
     }
     const responseKey = mode?.upload_response_key || 'attachmentInfo';
@@ -222,7 +222,7 @@ export default function ChatComposer({
       setText('');
       setError(null);
     } catch (err) {
-      setError(getErrorMessage(err, 'No se pudo obtener la ubicacion.'));
+      setError(getErrorMessage(err, 'No se pudo obtener la ubicación.'));
     } finally {
       setComposerState('idle');
     }
@@ -276,7 +276,7 @@ export default function ChatComposer({
     } catch (err) {
       if(isCurrent()){
         setComposerState('idle');
-        setError(getErrorMessage(err, 'No se pudo iniciar la grabacion.'));
+        setError(getErrorMessage(err, 'No se pudo iniciar la grabación.'));
       }
     }
   };

@@ -218,9 +218,9 @@ describe('TicketsBoardPage operational queue', () => {
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
     expect(screen.getByText('Auto cada 30 s')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cargar mas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
     expect(await screen.findByText('Segunda pagina anterior')).toBeInTheDocument();
-    expect(screen.getByText('Actualizacion manual con varias paginas')).toBeInTheDocument();
+    expect(screen.getByText('Actualización manual con varias páginas')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Actualizar desde el inicio' }));
 
@@ -239,11 +239,11 @@ describe('TicketsBoardPage operational queue', () => {
 
     renderBoard();
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cargar mas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
 
     expect(await screen.findByText(/No se pudo cargar la pagina siguiente/)).toBeInTheDocument();
     expect(screen.getByText('Luminaria sin servicio')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reintentar pagina' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar página' })).toBeInTheDocument();
     expect(getOperationalQueuePageMock).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: 'cursor-page-2' }));
   });
 
@@ -257,7 +257,7 @@ describe('TicketsBoardPage operational queue', () => {
 
     renderBoard();
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cargar mas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
 
     expect(await screen.findByText(/No se pudo cargar la pagina siguiente/)).toBeInTheDocument();
     expect(screen.getByText('Luminaria sin servicio')).toBeInTheDocument();
@@ -282,7 +282,7 @@ describe('TicketsBoardPage operational queue', () => {
 
     renderBoard('/t/junin/tickets/board?queue=open&limit=25');
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cargar mas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
     expect(await screen.findByText('Segunda pagina anterior')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('SLA'), { target: { value: 'healthy' } });
@@ -301,7 +301,7 @@ describe('TicketsBoardPage operational queue', () => {
     getOperationalQueuePageMock.mockResolvedValue(makePage());
     renderBoard('/t/junin/tickets/board?estado=vencido&cursor=forged');
 
-    expect(await screen.findByText('Filtros no validos')).toBeInTheDocument();
+    expect(await screen.findByText('Filtros no válidos')).toBeInTheDocument();
     expect(getOperationalQueuePageMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
 

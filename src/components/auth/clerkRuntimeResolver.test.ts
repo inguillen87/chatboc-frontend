@@ -219,7 +219,7 @@ describe('clerkRuntimeResolver', () => {
     expect(runtime.environment).toBe('production');
     expect(runtime.productionReady).toBe(false);
     expect(runtime.configurationWarnings?.[0]?.code).toBe('backend_config_unavailable');
-    expect(runtime.configurationWarnings?.[0]?.message).toContain('deshabilitado en produccion');
+    expect(runtime.configurationWarnings?.[0]?.message).toContain('deshabilitado en producción');
   });
 
   it('allows env fallback only for local development', () => {

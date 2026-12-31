@@ -23,7 +23,7 @@ const isRecord = (value: unknown): value is UnknownRecord =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 const contractError = (field: string, received?: unknown) =>
-  new ApiError('El backend devolvio un contrato de reanudacion incompatible.', 502, {
+  new ApiError('El backend devolvió un contrato de reanudación incompatible.', 502, {
     reason_code: 'interview_resume_contract_invalid',
     field,
     ...(typeof received === 'string' || typeof received === 'number'
@@ -292,7 +292,7 @@ const INTERVIEW_ASSIGNMENT_REASON_CODES = new Set<InterviewAssignmentReasonCode>
 ]);
 
 const inboxContractError = (field: string, received?: unknown) =>
-  new ApiError('El backend devolvio un contrato de bandeja incompatible.', 502, {
+  new ApiError('El backend devolvió un contrato de bandeja incompatible.', 502, {
     reason_code: 'interview_inbox_contract_invalid',
     field,
     ...(typeof received === 'string' || typeof received === 'number'

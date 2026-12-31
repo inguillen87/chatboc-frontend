@@ -395,7 +395,7 @@ const OrderConfirmationPage = () => {
                               {item.modalidad === 'puntos' ? (
                                 <p className="font-semibold text-primary">{(item.precio_puntos ?? 0) * item.cantidad} pts</p>
                               ) : item.modalidad === 'donacion' ? (
-                                <p className="font-semibold text-foreground">Donacion</p>
+                                <p className="font-semibold text-foreground">Donación</p>
                               ) : (
                                 <p className="font-semibold text-foreground">{formatCurrency((item.precio_unitario ?? 0) * item.cantidad)}</p>
                               )}

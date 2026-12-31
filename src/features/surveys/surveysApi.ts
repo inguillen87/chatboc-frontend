@@ -532,7 +532,7 @@ export const materializeSurveyDraftV2 = async (
     || ack.draft.revision !== input.expectedRevision
     || (input.schemaVersion !== undefined && ack.draft.schema_version !== input.schemaVersion)
   ) {
-    throw new Error('El recibo no coincide con la operacion de materializacion solicitada.');
+    throw new Error('El recibo no coincide con la operación de materialización solicitada.');
   }
   return ack;
 };

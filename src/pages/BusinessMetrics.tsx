@@ -166,7 +166,7 @@ const mapLegacyHeatmapSummary = (
         key: "categoria",
         field: "categoria",
         query_param: "categoria",
-        label: "Categoria",
+        label: "Categoría",
         items: topCategories.map((item, index) => bucketFromRecord(item, index, ["categoria", "category", "label", "name"], "categoria")),
       },
       {
@@ -746,7 +746,7 @@ function ScopedBusinessMetrics({ scope, sessionRevision }: { scope: PrivateAnaly
             <CardHeader>
               <CardTitle>Mapa de calor y cobertura operativa</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Lectura rapida para operacion territorial, hotspots y distribucion del equipo.
+                Lectura rápida para operación territorial, hotspots y distribución del equipo.
               </p>
             </CardHeader>
             <CardContent className="space-y-6">

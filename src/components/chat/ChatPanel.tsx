@@ -5289,7 +5289,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
             onSendMessage={handleSend}
             isTyping={isTyping}
             disabled={Boolean(chatTrialLimitNotice)}
-            disabledReason={chatTrialLimitNotice ? "La demo llego al limite disponible." : null}
+            disabledReason={chatTrialLimitNotice ? "La demo llego al límite disponible." : null}
             inputRef={chatInputTextRef}
             onTypingChange={setUserTyping}
             onSystemMessage={addSystemMessage}

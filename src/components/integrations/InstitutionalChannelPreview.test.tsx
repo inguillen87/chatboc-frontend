@@ -422,6 +422,8 @@ describe('public institutional preview — local synthetic fixtures', () => {
     const channelPath = '/api/v2/tenants/qa-office/activation/channels';
     const domainPath = '/api/admin/tenants/qa-office/domain';
     const addressesPath = '/api/admin/tenants/qa-office/addresses';
+    // The «Reclamos por WhatsApp» switch reads its own state when the page opens: one more private read, same tenant.
+    const claimsPath = '/api/admin/tenants/qa-office/whatsapp-meta-claims';
     const publicPath = '/api/public/tenants/qa-office/institutional-assistant';
     // Concurrent private configuration reads must not consume the public node failure.
     // This scenario intentionally exercises the authorized historical Twilio preview.
@@ -474,7 +476,7 @@ describe('public institutional preview — local synthetic fixtures', () => {
     const publicReads = reads.filter(([url]) => new URL(String(url), window.location.origin).pathname.startsWith(publicPath));
     expect(publicReads).toHaveLength(3); assertPublicReads('qa-office', publicReads);
     const privateReads = reads.filter(([url]) => !new URL(String(url), window.location.origin).pathname.startsWith(publicPath));
-    expect(privateReads.map(([url]) => new URL(String(url), window.location.origin).pathname).sort()).toEqual([addressesPath, domainPath, channelPath].sort());
+    expect(privateReads.map(([url]) => new URL(String(url), window.location.origin).pathname).sort()).toEqual([addressesPath, claimsPath, domainPath, channelPath].sort());
     for (const [url, init] of privateReads) {
       const headers = new Headers(init?.headers);
       expect(init?.method ?? 'GET').toBe('GET');

@@ -87,7 +87,7 @@ export const resolveClerkOnboardingHandoff = (
       ? requestedWhatsapp
         ? 'Continuar con WhatsApp'
         : 'Continuar donde estabas'
-      : backendLabel || 'Revisar activacion',
+      : backendLabel || 'Revisar activación',
     showPanelAction: destination !== CLERK_ONBOARDING_PANEL_PATH,
   };
 };

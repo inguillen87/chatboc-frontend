@@ -870,7 +870,7 @@ export default function SurveyAnalyticsPage() {
       {
         id: 'open-heatmap-admin',
         label: readRecordText(heatmapAdminAction, 'label') || 'Abrir mapa de calor',
-        description: 'Zonas calientes, cobertura territorial y evidencia geografica.',
+        description: 'Zonas calientes, cobertura territorial y evidencia geográfica.',
         href: adminHeatmapHref,
         icon: <MapPin className="h-4 w-4" />,
         enabled: heatmapAdminAction?.enabled !== false && Boolean(adminHeatmapHref),
@@ -918,7 +918,7 @@ export default function SurveyAnalyticsPage() {
         ? 'Activar resultados en vivo'
         : publicationActionIds.includes('open_live_results')
           ? 'Resultados listos'
-          : 'Distribucion lista';
+          : 'Distribución lista';
 
   const rangeLabel = useMemo(() => {
     const start = formatDateLabel(effectiveSurvey?.inicio_at);
@@ -1219,7 +1219,7 @@ export default function SurveyAnalyticsPage() {
   const handleCreateSnapshot = async (payload: SnapshotCreatePayload) => {
     try {
       await create(payload);
-      toast({ title: 'Corte local creado', description: 'Guardamos un Merkle root local para comprobar inclusion.' });
+      toast({ title: 'Corte local creado', description: 'Guardamos un Merkle root local para comprobar inclusión.' });
     } catch (error) {
       toast({ title: 'No se pudo crear el snapshot', description: String((error as Error)?.message ?? error), variant: 'destructive' });
     }
@@ -1230,10 +1230,10 @@ export default function SurveyAnalyticsPage() {
       await simulate(snapshotId);
       toast({
         title: 'Referencia local simulada',
-        description: 'No se publico ni verifico una transaccion en una red externa.',
+        description: 'No se publico ni verifico una transacción en una red externa.',
       });
     } catch (error) {
-      toast({ title: 'No se pudo generar la simulacion local', description: String((error as Error)?.message ?? error), variant: 'destructive' });
+      toast({ title: 'No se pudo generar la simulación local', description: String((error as Error)?.message ?? error), variant: 'destructive' });
     }
   };
 
@@ -1241,10 +1241,10 @@ export default function SurveyAnalyticsPage() {
     try {
       const result = await verify(snapshotId, respuestaId);
       toast({
-        title: 'Comprobacion local realizada',
+        title: 'Comprobación local realizada',
         description: result.local_proof_valid
-          ? 'La respuesta integra el Merkle root local. No se verifico una publicacion externa.'
-          : 'No se pudo demostrar la inclusion en este corte local.',
+          ? 'La respuesta integra el Merkle root local. No se verifico una publicación externa.'
+          : 'No se pudo demostrar la inclusión en este corte local.',
       });
       return result;
     } catch (error) {
@@ -1594,7 +1594,7 @@ export default function SurveyAnalyticsPage() {
                 Centro operativo de encuesta
               </CardTitle>
               <CardDescription>
-                Acciones admin generadas desde el contrato backend para monitoreo live, mapa de calor, moderacion y distribucion.
+                Acciones admin generadas desde el contrato backend para monitoreo live, mapa de calor, moderación y distribución.
               </CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -2242,7 +2242,7 @@ export default function SurveyAnalyticsPage() {
         <Card>
           <CardHeader>
             <CardTitle>{asSafeText(enterpriseUiConfig?.executive_kpis_title) || 'Indicadores ejecutivos'}</CardTitle>
-            <CardDescription>{asSafeText(enterpriseUiConfig?.executive_kpis_description) || 'Indicadores listos para leer la participacion, los resultados y las alertas.'}</CardDescription>
+            <CardDescription>{asSafeText(enterpriseUiConfig?.executive_kpis_description) || 'Indicadores listos para leer la participación, los resultados y las alertas.'}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {executiveKpisEntries.map((item) => {
@@ -2287,7 +2287,7 @@ export default function SurveyAnalyticsPage() {
       <div hidden={section !== 'rigor'} className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Integridad local y auditoria</CardTitle>
+          <CardTitle>Integridad local y auditoría</CardTitle>
           <CardDescription>Gestiona cortes Merkle locales sin afirmar publicación o verificación externa.</CardDescription>
         </CardHeader>
         <CardContent>

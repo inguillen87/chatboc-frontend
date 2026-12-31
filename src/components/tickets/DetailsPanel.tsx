@@ -635,9 +635,9 @@ const DetailsPanelContent: React.FC<DetailsPanelContentProps> = ({
   const hasAddress = Boolean(personal.direccion || locationTicket?.latitud || locationTicket?.lat_destino);
   const hasContactCopyTarget = Boolean(displayName || personal.telefono || personal.email || personal.direccion);
   const contactActionBlockers = [
-    phoneHref ? '' : 'Falta telefono para abrir WhatsApp.',
+    phoneHref ? '' : 'Falta teléfono para abrir WhatsApp.',
     emailHref ? '' : 'Falta email para enviar correo.',
-    hasAddress ? '' : 'Falta direccion o coordenadas para abrir mapa.',
+    hasAddress ? '' : 'Falta dirección o coordenadas para abrir mapa.',
     hasContactCopyTarget ? '' : 'Faltan datos del contacto para copiar.',
   ].filter(Boolean);
 

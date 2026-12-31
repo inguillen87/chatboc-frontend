@@ -68,7 +68,7 @@ export const PromotionForm: React.FC<PromotionFormProps> = ({
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Titulo</FormLabel>
+              <FormLabel>Título</FormLabel>
               <FormControl>
                 <Input placeholder="Ej: Promoción de verano" {...field} />
               </FormControl>

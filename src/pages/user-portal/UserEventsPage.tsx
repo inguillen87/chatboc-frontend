@@ -14,8 +14,8 @@ import { Separator } from '@/components/ui/separator';
 import { HeroSkeleton, ListSkeleton } from '@/components/user-portal/shared/PortalContentSkeleton';
 
 const statusLabel: Record<string, string> = {
-  inscripcion: 'Inscripcion abierta',
-  proximo: 'Proximo',
+  inscripcion: 'Inscripción abierta',
+  proximo: 'Próximo',
   finalizado: 'Finalizado',
 };
 
@@ -148,7 +148,7 @@ const UserEventsPage = () => {
       {!isLoading && events.length === 0 ? (
         <Card className="bg-muted/40">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No hay eventos publicados para esta sesion.
+            No hay eventos publicados para esta sesión.
           </CardContent>
         </Card>
       ) : null}

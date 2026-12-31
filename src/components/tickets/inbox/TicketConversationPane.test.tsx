@@ -270,7 +270,7 @@ describe('TicketConversationPane reply delivery contract', () => {
 
   it('creates another identity after a definitive rejection even when the text is unchanged', async () => {
     postInboxActionMock
-      .mockRejectedValueOnce(new ApiError('payload invalido', 400))
+      .mockRejectedValueOnce(new ApiError('payload inválido', 400))
       .mockRejectedValueOnce(new TypeError('connection reset'));
 
     renderPane();

@@ -231,8 +231,8 @@ const actionLabel = (value?: string | null) => {
   const normalized = normalizeStatus(value).replace(/_/g, " ");
   if (!normalized) return "revisar activacion";
   const labels: Record<string, string> = {
-    "complete platform config": "Completar configuracion de plataforma",
-    "prepare activation": "Preparar activacion",
+    "complete platform config": "Completar configuración de plataforma",
+    "prepare activation": "Preparar activación",
     "start embedded signup": "Iniciar registro embebido",
     "register sender": "Registrar sender",
     "poll sender status": "Actualizar estado del sender",
@@ -259,18 +259,18 @@ const statusDisplayLabel = (value?: string | null) => {
     completed: "Completado",
     connected: "Conectado",
     done: "Listo",
-    online: "En linea",
+    online: "En línea",
     pending: "Pendiente",
     pending_meta_signup: "Falta autorizar Meta",
     needs_secure_activation: "Preparación segura pendiente",
     action_required: "Requiere preparación",
     configuration_complete: "Configuración completa; prueba real pendiente",
-    provisioning_plan_ready: "Plan de activacion listo",
+    provisioning_plan_ready: "Plan de activación listo",
     ready: "Listo",
-    register_whatsapp_sender_via_senders_api: "Registro del numero en curso",
-    review_required: "Requiere revision",
-    sender_attached: "Numero conectado",
-    waiting_for_meta: "Esperando aprobacion de Meta",
+    register_whatsapp_sender_via_senders_api: "Registro del número en curso",
+    review_required: "Requiere revisión",
+    sender_attached: "Número conectado",
+    waiting_for_meta: "Esperando aprobación de Meta",
   };
   return labels[normalized] ?? actionLabel(value);
 };
@@ -622,10 +622,10 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
   const signupUnavailableMessage = embeddedSignupEnabled && !canStartSignup
     ? !envReady
       ? missingEnv.length
-        ? `Completa la configuracion de plataforma antes de abrir Meta: ${missingEnv.join(", ")}.`
-        : "Completa la configuracion de plataforma antes de abrir Meta."
+        ? `Completa la configuración de plataforma antes de abrir Meta: ${missingEnv.join(", ")}.`
+        : "Completa la configuración de plataforma antes de abrir Meta."
       : !phoneNumberValid
-        ? "Ingresa el numero de WhatsApp en formato internacional antes de abrir Meta."
+        ? "Ingresa el número de WhatsApp en formato internacional antes de abrir Meta."
         : "Meta Embedded Signup esta habilitado, pero el backend no envio una URL de inicio. Prepara la activacion o actualiza el contrato."
     : null;
 
@@ -777,11 +777,11 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
         !envReady
           ? missingEnv.length
             ? `Completar variables: ${missingEnv.join(", ")}`
-            : "Completar configuracion de plataforma"
+            : "Completar configuración de plataforma"
           : null,
         !hasMetaAccount ? "Autorizar cuenta WhatsApp Business en Meta" : null,
-        hasMetaAccount && !hasSender ? "Registrar el numero como sender productivo" : null,
-        hasSender && !senderReady ? `Actualizar aprobacion del sender (${state?.sender_status || "pendiente"})` : null,
+        hasMetaAccount && !hasSender ? "Registrar el número como sender productivo" : null,
+        hasSender && !senderReady ? `Actualizar aprobación del sender (${state?.sender_status || "pendiente"})` : null,
         !hasTemplateConfig ? "Configurar plantillas, menu y webviews del tenant" : null,
         !voiceReady ? "Preparar voz y rutas de asistencia" : null,
         senderReady && !webhooksConfigured ? "Verificar la configuración de webhooks" : null,
@@ -803,7 +803,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
       : !hasSender
         ? "Falta registrar sender"
         : !senderReady
-          ? "Sender en revision"
+          ? "Sender en revisión"
           : missingConfigurationItems.length
             ? "Configuración con pendientes"
             : "Configuración completa; falta validar operación";
@@ -813,15 +813,15 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
       ? "border-amber-500/35 bg-amber-500/10 text-amber-700"
       : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700";
   const readinessDetail = availabilityMessage ?? (!envReady
-    ? "No abras Meta hasta completar la configuracion base."
+    ? "No abras Meta hasta completar la configuración base."
     : !liveEnabled
       ? "El backend no habilitó la operación real. Las pruebas de configuración sin envío no confirman funcionamiento con Meta."
     : !hasMetaAccount
       ? "Primero el cliente autoriza su cuenta desde el registro embebido."
       : !hasSender
-        ? "La WABA existe; falta asociar el numero productivo."
+        ? "La WABA existe; falta asociar el número productivo."
         : !senderReady
-          ? "El numero esta registrado, pero todavia no esta listo para operar."
+          ? "El número está registrado, pero todavía no está listo para operar."
           : missingConfigurationItems.length
             ? "Hay configuración disponible, pero quedan controles antes de la operación real."
             : "Falta verificar un intercambio real y sus eventos antes de confirmar la operación.");
@@ -1123,9 +1123,9 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
             </span>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Tenant no resuelto</p>
-              <h3 id="whatsapp-missing-tenant-title" className="mt-1 text-base font-semibold text-foreground">No pude cargar la activacion de WhatsApp</h3>
+              <h3 id="whatsapp-missing-tenant-title" className="mt-1 text-base font-semibold text-foreground">No pude cargar la activación de WhatsApp</h3>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-                La pantalla necesita un tenant activo para revisar sender, plantillas, webviews y pruebas reales. Volve al panel o abri integracion con
+                La pantalla necesita un tenant activo para revisar sender, plantillas, webviews y pruebas reales. Volve al panel o abri integración con
                 contexto de WhatsApp.
               </p>
             </div>
@@ -1136,7 +1136,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
             </Button>
                 <Button type="button" size="sm" asChild>
                   <a href="/integracion?channel=whatsapp">
-                    Abrir integracion
+                    Abrir integración
                     <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
               </a>
             </Button>
@@ -1180,7 +1180,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
               <div className="rounded-2xl border border-white/10 bg-white/10 p-4">
                 <MessageSquareText className="h-4 w-4 text-sky-200" />
                 <p className="mt-3 text-sm font-semibold text-white">Sender y plantillas</p>
-                <p className="mt-1 text-xs leading-5 text-slate-300">Bloquea envio productivo, no la preparacion del flujo.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-300">Bloquea envio productivo, no la preparación del flujo.</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/10 p-4">
                 <ShoppingBag className="h-4 w-4 text-emerald-200" />
@@ -1372,9 +1372,9 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
           <div className="rounded-2xl border bg-background/85 p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <p className="text-sm font-semibold text-foreground">Resumen de activacion</p>
+                <p className="text-sm font-semibold text-foreground">Resumen de activación</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Estado, proximo paso, prueba de conexion y faltantes visibles antes de operar.
+                  Estado, próximo paso, prueba de conexión y faltantes visibles antes de operar.
                 </p>
               </div>
               <span className="w-fit rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -1395,7 +1395,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
               </div>
 
               <div className="rounded-xl border bg-card/60 p-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Proximo paso</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Próximo paso</p>
                 <p className="mt-3 text-sm font-semibold text-foreground">{recommendedNextActionLabel}</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">{recommendedNextActionDetail}</p>
               </div>
@@ -1406,7 +1406,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   {canRunPrimarySmokeTest
                     ? "Comprobación de configuración sin envío (dry run); no confirma entrega ni funcionamiento con Meta."
-                    : "El backend todavia no informo una prueba segura ejecutable."}
+                    : "El backend todavía no informo una prueba segura ejecutable."}
                 </p>
                 <Button
                   type="button"
@@ -1522,7 +1522,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                     <p className="text-sm font-semibold text-foreground">QA final del tenant</p>
                   </div>
                   <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    Check seguro/read-only de plantillas, webviews y contrato WhatsApp antes de continuar la activacion.
+                    Check seguro/read-only de plantillas, webviews y contrato WhatsApp antes de continuar la activación.
                   </p>
                 </div>
                 {opsQa ? (
@@ -1645,7 +1645,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                 <div>
                   <p className="text-sm font-semibold text-foreground">Checklist operativo</p>
                   <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    Diagnostico de produccion para registrar, probar y operar WhatsApp sin salir de Chatboc.
+                    Diagnostico de producción para registrar, probar y operar WhatsApp sin salir de Chatboc.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1725,7 +1725,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Smoke tests</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Pruebas rapidas para WhatsApp, webviews, plantillas y telemetria.</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Pruebas rápidas para WhatsApp, webviews, plantillas y telemetria.</p>
                     </div>
                     <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700">
                       QA accionable
@@ -1748,7 +1748,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Plan de pruebas guiado</p>
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                        Orden recomendado para validar canal, plantillas, webviews y mensajes reales sin romper produccion.
+                        Orden recomendado para validar canal, plantillas, webviews y mensajes reales sin romper producción.
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1794,7 +1794,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                               <p className="text-sm font-semibold text-foreground">{readText(item.label, item.id) ?? `Prueba ${index + 1}`}</p>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">{readText(item.message,
                                 unavailableLive ? operationAvailability?.operations?.live_whatsapp_message?.message : null,
-                                item.description) ?? "Validacion operativa del canal."}</p>
+                                item.description) ?? "Validación operativa del canal."}</p>
                             </div>
                             <StatusPill value={canExecute ? "ejecutable" : unavailableLive ? "no habilitada" : realMessage ? "confirmar" : "pendiente"} />
                           </div>
@@ -1824,7 +1824,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                               onClick={() => void handleRunSmokeTest(testId)}
                             >
                               {isRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                              {unavailableLive ? "Prueba real no habilitada" : realMessage ? "Requiere confirmacion" : "Ejecutar prueba"}
+                              {unavailableLive ? "Prueba real no habilitada" : realMessage ? "Requiere confirmación" : "Ejecutar prueba"}
                             </Button>
                             {result ? (
                               <span
@@ -2049,7 +2049,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
             {showPhoneChoice ? (
               <div className="mt-3 max-w-md space-y-2">
                 <label htmlFor="whatsapp-sender-number" className="text-sm font-medium text-foreground">
-                  Numero de WhatsApp
+                  Número de WhatsApp
                 </label>
                  <Input
                    ref={phoneNumberInputRef}

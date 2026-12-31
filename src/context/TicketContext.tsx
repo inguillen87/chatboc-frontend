@@ -398,7 +398,7 @@ const resolveTicketFetchErrorMessage = (err: unknown, cacheWasApplied = false): 
       bodyError?.mensaje,
     );
     if (err.status === 401) {
-      message = 'La sesión del panel no esta activa. Inicia sesión para ver y responder reclamos.';
+      message = 'La sesión del panel no está activa. Inicia sesión para ver y responder reclamos.';
     } else if (err.status === 403) {
       const isMachineForbiddenCode = bodyMessage
         ? ['forbidden', 'access_denied', 'permission_denied'].includes(bodyMessage.trim().toLowerCase())
@@ -407,7 +407,7 @@ const resolveTicketFetchErrorMessage = (err: unknown, cacheWasApplied = false): 
         (!isMachineForbiddenCode ? bodyMessage : null) ||
         'Tu usuario no tiene permisos para abrir la bandeja de reclamos de este tenant.';
     } else if (err.status >= 500) {
-      message = 'Ocurrio un error en el servidor.';
+      message = 'Ocurrió un error en el servidor.';
     } else if (bodyMessage) {
       message = bodyMessage;
     }
@@ -1090,7 +1090,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
                 sourceModel: normalizedSourceModel,
                 status: 'not_found',
                 ticket: null,
-                message: 'El reclamo solicitado no existe o no esta disponible para este tenant.',
+                message: 'El reclamo solicitado no existe o no está disponible para este tenant.',
               }
             : {
                 ticketId: normalizedTicketId,
@@ -1276,7 +1276,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
           ...serverTicketFilters,
         }),
         TICKET_FETCH_TIMEOUT_MS,
-        'La bandeja de reclamos tardo demasiado en cargar mas resultados.',
+        'La bandeja de reclamos tardó demasiado en cargar más resultados.',
       );
       const fetchedTickets = (apiResponse as any)?.tickets;
       if (Array.isArray(fetchedTickets)) {
@@ -1294,7 +1294,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
       }
     } catch (err) {
       console.error('Error loading more tickets:', err);
-      setError('No se pudieron cargar mas reclamos. Reintenta en unos segundos.');
+      setError('No se pudieron cargar más reclamos. Reintentá en unos segundos.');
     } finally {
       setLoadingMoreTickets(false);
     }

@@ -49,8 +49,8 @@ export const buildIntegrationPlanLockView = (
     readText(
       payload.message,
       access.message,
-      "Esta integracion requiere plan Full activo para operar en produccion.",
-    ) || "Esta integracion requiere plan Full activo para operar en produccion.";
+      "Esta integración requiere plan Full activo para operar en producción.",
+    ) || "Esta integración requiere plan Full activo para operar en producción.";
 
   return {
     featureId,

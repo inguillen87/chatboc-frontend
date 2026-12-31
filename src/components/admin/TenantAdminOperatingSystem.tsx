@@ -585,7 +585,7 @@ export default function TenantAdminOperatingSystem({ tenantSlug }: { tenantSlug?
                       {hiddenLeadCount} leads ocultos en esta vista compacta.
                     </div>
                     <p className="mt-1 text-xs text-amber-800">
-                      Abrir el pipeline para priorizar por SLA, estado, proximo paso y responsable sin perder casos.
+                      Abrir el pipeline para priorizar por SLA, estado, próximo paso y responsable sin perder casos.
                     </p>
                   </div>
                 ) : null}
@@ -596,7 +596,7 @@ export default function TenantAdminOperatingSystem({ tenantSlug }: { tenantSlug?
           {educationProfile.is_education || educationPanelSections.length || educationMediaInputs.length ? (
             <Card className="border-border/60">
               <CardHeader>
-                <CardTitle className="text-base">Educacion</CardTitle>
+                <CardTitle className="text-base">Educación</CardTitle>
                 <CardDescription>Secciones escolares configuradas para este tenant.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -805,7 +805,7 @@ export const TransactionsModulePanel = ({ experience }: { experience?: AnyRecord
                     );
                   })
                 ) : (
-                  <EmptyPanel label="Sin tracks de activacion finance en el contrato." />
+                  <EmptyPanel label="Sin tracks de activación finance en el contrato." />
                 )}
               </div>
 
@@ -867,7 +867,7 @@ export const TransactionsModulePanel = ({ experience }: { experience?: AnyRecord
             <div>
               <h3 className="font-semibold text-foreground">Journeys financieros WhatsApp-first</h3>
               <p className="text-xs text-muted-foreground">
-                Alta, KYC, cobranzas, pagos, firma, remesas, seguros y financiacion con webview firmado y CRM.
+                Alta, KYC, cobranzas, pagos, firma, remesas, seguros y financiación con webview firmado y CRM.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1026,7 +1026,7 @@ export const TransactionsModulePanel = ({ experience }: { experience?: AnyRecord
               <div className="mt-3 grid gap-2 text-xs">
                 <ContractLine label="Tarjeta en chat" value={financeSecurity.card_data_in_chat_allowed ? "permitido" : "no permitido"} />
                 <ContractLine label="Identidad en chat" value={financeSecurity.identity_data_in_chat_allowed ? "permitido" : "no permitido"} />
-                <ContractLine label="Confirmacion" value={financeSecurity.requires_server_to_server_confirmation ? "server-to-server" : "manual"} />
+                <ContractLine label="Confirmación" value={financeSecurity.requires_server_to_server_confirmation ? "server-to-server" : "manual"} />
               </div>
             </div>
 
@@ -1073,7 +1073,7 @@ const readFlowAutomationState = (flow: ProductionSmokeE2EFlow) => {
   const runner = asString(first(automation, ["runner", "command", "script", "job_id"]));
   const safe = ["true", "1", "yes", "read_only"].includes(safeValue) || !["true", "1", "yes"].includes(liveValue);
   return {
-    label: runner || (safe ? "Automatizacion segura" : "Automatizacion con efectos"),
+    label: runner || (safe ? "Automatización segura" : "Automatización con efectos"),
     tone: safe ? "ready" : "warning",
   } as const;
 };
@@ -1236,7 +1236,7 @@ export const OpsQaCommandCenter = ({
             <div>
               <h2 className="text-lg font-black tracking-tight">QA operativo del tenant</h2>
               <p className="text-sm text-muted-foreground">
-                Validacion segura de WhatsApp, widget, reclamos, pedidos, encuestas, mapas y ruteo.
+                Validación segura de WhatsApp, widget, reclamos, pedidos, encuestas, mapas y ruteo.
               </p>
             </div>
           </div>

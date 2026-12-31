@@ -2166,7 +2166,7 @@ export default function TicketLookup() {
                         className="grid gap-2 rounded-2xl border border-white/15 bg-white/10 p-3 text-sm text-white/90"
                       >
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">
-                          Atencion asociada al ticket
+                          Atención asociada al ticket
                         </p>
                         <p className="text-xs leading-5 text-slate-200">
                           Todo queda asociado al ticket #{publicTicketNumber}; el equipo responde desde el CRM municipal.

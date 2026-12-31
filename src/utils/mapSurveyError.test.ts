@@ -12,7 +12,7 @@ describe('mapSurveyError', () => {
       },
     });
 
-    expect(view.title).toContain('todavia no esta publicada');
+    expect(view.title).toContain('todavía no está publicada');
     expect(view.primaryCta).toBe('Ver encuestas activas');
     expect(view.actionHint).toBe('view_other_surveys');
     expect(view.requestId).toBe('req-1');
@@ -27,7 +27,7 @@ describe('mapSurveyError', () => {
       },
     });
 
-    expect(view.title).toContain('no esta disponible');
+    expect(view.title).toContain('no está disponible');
     expect(view.primaryCta).toBe('Ver otras encuestas');
     expect(view.actionHint).toBe('view_other_surveys');
     expect(view.requestId).toBe('req-2');
@@ -122,7 +122,7 @@ describe('mapSurveyError', () => {
       },
     });
 
-    expect(view.title).toContain('sesion social');
+    expect(view.title).toContain('sesión social');
     expect(view.primaryCta).toBe('Reconectar cuenta');
   });
 
@@ -136,6 +136,6 @@ describe('mapSurveyError', () => {
     });
 
     expect(view.title).toContain('identidad social');
-    expect(view.primaryCta).toBe('Reintentar conexion');
+    expect(view.primaryCta).toBe('Reintentar conexión');
   });
 });

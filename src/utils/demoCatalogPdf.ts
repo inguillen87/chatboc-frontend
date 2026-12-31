@@ -73,11 +73,11 @@ export const downloadDemoCatalogPdf = async (asset: DemoCatalogAsset) => {
   );
 
   y += 22;
-  addSectionTitle(doc, "Lo que podes probar", margin, y);
+  addSectionTitle(doc, "Lo que podés probar", margin, y);
   y += 26;
   const highlights = asset.highlights?.length
     ? asset.highlights
-    : ["Atencion guiada", "Acciones contextuales", "Seguimiento operativo", "Derivacion humana"];
+    : ["Atención guiada", "Acciones contextuales", "Seguimiento operativo", "Derivación humana"];
   const cardWidth = (contentWidth - 18) / 2;
   highlights.slice(0, 4).forEach((item, index) => {
     const x = margin + (index % 2) * (cardWidth + 18);

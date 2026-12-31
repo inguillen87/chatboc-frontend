@@ -124,7 +124,7 @@ describe('surveysApi v2 public live results', () => {
     });
 
     await expect(materializeSurveyDraftV2(draftId, { expectedRevision })).rejects.toThrow(
-      /no coincide con la operacion/i,
+      /no coincide con la operación/i,
     );
   });
 
@@ -674,7 +674,7 @@ describe('surveysApi v2 public live results', () => {
     await expect(materializeSurveyDraftV2(draftId, {
       expectedRevision: revision,
       schemaVersion: SURVEY_DOCUMENT_SCHEMA_VERSION_V2,
-    })).rejects.toThrow(/no coincide con la operacion/i);
+    })).rejects.toThrow(/no coincide con la operación/i);
   });
 
   it('posts public responses and accepts the enriched live-results ack contract', async () => {

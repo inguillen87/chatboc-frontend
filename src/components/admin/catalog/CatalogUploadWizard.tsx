@@ -326,7 +326,7 @@ const CatalogUploadWizard: React.FC<CatalogUploadWizardProps> = ({
           {isDragActive ? "Solta el archivo aca..." : "Arrastra tu archivo o haz clic"}
         </h3>
         <p className="text-sm text-muted-foreground max-w-sm mb-4">
-          Sube PDF, Excel, CSV, TSV o TXT. La IA prepara una vista editable con productos, precios, stock, descripciones e imagenes cuando el archivo las trae.
+          Sube PDF, Excel, CSV, TSV o TXT. La IA prepara una vista editable con productos, precios, stock, descripciones e imágenes cuando el archivo las trae.
         </p>
 
         {file && (
@@ -538,7 +538,7 @@ const CatalogUploadWizard: React.FC<CatalogUploadWizardProps> = ({
       <div className="space-y-2">
         <h2 className="text-2xl font-bold">Catálogo publicado</h2>
         <p className="text-muted-foreground">
-          La importacion quedo confirmada por backend. Revisa request_id, catalog_version y filas omitidas antes de operar.
+          La importación quedo confirmada por backend. Revisa request_id, catalog_version y filas omitidas antes de operar.
         </p>
       </div>
       {resultData ? (

@@ -184,7 +184,7 @@ describe('NewTicketsPanel CRM layout', () => {
     try {
       render(<NewTicketsPanel />);
 
-      expect(screen.queryByText(/la bandeja tarda mas de lo esperado/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/la bandeja tarda más de lo esperado/i)).not.toBeInTheDocument();
 
       await act(async () => {
         vi.advanceTimersByTime(12000);
@@ -383,7 +383,7 @@ describe('NewTicketsPanel CRM layout', () => {
 
   it.each([
     ['forbidden', 'Tu usuario no tiene permisos para abrir el reclamo solicitado.', 'No tenés acceso a este reclamo'],
-    ['not_found', 'El reclamo solicitado no existe o no esta disponible para este tenant.', 'No encontramos el reclamo solicitado'],
+    ['not_found', 'El reclamo solicitado no existe o no está disponible para este tenant.', 'No encontramos el reclamo solicitado'],
   ])('shows an explicit %s target state without exposing another conversation', (status, message, title) => {
     const otherTicket = {
       id: 1,

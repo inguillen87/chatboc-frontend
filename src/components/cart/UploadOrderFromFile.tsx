@@ -291,10 +291,10 @@ interface AssistedOrderUploadResponse {
 const DOCUMENT_TYPES = [
   { value: 'order_note', label: 'Nota de pedido', helper: 'Lista de productos, cantidades o materiales.' },
   { value: 'handwritten_order', label: 'Nota manuscrita', helper: 'Foto de papel, mostrador o lista escrita a mano.' },
-  { value: 'quote_request', label: 'Cotizacion', helper: 'Pedido para presupuestar o revisar stock.' },
+  { value: 'quote_request', label: 'Cotización', helper: 'Pedido para presupuestar o revisar stock.' },
   { value: 'receipt', label: 'Factura / recibo', helper: 'Pago, factura, recibo o constancia.' },
   { value: 'tax_bill', label: 'Boleta / impuesto', helper: 'Tasa, impuesto, padron, periodo o vencimiento.' },
-  { value: 'certificate', label: 'Certificado / tramite', helper: 'Documentacion, permiso o tramite para validar.' },
+  { value: 'certificate', label: 'Certificado / trámite', helper: 'Documentación, permiso o trámite para validar.' },
   { value: 'service_request', label: 'Reclamo vecinal', helper: 'Luminaria, bache, perdida de agua, limpieza o solicitud municipal.' },
   { value: 'other', label: 'Otro archivo', helper: 'El equipo lo clasifica antes de responder.' },
 ] as const;
@@ -457,7 +457,7 @@ const DEFAULT_MARKETPLACE_PIPELINE = [
   {
     id: 'crm_handoff',
     label: 'Solicitud en panel',
-    description: 'El panel recibe resumen, archivo original, candidatos y proximo paso.',
+    description: 'El panel recibe resumen, archivo original, candidatos y próximo paso.',
   },
   {
     id: 'public_follow_up',
@@ -502,9 +502,9 @@ const DEFAULT_TEXT_EXAMPLES: MarketAssistedIntakeTextExample[] = [
 
 const CRM_RECEIVES = [
   'Archivo o texto original',
-  'Resumen con articulos, reclamos o datos detectados',
-  'Cruce con catalogo y faltantes',
-  'Categoria, area o tramite probable cuando no hay catalogo',
+  'Resumen con artículos, reclamos o datos detectados',
+  'Cruce con catálogo y faltantes',
+  'Categoría, área o trámite probable cuando no hay catalogo',
   'Link publico de seguimiento',
 ];
 
@@ -517,9 +517,9 @@ const PUBLIC_PIPELINE_LABELS: Record<string, string> = {
 
 const PUBLIC_PIPELINE_DESCRIPTIONS: Record<string, string> = {
   capture: 'Foto, PDF, boleta o lista pegada sin registro.',
-  ai_parse: 'Articulos, cantidades, direccion, tramite y faltantes.',
-  crm_handoff: 'Resumen, archivo original, candidatos y proximo paso.',
-  public_follow_up: 'WhatsApp, mail, llamada o link publico seguro.',
+  ai_parse: 'Artículos, cantidades, dirección, trámite y faltantes.',
+  crm_handoff: 'Resumen, archivo original, candidatos y próximo paso.',
+  public_follow_up: 'WhatsApp, mail, llamada o link público seguro.',
 };
 
 const MARKETPLACE_PIPELINE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -548,11 +548,11 @@ const publicProductName = (value: unknown) =>
 
 const ASSISTED_OUTCOMES = [
   {
-    label: 'Pedido o cotizacion',
+    label: 'Pedido o cotización',
     description: 'Listas de ferreteria, supermercado, bebidas, repuestos o compras institucionales.',
   },
   {
-    label: 'Reclamo o tramite',
+    label: 'Reclamo o trámite',
     description: 'Dirección, categoría, foto, boleta, certificado o dato faltante para el área correcta.',
   },
   {
@@ -580,9 +580,9 @@ const PROCESSING_STEPS = [
 ];
 
 const STRUCTURED_FIELD_LABELS: Record<string, string> = {
-  categoria_probable: 'Categoria',
-  direccion: 'Direccion',
-  descripcion: 'Descripcion',
+  categoria_probable: 'Categoría',
+  direccion: 'Dirección',
+  descripcion: 'Descripción',
   urgencia: 'Urgencia',
   contacto: 'Contacto',
   cuenta_o_padron: 'Cuenta o padron',
@@ -591,7 +591,7 @@ const STRUCTURED_FIELD_LABELS: Record<string, string> = {
   importe: 'Importe',
   concepto: 'Concepto',
   titular: 'Titular',
-  tipo_tramite: 'Tipo de tramite',
+  tipo_tramite: 'Tipo de trámite',
   identificador: 'Identificador',
   observaciones: 'Observaciones',
   resumen: 'Resumen',
@@ -614,8 +614,8 @@ const CRM_CONTACT_STATE_LABELS: Record<string, string> = {
 };
 
 const CRM_LINE_STATUS_LABELS: Record<string, string> = {
-  matched: 'En catalogo',
-  exact_match: 'En catalogo',
+  matched: 'En catálogo',
+  exact_match: 'En catálogo',
   needs_review: 'Revisar',
   unmatched: 'Sin match',
   candidate: 'Candidato',
@@ -632,19 +632,19 @@ const OPERATOR_NEXT_STEP_LABELS: Record<string, string> = {
   resolver_faltantes_y_responder: 'Resolver faltantes y responder',
   revisar_documento_y_responder: 'Revisar documento y responder',
   confirmar_stock_precio_y_responder: 'Confirmar stock, precio y responder',
-  derivar_area_y_responder: 'Derivar area y responder',
+  derivar_area_y_responder: 'Derivar área y responder',
 };
 
 const OPERATOR_QUEUE_LABELS: Record<string, string> = {
   commerce_assisted_orders: 'Pedidos asistidos',
   municipal_claims: 'Reclamos municipales',
-  document_requests: 'Documentos y tramites',
+  document_requests: 'Documentos y trámites',
 };
 
 const OPERATOR_CHANNEL_LABELS: Record<string, string> = {
   whatsapp: 'WhatsApp',
   email: 'Email',
-  phone: 'Telefono',
+  phone: 'Teléfono',
   crm: 'Panel',
   web: 'Web',
   widget: 'Chat web',
@@ -653,7 +653,7 @@ const OPERATOR_CHANNEL_LABELS: Record<string, string> = {
 const OPERATIONAL_SURFACE_LABELS: Record<string, string> = {
   orders: 'Pedidos asistidos',
   tickets: 'Reclamos',
-  document_requests: 'Documentos y tramites',
+  document_requests: 'Documentos y trámites',
 };
 
 const OPERATIONAL_RECORD_LABELS: Record<string, string> = {
@@ -1262,7 +1262,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
       return;
     }
     if (turnstileUnavailable) {
-      setError('Cloudflare Turnstile esta requerido, pero falta configurar la site key pública en el frontend.');
+      setError('Cloudflare Turnstile está requerido, pero falta configurar la site key pública en el frontend.');
       return;
     }
     if (turnstileRequiresToken && !turnstileToken.trim()) {
@@ -1275,11 +1275,11 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
     }
     if (file && file.size > submitMaxFileBytes) {
       const maxMb = Math.max(1, Math.floor(submitMaxFileBytes / (1024 * 1024)));
-      setError(`El archivo supera el limite de ${maxMb} MB para este marketplace.`);
+      setError(`El archivo supera el límite de ${maxMb} MB para este marketplace.`);
       return;
     }
     if (normalizedText.length > submitMaxTextChars) {
-      setError(`El texto supera el limite de ${submitMaxTextChars.toLocaleString()} caracteres.`);
+      setError(`El texto supera el límite de ${submitMaxTextChars.toLocaleString()} caracteres.`);
       return;
     }
 
@@ -1293,7 +1293,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
       file
         ? `Subiendo ${file.name} y preparando lectura...`
         : submissionDocumentType
-          ? `Analizando ${activeDocumentType.label.toLowerCase()} para separar articulos y datos...`
+          ? `Analizando ${activeDocumentType.label.toLowerCase()} para separar artículos y datos...`
           : 'Analizando el contenido para detectar el tipo y separar artículos y datos...',
     );
     setProgress(10);
@@ -1401,7 +1401,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
             const total = Number(res.headers.get('Content-Length'));
             if (Number.isFinite(total) && total > 0) {
               setProgress(70);
-              setStatusMessage('Terminamos la lectura inicial; armando constancia y proximo paso...');
+              setStatusMessage('Terminamos la lectura inicial; armando constancia y próximo paso...');
             }
           },
         },
@@ -1428,7 +1428,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
         response?.customer_message ??
           response?.resumen ??
           (responseNeedsManualReview
-            ? 'Recibimos la solicitud, pero la lectura automatica no genero un borrador confiable. Queda en revision manual con el archivo o texto original.'
+            ? 'Recibimos la solicitud, pero la lectura automática no genero un borrador confiable. Queda en revisión manual con el archivo o texto original.'
             : 'Hemos armado un borrador en base a tu archivo.'),
       );
       if (normalizedText) {
@@ -1439,8 +1439,8 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
       }
       setStatusMessage(
         responseNeedsManualReview
-          ? 'Solicitud recibida: requiere revision manual antes de responder.'
-          : 'Solicitud procesada: quedo lista para revision, respuesta y seguimiento.',
+          ? 'Solicitud recibida: requiere revisión manual antes de responder.'
+          : 'Solicitud procesada: quedo lista para revisión, respuesta y seguimiento.',
       );
       assistedIntakeIdempotencyRef.current = null;
     } catch (uploadError) {
@@ -1496,7 +1496,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
     if (file.size > submitMaxFileBytes) {
       const maxMb = Math.max(1, Math.floor(submitMaxFileBytes / (1024 * 1024)));
       setPendingFile(null);
-      setError(`El archivo supera el limite de ${maxMb} MB para este marketplace.`);
+      setError(`El archivo supera el límite de ${maxMb} MB para este marketplace.`);
       return;
     }
     setPendingFile(file);
@@ -1574,7 +1574,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           {
             id: 'crm_ready',
             label: 'Solicitud lista',
-            description: 'El equipo recibio el borrador, la referencia y los próximos pasos.',
+            description: 'El equipo recibió el borrador, la referencia y los próximos pasos.',
           },
         ]
     : PROCESSING_STEPS;
@@ -1615,7 +1615,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
     (isClaimFollowUp ? 'Reclamo municipal' : 'Solicitud asistida');
   const operationalStatusLabel =
     publicOperatorText(operationalResult?.status_label) ??
-    (needsManualReview ? 'Revision del equipo' : isClaimFollowUp ? 'Reclamo creado' : 'Solicitud recibida');
+    (needsManualReview ? 'Revisión del equipo' : isClaimFollowUp ? 'Reclamo creado' : 'Solicitud recibida');
   const operationalNextStepLabel =
     publicOperatorText(operationalResult?.operator_next_step) ??
     (isClaimFollowUp ? 'Revisar reclamo y actualizar estado' : 'Resolver faltantes y responder');
@@ -1630,7 +1630,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
   const followUpDescription = operationalResult?.customer_description
     ? operationalResult.customer_description
     : !hasRealTracking
-    ? 'La solicitud quedo registrada para el equipo. Si todavia no hay link publico, la referencia permite continuar por WhatsApp sin perder el contexto.'
+    ? 'La solicitud quedo registrada para el equipo. Si todavía no hay link público, la referencia permite continuar por WhatsApp sin perder el contexto.'
     : isClaimFollowUp
     ? 'El vecino puede consultar el estado, agregar datos y continuar por WhatsApp sin registrarse. El equipo conserva el archivo o texto original, la lectura y el ticket municipal.'
     : 'El cliente puede consultar el estado y continuar por WhatsApp sin registrarse. El equipo conserva el archivo o texto original y la lectura.';
@@ -1706,7 +1706,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
       await navigator.clipboard.writeText(value);
       setStatusMessage(hasRealTracking ? 'Link de seguimiento copiado.' : 'Referencia copiada.');
     } catch {
-      setError(hasRealTracking ? 'No pudimos copiar el link. Abrilo desde el boton de seguimiento.' : 'No pudimos copiar la referencia.');
+      setError(hasRealTracking ? 'No pudimos copiar el link. Abrilo desde el botón de seguimiento.' : 'No pudimos copiar la referencia.');
     }
   };
 
@@ -1778,7 +1778,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
               </div>
               {marketplaceTextExamples.length ? (
                 <div className="rounded-lg border bg-background/80 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ejemplos rapidos</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ejemplos rápidos</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {marketplaceTextExamples.map((example) => (
                       <Button
@@ -2001,9 +2001,9 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
             {turnstileUnavailable ? (
               <Alert variant="destructive" className="border-destructive/40 bg-destructive/10">
                 <FileWarning className="h-4 w-4" />
-                <AlertTitle>Proteccion pendiente de configurar</AlertTitle>
+                <AlertTitle>Protección pendiente de configurar</AlertTitle>
                 <AlertDescription>
-                  Cloudflare Turnstile esta requerido para esta carga anonima, pero falta publicar la site key del frontend.
+                  Cloudflare Turnstile está requerido para esta carga anonima, pero falta publicar la site key del frontend.
                 </AlertDescription>
               </Alert>
             ) : null}
@@ -2080,7 +2080,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
                   id="assisted-contact-phone"
                   value={contactPhone}
                   onChange={(event) => setContactPhone(event.target.value)}
-                  placeholder="WhatsApp o telefono"
+                  placeholder="WhatsApp o teléfono"
                   disabled={uploading}
                 />
               </div>
@@ -2100,7 +2100,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
                   id="assisted-contact-notes"
                   value={contactNotes}
                   onChange={(event) => setContactNotes(event.target.value)}
-                  placeholder="Observaciones, direccion o referencia"
+                  placeholder="Observaciones, dirección o referencia"
                   rows={3}
                   disabled={uploading}
                 />
@@ -2210,13 +2210,13 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           )}
         >
           {needsManualReview ? <FileWarning className="h-4 w-4" /> : <ClipboardCheck className="h-4 w-4" />}
-          <AlertTitle>{needsManualReview ? 'Solicitud recibida para revision' : 'Solicitud creada'}</AlertTitle>
+          <AlertTitle>{needsManualReview ? 'Solicitud recibida para revisión' : 'Solicitud creada'}</AlertTitle>
           <AlertDescription>
             {requestId ? <span className="mb-2 block font-semibold">Referencia #{requestId}</span> : null}
             <span>{successMessage}</span>
             {needsManualReview ? (
               <span className="mt-2 block text-xs font-medium">
-                No se genero un borrador editable automatico. El equipo ve la entrada original y la revisa antes de responder.
+                No se genero un borrador editable automático. El equipo ve la entrada original y la revisa antes de responder.
               </span>
             ) : null}
             {matchSummary ? (
@@ -2231,7 +2231,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
             ) : null}
             {processedResponse?.operator_pack?.needs_human_review ? (
               <span className="mt-2 block text-xs font-medium">
-                El equipo lo marco para revision humana antes de responder.
+                El equipo lo marco para revisión humana antes de responder.
               </span>
             ) : null}
           </AlertDescription>
@@ -2317,7 +2317,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
                   </div>
                   <div className="rounded-lg border border-emerald-200/70 bg-background/80 px-3 py-2 dark:border-emerald-900/70">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      Proximo paso
+                      Próximo paso
                     </p>
                     <p className="mt-1 break-words font-semibold text-foreground">
                       {operationalNextStepLabel}
@@ -2392,7 +2392,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {operatorNextStepLabel ? (
               <div className="rounded-lg border bg-muted/20 p-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Proximo paso</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Próximo paso</p>
                 <p className="mt-1 text-sm font-semibold">{operatorNextStepLabel}</p>
               </div>
             ) : null}
@@ -2442,7 +2442,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 font-semibold">
                 <ClipboardList className={cn('h-4 w-4', needsManualReview ? 'text-amber-600' : 'text-primary')} />
-                {needsManualReview ? 'Revision manual que recibe el equipo' : 'Borrador que recibe el equipo'}
+                {needsManualReview ? 'Revisión manual que recibe el equipo' : 'Borrador que recibe el equipo'}
               </div>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
                 {needsManualReview
@@ -2460,7 +2460,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {[
               { label: 'Detectados', value: crmDraftDetected },
-              { label: 'En catalogo', value: crmDraftMatched },
+              { label: 'En catálogo', value: crmDraftMatched },
               { label: 'Para revisar', value: crmDraftUnmatched },
             ].map((metric) => (
               <div key={metric.label} className="rounded-lg border bg-muted/20 p-3">
@@ -2484,7 +2484,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline" className="bg-background/80">
-                      {crmDraftConfirmation.status_label || (crmDraftIsReadyToConfirm ? 'Listo para confirmar' : 'Revision del equipo')}
+                      {crmDraftConfirmation.status_label || (crmDraftIsReadyToConfirm ? 'Listo para confirmar' : 'Revisión del equipo')}
                     </Badge>
                     {crmDraftConfirmation.confidence_level ? (
                       <Badge variant="outline" className="bg-background/80">
@@ -2550,7 +2550,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           ) : (
             <div className="mt-4 rounded-lg border bg-muted/20 p-3 text-sm text-muted-foreground">
               {needsManualReview
-                ? 'No hay lineas confiables para confirmar automaticamente. El equipo revisa el archivo o texto original antes de responder.'
+                ? 'No hay líneas confiables para confirmar automáticamente. El equipo revisa el archivo o texto original antes de responder.'
                 : 'El equipo recibira el archivo o texto original y separara los items manualmente si la lectura no alcanza.'}
             </div>
           )}
@@ -2614,10 +2614,10 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
             </div>
             <Badge variant="outline">
               {needsManualReview
-                ? 'Revision manual'
+                ? 'Revisión manual'
                 : processedResponse.crm_state === 'ready_for_confirmation'
                   ? 'Lista para confirmar'
-                  : 'Revision del equipo'}
+                  : 'Revisión del equipo'}
             </Badge>
           </div>
           <Separator className="my-3" />

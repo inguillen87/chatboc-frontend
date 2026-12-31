@@ -2952,7 +2952,7 @@ export default function Perfil() {
                         ? "Consola territorial"
                       : isInstitutionProfileViewport
                         ? "Perfil institucional"
-                      : "Consola analitica"}
+                      : "Consola analítica"}
                 </p>
                 <span className="hidden h-3 w-px bg-border sm:block" />
                 <h1 className="min-w-0 truncate text-sm font-semibold text-foreground sm:text-base">

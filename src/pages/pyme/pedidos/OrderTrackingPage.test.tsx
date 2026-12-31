@@ -64,8 +64,8 @@ describe('OrderTrackingPage public privacy contract', () => {
       nombre_cliente: 'Ma***',
       email_cliente: null,
       telefono_cliente: null,
-      direccion: 'Direccion registrada',
-      delivery_summary: 'Direccion registrada',
+      direccion: 'Dirección registrada',
+      delivery_summary: 'Dirección registrada',
       latitud: null,
       longitud: null,
       detalles: [
@@ -85,7 +85,7 @@ describe('OrderTrackingPage public privacy contract', () => {
 
     expect(fetchPublicOrderMock).toHaveBeenCalledWith('PED-PUBLIC-1');
     expect(await screen.findByText('Bodega Publica')).toBeInTheDocument();
-    expect(screen.getByText('Direccion registrada')).toBeInTheDocument();
+    expect(screen.getByText('Dirección registrada')).toBeInTheDocument();
     expect(screen.getByText('Contacto protegido')).toBeInTheDocument();
     expect(
       screen.getByText(/detalle exacto queda disponible solo en el portal/i),

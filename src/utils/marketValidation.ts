@@ -244,7 +244,7 @@ export const getMarketCommercialValidation = (...sources: unknown[]): MarketComm
   if (paymentRequired === true && (paymentReady === false || gatewayConfigured === false)) {
     setReason(
       customerPendingGatewayCopy ??
-        'El proveedor de pago todavia no esta configurado para cobrar online.',
+        'El proveedor de pago todavía no está configurado para cobrar online.',
       true,
     );
   }
@@ -264,7 +264,7 @@ export const getMarketCommercialValidation = (...sources: unknown[]): MarketComm
   if (normalizedReasonCode === 'payment_gateway_not_configured') {
     setReason(
       customerPendingGatewayCopy ??
-        'El proveedor de pago todavia no esta configurado para cobrar online.',
+        'El proveedor de pago todavía no está configurado para cobrar online.',
       true,
     );
   }

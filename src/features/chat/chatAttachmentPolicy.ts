@@ -103,7 +103,7 @@ export const validateChatAttachment = (
   const maxBytes = maxFileMb * 1024 * 1024;
 
   if (file.size > maxBytes) {
-    return `El archivo supera el limite permitido de ${maxFileMb} MB.`;
+    return `El archivo supera el límite permitido de ${maxFileMb} MB.`;
   }
 
   if (

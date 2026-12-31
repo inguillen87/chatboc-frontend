@@ -66,6 +66,20 @@ const formatPercent = (value: unknown) => {
 
 const labelize = (value: string) => value.replace(/_/g, " ");
 
+// The server names each queue with its internal key. These are the words a shop owner reads; an unknown key still
+// shows, with its underscores as spaces, so a new queue is never hidden.
+const QUEUE_LABELS: Record<string, string> = {
+  missing_images: "Sin imagen",
+  missing_price: "Sin precio",
+  missing_stock: "Sin stock cargado",
+  missing_description: "Sin descripción",
+  unavailable: "No disponibles",
+  stock_unknown: "Stock sin cargar",
+  low_stock: "Poco stock",
+  out_of_stock: "Agotados",
+};
+export const queueLabel = (queue: string) => QUEUE_LABELS[queue] ?? labelize(queue);
+
 const parseLines = (value: string) =>
   value
     .split(/\n|,/)
@@ -314,11 +328,12 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
                   setActiveQueue(queue);
                   setSelectedItem(null);
                 }}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                aria-pressed={selected}
+                className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   selected ? "border-primary bg-primary text-primary-foreground" : "border-border/70 hover:bg-muted"
                 }`}
               >
-                {labelize(queue)} - {count}
+                {queueLabel(queue)} · {count}
               </button>
             );
           })}

@@ -29,7 +29,7 @@ const MetaAppReviewApproval = ({
         <BadgeCheck className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 truncate font-semibold">
-        Chatboc.ar verificado por Meta como proveedor de tecnologia
+        Chatboc.ar verificado por Meta como proveedor de tecnología
       </span>
       <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-300 sm:inline-flex">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />

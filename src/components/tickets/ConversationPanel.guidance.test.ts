@@ -78,13 +78,13 @@ describe('buildOperationalReplyDraft', () => {
 
   it('asks for exact location when guidance requires it', () => {
     const draft = buildOperationalReplyDraft(baseTicket, {
-      label: 'Solicitar ubicacion exacta',
+      label: 'Solicitar ubicación exacta',
       source: 'ui',
       tags: ['ubicacion'],
     });
 
     expect(draft).toContain('M-378430');
-    expect(draft).toMatch(/confirmes la ubicacion exacta/i);
+    expect(draft).toMatch(/confirmes la ubicación exacta/i);
   });
 
   it('keeps unread conversations focused on a same-channel response', () => {
@@ -99,7 +99,7 @@ describe('buildOperationalReplyDraft', () => {
 
   it('uses a safe generic draft for regular follow-up', () => {
     const draft = buildOperationalReplyDraft(baseTicket, {
-      label: 'Revisar conversacion',
+      label: 'Revisar conversación',
       source: 'ui',
       tags: ['seguimiento'],
     });

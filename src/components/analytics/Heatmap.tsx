@@ -543,7 +543,7 @@ export const AnalyticsHeatmap: React.FC<HeatmapProps> = ({
                     Calor operativo, zonas y prioridad en una sola vista
                   </h3>
                   <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-                    El mapa combina reclamos, canales, categorias y recencia para decidir donde actuar primero.
+                    El mapa combina reclamos, canales, categorías y recencia para decidir donde actuar primero.
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">

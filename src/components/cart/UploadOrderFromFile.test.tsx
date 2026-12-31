@@ -132,7 +132,7 @@ describe('UploadOrderFromFile marketplace intake', () => {
     );
 
     expect(screen.queryByTestId('marketplace-turnstile-challenge')).not.toBeInTheDocument();
-    expect(screen.getByText(/Proteccion pendiente de configurar/i)).toBeInTheDocument();
+    expect(screen.getByText(/Protección pendiente de configurar/i)).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/2 chapas galvanizadas/i), {
       target: { value: '2 chapas galvanizadas' },
     });
@@ -615,7 +615,7 @@ describe('UploadOrderFromFile marketplace intake', () => {
 
     const textarea = screen.getByPlaceholderText(/2 chapas galvanizadas/i);
     expect(textarea).toHaveValue('Busco: clavos punta paris\nNo lo encontre en el catalogo.');
-    expect(screen.getByRole('button', { name: /Cotizacion/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Cotización/i })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: /Crear solicitud/i }));
 
@@ -781,7 +781,7 @@ describe('UploadOrderFromFile marketplace intake', () => {
       crm_order_draft: {
         reference: 'pedido:106',
         provider_status: 'failed',
-        row_errors: ['No hay lineas confiables'],
+        row_errors: ['No hay líneas confiables'],
         summary: { detected: 0, matched: 0, unmatched: 0 },
         lines: [],
       },
@@ -794,10 +794,10 @@ describe('UploadOrderFromFile marketplace intake', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Crear solicitud/i }));
 
-    expect(await screen.findByText('Solicitud recibida para revision')).toBeInTheDocument();
-    expect(screen.getByText(/requiere revision manual antes de responder/i)).toBeInTheDocument();
-    expect(screen.getByText(/No se genero un borrador editable automatico/i)).toBeInTheDocument();
-    expect(screen.getByText('Revision manual que recibe el equipo')).toBeInTheDocument();
+    expect(await screen.findByText('Solicitud recibida para revisión')).toBeInTheDocument();
+    expect(screen.getByText(/requiere revisión manual antes de responder/i)).toBeInTheDocument();
+    expect(screen.getByText(/No se genero un borrador editable automático/i)).toBeInTheDocument();
+    expect(screen.getByText('Revisión manual que recibe el equipo')).toBeInTheDocument();
     expect(screen.getByText('Lectura para revisar')).toBeInTheDocument();
     expect(screen.getByText('Caso enviado al equipo')).toBeInTheDocument();
     expect(screen.queryByText('Datos identificados')).not.toBeInTheDocument();

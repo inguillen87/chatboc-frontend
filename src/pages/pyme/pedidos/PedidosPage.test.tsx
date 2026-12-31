@@ -371,7 +371,7 @@ describe('PedidosPage', () => {
     expect(reviewConfirmButton).toBeTruthy();
     expect(reviewConfirmButton.disabled).toBe(true);
     expect(screen.queryByText('Av. Principal 1234, Local 5')).toBeNull();
-    expect(screen.getByText(/No hay direccion ni metodo confirmado/)).toBeTruthy();
+    expect(screen.getByText(/No hay dirección ni método confirmado/)).toBeTruthy();
     expect(screen.getByText('Ficha CRM operativa')).toBeTruthy();
     expect(screen.getAllByText('pedido:assistida-1').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Hola Marcelo, recibimos tu nota/).length).toBeGreaterThan(0);
@@ -466,7 +466,7 @@ describe('PedidosPage', () => {
     renderPedidosPage();
 
     const summary = await screen.findByTestId('orders-operational-summary');
-    expect(within(summary).getByText('Operacion IA')).toBeTruthy();
+    expect(within(summary).getByText('Operación IA')).toBeTruthy();
     expect(within(summary).getByText('orders.unified_summary.v1')).toBeTruthy();
     expect(within(summary).getByText('Crear pedidos desde IA')).toBeTruthy();
     expect(within(summary).getByText('25')).toBeTruthy();

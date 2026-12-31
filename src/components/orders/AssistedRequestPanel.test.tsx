@@ -224,7 +224,7 @@ describe('AssistedRequestPanel', () => {
 
     const panel = screen.getByRole('region', { name: 'Solicitud asistida por IA' });
     expect(panel.getAttribute('aria-busy')).toBe('false');
-    expect(within(panel).getByRole('heading', { name: 'PROXIMA ACCION' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: 'PRÓXIMA ACCION' })).toBeTruthy();
     expect(within(panel).getByText('Resolver faltantes y responder')).toBeTruthy();
     expect(within(panel).getByText('Confirmar stock, precio y alternativa antes de cotizar.', { exact: false })).toBeTruthy();
 
@@ -256,8 +256,8 @@ describe('AssistedRequestPanel', () => {
     expect(within(linesTable).getByText('Sin coincidencia')).toBeTruthy();
 
     expect(within(panel).getByRole('heading', { name: 'Datos faltantes y bloqueos' })).toBeTruthy();
-    expect(within(panel).getByText('Direccion')).toBeTruthy();
-    expect(within(panel).getByText('Resolucion de catalogo')).toBeTruthy();
+    expect(within(panel).getByText('Dirección')).toBeTruthy();
+    expect(within(panel).getByText('Resolución de catálogo')).toBeTruthy();
 
     expect(within(panel).getByRole('heading', { name: 'Alternativas de catálogo' })).toBeTruthy();
     expect(within(panel).getByText('Clavos punta paris')).toBeTruthy();
@@ -282,7 +282,7 @@ describe('AssistedRequestPanel', () => {
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Documento original: pedido-ferreteria.png'));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Resumen IA: El cliente solicita cotizacion'));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Chapas galvanizadas | Chapa galvanizada acanalada'));
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Datos faltantes: Direccion, Resolucion de catalogo'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Datos faltantes: Dirección, Resolución de catálogo'));
 
     fireEvent.click(within(panel).getByRole('button', { name: 'Copiar pedido' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Pedido armado por Chatboc')));
@@ -359,7 +359,7 @@ describe('AssistedRequestPanel', () => {
     expect(panel.getAttribute('aria-busy')).toBe('true');
     expect(within(panel).getByRole('status', { name: 'Analizando documento' })).toBeTruthy();
     expect(within(panel).getByText('Analizando documento')).toBeTruthy();
-    expect(within(panel).getByText('El resumen IA todavia se esta generando.')).toBeTruthy();
+    expect(within(panel).getByText('El resumen IA todavía se esta generando.')).toBeTruthy();
     expect(within(panel).getByText('La lectura sigue en curso.')).toBeTruthy();
   });
 

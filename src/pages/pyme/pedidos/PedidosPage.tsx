@@ -1199,7 +1199,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className="border-cyan-400/50 bg-cyan-400/15 text-cyan-100 hover:bg-cyan-400/15">
-                  Operacion IA
+                  Operación IA
                 </Badge>
                 {ordersSummary.contract_version ? (
                   <span className="font-mono text-[11px] text-slate-400">{ordersSummary.contract_version}</span>
@@ -1216,7 +1216,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                 <p className="mt-1 text-xl font-bold">{summaryNumber(ordersSummary.total, safeOrders.length)}</p>
               </div>
               <div className="rounded-lg border border-amber-300/20 bg-amber-400/10 p-3">
-                <p className="text-amber-100/75">Revision</p>
+                <p className="text-amber-100/75">Revisión</p>
                 <p className="mt-1 text-xl font-bold">{summaryNeedsReviewTotal}</p>
               </div>
               <div className="rounded-lg border border-emerald-300/20 bg-emerald-400/10 p-3">
@@ -1600,7 +1600,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                                 <p className="text-sm text-muted-foreground">{selectedShippingInfo.address}</p>
                               ) : (
                                 <p className="text-sm text-amber-700 dark:text-amber-300">
-                                  No hay direccion ni metodo confirmado. Pedirlo antes de despachar.
+                                  No hay dirección ni método confirmado. Pedirlo antes de despachar.
                                 </p>
                               )}
                               {selectedShippingInfo?.notes ? (

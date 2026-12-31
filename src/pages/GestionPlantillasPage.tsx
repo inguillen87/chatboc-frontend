@@ -66,7 +66,7 @@ const isGlobalTemplate = (template: TemplateDraft | GestionResponseTemplate) =>
 const EmptyLegacyTemplates = ({ onCreate }: { onCreate: () => void }) => (
   <div className="rounded-2xl border border-dashed border-border/70 bg-muted/20 p-6 text-center">
     <MessageCircle className="mx-auto h-8 w-8 text-primary" />
-    <h3 className="mt-3 text-lg font-black tracking-tight">Sin plantillas rapidas cargadas</h3>
+    <h3 className="mt-3 text-lg font-black tracking-tight">Sin plantillas rápidas cargadas</h3>
     <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
       Crea respuestas operativas para agentes humanos, fallbacks de IA y mensajes internos. Las plantillas oficiales
       de WhatsApp se gestionan arriba desde el cockpit Twilio/Meta.
@@ -104,7 +104,7 @@ const GestionPlantillasPage: React.FC = () => {
       });
       setPlantillas(Array.isArray(response.plantillas) ? response.plantillas : []);
     } catch (error) {
-      const message = getErrorMessage(error, "No se pudieron cargar las plantillas rapidas.");
+      const message = getErrorMessage(error, "No se pudieron cargar las plantillas rápidas.");
       setLoadError(message);
       setPlantillas([]);
     } finally {

@@ -182,7 +182,7 @@ describe('SurveyBuilderPage durable draft lifecycle', () => {
     render(<SurveyBuilderPage />);
 
     await waitFor(() => expect(mocks.getDraft).toHaveBeenCalled());
-    expect(await screen.findByText(/revision anterior.*conservo el borrador local/i)).toBeInTheDocument();
+    expect(await screen.findByText(/revisión anterior.*conservo el borrador local/i)).toBeInTheDocument();
     expect(screen.getByDisplayValue('Revision local seis')).toBeInTheDocument();
     expect(screen.getByText('Revisión 6')).toBeInTheDocument();
   });
@@ -248,7 +248,7 @@ describe('SurveyBuilderPage durable draft lifecycle', () => {
 
     render(<SurveyBuilderPage />);
 
-    expect(await screen.findByText(/guardado de forma durable \(revision 3\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/guardado de forma durable \(revisión 3\)/i)).toBeInTheDocument();
     expect(OfflineDraftQueue.getQueue()).toEqual([]);
     expect(mocks.saveDraft).toHaveBeenCalledWith(
       expect.objectContaining({ draft_id: 'draft-queued', idempotency_key: 'queued-operation', revision: 2 }),
@@ -320,7 +320,7 @@ describe('SurveyBuilderPage durable draft lifecycle', () => {
 
     render(<SurveyBuilderPage />);
 
-    expect(await screen.findByText(/guardado de forma durable \(revision 3\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/guardado de forma durable \(revisión 3\)/i)).toBeInTheDocument();
     expect(mocks.saveDraft).toHaveBeenCalledTimes(2);
     expect(mocks.saveDraft).toHaveBeenNthCalledWith(
       1,
@@ -481,7 +481,7 @@ describe('SurveyBuilderPage durable draft lifecycle', () => {
 
     render(<SurveyBuilderPage />);
 
-    expect(await screen.findByText(/estructura invalida y fue resguardado/i)).toBeInTheDocument();
+    expect(await screen.findByText(/estructura inválida y fue resguardado/i)).toBeInTheDocument();
     expect(safeLocalStorage.getItem(getSurveyBuilderDraftQuarantineKey(storageKey))).toBe(rawSnapshot);
   });
 
@@ -690,7 +690,7 @@ describe('SurveyBuilderPage durable draft lifecycle', () => {
     expect(screen.getByDisplayValue('Builder v2')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar draft' }));
 
-    expect(await screen.findByText(/guardado de forma durable.*revision 2/i)).toBeInTheDocument();
+    expect(await screen.findByText(/guardado de forma durable.*revisión 2/i)).toBeInTheDocument();
     expect(mocks.saveDraft).toHaveBeenCalledWith(
       expect.objectContaining({
         schema_version: 'survey-document.v2',

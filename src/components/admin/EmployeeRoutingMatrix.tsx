@@ -166,7 +166,7 @@ export default function EmployeeRoutingMatrix({ tenantSlug }: EmployeeRoutingMat
       setRouting(response);
     } catch (err) {
       if (version !== routingVersion.current || slug !== currentSlug.current) return;
-      setError(getErrorMessage(err, "No se pudo cargar la matriz de asignacion."));
+      setError(getErrorMessage(err, "No se pudo cargar la matriz de asignación."));
       setRouting(null);
     } finally {
       if (version === routingVersion.current && slug === currentSlug.current) setLoading(false);
@@ -274,7 +274,7 @@ export default function EmployeeRoutingMatrix({ tenantSlug }: EmployeeRoutingMat
         await loadRouting(true);
       }
     } catch (err) {
-      if (isCurrent()) setAssignResult({ error: getErrorMessage(err, "No se pudo ejecutar la asignacion.") });
+      if (isCurrent()) setAssignResult({ error: getErrorMessage(err, "No se pudo ejecutar la asignación.") });
     } finally {
       assignmentInFlight.current = false;
       setAssignLoading(false);
@@ -285,9 +285,9 @@ export default function EmployeeRoutingMatrix({ tenantSlug }: EmployeeRoutingMat
     <Card className="border-border/60">
       <CardHeader className="gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <CardTitle className="text-base">Equipo y asignacion</CardTitle>
+          <CardTitle className="text-base">Equipo y asignación</CardTitle>
           <CardDescription>
-            Cobertura por categorias, zonas, channels, permisos y carga de trabajo.
+            Cobertura por categorías, zonas, channels, permisos y carga de trabajo.
           </CardDescription>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={() => void loadRouting()} disabled={loading || assignLoading || savingScope}>
@@ -353,7 +353,7 @@ export default function EmployeeRoutingMatrix({ tenantSlug }: EmployeeRoutingMat
               <div className="min-w-[780px]">
                 <div className="grid grid-cols-[minmax(160px,1fr)_1fr_1fr_1fr_96px] gap-3 border-b px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                   <span>Empleado</span>
-                  <span>Categorias</span>
+                  <span>Categorías</span>
                   <span>Zonas</span>
                   <span>Channels</span>
                   <span>Carga</span>
@@ -378,7 +378,7 @@ export default function EmployeeRoutingMatrix({ tenantSlug }: EmployeeRoutingMat
                   ))}
                   {!routing?.employees.length ? (
                     <div className="px-4 py-8 text-sm text-muted-foreground">
-                      {loading ? "Cargando equipo..." : "Sin empleados publicados para asignacion."}
+                      {loading ? "Cargando equipo..." : "Sin empleados publicados para asignación."}
                     </div>
                   ) : null}
                 </div>
@@ -425,7 +425,7 @@ export default function EmployeeRoutingMatrix({ tenantSlug }: EmployeeRoutingMat
           <div className="rounded-2xl border border-border/60 p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <div className="font-semibold">Auto-asignacion</div>
+                <div className="font-semibold">Auto-asignación</div>
                 <p className="text-xs text-muted-foreground">Primero revisa el resultado sin aplicar cambios.</p>
               </div>
               <div className="flex gap-2">

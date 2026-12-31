@@ -16,21 +16,21 @@ export type DemoCatalogAsset = {
 };
 
 const commonGovernment = {
-  highlights: ["Atencion omnicanal", "Seguimiento por ticket", "Derivacion humana", "Metricas operativas"],
+  highlights: ["Atención omnicanal", "Seguimiento por ticket", "Derivación humana", "Métricas operativas"],
   packages: [
-    { name: "Mesa digital", detail: "Consultas, turnos y reclamos basicos.", price: "Demo incluido" },
+    { name: "Mesa digital", detail: "Consultas, turnos y reclamos básicos.", price: "Demo incluido" },
     { name: "Operaciones", detail: "Tiempos, mapas, reportes y prioridades.", price: "Plan gobierno" },
     { name: "Omnicanal", detail: "WhatsApp, chat web, llamadas con IA y derivación humana.", price: "Plan enterprise" },
   ],
-  workflows: ["Crear caso con categoria", "Pedir datos faltantes", "Consultar estado", "Derivar urgencias"],
+  workflows: ["Crear caso con categoría", "Pedir datos faltantes", "Consultar estado", "Derivar urgencias"],
 };
 
 const commonBusiness = {
-  highlights: ["Catalogo con precios", "Pedidos guiados", "Contactos calificados", "Resumen por WhatsApp"],
+  highlights: ["Catálogo con precios", "Pedidos guiados", "Contactos calificados", "Resumen por WhatsApp"],
   packages: [
-    { name: "Catalogo demo", detail: "Productos, servicios y FAQs comerciales.", price: "Demo incluido" },
+    { name: "Catálogo demo", detail: "Productos, servicios y FAQs comerciales.", price: "Demo incluido" },
     { name: "Ventas asistidas", detail: "Pedidos, cobro guiado y derivación comercial.", price: "Plan pyme" },
-    { name: "Operacion premium", detail: "Métricas, beneficios, pagos y llamadas con IA.", price: "Plan enterprise" },
+    { name: "Operación premium", detail: "Métricas, beneficios, pagos y llamadas con IA.", price: "Plan enterprise" },
   ],
   workflows: ["Consultar disponibilidad", "Crear pedido", "Capturar lead", "Derivar a ventas"],
 };
@@ -54,7 +54,7 @@ export const DEMO_CATALOG_ASSETS: DemoCatalogAsset[] = [
     href: "/demo-catalogs/municipio.pdf",
     subtitle: "Atención ciudadana, reclamos y trámites con IA.",
     description: "Catálogo demo para probar reclamos con ubicación, consulta de estado, turnos, derivación humana y seguimiento por WhatsApp.",
-    questions: ["Quiero iniciar un reclamo por luminaria", "Donde reporto baches con ubicacion?", "Consultar estado del ticket 1234"],
+    questions: ["Quiero iniciar un reclamo por luminaria", "Donde reporto baches con ubicación?", "Consultar estado del ticket 1234"],
   },
   {
     ...commonGovernment,
@@ -102,7 +102,7 @@ export const DEMO_CATALOG_ASSETS: DemoCatalogAsset[] = [
     description: "Demo para probar recomendaciones por ocasión, maridajes, combos, stock guiado y pedido confirmado.",
     packages: [
       { name: "Malbec Reserva", detail: "Caja x6 con ficha de cata y maridaje.", price: "$54.000" },
-      { name: "Blend Degustacion", detail: "Selección mixta para regalo corporativo.", price: "$72.000" },
+      { name: "Blend Degustación", detail: "Selección mixta para regalo corporativo.", price: "$72.000" },
       { name: "Experiencia Cata", detail: "Cata guiada para 8 personas.", price: "$180.000" },
     ],
     questions: ["Necesito vinos para un asado", "Arma un regalo para 10 clientes", "Quiero reservar una cata"],
@@ -195,7 +195,7 @@ export const DEMO_CATALOG_ASSETS: DemoCatalogAsset[] = [
     sector: "empresas",
     href: "/demo-catalogs/clinica.pdf",
     subtitle: "Turnos, estudios, consultas y recordatorios.",
-    description: "Demo para orientar al paciente, tomar datos minimos y derivar a recepción.",
+    description: "Demo para orientar al paciente, tomar datos mínimos y derivar a recepción.",
   },
   {
     ...commonBusiness,

@@ -90,7 +90,7 @@ const makeClaimPayload = (mode: "live" | "offline" = "offline") => {
       enabled: true,
       mode,
       availability: {
-        label: live ? "Atencion en vivo disponible" : "Mesa de ayuda offline",
+        label: live ? "Atención en vivo disponible" : "Mesa de ayuda offline",
         description: live
           ? "Un agente puede tomar este reclamo ahora."
           : "Deja un mensaje asociado a este ticket y el equipo lo responde desde el CRM.",
@@ -132,7 +132,7 @@ const makeClaimPayload = (mode: "live" | "offline" = "offline") => {
         sla_target_minutes: live ? 30 : 240,
         next_team_action: "monitor_ticket",
         next_team_action_label: "Sin respuesta pendiente",
-        customer_visible_label: "El equipo esta al dia con este reclamo",
+        customer_visible_label: "El equipo está al día con este reclamo",
         unread_on_customer_message: true,
         requires_admin_response: false,
       },
@@ -550,7 +550,7 @@ describe("TrackingExperiencePage support contract", () => {
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("Canal interno del ticket");
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("SLA objetivo 240 min");
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("Actualizacion cada 15s");
-    expect(screen.getByTestId("tracking-helpdesk-queue")).toHaveTextContent("El equipo esta al dia con este reclamo");
+    expect(screen.getByTestId("tracking-helpdesk-queue")).toHaveTextContent("El equipo está al día con este reclamo");
     expect(screen.getByTestId("tracking-helpdesk-queue")).toHaveTextContent("Pendientes: 0");
     expect(screen.getByRole("button", { name: /Dejar mensaje para el equipo/i })).toBeInTheDocument();
     expect(
@@ -627,7 +627,7 @@ describe("TrackingExperiencePage support contract", () => {
 
     renderTrackingPage();
 
-    expect(await screen.findByText("Atencion en vivo disponible")).toBeInTheDocument();
+    expect(await screen.findByText("Atención en vivo disponible")).toBeInTheDocument();
     expect(within(screen.getByTestId("tracking-helpdesk")).getByText("Disponible ahora")).toBeInTheDocument();
     expect(screen.getByTestId("tracking-helpdesk-operational-state")).toHaveTextContent("Respuesta esperada en hasta 30 min");
     expect(screen.getByRole("button", { name: /Chatear con un agente/i })).toBeInTheDocument();

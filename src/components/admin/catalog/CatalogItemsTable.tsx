@@ -142,7 +142,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                       value={item.category}
                       onChange={(event) => onUpdate(item.id, 'category', event.target.value)}
                       className="h-8"
-                      placeholder="Categoria"
+                      placeholder="Categoría"
                     />
                   )}
                 </TableCell>

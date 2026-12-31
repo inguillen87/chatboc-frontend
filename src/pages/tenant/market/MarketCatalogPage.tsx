@@ -32,7 +32,7 @@ const promotionTitle = (promotion: PromotionItem): string => {
     promotion.nombre_promocion ||
     (typeof record.title === 'string' ? record.title : null) ||
     (typeof record.name === 'string' ? record.name : null) ||
-    'Promocion activa'
+    'Promoción activa'
   );
 };
 
@@ -91,7 +91,7 @@ type AssistedUseCaseCard = {
 const FALLBACK_ASSISTED_USE_CASES: AssistedUseCaseCard[] = [
   {
     id: 'quote_request',
-    title: 'Pedido o cotizacion',
+    title: 'Pedido o cotización',
     description: 'Ferretería, supermercado, bebidas, repuestos o compras por lista.',
     icon: ShoppingBag,
   },
@@ -146,7 +146,7 @@ const ASSISTED_PUBLIC_FLOW_STEPS = [
   },
   {
     title: 'Solicitud en panel',
-    description: 'El equipo recibe resumen, archivo original y proximo paso.',
+    description: 'El equipo recibe resumen, archivo original y próximo paso.',
     icon: ClipboardList,
   },
   {
@@ -256,10 +256,10 @@ const FALLBACK_ASSISTED_INTAKE: MarketAssistedIntakeEntry = {
   document_types: [
     { id: 'order_note', label: 'Nota de pedido', helper: 'Lista de productos, cantidades o materiales.' },
     { id: 'handwritten_order', label: 'Nota manuscrita', helper: 'Foto de papel o mostrador.' },
-    { id: 'quote_request', label: 'Cotizacion', helper: 'Pedido para presupuestar o revisar stock.' },
+    { id: 'quote_request', label: 'Cotización', helper: 'Pedido para presupuestar o revisar stock.' },
     { id: 'receipt', label: 'Factura / recibo', helper: 'Pago, factura, recibo o constancia.' },
     { id: 'tax_bill', label: 'Boleta / impuesto', helper: 'Tasa, impuesto, padron o vencimiento.' },
-    { id: 'certificate', label: 'Certificado / trámite', helper: 'Documentacion o permiso para validar.' },
+    { id: 'certificate', label: 'Certificado / trámite', helper: 'Documentación o permiso para validar.' },
     { id: 'service_request', label: 'Reclamo vecinal', helper: 'Bache, luminaria, agua, limpieza o solicitud municipal.' },
   ],
   pipeline: [
@@ -270,7 +270,7 @@ const FALLBACK_ASSISTED_INTAKE: MarketAssistedIntakeEntry = {
   ],
   crm_receives: [
     'Archivo o texto original',
-    'Resumen con articulos, reclamos o datos detectados',
+    'Resumen con artículos, reclamos o datos detectados',
     'Cruce con catálogo cuando exista',
     'Datos faltantes y respuesta sugerida',
     'Link público de seguimiento',
@@ -766,7 +766,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
           </div>
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-full min-w-0" aria-label="Filtrar por categoría">
-              <SelectValue placeholder="Categoria" />
+              <SelectValue placeholder="Categoría" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas las categorías</SelectItem>

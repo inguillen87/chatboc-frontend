@@ -40,7 +40,7 @@ export const PortalLandingPage: React.FC = () => {
       <Loader2 className="mb-4 h-8 w-8 animate-spin text-primary" />
       <h1 className="text-lg font-medium text-foreground">{status}</h1>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        En unos segundos vas a ver tus pedidos, reclamos, mensajes e historial disponible para esta organizacion.
+        En unos segundos vas a ver tus pedidos, reclamos, mensajes e historial disponible para esta organización.
       </p>
     </div>
   );

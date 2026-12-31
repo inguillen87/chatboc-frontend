@@ -284,7 +284,7 @@ function ProductContent({ tenantSlug, productSlug }: { tenantSlug: string; produ
               {product.promoInfo ? (
                 <Badge className="bg-emerald-700 text-white hover:bg-emerald-800">
                   <BadgePercent className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                  En promocion
+                  En promoción
                 </Badge>
               ) : null}
             </div>
@@ -463,7 +463,7 @@ function ProductContent({ tenantSlug, productSlug }: { tenantSlug: string; produ
 
               {addedToCart ? (
                 <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-50">
-                  Agregado al carrito. Podes seguir comprando o cerrar el pedido.
+                  Agregado al carrito. Podés seguir comprando o cerrar el pedido.
                 </div>
               ) : null}
             </CardContent>

@@ -90,7 +90,7 @@ describe('chatAttachmentPolicy', () => {
         },
         'file',
       ),
-    ).toBe('El archivo supera el limite permitido de 1 MB.');
+    ).toBe('El archivo supera el límite permitido de 1 MB.');
   });
 
   it('accepts images by extension when the browser does not provide MIME type', () => {

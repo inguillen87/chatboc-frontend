@@ -165,7 +165,7 @@ export default function ProductImageManager({
                 value={galleryText}
                 onChange={(event) => setGalleryText(event.target.value)}
                 className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
-                placeholder="Una URL por linea"
+                placeholder="Una URL por línea"
               />
             </div>
 

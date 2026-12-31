@@ -575,14 +575,14 @@ const isActivation = (
 const invalidResponse = (): never => {
   throw new WhatsappWorkflowContractError(
     "workflow_response_contract_invalid",
-    "Workflow Studio devolvio un contrato inesperado; no se aplico ningun cambio local.",
+    "Workflow Studio devolvió un contrato inesperado; no se aplico ningún cambio local.",
   );
 };
 
 const invalidMutation = (): never => {
   throw new WhatsappWorkflowContractError(
     "workflow_request_contract_invalid",
-    "La operacion no coincide con el contrato durable verificado.",
+    "La operación no coincide con el contrato durable verificado.",
   );
 };
 
@@ -807,7 +807,7 @@ export const parseWhatsappWorkflowDraftJson = (
   ) {
     throw new WhatsappWorkflowContractError(
       "workflow_draft_contract_invalid",
-      "El JSON no respeta la version o el tamano del contrato de borrador.",
+      "El JSON no respeta la versión o el tamaño del contrato de borrador.",
     );
   }
   return parsed;

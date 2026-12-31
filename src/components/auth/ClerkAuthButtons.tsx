@@ -295,7 +295,7 @@ const ClerkAuthButtonsInner: React.FC<ClerkAuthButtonsProps & { clerkRuntime: Cl
             ) : (
               <LogOut className="h-4 w-4" aria-hidden="true" />
             )}
-            {loggingOut ? 'Cerrando...' : 'Cerrar sesion'}
+            {loggingOut ? 'Cerrando...' : 'Cerrar sesión'}
           </Button>
         </div>
       </SignedIn>}

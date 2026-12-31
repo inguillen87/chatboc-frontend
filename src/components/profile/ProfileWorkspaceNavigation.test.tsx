@@ -15,7 +15,7 @@ describe("ProfileWorkspaceNavigation", () => {
     expect(screen.getByText('Personas y contactos', { selector: 'p' })).toHaveClass('text-sm');
     fireEvent.click(screen.getByRole('button', { name: 'Buscar módulo' }));
     const dialog = screen.getByRole('dialog', { name: 'Buscar módulo' });
-    fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: 'analitica avanzada' } });
+    fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: 'analítica avanzada' } });
     expect(within(dialog).getByRole('status')).toHaveTextContent('No encontramos');
     fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: 'territorial' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /Inteligencia territorial/ }));

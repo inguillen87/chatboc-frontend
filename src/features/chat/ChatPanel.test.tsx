@@ -297,7 +297,7 @@ describe('ChatPanel structured CTA routing', () => {
   const leadCapture = {
     enabled: true,
     title: 'Datos para seguimiento',
-    fields: [{ name: 'email', label: 'Correo electronico', type: 'email', required: true }],
+    fields: [{ name: 'email', label: 'Correo electrónico', type: 'email', required: true }],
     trigger_intents: [
       'crear_reclamo',
       'consultar_estado_reclamo',
@@ -340,7 +340,7 @@ describe('ChatPanel structured CTA routing', () => {
       expect.objectContaining({ text: label, intent, action_id: intent }),
       'junin',
     );
-    expect(screen.queryByLabelText('Correo electronico')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Correo electrónico')).not.toBeInTheDocument();
   });
 
   it('keeps an explicit lead CTA on the contact capture flow', () => {
@@ -367,7 +367,7 @@ describe('ChatPanel structured CTA routing', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Solicitar una demo' }));
 
-    expect(screen.getByLabelText('Correo electronico')).toBeInTheDocument();
+    expect(screen.getByLabelText('Correo electrónico')).toBeInTheDocument();
     expect(sendChatBootstrapMessageMock).not.toHaveBeenCalled();
   });
 

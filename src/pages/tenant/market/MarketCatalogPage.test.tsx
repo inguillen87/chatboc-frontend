@@ -67,7 +67,7 @@ describe('MarketCatalogPage assisted marketplace entry', () => {
           },
           {
             id: 'certificate',
-            title: 'Certificado o tramite',
+            title: 'Certificado o trámite',
             description: 'Documento, permiso o constancia.',
           },
           {
@@ -92,7 +92,7 @@ describe('MarketCatalogPage assisted marketplace entry', () => {
         ],
         crm_receives: ['Archivo o texto original', 'Link publico de seguimiento'],
         empty_state: {
-          title: 'Catalogo sin productos visibles, solicitud asistida activa',
+          title: 'Catálogo sin productos visibles, solicitud asistida activa',
           description: 'Aunque todavia no haya productos publicados, el vecino puede subir documentos.',
           primary_cta: 'Subir pedido o documento',
         },
@@ -180,7 +180,7 @@ describe('MarketCatalogPage assisted marketplace entry', () => {
     expect(assistedCommand).toHaveClass('order-2');
     expect(screen.getByText(/Mandala y te armamos el pedido/i)).toBeInTheDocument();
     expect(screen.getByText(/Subí una foto, lista, boleta o reclamo/i)).toBeInTheDocument();
-    expect(emptyState).toHaveTextContent('Catalogo sin productos visibles, solicitud asistida activa');
+    expect(emptyState).toHaveTextContent('Catálogo sin productos visibles, solicitud asistida activa');
     expect(emptyState).toHaveTextContent('Aunque todavia no haya productos publicados, el vecino puede subir documentos.');
     expect(emptyState.compareDocumentPosition(assistedCommand) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId('assisted-upload-dropzone')).toBeInTheDocument();

@@ -38,6 +38,7 @@ import { Progress } from "@/components/ui/progress";
 import WorkflowStudioReadinessCard from "@/features/whatsappWorkflowStudio/WorkflowStudioReadinessCard";
 import WorkflowStudioControlPlanePanel from "@/features/whatsappWorkflowStudio/WorkflowStudioControlPlanePanel";
 import { ApiError, apiFetch, getErrorMessage } from "@/utils/api";
+import Campo from "@/components/ui/campo";
 
 type AnyRecord = Record<string, any>;
 
@@ -504,7 +505,7 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
       label: "Audio cache",
       ok: audioCacheReady,
       detail: audioCacheDetail,
-      action: audioCacheReady ? undefined : "Activar cache o transcripcion de notas de voz.",
+      action: audioCacheReady ? undefined : "Activar cache o transcripción de notas de voz.",
     });
   }
 
@@ -516,7 +517,7 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
       detail:
         toTextList(first(accessibility, ["features", "supported_features", "modes"])).slice(0, 3).join(" + ") ||
         first(accessibility, ["status", "policy", "label"]) ||
-        "Politica de accesibilidad expuesta.",
+        "Política de accesibilidad expuesta.",
       action: accessibilityReady ? undefined : "Completar reglas de accesibilidad conversacional.",
     });
   }
@@ -746,7 +747,7 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base text-amber-950">
           <AlertTriangle className="h-4 w-4" />
-          Checklist de configuracion
+          Checklist de configuración
         </CardTitle>
         <CardDescription className="text-amber-900/80">
           El canal no esta activo; se muestra una configuracion segura para completar la conexion.
@@ -842,7 +843,7 @@ const ChannelHealth = ({
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <EndpointLine label="Numero" value={first(channel, ["number", "phone_number", "sender_id"])} />
+          <EndpointLine label="Número" value={first(channel, ["number", "phone_number", "sender_id"])} />
           <EndpointLine label="Webhook" value={channel.webhook} />
           <EndpointLine label="Status webhook" value={channel.status_webhook} />
           <EndpointLine label="Reason code" value={channel.reason_code} />
@@ -876,7 +877,7 @@ const EnterpriseRules = ({ experience }: { experience: WhatsappExperienceV2 }) =
             <ShieldCheck className="h-4 w-4 text-primary" />
             Reglas enterprise
           </CardTitle>
-          <CardDescription>Limites y política de salida configurados para este canal.</CardDescription>
+          <CardDescription>Límites y política de salida configurados para este canal.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-2 sm:grid-cols-2">
           <Metric label="Configured" value={boolish(rules.configured) ? "Si" : "No"} tone={boolish(rules.configured) ? "ready" : "warning"} />
@@ -893,7 +894,7 @@ const EnterpriseRules = ({ experience }: { experience: WhatsappExperienceV2 }) =
             <Clock3 className="h-4 w-4 text-primary" />
             Ventana de contacto
           </CardTitle>
-          <CardDescription>{String(window.window_policy || "Politica de conversacion")}</CardDescription>
+          <CardDescription>{String(window.window_policy || "Política de conversación")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-2 sm:grid-cols-2">
           <Metric label="Activas 24h" value={formatNumber(window.active_24h)} tone="ready" />
@@ -1174,7 +1175,7 @@ const ContentModules = ({ experience }: { experience: WhatsappExperienceV2 }) =>
                 })
               ) : (
                 <>
-                  <EndpointLine label="Imagenes" value={`${imageCoverage}%`} />
+                  <EndpointLine label="Imágenes" value={`${imageCoverage}%`} />
                   <EndpointLine label="Editor catálogo" value={catalog.endpoint} />
                   <EndpointLine label="Bulk import" value={catalog.bulk_import_endpoint} />
                 </>
@@ -1409,12 +1410,12 @@ const MetaPlatformPanel = ({
   const recipientHelpText = !hasTestRecipient
     ? "Formato E.164, por ejemplo +5491123456789. El backend confirma si el envio puede ejecutarse."
     : !recipientHasE164Shape
-      ? "Revisa la estructura E.164: signo +, codigo de pais y numero, sin 0 inicial."
+      ? "Revisa la estructura E.164: signo +, código de país y numero, sin 0 inicial."
       : recipientApproved
         ? "Dry-run aprobado por el backend para el destino enmascarado."
         : recipientValidation === "rejected"
           ? "El backend no autorizo el envio a este destino. Revisa el detalle operativo."
-          : "Estructura lista para consultar. Todavia no fue validada por el backend.";
+          : "Estructura lista para consultar. Todavía no fue validada por el backend.";
   const surveyHelpId = "meta-flow-test-survey-help";
   const surveyContextAuthorized = Boolean(
     isSurveyVoteFlow &&
@@ -1429,7 +1430,7 @@ const MetaPlatformPanel = ({
       ? `Contexto listo. Encuesta autorizada: ${authorizedSurveyContext.slug} (ID ${authorizedSurveyContext.id}).`
       : surveyContextRejected
         ? "El backend no autorizo este contexto de encuesta."
-        : "Contexto pendiente de autorizacion por el backend.";
+        : "Contexto pendiente de autorización por el backend.";
   const currentSendFingerprint = [
     selectedFlowId,
     normalizedTestRecipient,
@@ -1566,12 +1567,12 @@ const MetaPlatformPanel = ({
   const syncMetaFlow = async (mode: "dry" | "execute") => {
     if (!selectedFlowId) return;
     if (normalizedMetaFlowId && !validMetaFlowId) {
-      setMetaResultMessage("El Meta Flow ID debe ser numerico o quedar vacio para crear uno nuevo.");
+      setMetaResultMessage("El Meta Flow ID debe ser numérico o quedar vacio para crear uno nuevo.");
       return;
     }
     if (mode === "execute" && (!metaExecuteConfirmation || !publishAcknowledged)) {
       setMetaResultMessage(
-        "Primero prepara la publicacion y confirma que el Flow quedara inmutable.",
+        "Primero prepara la publicación y confirma que el Flow quedara inmutable.",
       );
       return;
     }
@@ -1611,8 +1612,8 @@ const MetaPlatformPanel = ({
           confirmation
             ? "Contrato listo. Revisa la inmutabilidad antes de publicar o verificar en Meta."
             : blockers.length
-              ? `Publicacion bloqueada: ${blockers.map(formatKey).join(", ")}.`
-              : "Meta no habilito la publicacion.",
+              ? `Publicación bloqueada: ${blockers.map(formatKey).join(", ")}.`
+              : "Meta no habilito la publicación.",
         );
       } else {
         const publishedMetaFlowId = readText(record.meta_flow_id);
@@ -1625,8 +1626,8 @@ const MetaPlatformPanel = ({
         setResultMessage("");
         setMetaResultMessage(
           attestation
-            ? `Meta publico y verifico el Flow ${publishedMetaFlowId}. Ya podes crear el wrapper de Twilio.`
-            : "Meta completo la operacion, pero no emitio una verificacion utilizable.",
+            ? `Meta publico y verifico el Flow ${publishedMetaFlowId}. Ya podés crear el wrapper de Twilio.`
+            : "Meta completo la operación, pero no emitió una verificación utilizable.",
         );
       }
     } catch (err) {
@@ -1642,11 +1643,11 @@ const MetaPlatformPanel = ({
 
   const syncFlow = async (mode: "dry" | "execute") => {
     if (!selectedFlowId || !validMetaFlowId) {
-      setResultMessage("Ingresa el Flow ID numerico publicado por Meta antes de validar.");
+      setResultMessage("Ingresa el Flow ID numérico publicado por Meta antes de validar.");
       return;
     }
     if (mode === "execute" && !executeConfirmation) {
-      setResultMessage("Valida el Flow primero para obtener la confirmacion de ejecucion.");
+      setResultMessage("Valida el Flow primero para obtener la confirmación de ejecución.");
       return;
     }
 
@@ -1686,10 +1687,10 @@ const MetaPlatformPanel = ({
         setResultMessage(
           responseLocked
             ? readText(asRecord(record.integration_access).message) ||
-                "El payload es valido, pero la ejecucion requiere plan Full y sender configurado."
+                "El payload es válido, pero la ejecución requiere plan Full y sender configurado."
             : confirmation
-              ? "Wrapper validado. La confirmacion real ya esta lista."
-              : "El backend valido el wrapper, pero no habilito su ejecucion.",
+              ? "Wrapper validado. La confirmación real ya está lista."
+              : "El backend valido el wrapper, pero no habilito su ejecución.",
         );
       } else {
         const registry = asRecord(record.registry);
@@ -1700,7 +1701,7 @@ const MetaPlatformPanel = ({
             ? `Wrapper registrado en Twilio: ${contentSid}`
             : readText(record.reason) === "already_registered"
               ? "El wrapper ya estaba registrado para este tenant."
-              : "Wrapper enviado a Twilio para aprobacion.",
+              : "Wrapper enviado a Twilio para aprobación.",
         );
       }
     } catch (err) {
@@ -1739,7 +1740,7 @@ const MetaPlatformPanel = ({
       return;
     }
     if (mode === "execute" && !sendDryRunApproved) {
-      setSendResultMessage("Valida el envio primero; la confirmacion es de corta duracion.");
+      setSendResultMessage("Valida el envio primero; la confirmación es de corta duración.");
       return;
     }
 
@@ -1817,7 +1818,7 @@ const MetaPlatformPanel = ({
             : blockers.length
               ? `Envio bloqueado: ${blockers.map(formatKey).join(", ")}.`
               : !surveyContextCompatible
-                ? "Envio bloqueado: el backend devolvio un contexto de encuesta incompatible."
+                ? "Envio bloqueado: el backend devolvió un contexto de encuesta incompatible."
               : "El backend no habilito el envio real.",
         );
       } else {
@@ -1832,7 +1833,7 @@ const MetaPlatformPanel = ({
           messageSid
             ? `Flow enviado y trazado: ${messageSid}.`
             : boolish(record.idempotent_replay)
-              ? `Operacion ya registrada con estado ${formatKey(readText(interaction.status) || "desconocido")}.`
+              ? `Operación ya registrada con estado ${formatKey(readText(interaction.status) || "desconocido")}.`
               : "Flow enviado; el estado quedo registrado en el backend.",
         );
         setSendIdempotencyKey(newFlowIdempotencyKey());
@@ -1916,7 +1917,7 @@ const MetaPlatformPanel = ({
           <div className="rounded-2xl border border-border/60 bg-muted/20 p-4">
             <p className="text-sm font-semibold text-foreground">Administración protegida</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Podes consultar el estado del canal. La activacion y los envios de prueba requieren una cuenta administradora del tenant.
+              Podés consultar el estado del canal. La activación y los envios de prueba requieren una cuenta administradora del tenant.
             </p>
           </div>
         ) : candidates.length ? (
@@ -1925,7 +1926,7 @@ const MetaPlatformPanel = ({
               <div>
                 <p className="text-sm font-semibold text-foreground">Ciclo operativo del Flow</p>
                 <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
-                  Artefacto Chatboc, publicacion oficial en Meta, Data Exchange y wrapper de Twilio se verifican por separado.
+                  Artefacto Chatboc, publicación oficial en Meta, Data Exchange y wrapper de Twilio se verifican por separado.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1941,13 +1942,13 @@ const MetaPlatformPanel = ({
                   {formatKey(lifecycleState)}
                 </StatusPill>
                 <a
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                  className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
                   href="https://developers.facebook.com/documentation/business-messaging/whatsapp/flows/guides/flowjson"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Guia oficial
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  Guía oficial
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -1993,7 +1994,7 @@ const MetaPlatformPanel = ({
               <FlowLifecycleStep
                 index={4}
                 title="Wrapper Twilio"
-                detail={wrapperReady ? readText(selectedFlow.content_sid) : "Referencia y aprobacion pendientes"}
+                detail={wrapperReady ? readText(selectedFlow.content_sid) : "Referencia y aprobación pendientes"}
                 ready={wrapperReady}
                 current={effectiveMetaPublished && dataExchangeReady && !wrapperReady}
               />
@@ -2060,7 +2061,7 @@ const MetaPlatformPanel = ({
                   </p>
                 </div>
                 <StatusPill tone={effectiveMetaPublished ? "ready" : graphReady ? "warning" : "neutral"}>
-                  {effectiveMetaPublished ? "Publicacion verificada" : graphReady ? "Graph listo" : "Graph pendiente"}
+                  {effectiveMetaPublished ? "Publicación verificada" : graphReady ? "Graph listo" : "Graph pendiente"}
                 </StatusPill>
               </div>
 
@@ -2117,7 +2118,7 @@ const MetaPlatformPanel = ({
                   disabled={!metaExecuteConfirmation || metaOperation !== null}
                   onChange={(event) => setPublishAcknowledged(event.target.checked)}
                 />
-                Confirmo que Meta vuelve inmutable un Flow despues de publicarlo y que los cambios futuros requieren una nueva version.
+                Confirmo que Meta vuelve inmutable un Flow después de publicarlo y que los cambios futuros requieren una nueva versión.
               </label>
 
               {metaResultMessage ? (
@@ -2129,7 +2130,7 @@ const MetaPlatformPanel = ({
 
             <div className="space-y-3 border-t border-border/60 pt-5" data-testid="twilio-flow-wrapper">
               <div>
-                <p className="text-sm font-semibold text-foreground">Wrapper y aprobacion de Twilio</p>
+                <p className="text-sm font-semibold text-foreground">Wrapper y aprobación de Twilio</p>
                 <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
                   El wrapper referencia el Meta Flow publicado; no carga ni publica el Flow JSON en Meta.
                 </p>
@@ -2213,7 +2214,7 @@ const MetaPlatformPanel = ({
                   </label>
                   {isSurveyVoteFlow ? (
                     <label className="grid gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-test-survey-slug">
-                      Slug o token publico de encuesta
+                      Slug o token público de encuesta
                       <Input
                         id="meta-flow-test-survey-slug"
                         type="text"
@@ -2334,7 +2335,7 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
               Runtime de webviews transaccionales
             </CardTitle>
             <CardDescription>
-              WhatsApp, widget y CRM comparten ejecucion, callback, fallback y writeback operativo.
+              WhatsApp, widget y CRM comparten ejecución, callback, fallback y writeback operativo.
             </CardDescription>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -2475,7 +2476,7 @@ const TemplateBlueprintPanel = ({
     if (mode === "execute" && !templateConfirmations[templateId]) {
       setSyncResults((current) => ({
         ...current,
-        [templateId]: "Valida el payload primero para obtener la confirmacion de ejecucion.",
+        [templateId]: "Valida el payload primero para obtener la confirmación de ejecución.",
       }));
       return;
     }
@@ -2540,8 +2541,8 @@ const TemplateBlueprintPanel = ({
       const message =
         mode === "dry"
           ? responseLocked
-            ? `Payload visible, ejecucion bloqueada: ${readText(asRecord(record.integration_access).message) || readText(record.locked_reason) || "requiere plan Full"}.`
-            : "Payload validado contra el manifiesto Twilio. Confirmacion lista para crear."
+            ? `Payload visible, ejecución bloqueada: ${readText(asRecord(record.integration_access).message) || readText(record.locked_reason) || "requiere plan Full"}.`
+            : "Payload validado contra el manifiesto Twilio. Confirmación lista para crear."
           : mode === "refresh"
             ? `Estado actualizado: ${approvalStatus || "sin estado"}${contentSid ? ` (${contentSid})` : ""}`
             : contentSid
@@ -2702,7 +2703,7 @@ const TemplateBlueprintPanel = ({
               <div className="mb-3 rounded-lg border border-border/60 bg-muted/20 p-3">
                 <p className="text-sm font-semibold text-foreground">Administración protegida</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Podes revisar el manifiesto y los estados. Validar, crear o refrescar plantillas requiere una cuenta administradora del tenant.
+                  Podés revisar el manifiesto y los estados. Validar, crear o refrescar plantillas requiere una cuenta administradora del tenant.
                 </p>
               </div>
             ) : null}
@@ -2800,7 +2801,7 @@ const TemplateBlueprintPanel = ({
                         <p className="mt-2 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-950 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-50">
                           {readText(runtimeGuard.message) ||
                             readText(asRecord(runtimeContract.copy).description) ||
-                            "La ejecucion real esta bloqueada hasta habilitar el plan/canal productivo."}
+                            "La ejecución real está bloqueada hasta habilitar el plan/canal productivo."}
                         </p>
                       ) : null}
                       {syncResults[templateId] ? (
@@ -3247,28 +3248,26 @@ const TrackingExperienceLookup = ({
         <StatusPill>{kind}</StatusPill>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-2 md:grid-cols-[160px_1fr_120px_auto]">
-        <select
+      <form onSubmit={handleSubmit} className="grid items-end gap-2 md:grid-cols-[160px_1fr_140px_auto]">
+        <Campo etiqueta="Qué seguir"><select
           value={kind}
           onChange={(event) => setKind(event.target.value === "order" ? "order" : "claim")}
-          className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground"
         >
-          <option value="claim">Claim</option>
-          <option value="order">Order</option>
-        </select>
-        <input
+          <option value="claim">Reclamo</option>
+          <option value="order">Pedido</option>
+        </select></Campo>
+        <Campo etiqueta="Código"><input
           value={code}
           onChange={(event) => setCode(event.target.value)}
-          placeholder="Codigo"
-          className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-        />
-        <input
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground"
+        /></Campo>
+        <Campo etiqueta="PIN (solo reclamos)"><input
           value={pin}
           onChange={(event) => setPin(event.target.value)}
-          placeholder="PIN"
           disabled={kind === "order"}
-          className="h-10 rounded-xl border border-input bg-background px-3 text-sm disabled:opacity-50"
-        />
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground disabled:opacity-50"
+        /></Campo>
         <Button type="submit" disabled={!canSubmit} className="rounded-xl">
           {loading ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
           Probar

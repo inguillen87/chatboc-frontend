@@ -1326,7 +1326,7 @@ const PublicSurveyPage = () => {
                       <div
                         className="flex h-20 items-end gap-1"
                         role="img"
-                        aria-label={`${textOr(liveResultsUi?.timeline_title, 'Evolucion minuto a minuto')}: ${liveTimeline.length} puntos`}
+                        aria-label={`${textOr(liveResultsUi?.timeline_title, 'Evolución minuto a minuto')}: ${liveTimeline.length} puntos`}
                       >
                         {liveTimeline.slice(-60).map((item, index) => {
                           const value = Number(item.respuestas ?? item.value ?? item.total ?? 0);

@@ -334,7 +334,7 @@ export function MapWidget({
             </p>
           </div>
           <div className={`rounded-md border p-3 ${geoCoverageClass}`}>
-            <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">Confianza geografica</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">Confianza geográfica</p>
             <p className="mt-2 text-xl font-semibold">{geoCoverageTone}</p>
             <p className="text-xs opacity-80">{coverage ? `${formatPercent(coverage)} de cobertura` : 'Todavia no hay coordenadas suficientes'}</p>
           </div>
@@ -346,7 +346,7 @@ export function MapWidget({
                 <p className="font-mono text-base font-semibold">{responseP90 ? responseP90.toFixed(0) : '—'} min</p>
               </div>
               <div>
-                <p className="text-muted-foreground">Resolucion p90</p>
+                <p className="text-muted-foreground">Resolución p90</p>
                 <p className="font-mono text-base font-semibold">{resolutionP90 ? resolutionP90.toFixed(0) : '—'} min</p>
               </div>
             </div>

@@ -16,7 +16,7 @@ const QUESTION_TYPE_OPTIONS: Array<{ value: SurveyQuestionType; label: string }>
   { value: 'text', label: 'Texto libre' },
   { value: 'nps', label: 'NPS (cuarentena)' },
   { value: 'ranking', label: 'Ranking (cuarentena)' },
-  { value: 'location', label: 'Ubicacion (cuarentena)' },
+  { value: 'location', label: 'Ubicación (cuarentena)' },
 ];
 
 const MATERIALIZABLE_TYPES = new Set<SurveyQuestionType>(['single', 'multi', 'rating', 'text']);
@@ -89,7 +89,7 @@ export default function SurveyQuestionEditor({
 
   const addOption = () => {
     const nextNumber = (question.options?.length ?? 0) + 1;
-    const option = { id: createEditorOptionId(), label: `Opcion ${nextNumber}`, value: `Opcion ${nextNumber}` };
+    const option = { id: createEditorOptionId(), label: `Opción ${nextNumber}`, value: `Opción ${nextNumber}` };
     onChange({
       ...question,
       options: [...(question.options ?? []), option],
@@ -174,7 +174,7 @@ export default function SurveyQuestionEditor({
         <div className="mt-4 flex gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            Tipo en cuarentena: se conserva sin conversion, pero no puede materializarse ni publicarse hasta tener soporte backend.
+            Tipo en cuarentena: se conserva sin conversión, pero no puede materializarse ni publicarse hasta tener soporte backend.
           </p>
         </div>
       ) : (
@@ -194,18 +194,18 @@ export default function SurveyQuestionEditor({
             <Label>Opciones</Label>
             <Button size="sm" type="button" variant="outline" onClick={addOption}>
               <Plus className="h-4 w-4" />
-              Agregar opcion
+              Agregar opción
             </Button>
           </div>
           {(question.options ?? []).map((option, optionIndex) => (
             <div className="flex items-center gap-2" key={option.id ?? `${question.id}-option-${optionIndex}`}>
               <Input
-                aria-label={`Opcion ${optionIndex + 1} de pregunta ${index + 1}`}
+                aria-label={`Opción ${optionIndex + 1} de pregunta ${index + 1}`}
                 value={option.label ?? ''}
                 onChange={(event) => updateOption(option.id, optionIndex, event.target.value)}
               />
               <Button
-                aria-label={`Eliminar opcion ${optionIndex + 1} de pregunta ${index + 1}`}
+                aria-label={`Eliminar opción ${optionIndex + 1} de pregunta ${index + 1}`}
                 disabled={(question.options?.length ?? 0) <= 2}
                 size="icon"
                 type="button"

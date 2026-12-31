@@ -162,7 +162,7 @@ const UserDashboardPage = () => {
               {user?.name ? `Hola, ${user.name}` : 'Hola, bienvenido'}
             </h1>
             <p className="text-muted-foreground mt-1">
-              Historial y acciones publicadas para esta sesion.
+              Historial y acciones publicadas para esta sesión.
             </p>
           </div>
           <Button
@@ -250,7 +250,7 @@ const UserDashboardPage = () => {
               onClick={() => navigate(buildTenantPath('/portal/catalogo', currentSlug))}
             >
               {isMunicipio ? <ClipboardList className="h-6 w-6" /> : <ShoppingBag className="h-6 w-6" />}
-              <span>{actionLabels.catalog || commerceSession?.catalog?.cta_label || commerceSession?.catalog?.label || (isMunicipio ? 'Ver tramites' : 'Ver catálogo')}</span>
+              <span>{actionLabels.catalog || commerceSession?.catalog?.cta_label || commerceSession?.catalog?.label || (isMunicipio ? 'Ver trámites' : 'Ver catálogo')}</span>
             </Button>
           ) : null}
           {historyEnabled ? (
@@ -304,7 +304,7 @@ const UserDashboardPage = () => {
           </SummaryCard>
           {bundleQuickActions.length > 0 ? (
             <SummaryCard
-              title="Acciones rapidas"
+              title="Acciones rápidas"
               icon={<PlusCircle className="h-5 w-5 text-primary" />}
             >
               <div className="space-y-3">
