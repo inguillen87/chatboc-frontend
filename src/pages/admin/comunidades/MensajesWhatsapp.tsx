@@ -85,7 +85,7 @@ function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow;
         {agenda.enabled && <div className="mt-5 flex flex-wrap items-center gap-3">
           <span className="font-mono text-xs text-muted-foreground">Flow en Meta: {agenda.flow_id}</span>
           <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => void guardar('')}>Apagar</Button></div>}
-        <button type="button" className="min-h-7 mt-3 text-xs text-muted-foreground underline" aria-expanded={manual} onClick={() => setManual(!manual)}>Hacerlo a mano</button>
+        <button type="button" className="min-h-9 sm:min-h-7 mt-3 text-xs text-muted-foreground underline" aria-expanded={manual} onClick={() => setManual(!manual)}>Hacerlo a mano</button>
         {manual && <div className="mt-2 flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => descargar(flow.nombre, flow.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el formulario</Button>
           <Input aria-label="Id del Flow en Meta" inputMode="numeric" placeholder="Id del Flow en Meta" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} className="h-9 w-56 font-mono" />

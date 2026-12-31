@@ -45,7 +45,7 @@ export default function SaldosDeInicio({ comunidadId, moneda, unidades, onListo 
 
   return <details open={abierto} onToggle={(e) => setAbierto((e.target as HTMLDetailsElement).open)}
     className="mt-4 rounded-lg border border-border bg-card p-4">
-    <summary className="flex cursor-pointer items-center gap-2 font-semibold">
+    <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
       <History className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />Saldos de inicio
       <span className="font-normal text-muted-foreground">
         {apertura.cargada ? `· deuda ${dinero(apertura.deuda, moneda)}, a favor ${dinero(apertura.a_favor, moneda)}` : '· si venís de otro sistema'}</span>

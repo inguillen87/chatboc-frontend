@@ -88,7 +88,7 @@ const FILTROS: [Filtro, string, string][] = [
 
 const BotonPlanilla = ({ onClick, children }: { onClick: () => void; children: string }) =>
   <button type="button" onClick={onClick}
-    className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted sm:min-h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     <Download className="h-3.5 w-3.5" aria-hidden="true" />{children}</button>;
 
 export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino, nombre = 'Comunidad' }: {
@@ -244,7 +244,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           Para repartir este total, los coeficientes de las unidades tienen que sumar 100 %. Completalos en «Cargar unidades».</p>}
 
         {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
-          <summary className="cursor-pointer text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
+          <summary className="cursor-pointer py-2.5 text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
           <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
               <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Coeficiente</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">{voc.Expensa}</th>
@@ -312,7 +312,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
       <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por situación">
         {FILTROS.map(([valor, texto, activo]) => { const n = valor === 'todas' ? cuenta.unidades.length : cuenta.unidades.filter((f) => filtroDe(f) === valor).length;
           return <button key={valor} type="button" aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}
-            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${filtro === valor ? activo : 'border-border hover:bg-muted'}`}>
+            className={`min-h-10 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors sm:min-h-9 ${filtro === valor ? activo : 'border-border hover:bg-muted'}`}>
             {texto} <span className="tabular-nums opacity-80">{n}</span></button>; })}
         <Input aria-label={`Buscar ${voc.unidad} o titular`} placeholder={`Buscar ${voc.unidad} o titular`} value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)} className="ml-auto h-9 w-full sm:w-56" />
@@ -348,14 +348,14 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               {Number(fila.pagado) > 0 && <span className="block text-xs font-normal text-muted-foreground sm:hidden">Pagó {dinero(fila.pagado, moneda)}</span>}</td>
             <td role="cell" className="p-2 max-sm:w-full max-sm:px-3 max-sm:pb-3 max-sm:pt-1 sm:p-3"><span className="flex flex-wrap items-center gap-2">
               <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${SITUACION_COLOR[situacion]}`}>{situacion}</span>
-              {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-700 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-800 sm:min-h-0 sm:px-2.5"
+              {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-700 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-800 sm:min-h-7 sm:px-2.5"
                 aria-label={`Cobrar ${dinero(fila.saldo, moneda)} a ${fila.unidad}`}
                 onClick={() => { setPago({ ...pago, unidad: fila.unidad, importe: Number(fila.saldo).toFixed(2).replace('.', ',') });
                   formPago.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Cobrar</button>}
               {onVerVecino && <button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:hidden"
                 aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button>}
             </span></td>
-            {onVerVecino && <td className="hidden p-3 text-right sm:table-cell"><button type="button" className="min-h-7 whitespace-nowrap text-xs underline"
+            {onVerVecino && <td className="hidden p-3 text-right sm:table-cell"><button type="button" className="min-h-9 sm:min-h-7 whitespace-nowrap text-xs underline"
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></div>
@@ -375,10 +375,10 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           <span className={item.estado === 'anulado' ? 'text-muted-foreground line-through' : ''}>
             {item.unidad}: {dinero(item.importe, moneda)}, {MEDIOS[item.medio] ?? item.medio}, {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}{item.referencia ? `, ${item.referencia}` : ''}</span>
           <span className="flex items-center gap-3">
-            <button type="button" className="text-xs font-semibold text-primary underline-offset-2 hover:underline"
+            <button type="button" className="min-h-9 sm:min-h-7 text-xs font-semibold text-primary underline-offset-2 hover:underline"
               aria-label={`Ver el recibo del pago de ${item.unidad} por ${dinero(item.importe, moneda)}`} onClick={() => setRecibo(item.id)}>Recibo</button>
             {item.estado === 'anulado' ? <span className="text-xs text-muted-foreground">Anulado</span>
-              : <button type="button" className="min-h-7 text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
+              : <button type="button" className="min-h-9 sm:min-h-7 text-xs underline" disabled={ocupado} aria-label={`Anular el pago de ${item.unidad} por ${dinero(item.importe, moneda)}`}
                 onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
           </span>
         </li>)}</ul>
