@@ -19,6 +19,7 @@ import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
 import ReciboPago from './ReciboPago';
 import Comprobante from './Comprobante';
 import { contiene } from '@/utils/buscar';
+import ResultadosBusqueda from '@/components/ui/resultados-busqueda';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string; comprobante_url?: string | null; con_comprobante?: boolean }
@@ -147,6 +148,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
 
   const moneda = cuenta.moneda;
   const borrador = liquidacion?.estado === 'borrador';
+  const filasVisibles = cuenta.unidades.filter((fila) => (filtro === 'todas' || filtroDe(fila) === filtro)
+    && contiene(`${fila.unidad} ${fila.titular ?? ''}`, busqueda));
   const cifras: [string, string][] = [
     ['A cobrar', dinero(cuenta.totales.a_cobrar, moneda)], ['Vencido', dinero(cuenta.totales.vencido, moneda)],
     ['Cobrado', dinero(cuenta.totales.cobrado, moneda)], ['Cobranza', cuenta.totales.cobranza_pct ? `${Number(cuenta.totales.cobranza_pct).toLocaleString('es-AR')} %` : 'Sin emitir'],
@@ -337,8 +340,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Pagado</th><th role="columnheader" scope="col" className="p-2 text-right font-semibold sm:p-3">Saldo</th>
           <th role="columnheader" scope="col" className="p-2 font-semibold sm:p-3">Situación</th>
           {onVerVecino && <th scope="col" className="hidden p-3 sm:table-cell"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
-        <tbody>{cuenta.unidades.filter((fila) => (filtro === 'todas' || filtroDe(fila) === filtro)
-            && contiene(`${fila.unidad} ${fila.titular ?? ''}`, busqueda)).map((fila) => {
+        <tbody>{filasVisibles.map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = situacionDe(fila);
           return <tr role="row" key={fila.unidad_id} className="border-t border-border max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:justify-between max-sm:first:border-t-0">
@@ -360,6 +362,8 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></div>
+      <ResultadosBusqueda className="mt-2" activa={filtro !== 'todas' || busqueda.trim() !== ''} cantidad={filasVisibles.length} total={cuenta.unidades.length}
+        uno={voc.unidad} varios={voc.unidades} buscado={busqueda} onBorrar={() => { setFiltro('todas'); setBusqueda(''); }} />
 
       <PlanesDePago comunidadId={comunidadId} moneda={moneda} deudores={cuenta.unidades.map((fila) => ({ unidad: fila.unidad, saldo: fila.saldo }))} onCambio={() => void cargar()} />
       <RecordatoriosCobranza key={cuenta.totales.a_cobrar} comunidadId={comunidadId} moneda={moneda} />
