@@ -139,7 +139,7 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
             <p className="flex-1 text-center text-[12px] font-semibold text-slate-900">{paso === 1 ? '¿Qué querés agendar?' : v.titulo}</p><span className="w-4" /></div>
           <div className="relative flex-1 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
-              {paso === 1 ? <motion.ul key="menu" className="absolute inset-0 space-y-2 p-3" exit={quieto ? undefined : { x: '-100%', opacity: 0 }} transition={{ duration: 0.25 }}>
+              {paso === 1 ? <motion.ul key="menu" className="absolute inset-0 space-y-2 overflow-y-auto p-3" exit={quieto ? undefined : { x: '-100%', opacity: 0 }} transition={{ duration: 0.25 }}>
                 {TARJETAS.map((t, i) => <motion.li key={t.viaje} initial={quieto ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 * i }}>
                   <button type="button" onClick={() => { setViaje(t.viaje); setPaso(2); setSolo(!quieto); }}
                     className={`flex w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${solo && t.viaje === viaje ? 'border-[#00a884] bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'}`}>
@@ -148,7 +148,7 @@ export default function AgendaFlowPreview({ className = '' }: { className?: stri
                       <span className="block text-[10px] leading-tight text-slate-500">{t.detalle}</span></span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" /></button></motion.li>)}
               </motion.ul>
-                : <motion.div key={`form-${viaje}`} className="absolute inset-0 flex flex-col p-3" initial={quieto ? false : { x: '100%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
+                : <motion.div key={`form-${viaje}`} className="absolute inset-0 flex flex-col overflow-y-auto p-3" initial={quieto ? false : { x: '100%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
                   <div className="flex-1"><Formulario viaje={viaje} paso={paso} /></div>
                   <motion.span animate={paso === 6 && !quieto ? { scale: [1, 0.94, 1] } : undefined}
                     className="mt-2 flex items-center justify-center gap-1.5 rounded-full py-2 text-[12px] font-bold transition-colors"
