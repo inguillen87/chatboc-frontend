@@ -82,7 +82,7 @@ export const SeedButton = ({ onSeed, loading = false, surveyTitle = '', labels }
           <AlertDialogAction
             onClick={handleConfirm}
             disabled={loading}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-medium inline-flex items-center gap-2"
+            className="bg-amber-700 hover:bg-amber-800 text-white font-medium inline-flex items-center gap-2"
           >
             {loading ? (
               <>

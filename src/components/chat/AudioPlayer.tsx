@@ -219,7 +219,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, className }) => {
         onClick={togglePlayPause}
         variant="default"
         size="icon"
-        className="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 shadow-md transition-transform active:scale-95"
+        className="w-11 h-11 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white shrink-0 shadow-md transition-transform active:scale-95"
         disabled={view.loading && !view.playing && !view.pending && !view.retrying}
         aria-disabled={view.retrying}
         aria-label={view.playing || view.pending ? 'Pausar audio de voz' : view.error === 'load' || view.retrying ? 'Volver a cargar audio' : 'Reproducir audio de voz'}

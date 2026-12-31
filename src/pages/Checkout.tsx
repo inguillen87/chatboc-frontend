@@ -65,7 +65,7 @@ const Checkout = () => {
       </ul>
 
       <Button
-        className="bg-green-600 hover:bg-green-700 text-white font-semibold"
+        className="bg-green-700 hover:bg-green-800 text-white font-semibold"
         onClick={() =>
           window.open(
             `https://wa.me/5492613168608?text=Hola! Quiero activar el ${selected.title} de Chatboc.`,

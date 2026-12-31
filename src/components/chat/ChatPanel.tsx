@@ -4968,7 +4968,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
                     <Icon className="h-4 w-4" />
                     <span className="sr-only">{action.label}</span>
                     {action.badge ? (
-                      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold leading-none text-white shadow-sm">
+                      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-700 px-1 text-[10px] font-bold leading-none text-white shadow-sm">
                         {action.badge > 99 ? "99+" : action.badge}
                       </span>
                     ) : null}
@@ -5012,7 +5012,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
                             <Icon className="h-4 w-4 shrink-0" />
                             <span className="min-w-0 flex-1 truncate">{action.label}</span>
                             {action.badge ? (
-                              <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                              <span className="rounded-full bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                                 {action.badge > 99 ? "99+" : action.badge}
                               </span>
                             ) : null}

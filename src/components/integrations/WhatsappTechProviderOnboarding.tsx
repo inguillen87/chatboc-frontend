@@ -1292,7 +1292,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                 <span
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                    step.done ? "bg-emerald-600 text-white" : step.current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                    step.done ? "bg-emerald-700 text-white" : step.current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                   )}
                   aria-hidden="true"
                 >

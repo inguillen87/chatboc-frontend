@@ -58,7 +58,7 @@ export const VotingWidget: React.FC<VotingWidgetProps> = ({
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Button
                 size="lg"
-                className="w-full bg-green-600 hover:bg-green-700 text-white shadow-md transition-all"
+                className="w-full bg-green-700 hover:bg-green-800 text-white shadow-md transition-all"
                 onClick={() => handleVote('yes')}
                 >
                 <Check className="mr-2 h-5 w-5" /> {yesLabel}
