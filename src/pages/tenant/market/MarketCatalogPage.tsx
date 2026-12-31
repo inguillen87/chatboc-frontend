@@ -258,7 +258,7 @@ const FALLBACK_ASSISTED_INTAKE: MarketAssistedIntakeEntry = {
     { id: 'handwritten_order', label: 'Nota manuscrita', helper: 'Foto de papel o mostrador.' },
     { id: 'quote_request', label: 'Cotización', helper: 'Pedido para presupuestar o revisar stock.' },
     { id: 'receipt', label: 'Factura / recibo', helper: 'Pago, factura, recibo o constancia.' },
-    { id: 'tax_bill', label: 'Boleta / impuesto', helper: 'Tasa, impuesto, padron o vencimiento.' },
+    { id: 'tax_bill', label: 'Boleta / impuesto', helper: 'Tasa, impuesto, padrón o vencimiento.' },
     { id: 'certificate', label: 'Certificado / trámite', helper: 'Documentación o permiso para validar.' },
     { id: 'service_request', label: 'Reclamo vecinal', helper: 'Bache, luminaria, agua, limpieza o solicitud municipal.' },
   ],
