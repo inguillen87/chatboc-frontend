@@ -34,6 +34,14 @@ const HelpPage = () => (
           </p>
         </div>
         <div>
+          <h2 className="mb-1 text-lg font-semibold text-primary">¿Se pueden dar turnos?</h2>
+          <p className="text-muted-foreground">
+            Sí. Cada organización carga para qué se puede sacar turno, los días y los horarios. La persona elige día
+            y hora desde el celular y recibe un código; si escribe «turno» por WhatsApp, el asistente le pasa el
+            enlace. El equipo ve quién viene cada día y puede imprimir la lista.
+          </p>
+        </div>
+        <div>
           <h2 className="mb-1 text-lg font-semibold text-primary">¿Puedo probarlo antes de contratar?</h2>
           <p className="text-muted-foreground">
             Sí. La demo permite recorrer casos por rubro y ver cómo una consulta se convierte en acción,

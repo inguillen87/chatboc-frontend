@@ -1,11 +1,12 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Baby, BookOpen, CheckCircle2, CircleDot, GraduationCap, Megaphone, MessageCircle, School, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
 import TelefonoDemo, { type BotonDemo, type Globo } from '../demos/TelefonoDemo';
-import { AVISOS, NIVELES, armarColegio, avisar, confirmarReunion, cuentas, resolver, type Aviso, type Colegio, type Nivel, type TipoAviso } from './demoColegio';
+import { AVISOS, ENTREVISTAS_DE_EJEMPLO, NIVELES, armarColegio, avisar, confirmarReunion, cuentas, resolver, type Aviso, type Colegio, type Nivel, type TipoAviso } from './demoColegio';
 
+const TurnosDeEjemplo = React.lazy(() => import('../gobiernos/TurnosDeEjemplo'));
 const NUMERO = '5492613168608';
 const ICONO: Record<Nivel, LucideIcon> = { jardin: Baby, primaria: BookOpen, secundaria: School, instituto: GraduationCap };
 const CLAVES = Object.keys(NIVELES) as Nivel[];
@@ -70,6 +71,10 @@ export default function DemoColegio() {
           <p className="mt-1">Van <b className="tabular-nums">{colegio.van}</b> de {colegio.familias} {nivel.quien === 'Familia' ? 'familias' : 'estudiantes'}</p>
           <div role="meter" aria-label="Confirmaron la reunión" aria-valuemin={0} aria-valuemax={colegio.familias} aria-valuenow={colegio.van} aria-valuetext={`${numeros.porcentaje} %`} className="mt-2 h-3 overflow-hidden rounded-r bg-slate-200 dark:bg-slate-700"><span className="block h-full rounded-r bg-sky-700 transition-all duration-500 motion-reduce:transition-none dark:bg-sky-400" style={{ width: `${colegio.van / colegio.familias * 100}%` }} /></div>
           <button type="button" disabled={colegio.comunicado} onClick={comunicar} className={`${botonPanel} mt-4 inline-flex items-center gap-2`}><Megaphone className="h-5 w-5" aria-hidden="true" />{colegio.comunicado ? 'Comunicado enviado' : 'Mandar un comunicado a todos'}</button></div></section></div>
+    <section aria-labelledby={`${id}-turnos`} className="mt-10"><h2 id={`${id}-turnos`} className="text-xl font-bold">3. {nivel.quien === 'Familia' ? 'La familia pide una entrevista sola' : 'El estudiante pide un turno solo'}</h2>
+      <p className="mt-1 text-slate-600 dark:text-slate-300">Elige con quién, el día y el horario desde el celular, y recibe un código. El colegio ve quién viene cada día. Probalo: es una demostración y no se guarda nada.</p>
+      <div className="mt-4 rounded-3xl bg-white p-4 text-foreground shadow-sm dark:bg-slate-900 sm:p-6">
+        <Suspense fallback={<p role="status">Cargando el formulario de turnos…</p>}><TurnosDeEjemplo ciudad={colegio.nombre} agendas={ENTREVISTAS_DE_EJEMPLO} donde="En tu colegio" /></Suspense></div></section>
     <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {nombre ? colegio.nombre : 'tu colegio'}?</h2>
       <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para colegios y la quiero para ${nombre || 'mi colegio'}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
         <a href="/?probar=educacion" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
