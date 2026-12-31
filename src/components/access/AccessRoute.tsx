@@ -68,13 +68,13 @@ const AccessRoute: React.FC<AccessRouteProps> = ({
   }, [enforceCapabilities, organizationProfileVerified]);
 
   if (enforceCapabilities && !organizationProfileVerified) {
-    if (loading || verificationGrace) return <ViewState status="loading" title="Validando acceso" />;
-    return <ViewState status="error" title="No pudimos validar el acceso"
+    if (loading || verificationGrace) return <ViewState announce headingLevel={1} status="loading" title="Validando acceso" />;
+    return <ViewState announce headingLevel={1} status="error" title="No pudimos validar el acceso"
       action={<Button variant="outline" onClick={() => void refreshUser()}>Reintentar</Button>} />;
   }
 
   if ((loading && !effectiveUser) || (hasSession && !effectiveUser && profileSyncGrace)) {
-    return <ViewState status="loading" title="Validando acceso" />;
+    return <ViewState announce headingLevel={1} status="loading" title="Validando acceso" />;
   }
 
   const role = normalizeRole(effectiveUser?.rol);

@@ -37,6 +37,7 @@ import { ApiError, getErrorMessage } from '@/utils/api';
 import { getMarketCommercialValidation } from '@/utils/marketValidation';
 import { buildTenantPath } from '@/utils/tenantPaths';
 import { isBackofficeRole } from '@/utils/roles';
+import { contiene } from '@/utils/buscar';
 
 type ContactInfo = {
   name?: string;
@@ -479,18 +480,12 @@ export default function MarketCartPage() {
   const filteredProducts = useMemo(() => {
     const matchesSearch = (product: MarketProduct) => {
       if (!searchTerm.trim()) return true;
-      const term = searchTerm.toLowerCase();
-      const name = product.name?.toLowerCase() ?? '';
-      const description = product.description?.toLowerCase() ?? '';
-      const shortDescription = product.descriptionShort?.toLowerCase() ?? '';
-      const category = product.category?.toLowerCase() ?? '';
-      const tagText = (product.tags ?? []).join(' ').toLowerCase();
-      return (
-        name.includes(term) ||
-        description.includes(term) ||
-        shortDescription.includes(term) ||
-        category.includes(term) ||
-        tagText.includes(term)
+      // Quien escribe «cafe» en el celular tiene que encontrar «Café».
+      return contiene(
+        [product.name, product.description, product.descriptionShort, product.category, ...(product.tags ?? [])]
+          .filter(Boolean)
+          .join(' · '),
+        searchTerm,
       );
     };
 

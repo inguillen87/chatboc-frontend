@@ -11,6 +11,13 @@ interface ViewStateProps {
   description?: string;
   action?: React.ReactNode;
   className?: string;
+  /** Cuando el estado ocupa la pantalla entera (una puerta de acceso), su título es el título de la página. */
+  headingLevel?: 1 | 2;
+  /**
+   * Que un lector de pantalla lo diga al aparecer. Va apagado por defecto porque muchas pantallas ya lo
+   * envuelven en su propia región de aviso y se anunciaría dos veces; encenderlo donde nadie más avisa.
+   */
+  announce?: boolean;
 }
 
 const STATUS_META: Record<AppViewStatus, { icon: React.ComponentType<{ className?: string }>; defaultTitle: string }> = {
@@ -23,14 +30,28 @@ const STATUS_META: Record<AppViewStatus, { icon: React.ComponentType<{ className
   partial: { icon: Layers, defaultTitle: 'Contenido parcial disponible' },
 };
 
-export function ViewState({ status, title, description, action, className }: ViewStateProps) {
+// Con `announce`, quien no ve la pantalla se entera igual: una carga se anuncia sin interrumpir; un error,
+// un acceso denegado o la falta de conexión se anuncian en el momento.
+const ANUNCIO: Partial<Record<AppViewStatus, 'status' | 'alert'>> = {
+  loading: 'status',
+  error: 'alert',
+  denied: 'alert',
+  offline: 'alert',
+};
+
+export function ViewState({ status, title, description, action, className, headingLevel = 2, announce = false }: ViewStateProps) {
   const meta = STATUS_META[status];
   const Icon = meta.icon;
+  const Titulo = headingLevel === 1 ? 'h1' : 'h2';
 
   return (
-    <section className={cn('flex min-h-[220px] flex-col items-center justify-center rounded-lg border bg-muted/20 p-6 text-center', className)}>
-      <Icon className={cn('mb-3 h-7 w-7 text-muted-foreground', status === 'loading' && 'animate-spin')} />
-      <h2 className="text-base font-semibold">{title ?? meta.defaultTitle}</h2>
+    <section
+      role={announce ? ANUNCIO[status] : undefined}
+      aria-busy={(announce && status === 'loading') || undefined}
+      className={cn('flex min-h-[220px] flex-col items-center justify-center rounded-lg border bg-muted/20 p-6 text-center', className)}
+    >
+      <Icon aria-hidden="true" className={cn('mb-3 h-7 w-7 text-muted-foreground', status === 'loading' && 'animate-spin motion-reduce:animate-none')} />
+      <Titulo className="text-base font-semibold">{title ?? meta.defaultTitle}</Titulo>
       {description ? <p className="mt-2 max-w-xl text-sm text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </section>

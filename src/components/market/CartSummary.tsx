@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MarketCartItem, MarketCartPromotions, MarketCheckoutOptions, MarketCheckoutPreview, MarketCommercialState, MarketContinuity, MarketCustomerProfile, MarketRecommendation, MarketRewardsProfile, MarketSuggestedAction } from '@/types/market';
 import { displayMarketPrice, formatCurrency } from '@/utils/currency';
@@ -106,7 +106,8 @@ export default function CartSummary({
   return (
     <Card className="shadow-sm">
       <CardHeader className="flex flex-row items-baseline justify-between space-y-0 pb-2">
-        <CardTitle className="text-xl">Tu carrito</CardTitle>
+        {/* The cart page has nothing above this card: this is the title of the page. */}
+        <h1 className="text-xl font-semibold leading-none tracking-tight">Tu carrito</h1>
         <span className="text-sm text-muted-foreground">
           {itemCount} {itemCount === 1 ? 'producto' : 'productos'}
         </span>

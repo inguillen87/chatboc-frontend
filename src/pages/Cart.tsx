@@ -178,8 +178,8 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-muted-foreground animate-pulse">
-        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+      <div role="status" className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-muted-foreground animate-pulse motion-reduce:animate-none">
+        <Loader2 aria-hidden="true" className="h-12 w-12 animate-spin motion-reduce:animate-none text-primary mb-4" />
         <p className="text-lg font-medium">Cargando tu carrito...</p>
       </div>
     );
@@ -187,9 +187,9 @@ export default function CartPage() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-destructive text-center">
-        <AlertTriangle className="h-12 w-12 mb-4" />
-        <h2 className="text-2xl font-bold mb-2">No pudimos cargar tu carrito</h2>
+      <div role="alert" className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4 text-destructive text-center">
+        <AlertTriangle aria-hidden="true" className="h-12 w-12 mb-4" />
+        <h1 className="text-2xl font-bold mb-2">No pudimos cargar tu carrito</h1>
         <p className="text-muted-foreground max-w-md mb-6">{error}</p>
         <div className="flex gap-4">
             <Button onClick={loadCartData}>Reintentar</Button>
@@ -279,7 +279,7 @@ export default function CartPage() {
           <div className="bg-muted/50 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
              <ShoppingCart className="h-10 w-10 text-muted-foreground" />
           </div>
-          <h3 className="text-2xl font-bold text-foreground mb-2">Tu carrito está vacío</h3>
+          <h2 className="text-2xl font-bold text-foreground mb-2">Tu carrito está vacío</h2>
           <p className="text-muted-foreground mb-8 max-w-md mx-auto">Explorá el catálogo para sumar productos y beneficios a tu pedido.</p>
           <Button asChild size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20">
             <Link to={catalogPath}>Explorar catálogo</Link>
