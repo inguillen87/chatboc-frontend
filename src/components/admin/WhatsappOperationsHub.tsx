@@ -671,7 +671,7 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
                 ) : null}
                 {audioCacheNextAction ? (
                   <p>
-                    <span className="font-semibold text-foreground">Accion:</span> {formatKey(audioCacheNextAction)}
+                    <span className="font-semibold text-foreground">Acción:</span> {formatKey(audioCacheNextAction)}
                   </p>
                 ) : null}
               </div>

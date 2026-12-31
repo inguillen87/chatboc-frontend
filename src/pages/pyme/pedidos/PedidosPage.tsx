@@ -676,7 +676,7 @@ const CrmOperatorActionsPanel = ({
                     }
                     onClick={() => onStatusChange(order.id, targetStatus)}
                   >
-                    Ejecutar accion
+                    Ejecutar acción
                   </Button>
                 ) : href ? (
                   <Button size="sm" variant="outline" asChild>

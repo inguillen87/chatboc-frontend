@@ -1078,7 +1078,7 @@ function StandaloneChatPanel({
     readBlockDescription(firstVisit) ||
     readBlockDescription(noMessagesState) ||
     resolvedContext.emptySubtitle ||
-    'Selecciona una accion disponible o escribi para comenzar.';
+    'Selecciona una acción disponible o escribi para comenzar.';
   const motionLevel =
     resolvedAnimationTokens?.motion_level?.trim() ||
     undefined;

@@ -129,7 +129,7 @@ export const downloadDemoCatalogPdf = async (asset: DemoCatalogAsset) => {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(51, 65, 85);
-  (asset.workflows || ["Iniciar consulta", "Adjuntar contexto", "Confirmar accion", "Recibir resumen"]).slice(0, 5).forEach((item) => {
+  (asset.workflows || ["Iniciar consulta", "Adjuntar contexto", "Confirmar acción", "Recibir resumen"]).slice(0, 5).forEach((item) => {
     doc.circle(margin + 4, y - 3, 2, "F");
     doc.text(item, margin + 16, y);
     y += 17;

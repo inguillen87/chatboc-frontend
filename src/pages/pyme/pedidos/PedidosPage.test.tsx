@@ -381,7 +381,7 @@ describe('PedidosPage', () => {
     expect(screen.getAllByText('Resolver catalogo').length).toBeGreaterThan(1);
     expect(screen.getByText('Crea pyme pedido')).toBeTruthy();
     expect(screen.getByText('Crea market order')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Ejecutar accion' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Ejecutar acción' }) as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Vincular Chapas con Chapa galvanizada' }));
     await waitFor(() =>
