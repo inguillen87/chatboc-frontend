@@ -77,9 +77,28 @@ describe('TurnosBooking', () => {
   });
 });
 
+describe('TurnosBooking with its own backend', () => {
+  it('asks the given backend instead of the server, uses the heading level it is given and shows the demo note', async () => {
+    const backend = { slots: vi.fn(async () => DAYS.days), book: vi.fn(async () => ({ ...BOOKING, code: 'EJEMPLO' })) };
+    render(<TurnosBooking tenantSlug="demo" organization="" agendas={[LICENCIA]} ui={ui} backend={backend} headingLevel={3} demoNote="Demostración: no se guardó nada." />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Sacar un turno' })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('radio', { name: 'jueves 31 de diciembre' }));
+    fireEvent.click(screen.getByRole('radio', { name: '08:30' }));
+    fireEvent.change(screen.getByLabelText('Nombre y apellido'), { target: { value: 'Ana Ejemplo' } });
+    fireEvent.change(screen.getByLabelText('Número de documento'), { target: { value: '30111222' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar turno' }));
+    expect(await screen.findByRole('heading', { level: 3, name: 'Turno confirmado' })).toBeInTheDocument();
+    expect(backend.book).toHaveBeenCalledWith({ agenda: 'licencia-de-conducir', date: '2026-12-31', time: '08:30', name: 'Ana Ejemplo', document: '30111222' });
+    expect(apiFetch).not.toHaveBeenCalled();
+    expect(screen.getByText('Demostración: no se guardó nada.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Agregar a mi calendario' })).not.toBeInTheDocument();
+  });
+});
+
 describe('TurnosCancel', () => {
   it('cancels with the code and the document, and explains a refusal', async () => {
-    render(<TurnosCancel tenantSlug="municipio-demo" ui={ui} />);
+    const onCancelled = vi.fn();
+    render(<TurnosCancel tenantSlug="municipio-demo" ui={ui} onCancelled={onCancelled} />);
     const button = screen.getByRole('button', { name: 'Cancelar turno' });
     expect(button).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Tu código'), { target: { value: ' k7m2qp ' } });
@@ -87,10 +106,12 @@ describe('TurnosCancel', () => {
     apiFetch.mockRejectedValueOnce({ body: { reason_code: 'appointments_booking_unknown' } });
     fireEvent.click(button);
     expect(await screen.findByRole('alert')).toHaveTextContent('No encontramos un turno con ese código y ese documento.');
+    expect(onCancelled).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('Número de documento'), { target: { value: '30111222' } });
     apiFetch.mockResolvedValueOnce({ cancelled: true });
     fireEvent.click(button);
     expect(await screen.findByText('Turno cancelado. El horario quedó libre para otra persona.')).toBeInTheDocument();
+    expect(onCancelled).toHaveBeenCalledTimes(1);
     expect(apiFetch.mock.calls[1]).toEqual(['/api/public/tenants/municipio-demo/appointments/cancel', expect.objectContaining({ method: 'POST', body: { code: 'k7m2qp', document: '30111222' } })]);
   });
 });

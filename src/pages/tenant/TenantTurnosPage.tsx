@@ -15,6 +15,8 @@ const TenantTurnosPage = () => {
   const { tenant, currentSlug } = useTenant();
   const slug = useMemo(() => (tenant?.slug ?? currentSlug ?? params.tenant ?? '').trim(), [currentSlug, params.tenant, tenant?.slug]);
   const [found, setFound] = useState<{ agendas: PublicAgenda[]; ui: TurnosUi } | null>(null);
+  // After a cancellation the form starts again: free hours are read anew and a confirmation of this visit is not left on screen.
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     if (!slug) return undefined;
@@ -30,8 +32,8 @@ const TenantTurnosPage = () => {
       <div className="max-w-3xl space-y-6">
         {!slug || !found ? <p role="status" className="text-base">{ui.searching}</p>
           : found.agendas.length ? <>
-            <TurnosBooking tenantSlug={slug} organization={tenant?.nombre ?? ''} agendas={found.agendas} ui={ui} />
-            <TurnosCancel tenantSlug={slug} ui={ui} />
+            <TurnosBooking key={round} tenantSlug={slug} organization={tenant?.nombre ?? ''} agendas={found.agendas} ui={ui} />
+            <TurnosCancel tenantSlug={slug} ui={ui} onCancelled={() => setRound((now) => now + 1)} />
           </> : <p className="rounded-md bg-muted p-4 text-base" data-testid="turnos-empty">{ui.empty}</p>}
       </div>
     </TenantShell>

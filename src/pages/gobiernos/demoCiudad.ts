@@ -12,6 +12,27 @@ export const TIPOS: Record<TipoReclamo, { titulo: string; area: string; dice: st
 export const ZONA_DE_EJEMPLO = ['Zona Centro.', 'Recolección de residuos: lunes, miércoles y viernes, de noche.', 'Poda: primera semana de agosto.',
   'Días de ejemplo: cada municipio carga los suyos.'].join('\n');
 
+/** «Turno» in the demo: the wording of the real answer, with invented procedures and no real address. */
+export const TURNO_DE_EJEMPLO = ['Turnos.', 'Podés sacar turno para: Licencia de conducir y Castración de mascotas.', 'Elegí día y horario acá: (el enlace a la página de turnos de tu municipio)',
+  'Trámites de ejemplo: cada municipio carga los suyos. Probalo más abajo.'].join('\n');
+
+/** The procedures of the booking demo. Invented places. */
+export const AGENDAS_DE_EJEMPLO = [{ id: 'licencia', name: 'Licencia de conducir', place: 'Oficina de ejemplo, planta baja', note: 'Traé tu documento y una foto carnet.' },
+  { id: 'castracion', name: 'Castración de mascotas', place: 'Centro de zoonosis de ejemplo', note: 'La mascota tiene que venir con 8 horas de ayuno.' }];
+
+/** The next five working days from a date, with a few free hours each. Nothing is asked to any server. */
+export function diasDeEjemplo(desde: Date): { date: string; label: string; slots: { time: string; free: number }[] }[] {
+  const dias = [], formato = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  for (let salto = 1; dias.length < 5 && salto < 15; salto += 1) {
+    const dia = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate() + salto);
+    if (dia.getDay() === 0 || dia.getDay() === 6) continue;
+    const horas = ['08:00', '08:30', '09:30', '10:00', '11:00', '11:30'].filter((_, i) => (i + dias.length) % 3 !== 0);
+    dias.push({ date: `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`,
+      label: formato.format(dia).replace(',', ''), slots: horas.map((time) => ({ time, free: 1 })) });
+  }
+  return dias;
+}
+
 /** «Ayuda» in the demo: the wording of the real answer, with numbers nobody can dial (all zeros), so no real line is shown by mistake. */
 export const AYUDA_DE_EJEMPLO = ['Teléfonos de ayuda.', '000 0001: Emergencias médicas (gratis, las 24 horas).', '000 0002: Guardia urbana.',
   '000 0003: Atención a mujeres y diversidades.', 'Si alguien está en peligro ahora, llamá ya.', 'Teléfonos de ejemplo: cada municipio carga los suyos.'].join('\n');
