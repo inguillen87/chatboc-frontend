@@ -92,10 +92,12 @@ const iconByKey: Record<DemoIconKey, LucideIcon> = {
   wallet: WalletCards,
 };
 
+// Two tones on purpose: a deep blue ring and a near-white gap inside it. The cyan ring this page used was
+// 1.9:1 on its light surfaces; the blue is 6:1 there, and on the dark panels the light gap is what shows.
 const focusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28c8e8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f7f5]';
+  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#075f91] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f7f5]';
 const faroBlueFocusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28c8e8] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#075f91] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
 const DEMO_FINAL_STEP = 9;
 const DEMO_STEP_MS = 1450;
@@ -1020,7 +1022,7 @@ const InteractiveScenarioWorkspace = ({
           <div className="mt-3 flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-black/10 p-1" role="group" aria-label="Vistas del inspector del caso CRM">{['Resumen','Persona','Trámite','Adjuntos','Historial'].map((view) => <button key={view} type="button" aria-pressed={inspectorView === view} className={`${focusRing} min-h-11 shrink-0 rounded-lg px-2.5 text-[11px] font-bold ${inspectorView === view ? 'bg-[#7dd6c9] text-[#073c38]' : 'text-white/70 hover:bg-white/[0.08]'}`} onClick={() => setInspectorView(view)}>{view}</button>)}</div>
           <div className="mt-2 rounded-xl border border-[#7dd6c9]/20 bg-[#123e3a] p-3" data-testid="crm-inspector-panel"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8be0d3]">{inspectorContent[inspectorView]?.title}</p><p className="mt-1.5 text-xs leading-5 text-white/78">{inspectorContent[inspectorView]?.detail}</p></div>
 
-          <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.045] p-3" aria-label="Eventos sincronizados del caso"><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">Actividad multicanal</p><span className="text-[11px] font-semibold text-[#8be0d3]">{eventRows.filter((event) => step >= event.at).length}/{eventRows.length} eventos</span></div><ol className="mt-3 grid gap-2">{eventRows.map((event) => { const EventIcon = event.icon; const active = step >= event.at; return <li key={event.label} className={`flex items-start gap-3 rounded-lg border p-2.5 ${active ? 'border-[#64cbbb]/25 bg-[#64cbbb]/8' : 'border-white/8 bg-black/10 opacity-45'}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${active ? 'bg-[#7dd6c9] text-[#073c38]' : 'bg-white/10 text-white/60'}`}><EventIcon className="h-4 w-4" aria-hidden="true" /></span><span><span className="block text-xs font-bold">{event.label}</span><span className="mt-0.5 block text-[11px] leading-4 text-white/60">{active ? event.detail : 'Pendiente en la secuencia'}</span></span></li>; })}</ol></div>
+          <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.045] p-3" aria-label="Eventos sincronizados del caso"><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">Actividad multicanal</p><span className="text-[11px] font-semibold text-[#8be0d3]">{eventRows.filter((event) => step >= event.at).length}/{eventRows.length} eventos</span></div><ol className="mt-3 grid gap-2">{eventRows.map((event) => { const EventIcon = event.icon; const active = step >= event.at; return <li key={event.label} className={`flex items-start gap-3 rounded-lg border p-2.5 ${active ? 'border-[#64cbbb]/25 bg-[#64cbbb]/8' : 'border-dashed border-white/15 bg-black/10'}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${active ? 'bg-[#7dd6c9] text-[#073c38]' : 'bg-white/10 text-white/60'}`}><EventIcon className="h-4 w-4" aria-hidden="true" /></span><span><span className={`block text-xs font-bold ${active ? '' : 'text-white/80'}`}>{event.label}</span><span className="mt-0.5 block text-[11px] leading-4 text-white/75">{active ? event.detail : 'Pendiente en la secuencia'}</span></span></li>; })}</ol></div>
 
           <div className="mt-3 grid gap-2 sm:grid-cols-2"><div className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/55">Responsable</p><p className="mt-1 text-xs font-semibold">{step >= 8 ? scenario.owner : 'Sin asignar'}</p></div><div className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/55">Próximo paso</p><p className="mt-1 text-xs leading-5 text-white/80">{step >= 6 ? scenario.nextStep : 'Se definirá con la orientación'}</p></div></div>
 
@@ -1089,7 +1091,7 @@ const ExecutiveDashboard = ({
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
           <Reveal reduceMotion={reduceMotion} className="rounded-[1.6rem] border border-white/12 bg-white/[0.055] p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-semibold">Demanda multicanal · 7 días</h3><p className="mt-1 text-xs text-white/55">Volumen representativo por canal; no son registros provinciales.</p></div><span className="rounded-full border border-[#7dd6c9]/25 bg-[#7dd6c9]/10 px-3 py-1 text-[11px] font-bold text-[#9ce4d9]">Recharts · muestra local</span></div>
-            <figure className="mt-5 h-72" aria-label="Gráfico de área de demanda simulada por WhatsApp, widget y llamadas durante siete días">
+            <figure className="mt-5 h-72 [&_svg:focus-visible]:outline [&_svg:focus-visible]:outline-[3px] [&_svg:focus-visible]:outline-offset-2 [&_svg:focus-visible]:outline-[#f3d98e]" aria-label="Gráfico de área de demanda simulada por WhatsApp, widget y llamadas durante siete días">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={demandTrend} accessibilityLayer margin={{ top: 8, right: 6, left: -22, bottom: 0 }}>
                   <defs><linearGradient id="whatsappArea" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#7dd6c9" stopOpacity={0.55} /><stop offset="95%" stopColor="#7dd6c9" stopOpacity={0.02} /></linearGradient></defs>
@@ -1108,7 +1110,7 @@ const ExecutiveDashboard = ({
 
           <Reveal reduceMotion={reduceMotion} delay={0.05} className="rounded-[1.6rem] border border-white/12 bg-white/[0.055] p-4 sm:p-5">
             <h3 className="text-lg font-semibold">Resultado de atención</h3><p className="mt-1 text-xs text-white/55">Distribución conceptual sobre 100 interacciones.</p>
-            <figure className="mt-5 h-72" aria-label="Gráfico de barras del resultado simulado de atención">
+            <figure className="mt-5 h-72 [&_svg:focus-visible]:outline [&_svg:focus-visible]:outline-[3px] [&_svg:focus-visible]:outline-offset-2 [&_svg:focus-visible]:outline-[#f3d98e]" aria-label="Gráfico de barras del resultado simulado de atención">
               <ResponsiveContainer width="100%" height="100%"><BarChart data={resolutionMix} layout="vertical" accessibilityLayer margin={{ top: 10, right: 22, left: 4, bottom: 0 }}><CartesianGrid stroke="rgba(255,255,255,0.1)" horizontal={false} /><XAxis type="number" domain={[0,100]} tick={{ fill: 'rgba(255,255,255,.52)', fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="name" width={118} tick={{ fill: 'rgba(255,255,255,.72)', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip contentStyle={{ background: '#102f2e', border: '1px solid rgba(255,255,255,.18)', borderRadius: 12, color: 'white' }} formatter={(value) => [`${value}%`, 'Participación']} /><Bar dataKey="value" radius={[0,8,8,0]} isAnimationActive={!reduceMotion}>{resolutionMix.map((item) => <Cell key={item.name} fill={item.color} />)}</Bar></BarChart></ResponsiveContainer>
             </figure>
           </Reveal>
@@ -1807,7 +1809,7 @@ const DisabilityAIAgentDemoPage = () => {
                   </button>
                 </div>
 
-                <div className="grid gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                   <div>
                     <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#61736f]">Ciudad</p>
                     <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar mapa por ciudad">

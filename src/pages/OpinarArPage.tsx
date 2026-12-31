@@ -94,7 +94,7 @@ const OpinarArPage: React.FC = () => {
           <p className="mt-3 text-lg text-muted-foreground">
             Consultá los resultados en tiempo real y decidí con respaldo para tu municipio o empresa.
           </p>
-          <div className="mt-8 flex justify-center gap-4">
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button asChild size="lg" className="bg-blue-700 text-white hover:bg-blue-800">
               <a href="https://opinar.ar/demo" target="_blank" rel="noopener noreferrer">
                 Probar demo

@@ -42,7 +42,16 @@
   color: var(--faro-amber);
 }
 
-.tdf-demo-skip-link {
+/* Faro's launcher floats over the bottom right corner: when the keyboard moves to something, the page keeps
+   it clear of that corner instead of scrolling it underneath (the map's attribution control ended up fully
+   covered on a phone). */
+html {
+  scroll-padding-bottom: 6.5rem;
+}
+
+/* `a.` and `!important`: in dark mode the theme's link colour won over this one and the link read light grey
+   on its own white background (1.09:1) exactly when it showed up. */
+a.tdf-demo-skip-link {
   position: fixed;
   z-index: 100;
   left: 1rem;
@@ -50,15 +59,15 @@
   transform: translateY(-160%);
   border-radius: 0.75rem;
   background: #ffffff;
-  color: #071f38;
+  color: #071f38 !important;
   padding: 0.75rem 1rem;
   font-weight: 800;
   box-shadow: 0 12px 32px rgba(16, 47, 46, 0.24);
 }
 
-.tdf-demo-skip-link:focus {
+a.tdf-demo-skip-link:focus {
   transform: translateY(0);
-  outline: 3px solid #28c8e8;
+  outline: 3px solid #075f91;
   outline-offset: 3px;
 }
 
