@@ -365,7 +365,7 @@ export default function ComunidadesPage() {
         {detalle.unidades_sin_personas} {detalle.unidades_sin_personas === 1 ? 'unidad todavía no tiene' : 'unidades todavía no tienen'} personas cargadas.
       </p>}
       {!detalle.unidades.length ? <p className="mt-1 text-sm text-muted-foreground">Esta comunidad todavía no tiene unidades.</p>
-        : <div className="mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+        : <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
             <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="hidden p-3 font-semibold sm:table-cell">Piso</th>
             <th scope="col" className="p-3 font-semibold">Personas</th>

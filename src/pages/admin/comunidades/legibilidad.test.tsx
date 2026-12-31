@@ -37,6 +37,23 @@ describe('the communities panel can be read', () => {
     expect(vistos).toEqual([]);
   });
 
+  it('keeps the hidden words of a wide table inside the box that scrolls', () => {
+    // Words meant only for a screen reader are taken out of the flow. Inside a box that scrolls sideways and is not
+    // their reference, the ones far to the right are not clipped by it: they widen the whole page, and on a phone the
+    // screen then slides sideways. `relative` on the box keeps them inside.
+    const carpeta = __dirname, vistos: string[] = [];
+    for (const archivo of fs.readdirSync(carpeta).filter((nombre) => nombre.endsWith('.tsx') && !nombre.includes('.test.'))) {
+      const texto = fs.readFileSync(path.join(carpeta, archivo), 'utf8');
+      for (const caja of texto.match(/<div className="[^"\n]*\boverflow-x-auto\b[^"\n]*">\s*<table\b/g) ?? []) {
+        if (!/(?<![\w:-])relative(?![\w-])/.test(caja)) vistos.push(`${archivo}: ${caja.slice(0, 80)}`);
+      }
+      for (const caja of texto.match(/<ol className="[^"\n]*\boverflow-x-auto\b[^"\n]*">/g) ?? []) {
+        if (!/(?<![\w:-])relative(?![\w-])/.test(caja)) vistos.push(`${archivo}: ${caja.slice(0, 80)}`);
+      }
+    }
+    expect(vistos).toEqual([]);
+  });
+
   it('opens the community from the whole row of a claim or a pending task, and the row says which community', () => {
     const tablero: Tablero = {
       totales: { comunidades: 1, unidades: 13, personas: 20, reclamos_abiertos: 1, reclamos_total: 1, avisos_vigentes: 0 },

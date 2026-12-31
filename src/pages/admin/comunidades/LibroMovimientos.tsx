@@ -86,7 +86,7 @@ export default function LibroMovimientos({ comunidadId, comunidad }: { comunidad
           {vista.fondo && <FondoReserva comunidadId={comunidadId} fondo={vista.fondo} moneda={vista.moneda} onCambio={(fondo) => setVista({ ...vista, fondo })} />}
           {vista.fondo_de_reserva.length > 0 && <>
             <p className="mt-4 text-sm font-medium">Lo aportado en cada período, sumado</p>
-            <ol className="mt-2 flex items-end gap-2 overflow-x-auto pb-1">
+            <ol className="relative mt-2 flex items-end gap-2 overflow-x-auto pb-1">
               {vista.fondo_de_reserva.map((f) => <li key={f.periodo} className="flex min-w-[4.5rem] flex-1 flex-col items-center gap-1 text-center">
                 <span className="text-xs font-semibold">{dinero(f.acumulado, vista.moneda).replace(/,00$/, '')}</span>
                 <span aria-hidden="true" className="w-full rounded-t-md bg-gradient-to-t from-violet-600 to-fuchsia-500" style={{ height: `${Math.max(6, Math.round(Number(f.acumulado) * 96 / tope))}px` }} />
@@ -99,7 +99,7 @@ export default function LibroMovimientos({ comunidadId, comunidad }: { comunidad
             <Button key={clave} type="button" variant={ver === clave ? 'default' : 'outline'} className="h-11" aria-pressed={ver === clave} onClick={() => setVer(clave)}>{texto}</Button>)}
         </div>
         {filas.length === 0 ? <p className="text-sm text-muted-foreground">No hay movimientos para mostrar.</p>
-          : <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[720px] text-left text-sm">
+          : <div className="relative overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[720px] text-left text-sm">
               <caption className="sr-only">Movimientos de {comunidad}</caption>
               <thead className="bg-muted/50 text-xs"><tr><th scope="col" className="p-3">Fecha</th><th scope="col" className="p-3">Concepto</th>
                 <th scope="col" className="p-3">Comprobante</th><th scope="col" className="p-3">Estado</th><th scope="col" className="p-3 text-right">Importe</th></tr></thead>

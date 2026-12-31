@@ -50,7 +50,7 @@ export default function VisitasDelDia({ comunidadId, unidades }: { comunidadId: 
         <Input type="date" value={fecha} onChange={(event) => setFecha(event.target.value || hoyIso())} /></Campo>
     </div>
     <form className="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-violet-500/10 p-3" onSubmit={(event) => { event.preventDefault(); void porCodigo(); }}>
-      <DoorOpen className="mb-3 h-6 w-6 text-violet-800 dark:text-violet-300" aria-hidden="true" />
+      <DoorOpen className="mb-3 hidden h-6 w-6 text-violet-800 sm:block dark:text-violet-300" aria-hidden="true" />
       <Campo etiqueta="Código de la visita (6 cifras)" className="w-56"><Input inputMode="numeric" autoComplete="off" maxLength={7}
         value={codigo} onChange={(event) => setCodigo(event.target.value.replace(/[^\d ]/g, ''))}
         className="h-12 text-center font-mono text-xl font-bold tracking-[0.3em]" /></Campo>
