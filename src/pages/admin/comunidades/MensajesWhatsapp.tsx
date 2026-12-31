@@ -6,6 +6,7 @@ import AgendaFlowPreview from '@/components/comunidades/AgendaFlowPreview';
 import { mensaje, panel } from './comunidadesApi';
 import NumerosWhatsapp from './NumerosWhatsapp';
 import AvisosAutomaticos from './AvisosAutomaticos';
+import Campo from './Campo';
 
 interface Plantilla { nombre: string; titulo: string; momento: string; categoria: string; cuerpo: string; vista_previa: string; botones: string[]; problemas: string[]; meta: unknown }
 interface Flow { nombre: string; titulo: string; boton: string; version: string; campos: string[]; pantallas?: string[]; problemas: string[]; flow_json: unknown }
@@ -86,11 +87,11 @@ function AgendaDestacada({ flow, agenda, publicacion, alGuardar }: { flow: Flow;
           <span className="font-mono text-xs text-muted-foreground">Flow en Meta: {agenda.flow_id}</span>
           <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => void guardar('')}>Apagar</Button></div>}
         <button type="button" className="min-h-9 sm:min-h-7 mt-3 text-xs text-muted-foreground underline" aria-expanded={manual} onClick={() => setManual(!manual)}>Hacerlo a mano</button>
-        {manual && <div className="mt-2 flex flex-wrap items-center gap-2">
+        {manual && <div className="mt-2 flex flex-wrap items-end gap-2">
           <Button size="sm" variant="outline" onClick={() => descargar(flow.nombre, flow.flow_json)}><Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Descargar el formulario</Button>
-          <Input aria-label="Id del Flow en Meta" inputMode="numeric" placeholder="Id del Flow en Meta" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} className="h-9 w-56 font-mono" />
+          <Campo etiqueta="Id del Flow en Meta" className="w-56"><Input inputMode="numeric" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} className="h-9 font-mono" /></Campo>
           <Button size="sm" variant="secondary" disabled={ocupado || id.length < 6} onClick={() => void guardar(id)}>Guardar id</Button>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" className="h-5 w-5 shrink-0" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />En borrador</label>
+          <label className="flex min-h-9 items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" className="h-5 w-5 shrink-0" checked={borrador} onChange={(e) => setBorrador(e.target.checked)} />En borrador</label>
         </div>}
         {fallo && <p role="alert" className="mt-2 text-sm text-destructive">{fallo}</p>}
         <p className="mt-3 text-xs text-muted-foreground">Mientras esté apagada, el vecino reserva igual con los pasos del chat. La disponibilidad se vuelve a controlar al recibir el formulario.</p>

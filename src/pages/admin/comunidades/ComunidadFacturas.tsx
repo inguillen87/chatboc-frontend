@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero, RUBROS } from './ComunidadExpensas';
 import Comprobante from './Comprobante';
+import Campo from './Campo';
 
 interface Proveedor { id: number; nombre: string; cuit: string | null; rubro: string | null }
 interface Factura {
@@ -162,9 +163,9 @@ export default function ComunidadFacturas({ comunidadId, moneda }: { comunidadId
           {f.estado === 'pendiente' && rechazo?.id !== f.id && <>
             <button type="button" className="font-semibold underline" disabled={ocupado} onClick={() => void operar(`${base}/facturas/${f.id}/aprobar`, {}, 'Factura aprobada.')}>Aprobar</button>
             <button type="button" className="underline" disabled={ocupado} onClick={() => setRechazo({ id: f.id, motivo: '' })}>Rechazar</button></>}
-          {rechazo?.id === f.id && <form className="flex w-full gap-2" onSubmit={(event) => {
+          {rechazo?.id === f.id && <form className="flex w-full flex-wrap items-end gap-2" onSubmit={(event) => {
             event.preventDefault(); void operar(`${base}/facturas/${f.id}/rechazar`, { motivo: rechazo.motivo }, 'Factura rechazada.', () => setRechazo(null)); }}>
-            <Input aria-label="Motivo del rechazo" required maxLength={300} placeholder="Por qué se rechaza" value={rechazo.motivo} onChange={(event) => setRechazo({ ...rechazo, motivo: event.target.value })} />
+            <Campo etiqueta="Motivo del rechazo" className="min-w-0 flex-1"><Input required maxLength={300} value={rechazo.motivo} onChange={(event) => setRechazo({ ...rechazo, motivo: event.target.value })} /></Campo>
             <Button type="submit" size="sm" variant="destructive" disabled={ocupado}>Rechazar</Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setRechazo(null)}>Volver</Button></form>}
           {f.estado === 'aprobada' && (borrador

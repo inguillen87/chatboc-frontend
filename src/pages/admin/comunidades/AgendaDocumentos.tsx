@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { mensaje, panel } from './comunidadesApi';
 import { abrirFoto } from './ObrasComunidad';
+import Campo from './Campo';
 
 interface Evento { id: number; titulo: string; tipo: string; tipo_texto: string; emoji: string; inicio: string; fecha: string; hora: string; lugar: string | null; estado: string }
 interface Documento { id: number; titulo: string; categoria: string; categoria_texto: string; emoji: string; tipo: string; tamano_kb: number; visible_vecinos: boolean; fecha: string | null }
@@ -71,9 +72,9 @@ export default function AgendaDocumentos({ comunidadId }: { comunidadId: number 
         <div className="flex flex-wrap gap-1.5 sm:col-span-2" role="radiogroup" aria-label="Tipo">{Object.entries<{ texto: string; emoji: string }>(agenda.tipos).map(([clave, t]) =>
           <button key={clave} type="button" role="radio" aria-checked={evento.tipo === clave} onClick={() => setEvento({ ...evento, tipo: clave })}
             className={`min-h-9 rounded-full px-3 py-1 text-xs font-semibold ${evento.tipo === clave ? 'bg-sky-700 text-white' : 'bg-muted'}`}>{t.emoji} {t.texto}</button>)}</div>
-        <Input aria-label="Qué" required maxLength={200} value={evento.titulo} placeholder="Asamblea ordinaria" onChange={(e) => setEvento({ ...evento, titulo: e.target.value })} className="sm:col-span-2" />
-        <Input aria-label="Cuándo" required type="datetime-local" value={evento.inicio} onChange={(e) => setEvento({ ...evento, inicio: e.target.value })} />
-        <Input aria-label="Dónde (opcional)" maxLength={120} value={evento.lugar} placeholder="SUM, hall…" onChange={(e) => setEvento({ ...evento, lugar: e.target.value })} />
+        <Campo etiqueta="Qué" className="sm:col-span-2"><Input required maxLength={200} value={evento.titulo} placeholder="Ej.: Asamblea ordinaria" onChange={(e) => setEvento({ ...evento, titulo: e.target.value })} /></Campo>
+        <Campo etiqueta="Cuándo"><Input required type="datetime-local" value={evento.inicio} onChange={(e) => setEvento({ ...evento, inicio: e.target.value })} /></Campo>
+        <Campo etiqueta="Dónde (opcional)"><Input maxLength={120} value={evento.lugar} placeholder="Ej.: SUM, hall" onChange={(e) => setEvento({ ...evento, lugar: e.target.value })} /></Campo>
         <Button type="submit" disabled={ocupado} className="sm:col-span-2">Agendar</Button>
       </form>
       {!proximos.length ? <p className="mt-4 text-sm text-muted-foreground">Nada agendado. Una asamblea, un corte de agua o una fumigación: los vecinos se enteran solos.</p>
@@ -88,11 +89,11 @@ export default function AgendaDocumentos({ comunidadId }: { comunidadId: number 
       <h3 id={`${id}-docs`} className="flex items-center gap-2 font-semibold">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-700 text-white"><FolderOpen className="h-5 w-5" aria-hidden="true" /></span>Documentos</h3>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <Input aria-label="Título del documento" maxLength={200} value={doc.titulo} placeholder="Reglamento de copropiedad" onChange={(e) => setDoc({ ...doc, titulo: e.target.value })} className="sm:col-span-2" />
-        <select aria-label="Categoría" value={doc.categoria} onChange={(e) => setDoc({ ...doc, categoria: e.target.value })} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-          {Object.entries<{ texto: string; emoji: string }>(docs.categorias).map(([clave, c]) => <option key={clave} value={clave}>{c.emoji} {c.texto}</option>)}</select>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 shrink-0" checked={doc.visible} onChange={(e) => setDoc({ ...doc, visible: e.target.checked })} />Lo ven los vecinos</label>
-        <input ref={archivo} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="hidden" aria-label="Archivo" onChange={(e) => subir(e.target.files?.[0])} />
+        <Campo etiqueta="Título del documento" className="sm:col-span-2"><Input maxLength={200} value={doc.titulo} placeholder="Ej.: Reglamento de copropiedad" onChange={(e) => setDoc({ ...doc, titulo: e.target.value })} /></Campo>
+        <Campo etiqueta="Categoría"><select value={doc.categoria} onChange={(e) => setDoc({ ...doc, categoria: e.target.value })} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
+          {Object.entries<{ texto: string; emoji: string }>(docs.categorias).map(([clave, c]) => <option key={clave} value={clave}>{c.emoji} {c.texto}</option>)}</select></Campo>
+        <label className="flex min-h-10 items-center gap-2 self-end text-sm"><input type="checkbox" className="h-5 w-5 shrink-0" checked={doc.visible} onChange={(e) => setDoc({ ...doc, visible: e.target.checked })} />Lo ven los vecinos</label>
+        <input ref={archivo} type="file" aria-label="Archivo" accept="application/pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => subir(e.target.files?.[0])} />
         <Button type="button" variant="secondary" disabled={ocupado} onClick={() => archivo.current?.click()} className="gap-2 sm:col-span-2">
           {ocupado ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}Subir PDF o foto (hasta 8 MB)</Button>
       </div>

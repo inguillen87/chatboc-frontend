@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
+import Campo from './Campo';
 
 interface Datos { pago: { alias?: string; cbu?: string; titular?: string; banco?: string; otros?: string }; telefonos: { nombre: string; telefono: string }[] }
 
@@ -50,11 +51,11 @@ export default function DatosParaElChat({ comunidadId }: { comunidadId: number }
           <Input id={`${id}-otros`} maxLength={300} placeholder="Por ejemplo: también en la administración de lunes a viernes de 9 a 13" value={datos.pago.otros ?? ''} onChange={(e) => pago('otros', e.target.value)} /></div>
       </div>
       <p className="mt-5 font-semibold">Teléfonos útiles</p>
-      <ul className="mt-2 space-y-2">{datos.telefonos.map((t, i) => <li key={i} className="flex gap-2">
-        <Input aria-label={`Nombre del teléfono ${i + 1}`} placeholder="Encargado" value={t.nombre}
-          onChange={(e) => setDatos({ ...datos, telefonos: datos.telefonos.map((x, j) => j === i ? { ...x, nombre: e.target.value } : x) })} />
-        <Input aria-label={`Número del teléfono ${i + 1}`} placeholder="11 5555-0000" inputMode="tel" value={t.telefono}
-          onChange={(e) => setDatos({ ...datos, telefonos: datos.telefonos.map((x, j) => j === i ? { ...x, telefono: e.target.value } : x) })} />
+      <ul className="mt-2 space-y-4 sm:space-y-2">{datos.telefonos.map((t, i) => <li key={i} className="grid grid-cols-[1fr_auto] items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <Campo etiqueta="Nombre" detalle={`del teléfono ${i + 1}`} className="col-span-2 min-w-0 sm:col-span-1"><Input placeholder="Ej.: Encargado" value={t.nombre}
+          onChange={(e) => setDatos({ ...datos, telefonos: datos.telefonos.map((x, j) => j === i ? { ...x, nombre: e.target.value } : x) })} /></Campo>
+        <Campo etiqueta="Número" detalle={`del teléfono ${i + 1}`} className="min-w-0"><Input placeholder="Ej.: 11 5555-0000" inputMode="tel" value={t.telefono}
+          onChange={(e) => setDatos({ ...datos, telefonos: datos.telefonos.map((x, j) => j === i ? { ...x, telefono: e.target.value } : x) })} /></Campo>
         <Button type="button" size="icon" variant="ghost" aria-label={`Quitar el teléfono ${i + 1}`}
           onClick={() => setDatos({ ...datos, telefonos: datos.telefonos.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
       </li>)}</ul>
