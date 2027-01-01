@@ -19,6 +19,8 @@ export type WorkspaceModuleFinderProps = {
   contextKey: string;
   triggerLabel?: string;
   className?: string;
+  /** On a phone show only the magnifier; the name is still read aloud. */
+  iconOnPhone?: boolean;
 };
 
 const searchable = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
@@ -31,7 +33,7 @@ export default function WorkspaceModuleFinder(props: WorkspaceModuleFinderProps)
   return <ModuleFinderSession key={ownerKey} {...props} />;
 }
 
-function ModuleFinderSession({ items, triggerLabel = 'Buscar módulo', className }: WorkspaceModuleFinderProps) {
+function ModuleFinderSession({ items, triggerLabel = 'Buscar módulo', className, iconOnPhone = false }: WorkspaceModuleFinderProps) {
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -109,7 +111,7 @@ function ModuleFinderSession({ items, triggerLabel = 'Buscar módulo', className
         className={cn('inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', className)}
       >
         <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {triggerLabel}
+        {iconOnPhone ? <span className="sr-only sm:not-sr-only">{triggerLabel}</span> : triggerLabel}
       </button>
       <Dialog open={open} onOpenChange={(next) => { if (!next) { restoreRef.current = null; setOpen(false); } }}>
         <DialogContent

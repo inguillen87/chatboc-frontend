@@ -991,6 +991,8 @@ export const enterpriseService = {
       updates: Array<{
         ticket_type: string;
         ticket_id: string | number;
+        /** Whose case it is: the service leaves it alone when it belongs to somebody else. */
+        tenant_slug?: string;
         note?: string;
       }>;
     },
@@ -1233,6 +1235,8 @@ export const enterpriseService = {
       updates: Array<{
         ticket_type: string;
         ticket_id: string | number;
+        /** Whose case it is: the service leaves it alone when it belongs to somebody else. */
+        tenant_slug?: string;
         note?: string;
       }>;
     },

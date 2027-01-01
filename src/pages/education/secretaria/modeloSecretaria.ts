@@ -1,6 +1,7 @@
 import { Banknote, Bell, Bus, CalendarDays, ClipboardCheck, FileText, HeartHandshake, Laptop, MessageSquareText, School, UserPlus, UtensilsCrossed, Wrench, type LucideIcon } from 'lucide-react';
 
 import { contiene } from '@/utils/buscar';
+import { instante } from '@/utils/tiempoRelativo';
 import { formatTicketStatusLabel } from '@/utils/ticketStatus';
 import type { TicketStatus } from '@/types/tickets';
 
@@ -81,7 +82,7 @@ const entra: Record<Vista, (p: Pedido) => boolean> = {
 };
 export const contar = (pedidos: Pedido[]): Record<Vista, number> => Object.fromEntries(VISTAS.map(({ id }) => [id, pedidos.filter(entra[id]).length])) as Record<Vista, number>;
 
-const hora = (f: string | null) => { const t = f ? Date.parse(f) : NaN; return Number.isFinite(t) ? t : 0; };
+const hora = (f: string | null) => { const t = instante(f); return Number.isFinite(t) ? t : 0; };
 /** The most urgent first: delicate and waiting, then waiting the longest, then the rest by the latest activity. */
 export function ordenar(pedidos: Pedido[]): Pedido[] {
   const peso = (p: Pedido) => (p.cerrado ? 3 : p.tocaResponder ? (p.delicado ? 0 : 1) : 2);
@@ -98,19 +99,7 @@ export function areas(pedidos: Pedido[], vista: Vista): AreaConPedidos[] {
   return [...mapa.values()].sort((a, b) => b.cuantos - a.cuantos || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
-/** «hace 2 h», short enough for a list. */
-export function hace(fecha: string | null, ahora = Date.now()): string {
-  const t = fecha ? Date.parse(fecha) : NaN;
-  if (!Number.isFinite(t)) return '';
-  const min = Math.max(0, Math.round((ahora - t) / 60000));
-  if (min < 1) return 'recién';
-  if (min < 60) return `hace ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `hace ${h} h`;
-  const d = Math.round(h / 24);
-  return d === 1 ? 'ayer' : d < 31 ? `hace ${d} días` : new Date(t).toLocaleDateString('es-AR');
-}
-export const fechaLarga = (f: string | null) => { const t = f ? Date.parse(f) : NaN; return Number.isFinite(t) ? new Date(t).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+export { fechaCorta as fechaLarga, hace } from '@/utils/tiempoRelativo';
 
 /** Starting points for an answer. They fill the box; nothing is sent until the person presses «Enviar». */
 const RAPIDAS: Record<string, string[]> = {

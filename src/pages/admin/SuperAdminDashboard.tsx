@@ -9,12 +9,11 @@ import useRequireRole from "@/hooks/useRequireRole";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, LayoutDashboard, Building2, MessageSquare, Radio, Activity, ShieldCheck, ArrowUpRight, RefreshCw, Send, HeartPulse } from "lucide-react";
+import { Plus, LayoutDashboard, Building2, MessageSquare, Radio, Activity, ShieldCheck, ArrowUpRight, RefreshCw, Send, HeartPulse, ArrowLeft, BadgeCheck, BookOpen, CalendarClock, Palette, Settings2, Users } from "lucide-react";
 import { toast } from "sonner";
 import type { Tenant } from "@/types/superAdmin";
 import type { WhatsappExternalNumberPayload, WhatsappNumberCreatePayload, WhatsappNumberInventoryItem } from "@/types/whatsapp";
 import { TenantModal } from "@/components/admin/TenantModal";
-import { WhatsappInventoryPanel } from "@/components/admin/WhatsappInventoryPanel";
 import {completeNativeImpersonation,impersonationErrorMessage} from '@/utils/completeNativeImpersonation';
 import { useSocket } from "@/context/SocketContext";
 import SuperadminLeadsPipeline from "@/components/admin/SuperadminLeadsPipeline";
@@ -22,7 +21,11 @@ import SuperadminFollowUpQueue from "@/features/crm/followup/SuperadminFollowUpQ
 import ProductionSmokeReport from "@/components/admin/ProductionSmokeReport";
 import { enterpriseService } from "@/services/enterpriseService";
 import { OrganizationDirectory } from "@/components/admin/platform/OrganizationDirectory";
-import { PlatformOverview } from "@/components/admin/platform/PlatformOverview";
+import { PlatformOverview, type FiltroDirectorio } from "@/components/admin/platform/PlatformOverview";
+import FichaOrganizacion from "@/components/admin/platform/FichaOrganizacion";
+import CanalesPlataforma from "@/components/admin/platform/CanalesPlataforma";
+import ParaHoy from "@/components/admin/crm/ParaHoy";
+import ContactosRecientes from "@/components/admin/platform/ContactosRecientes";
 import { buildPlatformOverview } from "@/components/admin/platform/data";
 import { useUser } from '@/hooks/useUser';
 import { useCapabilities } from '@/context/CapabilitiesContext';
@@ -103,6 +106,7 @@ export default function SuperAdminDashboard() {
   const [editingTenant, setEditingTenant] = useState<Tenant | null>(null);
   const [modalTab, setModalTab] = useState<'general' | 'users' | 'integrations'>('general');
   const [purgeTenant, setPurgeTenant] = useState<Tenant | null>(null);
+  const [pauseTenant, setPauseTenant] = useState<Tenant | null>(null);
   const [purgeOpen, setPurgeOpen] = useState(false);
   const [purgeConfirmed, setPurgeConfirmed] = useState(false);
   const [purgeUsers, setPurgeUsers] = useState(true);
@@ -113,10 +117,18 @@ export default function SuperAdminDashboard() {
     const next = new URLSearchParams(searchParams);
     next.set('section', id);
     if (slug) next.set('organization', slug); else next.delete('organization');
+    for (const clave of ['vista', 'rubro', 'plan', 'estado', ...(id === 'crm' ? [] : ['tenant_slug', 'since_days', 'sort', 'sla_only', 'q'])]) next.delete(clave);
     return next;
   };
   const openSection = (id: Section) => setSearchParams(sectionUrl(id));
   const openProfile = (slug: string) => setSearchParams(sectionUrl('organizations', slug));
+  const openDirectory = (filtro: FiltroDirectorio = {}) => {
+    const next = sectionUrl('organizations');
+    for (const [clave, valor] of Object.entries(filtro)) if (valor) next.set(clave, valor);
+    setSearchParams(next);
+  };
+  const closeProfile = () => { const slug = selectedProfileSlug; openSection('organizations'); requestAnimationFrame(() => document.getElementById(`org-${slug}`)?.focus()); };
+  const brandView = selectedProfileSlug !== '' && searchParams.get('vista') === 'marca';
 
   const fetchTenants = async (nextPage = 1) => {
     const revision = ++listRevision.current;
@@ -201,11 +213,18 @@ export default function SuperAdminDashboard() {
       .finally(() => { if (!cancelled) setProfileLoading(false); });
     return () => { cancelled = true; };
   }, [selectedProfileSlug]);
+  // On a phone the seven sections do not fit in one strip: bring the open one into view, without moving the page.
+  const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const strip = navigation.current, current = strip?.querySelector<HTMLElement>('[aria-current=page]');
+    if (strip && current) strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+  }, [section]);
   useEffect(() => {
     if (!selectedProfileSlug) return;
     const heading = document.getElementById('platform-profile-title');
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView?.({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    // Beside the list there is nowhere to go; on a phone the sheet takes the place of the list.
+    if (!window.matchMedia?.('(min-width: 1024px)').matches) window.scrollTo?.({ top: 0 });
   }, [selectedProfileSlug, tenantProfile360, reducedMotion]);
 
   const handleReserveNumber = async (payload: {
@@ -298,18 +317,21 @@ export default function SuperAdminDashboard() {
     }finally{if(attempt===impersonationAttempt.current)impersonationPending.current=false;}
   };
 
-  const handleToggleStatus = async (tenant: Tenant) => {
+  // Turning an organization off stops its service, so it is asked first; turning it on is not.
+  const handleToggleStatus = async (tenant: Tenant, confirmed = false) => {
+    if (tenant.is_active && !confirmed) { setPauseTenant(tenant); return; }
+    setPauseTenant(null);
     try {
       await apiClient.superAdminUpdateTenant(tenant.slug, {
         is_active: !tenant.is_active,
       });
       toast.success(
-        tenant.is_active ? "Tenant desactivado." : "Tenant reactivado.",
+        `${tenant.nombre || tenant.slug} quedó ${tenant.is_active ? "inactiva" : "activa"}.`,
       );
       fetchTenants();
     } catch (error) {
       console.error(error);
-      toast.error("Error al cambiar estado del tenant.");
+      toast.error("No se pudo cambiar el estado de la organización.");
     }
   };
 
@@ -327,13 +349,13 @@ export default function SuperAdminDashboard() {
         confirm: true,
         purge_users: purgeUsers,
       });
-      toast.success("Tenant eliminado definitivamente.");
+      toast.success(`${purgeTenant.nombre || purgeTenant.slug} se eliminó.`);
       setPurgeOpen(false);
       setPurgeTenant(null);
       fetchTenants();
     } catch (error) {
       console.error(error);
-      toast.error("No se pudo eliminar el tenant.");
+      toast.error("No se pudo eliminar la organización.");
     }
   };
 
@@ -343,35 +365,39 @@ export default function SuperAdminDashboard() {
   const owner = tenantProfile360?.owner;
   const updatedAt = tenantProfile360?.meta?.last_updated_at;
   return <div className="platform-workspace" data-testid="platform-workspace">
-    <header className="platform-header"><div><div className="platform-eyebrow"><ShieldCheck size={15} aria-hidden="true" />Administración de plataforma</div><h1>Operación de la plataforma</h1><p>Organizaciones, relaciones comerciales y canales. Una vista compartida para decidir el próximo paso.</p></div><Button onClick={handleCreate}><Plus className="mr-2 h-4 w-4" />Nueva organización</Button></header>
-    <nav className="platform-navigation" aria-label="Secciones de plataforma">{sections.map(({ id, label, icon: Icon }) => <Link key={id} to={{ search: `?${sectionUrl(id)}` }} aria-current={section === id ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{label}{id === 'demos' && demoPedidos > 0 ? <span className="ml-1 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white"><span className="sr-only">, </span>{demoPedidos}<span className="sr-only"> {demoPedidos === 1 ? 'pedido de contacto' : 'pedidos de contacto'}</span></span> : null}{id === 'assistants' && assistantAlerts > 0 ? <span className="ml-1 rounded-full bg-amber-700 px-2 text-xs font-bold text-white"><span className="sr-only">, </span>{assistantAlerts}<span className="sr-only"> {assistantAlerts === 1 ? 'asistente con alertas' : 'asistentes con alertas'}</span></span> : null}</Link>)}</nav>
-    {hasVerifiedSession ? <div className="flex justify-end"><WorkspaceModuleFinder
-      contextKey={JSON.stringify(["platform", user?.id, user?.rol, hasVerifiedSession, organizationProfileVerified, selectedProfileSlug, section])}
-      items={sections.map(({ id, label, icon }) => ({ id, label, icon, group: "Plataforma", active: section === id, onSelect: () => openSection(id) }))}
-    /></div> : null}
+    <header className="platform-header"><h1>Operación de la plataforma</h1><div className="flex items-center gap-2">
+      {hasVerifiedSession ? <WorkspaceModuleFinder iconOnPhone
+        contextKey={JSON.stringify(["platform", user?.id, user?.rol, hasVerifiedSession, organizationProfileVerified, selectedProfileSlug, section])}
+        items={sections.map(({ id, label, icon }) => ({ id, label, icon, group: "Plataforma", active: section === id, onSelect: () => openSection(id) }))}
+      /> : null}
+      <Button className="min-h-11" onClick={handleCreate}><Plus className="h-4 w-4" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Nueva organización</span></Button></div></header>
+    <nav ref={navigation} className="platform-navigation" aria-label="Secciones de plataforma">{sections.map(({ id, label, icon: Icon }) => <Link key={id} to={{ search: `?${sectionUrl(id)}` }} aria-current={section === id ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{label}{id === 'demos' && demoPedidos > 0 ? <span className="ml-1 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white"><span className="sr-only">, </span>{demoPedidos}<span className="sr-only"> {demoPedidos === 1 ? 'pedido de contacto' : 'pedidos de contacto'}</span></span> : null}{id === 'assistants' && assistantAlerts > 0 ? <span className="ml-1 rounded-full bg-amber-700 px-2 text-xs font-bold text-white"><span className="sr-only">, </span>{assistantAlerts}<span className="sr-only"> {assistantAlerts === 1 ? 'asistente con alertas' : 'asistentes con alertas'}</span></span> : null}</Link>)}</nav>
     <motion.div key={section} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : .18 }} className="platform-section" data-testid={`platform-section-${section}`}>
-      {section === 'overview' && <PlatformOverview data={overview} directoryLoading={loading} crmLoading={crmLeadsLoading} healthLoading={executiveLoading} onOrganizations={() => openSection('organizations')} onCrm={() => openSection('crm')} onProfile={openProfile} onRefresh={() => { void Promise.all([fetchTenants(), fetchExecutive(), fetchCrmLeads()]); }} />}
-      {section === 'organizations' && <>
-        {selectedProfileSlug && <section className="platform-panel order-first" aria-labelledby="platform-profile-title" data-testid="platform-organization-profile"><div className="platform-panel-heading"><div><h2 id="platform-profile-title" tabIndex={-1}>{profile?.nombre || selectedTenant?.nombre || selectedProfileSlug}</h2><p>Ficha de la organización · actividad de los últimos 30 días</p></div><Button variant="ghost" onClick={() => openSection('organizations')}>Cerrar ficha</Button></div>
-          {profileLoading ? <div className="platform-empty" role="status">Cargando ficha…</div> : profileError ? <div className="platform-empty" role="alert">{profileError}</div> : profile && <div className="platform-panel-body"><dl className="platform-profile-facts"><div><dt>Responsable</dt><dd>{owner?.name || owner?.nombre || owner?.email || 'No disponible'}</dd></div><div><dt>Correo de contacto</dt><dd>{owner?.email || 'No disponible'}</dd></div><div><dt>Plan</dt><dd>{profile.plan || 'No disponible'}</dd></div><div><dt>Estado</dt><dd>{profile.is_active === true ? 'Activa' : profile.is_active === false ? 'Inactiva' : 'No disponible'}</dd></div><div><dt>Última actualización informada</dt><dd>{dateLabel(updatedAt)}</dd></div></dl>{selectedTenant && <div className="mt-6 flex flex-wrap gap-2"><Button variant="outline" disabled={selectedTenant.is_active !== true || !organizationProfileVerified} onClick={() => openInstitutionProfile(selectedTenant)}>Editar datos institucionales</Button><Button variant="outline" onClick={() => handleEdit(selectedTenant)}>Administrar plan y estado</Button><Button variant="outline" onClick={() => handleEdit(selectedTenant, 'users')}>Administrar acceso</Button><Button variant="outline" onClick={() => handleEdit(selectedTenant, 'integrations')}>Configurar canales</Button></div>}</div>}
-        </section>}
-        {selectedProfileSlug && hasVerifiedSession && <BrandIdentityPanel key={selectedProfileSlug} slug={selectedProfileSlug} organizationName={profile?.nombre || selectedTenant?.nombre || selectedProfileSlug} />}
-        <OrganizationDirectory tenants={tenants} total={total} loading={loading} error={error} onRefresh={() => void fetchTenants()} onLoadMore={() => void fetchTenants(page + 1)} onProfile={openProfile} onEdit={handleEdit} onImpersonate={handleImpersonate} onToggleStatus={handleToggleStatus} onPurge={handlePurge} onKnowledge={canOpenKnowledge ? openKnowledge : undefined} onInstitutionProfile={organizationProfileVerified ? openInstitutionProfile : undefined} />
-        {directoryUpdatedAt && !error && <p className="text-xs text-muted-foreground">Directorio consultado: {dateLabel(directoryUpdatedAt)}.</p>}
-
-      </>}
-      {section === 'crm' && <>
-        <SuperadminFollowUpQueue />
-        <section className="platform-panel"><div className="platform-panel-heading"><div><h2>Contactos recientes</h2><p>Selección de hasta 8 contactos recibidos, ordenados por prioridad comercial. No es el total del CRM.</p></div><Button variant="outline" disabled={crmLeadsLoading} onClick={() => void fetchCrmLeads()}>Actualizar contactos</Button></div>
-          <p className="platform-note">{isConnected ? 'Conexión de eventos activa.' : 'Actualización en vivo desconectada. Podés actualizar manualmente.'}{crmRealtimeAt ? ` Última señal recibida: ${dateLabel(crmRealtimeAt)}.` : ''}</p>
-          {crmLeadsLoading ? <div className="platform-empty">Cargando contactos…</div> : crmError ? <div className="platform-empty" role="alert">{crmError}</div> : !crmLeads.length ? <div className="platform-empty">No hay contactos en esta selección.</div> : <div className="platform-panel-body platform-contact-grid">{crmLeads.map((lead, index) => <article className="platform-contact" key={lead.contact_id || index}><div className="flex items-start justify-between gap-3"><h3>{lead.name || lead.phone || lead.telefono || lead.email || 'Contacto sin nombre'}</h3><span className="platform-plan">{{ hot: 'Prioridad alta', warm: 'En seguimiento', cold: 'Contacto inicial' }[lead.lead_temperature] || 'Sin clasificación'}</span></div><p className="mt-1">{lead.phone || lead.telefono || lead.email || 'Sin canal informado'}</p><p className="mt-3">{leadSummary(lead)}</p><p className="mt-3">{lead.tenant?.nombre || lead.tenant?.slug || 'Organización no informada'} · {dateLabel(lead.last_seen)}</p>{lead.tenant?.slug && <Button variant="ghost" size="sm" className="mt-3" onClick={() => openProfile(lead.tenant.slug)}>Ver organización<ArrowUpRight className="ml-2 h-4 w-4" /></Button>}</article>)}</div>}
-        </section>
-        <section className="platform-panel" aria-label="Seguimiento comercial"><details className="platform-technical-details"><summary>Abrir seguimiento de oportunidades y herramientas comerciales</summary><div><SuperadminLeadsPipeline /></div></details></section>
-      </>}
+      {section === 'overview' && <PlatformOverview data={overview} directoryLoading={loading} crmLoading={crmLeadsLoading} healthLoading={executiveLoading} onOrganizations={openDirectory} onCrm={() => openSection('crm')} onProfile={openProfile} onRefresh={() => { void Promise.all([fetchTenants(), fetchExecutive(), fetchCrmLeads()]); }} />}
+      {section === 'organizations' && (brandView && hasVerifiedSession ? <div className="grid gap-3">
+        <Button variant="ghost" className="min-h-11 justify-self-start" onClick={() => openProfile(selectedProfileSlug)}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />Volver a {profile?.nombre || selectedTenant?.nombre || selectedProfileSlug}</Button>
+        <BrandIdentityPanel key={selectedProfileSlug} slug={selectedProfileSlug} organizationName={profile?.nombre || selectedTenant?.nombre || selectedProfileSlug} /></div>
+        : <OrganizationDirectory key={[searchParams.get('rubro'), searchParams.get('plan'), searchParams.get('estado')].join('|')} tenants={tenants} total={total} loading={loading} error={error} onRefresh={() => void fetchTenants()} onLoadMore={() => void fetchTenants(page + 1)} onProfile={openProfile} onEdit={handleEdit} onImpersonate={handleImpersonate} onToggleStatus={(tenant) => void handleToggleStatus(tenant)} onPurge={handlePurge} onKnowledge={canOpenKnowledge ? openKnowledge : undefined} onInstitutionProfile={organizationProfileVerified ? openInstitutionProfile : undefined}
+          inicial={{ rubro: searchParams.get('rubro'), plan: searchParams.get('plan'), estado: searchParams.get('estado') }} elegida={selectedProfileSlug}
+          ficha={selectedProfileSlug ? <FichaOrganizacion nombre={profile?.nombre || selectedTenant?.nombre || selectedProfileSlug} activa={profile?.is_active ?? selectedTenant?.is_active ?? null} cargando={profileLoading} error={profileError} onCerrar={closeProfile}
+            datos={profile ? [
+              { nombre: 'Responsable', valor: owner?.name || owner?.nombre || owner?.email || 'No disponible' }, { nombre: 'Correo', valor: owner?.email || 'No disponible' },
+              { nombre: 'Plan', valor: profile.plan ? profile.plan.charAt(0).toUpperCase() + profile.plan.slice(1) : 'No disponible' }, { nombre: 'Última actualización', valor: dateLabel(updatedAt) },
+            ] : []}
+            acciones={selectedTenant ? [
+              { id: 'datos', label: 'Editar datos institucionales', icon: Settings2, disabled: selectedTenant.is_active !== true || !organizationProfileVerified, onClick: () => openInstitutionProfile(selectedTenant) },
+              { id: 'plan', label: 'Administrar plan y estado', icon: BadgeCheck, onClick: () => handleEdit(selectedTenant) },
+              { id: 'acceso', label: 'Administrar acceso', icon: Users, onClick: () => handleEdit(selectedTenant, 'users') },
+              { id: 'canales', label: 'Configurar canales', icon: Radio, onClick: () => handleEdit(selectedTenant, 'integrations') },
+              ...(hasVerifiedSession ? [{ id: 'marca', label: 'Identidad de marca', icon: Palette, onClick: () => setSearchParams((antes) => { const next = new URLSearchParams(antes); next.set('vista', 'marca'); return next; }) }] : []),
+              ...(canOpenKnowledge && selectedTenant.is_active === true ? [{ id: 'fuentes', label: 'Fuentes de conocimiento', icon: BookOpen, onClick: () => openKnowledge(selectedTenant) }] : []),
+            ] : []} /> : undefined} />)}
+      {section === 'crm' && <SuperadminLeadsPipeline inicio={{ label: 'Para hoy', icon: CalendarClock, nodo: <ParaHoy agenda={<SuperadminFollowUpQueue />}
+        contactos={<ContactosRecientes contactos={crmLeads} cargando={crmLeadsLoading} error={crmError} enVivo={isConnected} ultimaSenal={crmRealtimeAt} resumen={leadSummary} enlaceOrganizacion={(slug) => `?${sectionUrl('organizations', slug)}`} onActualizar={() => void fetchCrmLeads()} />} /> }} />}
       {section === 'assistants' && <AssistantsHealthPanel />}
       {section === 'demos' && <DemosPanel onPedidos={setDemoPedidos} />}
-      {section === 'channels' && <><div className="platform-warning"><Radio className="shrink-0 mt-0.5" size={19} /><div><h2>Canales y asignaciones</h2><p className="mt-1 text-sm text-muted-foreground">Consultá el inventario de números y su organización asignada. La disponibilidad depende del estado informado por el servicio.</p></div></div><WhatsappInventoryPanel numbers={whatsappNumbers} tenants={tenants} loading={whatsappLoading} error={whatsappError} onRefresh={fetchWhatsappNumbers} onReserve={handleReserveNumber} onRelease={handleReleaseNumber} onAssign={handleAssignNumber} onCreateNumber={handleCreateNumber} onRegisterExternal={handleRegisterExternal} /></>}
-      {section === 'diagnostics' && <><section className="platform-panel"><div className="platform-panel-heading"><div><h2>Disponibilidad de la información</h2><p>Estado de las consultas realizadas en este panel. No representa la disponibilidad global de la plataforma.</p></div><Button variant="outline" disabled={loading || executiveLoading || whatsappLoading || crmLeadsLoading} onClick={() => { void fetchTenants(); void fetchExecutive(); void fetchWhatsappNumbers(); void fetchCrmLeads(); }}><RefreshCw className="mr-2 h-4 w-4" />Reconsultar</Button></div><div className="platform-panel-body">{[
+      {section === 'channels' && <CanalesPlataforma numbers={whatsappNumbers} tenants={tenants} loading={whatsappLoading} error={whatsappError} onRefresh={fetchWhatsappNumbers} onReserve={handleReserveNumber} onRelease={handleReleaseNumber} onAssign={handleAssignNumber} onCreateNumber={handleCreateNumber} onRegisterExternal={handleRegisterExternal} />}
+      {section === 'diagnostics' && <><section className="platform-panel"><div className="platform-panel-heading"><div><h2>Disponibilidad de la información</h2><p>Lo que este panel pudo consultar recién. No dice si toda la plataforma está en línea.</p></div><Button variant="outline" disabled={loading || executiveLoading || whatsappLoading || crmLeadsLoading} onClick={() => { void fetchTenants(); void fetchExecutive(); void fetchWhatsappNumbers(); void fetchCrmLeads(); }}><RefreshCw className="mr-2 h-4 w-4" />Reconsultar</Button></div><div className="platform-panel-body">{[
         { label: 'Directorio de organizaciones', loading, failed: Boolean(error) },
         { label: 'Evaluaciones operativas', loading: executiveLoading, failed: executiveError },
         { label: 'Resumen de seguimiento', loading: executiveLoading, failed: commandError },
@@ -380,13 +406,24 @@ export default function SuperAdminDashboard() {
       ].map((item) => <div className="platform-service-row" key={item.label}><span>{item.label}</span><span className="platform-plan">{item.loading ? 'Consultando…' : item.failed ? 'No disponible' : 'Consulta recibida'}</span></div>)}</div></section><section className="platform-panel"><details className="platform-technical-details"><summary>Ver comprobaciones técnicas de producción</summary><div><ProductionSmokeReport /></div></details></section></>}
     </motion.div>
     <TenantModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSuccess={fetchTenants} tenantToEdit={editingTenant} initialTab={modalTab} onInstitutionProfile={organizationProfileVerified ? openInstitutionProfile : undefined} />
+      <AlertDialog open={pauseTenant !== null} onOpenChange={(open) => { if (!open) setPauseTenant(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desactivar {pauseTenant?.nombre || pauseTenant?.slug}</AlertDialogTitle>
+            <AlertDialogDescription>La organización queda inactiva y conserva todos sus datos. Podés activarla de nuevo desde este mismo menú.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (pauseTenant) void handleToggleStatus(pauseTenant, true); }}>Desactivar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={purgeOpen} onOpenChange={setPurgeOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar organización definitivamente</AlertDialogTitle>
+            <AlertDialogTitle>Eliminar {purgeTenant?.nombre || purgeTenant?.slug || 'la organización'}</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción elimina la organización y sus datos asociados. Confirmá para
-              continuar.
+              Se borran la organización y sus datos asociados. No se puede deshacer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3">

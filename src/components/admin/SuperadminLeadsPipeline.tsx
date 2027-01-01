@@ -1,29 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { enterpriseService } from "@/services/enterpriseService";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Bell, Building2, ChevronDown, Clock3, Columns3, Globe2, Loader2, RefreshCw, Search, Wand2, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Bell,
-  Copy,
-  Mail,
-  MessageCircle,
-  Phone,
-  RefreshCw,
-} from "lucide-react";
-import { trackFrontendEvent } from "@/utils/frontendTelemetry";
+
 import { getEmployeeRoutingV2 } from "@/api/v2/saas";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { idSolapa, SolapasPanel } from "@/components/ui/solapas-panel";
+import { ZonaDesplazable } from "@/components/ui/zona-desplazable";
+import { useAncho } from "@/hooks/useAncho";
+import { cn } from "@/lib/utils";
+import { enterpriseService } from "@/services/enterpriseService";
+import { ApiError, getErrorMessage } from "@/utils/api";
+import { contiene, plano } from "@/utils/buscar";
+import { trackFrontendEvent } from "@/utils/frontendTelemetry";
+import { hace, instante } from "@/utils/tiempoRelativo";
+import EmbudoEtapas from "./crm/EmbudoEtapas";
+import { efectoEtapa, ETAPAS, nombreEtapa, tonoEtapa } from "./crm/etapas";
+import FichaOportunidad, { type DatosFicha } from "./crm/FichaOportunidad";
+import ListaOportunidades, { type FilaOportunidad } from "./crm/ListaOportunidades";
 import LeadAutoAssignmentButton, { type LeadAssignmentRoutingSnapshot } from "./LeadAutoAssignmentButton";
-import { plano } from '@/utils/buscar';
-import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 type LeadStage =
   | "nuevo"
@@ -45,6 +42,7 @@ interface LeadItem {
   } | null;
   id?: string | number;
   tenant_slug?: string;
+  tenant_nombre?: string | null;
   nombre?: string;
   name?: string;
   email?: string;
@@ -70,6 +68,8 @@ interface PipelineResponse {
   by_tenant?: Record<string, number>;
   conversion_rate?: number;
   avg_first_response_seconds?: number;
+  /** There are more cases in the period than the ones that came. */
+  truncated?: boolean;
   items?: LeadItem[];
 }
 interface TenantBoardSnapshot { slug: string; version: number; rows: LeadItem[] }
@@ -78,16 +78,6 @@ const normalizeBoardTenantSlug = (value: unknown): string | null => {
   const slug = value.trim().toLowerCase();
   return /^[a-z0-9][a-z0-9_-]{0,79}$/.test(slug) ? slug : null;
 };
-const STAGES: LeadStage[] = [
-  "nuevo",
-  "contactado",
-  "calificado",
-  "demo_agendada",
-  "propuesta_enviada",
-  "ganado",
-  "perdido",
-];
-
 const normalizeLeadField = (item: LeadItem, ...keys: Array<keyof LeadItem>) => {
   for (const key of keys) {
     const v = item[key];
@@ -140,36 +130,31 @@ const getLeadSourceLabel = (item: LeadItem) =>
     "channel",
   ]);
 const toTimestamp = (value?: string) => {
-  const t = value ? new Date(value).getTime() : 0;
+  const t = instante(value);
   return Number.isFinite(t) ? t : 0;
 };
-const minutesSince = (value?: string) =>
-  toTimestamp(value)
-    ? Math.floor((Date.now() - toTimestamp(value)) / 60000)
-    : null;
-const normalizeStageLabel = (stage?: string) =>
-  (stage || "nuevo").replaceAll("_", " ");
-const getStageBadgeVariant = (
-  stage?: string,
-): "default" | "secondary" | "destructive" | "outline" => {
-  switch (stage) {
-    case "ganado":
-      return "default";
-    case "perdido":
-      return "destructive";
-    case "demo_agendada":
-    case "propuesta_enviada":
-      return "secondary";
-    default:
-      return "outline";
-  }
+/**
+ * The identity of a case for the service. Never the visible number: it repeats between organizations and,
+ * sent as an id, it points to somebody else's case.
+ */
+const getLeadTicketId = (item: LeadItem): number | null => {
+  const directo = normalizeLeadField(item, "ticket_id");
+  const valor = directo || /^(?:municipio|pyme|tenant):(\d+)$/.exec(normalizeLeadField(item, "id"))?.[1] || "";
+  const numero = /^\d+$/.test(valor) ? Number(valor) : 0;
+  return Number.isSafeInteger(numero) && numero > 0 ? numero : null;
 };
+const SIN_IDENTIDAD = "No se pudo identificar el caso. Actualizá la lista y volvé a intentar.";
 
 const metricCount = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString('es-AR') : 'No disponible';
-const metricPercent = (value: unknown, ratio = false) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= (ratio ? 1 : 100) ? `${(value * (ratio ? 100 : 1)).toFixed(1)}%` : 'No disponible';
+const metricPercent = (value: unknown, ratio = false) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= (ratio ? 1 : 100) ? `${(value * (ratio ? 100 : 1)).toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : 'No disponible';
 const metricScore = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100 ? `${value.toFixed(0)} / 100` : 'No disponible';
 
-const SuperadminLeadsPipeline: React.FC = () => {
+type Parte = 'inicio' | 'oportunidades' | 'organizacion' | 'plataforma';
+/** What the screen that holds the tool wants to show first, as one more part of it. */
+interface Props { inicio?: { label: string; icon: LucideIcon; nodo: React.ReactNode } }
+const PERIODOS = [7, 30, 90, 365];
+
+const SuperadminLeadsPipeline: React.FC<Props> = ({ inicio }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [tenantSlug, setTenantSlug] = useState(
@@ -201,11 +186,18 @@ const SuperadminLeadsPipeline: React.FC = () => {
   const [timelineNote, setTimelineNote] = useState("");
   const timelineVersion = useRef(0);
   const timelineBoard = useRef<TenantBoardSnapshot | null>(null);
-  const [playbookPreview, setPlaybookPreview] = useState<any[]>([]);
+  const [retomar, setRetomar] = useState<{ items: any[]; anotado: boolean } | null>(null);
+  const [confirmar, setConfirmar] = useState<"mover" | "retomar" | null>(null);
+  const [moviendo, setMoviendo] = useState(false);
+  const [parte, setParte] = useState<Parte>(() =>
+    // A link that already carries a search opens on its results, not on the agenda.
+    inicio && !["tenant_slug", "q", "sla_only"].some((clave) => searchParams.get(clave)) ? "inicio" : "oportunidades");
+  const ancho = useAncho();
   const [tenantBoardSlug, setTenantBoardSlug] = useState("");
   const [tenantLeads, setTenantLeads] = useState<any[]>([]);
   const [tenantAssignmentRouting, setTenantAssignmentRouting] = useState<LeadAssignmentRoutingSnapshot | null>(null);
   const tenantLeadsVersion = useRef(0);
+  const pipelineVersion = useRef(0);
   const boardAlive = useRef(true);
   const boardSnapshot = useRef<TenantBoardSnapshot | null>(null);
   const [loadedBoard, setLoadedBoard] = useState<TenantBoardSnapshot | null>(null);
@@ -270,7 +262,17 @@ const SuperadminLeadsPipeline: React.FC = () => {
     return () => { boardAlive.current = false; tenantLeadsVersion.current += 1; unreadSummaryVersion.current += 1; timelineVersion.current += 1; boardSnapshot.current = null; };
   }, []);
 
+  const organizaciones = useMemo(() => [...new Set([...Object.keys(data.by_tenant || {}), ...tenantHealth.map((row) => String(row?.tenant_slug || ""))])]
+    .filter((slug) => slug && slug !== "sin_tenant").sort(), [data.by_tenant, tenantHealth]);
+  // A whole name is asked to the service, so a small organization is not hidden behind the newest cases of the rest.
+  // Half a name only narrows what is already here: asking for it would bring nothing.
+  const organizacionExacta = useMemo(() => {
+    const slug = normalizeBoardTenantSlug(tenantSlug);
+    return slug && (!organizaciones.length || organizaciones.includes(slug)) ? slug : "";
+  }, [tenantSlug, organizaciones]);
+
   const fetchPipeline = async () => {
+    const version = ++pipelineVersion.current;
     setLoading(true);
     const failedSections: string[] = [];
     const [
@@ -284,16 +286,16 @@ const SuperadminLeadsPipeline: React.FC = () => {
       healthResult,
     ] = await Promise.allSettled([
       enterpriseService.getLeadsPipeline({
-        tenant_slug: tenantSlug || undefined,
+        tenant_slug: organizacionExacta || undefined,
         since_days: sinceDays,
       }),
       enterpriseService.getLeadInteractions({
-        tenant_slug: tenantSlug || undefined,
+        tenant_slug: organizacionExacta || undefined,
         limit: 20,
         since_days: sinceDays,
       }),
       enterpriseService.getCatalogQuality({
-        tenant_slug: tenantSlug || undefined,
+        tenant_slug: organizacionExacta || undefined,
         limit: 100,
       }),
       enterpriseService.getStrategicOverview({
@@ -311,12 +313,14 @@ const SuperadminLeadsPipeline: React.FC = () => {
       }),
     ]);
 
+    // An older answer never replaces the period chosen after it.
+    if (!boardAlive.current || version !== pipelineVersion.current) return;
     if (pipelineResult.status === "fulfilled") {
       setData(pipelineResult.value || {});
     } else {
       console.error("No se pudo cargar pipeline comercial", pipelineResult.reason);
       setData({});
-      failedSections.push("pipeline");
+      failedSections.push("oportunidades");
     }
 
     if (interactionsResult.status === "fulfilled") {
@@ -334,7 +338,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
     } else {
       console.error("No se pudo cargar calidad de catalogo", qualityResult.reason);
       setCatalogQuality([]);
-      failedSections.push("catalogo");
+      failedSections.push("calidad del catálogo");
     }
 
     if (strategicResult.status === "fulfilled") {
@@ -342,7 +346,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
     } else {
       console.error("No se pudo cargar overview estrategico", strategicResult.reason);
       setStrategicOverview(null);
-      failedSections.push("estrategia");
+      failedSections.push("resumen general");
     }
 
     if (heatmapResult.status === "fulfilled") {
@@ -350,7 +354,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
     } else {
       console.error("No se pudo cargar heatmap estrategico", heatmapResult.reason);
       setHeatmapData(null);
-      failedSections.push("heatmap");
+      failedSections.push("temas y zonas");
     }
 
     if (realtimeResult.status === "fulfilled") {
@@ -358,7 +362,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
     } else {
       console.error("No se pudo cargar realtime AI", realtimeResult.reason);
       setRealtimeAi(null);
-      failedSections.push("realtime");
+      failedSections.push("actividad en vivo");
     }
 
     if (surveysResult.status === "fulfilled") {
@@ -374,22 +378,21 @@ const SuperadminLeadsPipeline: React.FC = () => {
     } else {
       console.error("No se pudo cargar tenant health", healthResult.reason);
       setTenantHealth([]);
-      failedSections.push("health");
+      failedSections.push("evaluación de organizaciones");
     }
 
     if (failedSections.length) {
-      toast.error(`No se cargaron ${failedSections.slice(0, 3).join(", ")}${failedSections.length > 3 ? "..." : ""}.`);
+      toast.error(`No se pudo traer: ${failedSections.slice(0, 3).join(", ")}${failedSections.length > 3 ? "..." : ""}.`);
     }
     setLoading(false);
   };
 
-  useEffect(() => {
-    fetchPipeline();
-    trackFrontendEvent("catalog_quality_queue_opened");
-  }, []);
+  useEffect(() => { trackFrontendEvent("catalog_quality_queue_opened"); }, []);
+  useEffect(() => { void fetchPipeline(); }, [sinceDays, organizacionExacta]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const next = new URLSearchParams(searchParams);
+    setSearchParams((antes) => {
+    const next = new URLSearchParams(antes);
     next.delete("tenant_slug");
     next.delete("sla_only");
     next.delete("q");
@@ -398,7 +401,8 @@ const SuperadminLeadsPipeline: React.FC = () => {
     next.set("sort", sortBy);
     if (slaOnly) next.set("sla_only", "1");
     if (leadSearch.trim()) next.set("q", leadSearch.trim());
-    setSearchParams(next);
+    return next;
+    }, { replace: true });
   }, [tenantSlug, sinceDays, sortBy, slaOnly, leadSearch, setSearchParams]);
 
   useEffect(() => {
@@ -413,6 +417,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
         ? (item.stage || "nuevo") === activeStage
         : true;
       if (!matchesStage) return false;
+      if (tenantSlug.trim() && !contiene(`${item.tenant_slug ?? ""} ${item.tenant_nombre ?? ""}`, tenantSlug)) return false;
       if (!query) return true;
       const haystack = [
         normalizeLeadField(item, "nombre", "name"),
@@ -435,7 +440,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
             (a, b) => toTimestamp(b.created_at) - toTimestamp(a.created_at),
           );
     return sorted;
-  }, [items, activeStage, sortBy, leadSearch]);
+  }, [items, activeStage, sortBy, leadSearch, tenantSlug]);
 
   const filteredInteractions = interactions
     .filter((entry) => (slaOnly ? Boolean(entry.sla_breached) : true))
@@ -443,7 +448,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
     .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0));
 
   const leadKey = (item: LeadItem) =>
-    `${item.ticket_type || "municipio"}:${item.nro_ticket || item.ticket_id || item.id || ""}`;
+    `${item.ticket_type || "municipio"}:${getLeadTicketId(item) || `sin-id:${normalizeLeadField(item, "tenant_slug")}:${item.nro_ticket || ""}`}`;
   const resolveLeadTenantSlug = (item: LeadItem) =>
     normalizeLeadField(item, "tenant_slug") ||
     tenantBoardSlug.trim() ||
@@ -453,7 +458,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
   ).length;
   const buildTenantCasePath = (item: LeadItem) => {
     const slug = resolveLeadTenantSlug(item);
-    const ticketId = item.nro_ticket || item.ticket_id || item.id;
+    const ticketId = getLeadTicketId(item);
     const ticketType = item.ticket_type || "municipio";
     if (!slug || !ticketId) return "";
     const params = new URLSearchParams({
@@ -479,7 +484,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
   const handleOpenTenantOrder = (item: LeadItem) => {
     const path = buildTenantOrderPath(item);
     if (!path) {
-      toast.error("Este lead no tiene pedido vinculado.");
+      toast.error("Este caso no tiene un pedido.");
       return;
     }
     navigate(path);
@@ -491,43 +496,43 @@ const SuperadminLeadsPipeline: React.FC = () => {
     );
   };
 
-  const handleStageChange = async (item: LeadItem, nextStage: string) => {
-    const ticketId = item.nro_ticket || item.ticket_id;
+  const handleStageChange = async (item: LeadItem, nextStage: string, note: string): Promise<boolean> => {
+    const ticketId = getLeadTicketId(item);
     const ticketType = item.ticket_type || "municipio";
     const slug = resolveLeadTenantSlug(item);
-    if (!ticketId) return;
-    const note =
-      window.prompt("Nota de cambio de etapa (opcional):", "") || undefined;
-    if (slug) {
-      await enterpriseService.updateTenantLeadStage(slug, ticketType, ticketId, {
-        stage: nextStage,
-        note,
-      });
-    } else {
-      await enterpriseService.updateLeadStage(ticketId, {
-        stage: nextStage,
-        note,
-        ticket_type: ticketType,
-      });
+    if (!ticketId) { toast.error(SIN_IDENTIDAD); return false; }
+    const cambio = { stage: nextStage, note: note || undefined };
+    try {
+      if (slug) await enterpriseService.updateTenantLeadStage(slug, ticketType, ticketId, cambio);
+      else await enterpriseService.updateLeadStage(ticketId, { ...cambio, ticket_type: ticketType });
+    } catch (error) {
+      toast.error(error instanceof ApiError && error.status === 403 ? "Tu usuario no puede cambiar la etapa de este caso." : "No se confirmó el cambio. Revisá la etapa antes de reintentar.");
+      return false;
     }
-    fetchPipeline();
+    if (!boardAlive.current) return false;
+    toast.success(`Pasó a «${nombreEtapa(nextStage)}».`);
+    setSelectedTimelineLead((actual) => (actual === item ? { ...item, stage: nextStage } : actual));
+    setData((antes) => ({ ...antes, items: antes.items?.map((fila) => (fila === item ? { ...fila, stage: nextStage } : fila)) }));
+    void fetchPipeline();
+    return true;
   };
 
   const handleBulkStageUpdate = async () => {
-    const updates = filteredItems
-      .filter((item) => selectedLeadKeys.includes(leadKey(item)))
-      .map((item) => ({
-        ticket_type: (item.ticket_type || "municipio") as string,
-        ticket_id: (item.nro_ticket || item.ticket_id) as string | number,
-      }))
+    const elegidos = filteredItems.filter((item) => selectedLeadKeys.includes(leadKey(item)));
+    const updates = elegidos
+      .map((item) => ({ ticket_type: (item.ticket_type || "municipio") as string, ticket_id: getLeadTicketId(item), tenant_slug: resolveLeadTenantSlug(item) || undefined }))
       .filter((it) => it.ticket_id);
-    if (!updates.length) return toast.error("Seleccioná leads válidos.");
-    await enterpriseService.bulkUpdateLeadStage({
-      stage: String(bulkStage),
-      updates,
-    });
-    setSelectedLeadKeys([]);
-    fetchPipeline();
+    if (!updates.length) { toast.error("Elegí casos de la lista."); return; }
+    setMoviendo(true);
+    try {
+      const respuesta = await enterpriseService.bulkUpdateLeadStage({ stage: String(bulkStage), updates }) as { changed?: unknown; errors?: unknown[] } | null;
+      if (!boardAlive.current) return;
+      const fallas = (Array.isArray(respuesta?.errors) ? respuesta.errors.length : 0) + elegidos.length - updates.length;
+      if (fallas) toast.error(`${fallas === 1 ? "Un caso no se movió" : `${fallas} casos no se movieron`}. Revisá la lista.`); else toast.success("Listo, los casos cambiaron de etapa.");
+      setSelectedLeadKeys([]);
+      void fetchPipeline();
+    } catch { if (boardAlive.current) toast.error("No se confirmó el cambio. Revisá la lista antes de reintentar."); }
+    finally { if (boardAlive.current) { setMoviendo(false); setConfirmar(null); } }
   };
 
   const handleOpenTimeline = async (item: LeadItem) => {
@@ -535,12 +540,12 @@ const SuperadminLeadsPipeline: React.FC = () => {
       : selectedTimelineLead === item ? timelineBoard.current : null;
     if (snapshot && !isCurrentBoard(snapshot)) return;
     const version = ++timelineVersion.current;
-    const ticketId = item.nro_ticket || item.ticket_id;
+    const ticketId = getLeadTicketId(item);
     const ticketType = item.ticket_type || "municipio";
     const slug = resolveLeadTenantSlug(item);
-    if (!ticketId) return;
     timelineBoard.current = snapshot;
     setSelectedTimelineLead(item); setTimelineEvents([]); setTimelineNote("");
+    if (!ticketId) { toast.error(SIN_IDENTIDAD); return; }
     try {
       const resp = slug
         ? await enterpriseService.getTenantLeadTimeline(slug, ticketType, ticketId)
@@ -550,75 +555,46 @@ const SuperadminLeadsPipeline: React.FC = () => {
     } catch { if (boardAlive.current && version === timelineVersion.current) toast.error("No se pudo verificar el historial del caso."); }
   };
 
-  const handleSuggestAssignee = async (item: LeadItem) => {
+  const handleSuggestAssignee = async (item: LeadItem, pedido: { categoria: string; zona: string }) => {
     const slug = item.tenant_slug;
-    if (!slug) return toast.error("Lead sin tenant_slug para sugerencia.");
-    const categoria =
-      window.prompt("Categoría para sugerencia:", "") || undefined;
-    const zona = window.prompt("Zona para sugerencia:", "") || undefined;
+    if (!slug) return;
     try {
-      const response = await enterpriseService.suggestAssignee(slug, {
-        categoria,
-        zona,
-        required_permission: requiredPermission || undefined,
-      });
+      const response = await enterpriseService.suggestAssignee(slug, { categoria: pedido.categoria.trim() || undefined, zona: pedido.zona.trim() || undefined, required_permission: requiredPermission || undefined });
       const suggestions = response?.items || response?.suggestions || [];
-      const ordered = balanceLoadEnabled
-        ? suggestions
-            .slice()
-            .sort(
-              (a: any, b: any) =>
-                (a?.workload_open_tickets || 0) -
-                (b?.workload_open_tickets || 0),
-            )
-        : suggestions;
-      setAssigneeSuggestions((prev) => ({
-        ...prev,
-        [leadKey(item)]: ordered.slice(0, 3),
-      }));
-      toast.success("Sugerencias cargadas.");
-    } catch (error) {
-      console.error(error);
-      toast.error("No se pudieron obtener sugerencias de responsable.");
-    }
+      const ordered = balanceLoadEnabled ? suggestions.slice().sort((a: any, b: any) => (a?.workload_open_tickets || 0) - (b?.workload_open_tickets || 0)) : suggestions;
+      if (!boardAlive.current) return;
+      setAssigneeSuggestions((prev) => ({ ...prev, [leadKey(item)]: ordered.slice(0, 3) }));
+      if (!ordered.length) toast.message("Nadie del equipo coincide con ese tema y esa zona.");
+    } catch { if (boardAlive.current) toast.error("No se pudo consultar al equipo. Probá de nuevo."); }
   };
 
   const handleAddTimelineNote = async () => {
     if (!selectedTimelineLead || !timelineNote.trim()) return;
     const snapshot = timelineBoard.current;
     if (snapshot && !isCurrentBoard(snapshot)) return;
-    const ticketId =
-      selectedTimelineLead.nro_ticket || selectedTimelineLead.ticket_id;
+    const ticketId = getLeadTicketId(selectedTimelineLead);
     const ticketType = selectedTimelineLead.ticket_type || "municipio";
     const slug = resolveLeadTenantSlug(selectedTimelineLead);
-    if (!ticketId) return;
-    if (slug) {
-      await enterpriseService.addTenantLeadTimelineNote(slug, ticketType, ticketId, {
-        note: timelineNote.trim(),
-      });
-    } else {
-      await enterpriseService.addLeadTimelineNote(ticketType, ticketId, {
-        note: timelineNote.trim(),
-      });
-    }
+    if (!ticketId) { toast.error(SIN_IDENTIDAD); return; }
+    const nota = { note: timelineNote.trim() };
+    try {
+      if (slug) await enterpriseService.addTenantLeadTimelineNote(slug, ticketType, ticketId, nota);
+      else await enterpriseService.addLeadTimelineNote(ticketType, ticketId, nota);
+    } catch { if (boardAlive.current) toast.error("No se guardó la nota. Tu texto sigue en el cuadro."); return; }
     if (!boardAlive.current || (snapshot && !isCurrentBoard(snapshot))) return;
     setTimelineNote("");
-    handleOpenTimeline(selectedTimelineLead);
+    void handleOpenTimeline(selectedTimelineLead);
   };
 
   const handleRunPlaybook = async (dryRun: boolean) => {
-    if (!dryRun) {
-      const confirmed = window.confirm(
-        "¿Confirmás ejecutar playbook en productivo?",
-      );
-      if (!confirmed) return;
-    }
-    const resp = await enterpriseService.runLeadsPlaybook({
-      dry_run: dryRun,
-      only_sla_breached: true,
-      limit: 50,
-    });
-    setPlaybookPreview(resp?.items || []);
+    setMoviendo(true);
+    try {
+      const resp = await enterpriseService.runLeadsPlaybook({ dry_run: dryRun, only_sla_breached: true, limit: 50 });
+      if (!boardAlive.current) return;
+      setRetomar({ items: resp?.items || [], anotado: !dryRun });
+      if (!dryRun) setConfirmar(null);
+    } catch { if (boardAlive.current) toast.error(dryRun ? "No se pudo preparar la lista. Probá de nuevo." : "No se confirmó la anotación. Revisá el historial de un caso antes de reintentar."); }
+    finally { if (boardAlive.current) setMoviendo(false); }
   };
 
   const openWhatsApp = (phone: string) =>
@@ -675,7 +651,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
       .filter((lead) => tenantSelectedLeadKeys.includes(leadKey(lead)))
       .map((lead) => ({
         ticket_type: (lead.ticket_type || "municipio") as string,
-        ticket_id: (lead.nro_ticket || lead.ticket_id) as string | number,
+        ticket_id: getLeadTicketId(lead),
       }))
       .filter((item) => item.ticket_id);
     if (!updates.length) {
@@ -739,1093 +715,212 @@ const SuperadminLeadsPipeline: React.FC = () => {
         zonas: parseCsv(employeeZonas),
         permisos: parseCsv(employeePermisos),
       });
-      toast.success("Scope de empleado actualizado.");
+      toast.success("Permisos actualizados.");
     } catch (error) {
       console.error(error);
-      toast.error("No se pudo actualizar scope de empleado.");
+      toast.error("No se pudieron guardar los permisos.");
     }
   };
 
-  return (
-    <section className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Seguimiento comercial</CardTitle>
-          <CardDescription>
-            Oportunidades, etapas, historial y acciones comerciales por organización.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-end gap-2">
-            <input
-              className="h-10 rounded border px-3 text-sm"
-              aria-label="Filtrar CRM por organización"
-              placeholder="Identificador de organización"
-              value={tenantSlug}
-              onChange={(e) => setTenantSlug(e.target.value)}
-            />
-            <input
-              className="h-10 min-w-[220px] rounded border px-3 text-sm"
-              aria-label="Buscar oportunidades"
-              placeholder="Contacto, organización, correo o caso"
-              value={leadSearch}
-              onChange={(e) => setLeadSearch(e.target.value)}
-            />
-            <input
-              className="h-10 w-24 rounded border px-3 text-sm"
-              type="number"
-              value={sinceDays}
-              onChange={(e) => setSinceDays(Number(e.target.value) || 30)}
-            />
-            <select
-              className="h-10 rounded border px-3 text-sm"
-              value={sortBy}
-              onChange={(e) =>
-                setSortBy(e.target.value as "recent" | "relevance")
-              }
-            >
-              <option value="recent">Más recientes</option>
-              <option value="relevance">Mayor relevancia</option>
-            </select>
-            <Button
-              variant={slaOnly ? "default" : "outline"}
-              onClick={() => setSlaOnly((v) => !v)}
-            >
-              {slaOnly ? "Solo SLA vencido" : "Filtrar SLA vencido"}
-            </Button>
-            <Button onClick={fetchPipeline} disabled={loading}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Actualizar
-            </Button>
-          </div>
+  const cuentasEtapa = useMemo(() => {
+    const cuentas: Record<string, number> = {};
+    for (const item of items) { const etapa = normalizeLeadField(item, "stage") || "nuevo"; cuentas[etapa] = (cuentas[etapa] ?? 0) + 1; }
+    return cuentas;
+  }, [items]);
+  const nombreOrganizacion = (item: LeadItem) => normalizeLeadField(item, "tenant_nombre", "tenant_slug");
+  const aFila = (item: LeadItem): FilaOportunidad => ({
+    clave: leadKey(item), nombre: normalizeLeadField(item, "nombre", "name").replace(/^Lead$/, "") || "Sin nombre", organizacion: nombreOrganizacion(item),
+    numero: normalizeLeadField(item, "nro_ticket", "ticket_id"), etapa: normalizeLeadField(item, "stage") || "nuevo", creado: item.created_at, telefono: normalizeLeadField(item, "telefono", "phone"), pedido: getLeadOrderId(item),
+  });
+  const elegido = selectedTimelineLead;
+  const ficha: DatosFicha | null = elegido ? { ...aFila(elegido), correo: normalizeLeadField(elegido, "email"), origen: getLeadSourceLabel(elegido) } : null;
+  const cerrarFicha = () => {
+    const clave = elegido ? leadKey(elegido) : "";
+    timelineVersion.current += 1; timelineBoard.current = null;
+    setSelectedTimelineLead(null); setTimelineEvents([]); setTimelineNote("");
+    requestAnimationFrame(() => document.getElementById(`op-${clave}`)?.focus());
+  };
+  const abrirFicha = (item: LeadItem) => {
+    void handleOpenTimeline(item);
+    requestAnimationFrame(() => document.getElementById("ficha-oportunidad")?.focus({ preventScroll: ancho }));
+  };
+  const copiar = (texto: string, aviso: string) => void navigator.clipboard.writeText(texto).then(() => toast.success(aviso), () => toast.error("El navegador no permitió copiar."));
+  const fichaEnTelefono = !ancho && ficha !== null && (parte === "oportunidades" || parte === "organizacion");
+  const interaccionesVisibles = filteredInteractions.slice(0, 20);
+  const puntosVisibles = (heatmapData?.heatmap_points || []).filter((p: any) => contiene(p?.categoria, heatmapCategoryFilter) && contiene(p?.zona, heatmapZoneFilter) && contiene(p?.tipo, heatmapTypeFilter)).length;
+  const numeroO = (valor: string) => (loading ? "Cargando…" : valor);
 
-          <div className="space-y-3" aria-label="Métricas de la selección comercial">
-            <p className="text-xs text-muted-foreground">Selección devuelta por el servicio para el período y la organización elegidos. Puede estar limitada; no representa todo el CRM.</p>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Casos en la selección</p><p className="text-2xl font-bold">{loading ? 'Cargando…' : metricCount(data.total)}</p></CardContent></Card>
-              <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Conversión en la selección</p><p className="text-2xl font-bold">{loading ? 'Cargando…' : typeof data.total === 'number' && data.total > 0 ? metricPercent(data.conversion_rate, true) : 'No disponible'}</p></CardContent></Card>
-              <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Primera respuesta promedio</p><p className="text-2xl font-bold">{loading ? 'Cargando…' : typeof data.avg_first_response_seconds === 'number' && Number.isFinite(data.avg_first_response_seconds) && data.avg_first_response_seconds >= 0 ? `${Math.round(data.avg_first_response_seconds)} s` : 'No disponible'}</p></CardContent></Card>
+  return (
+    <section aria-label="Seguimiento comercial" className="grid gap-3">
+      <SolapasPanel nombre="Seguimiento comercial" panelId="crm-comercial" activa={parte} onCambiar={(id) => setParte(id as Parte)} className={cn(fichaEnTelefono && "hidden")}
+        solapas={[...(inicio ? [{ id: "inicio", label: inicio.label, icon: inicio.icon }] : []), { id: "oportunidades", label: "Oportunidades", icon: Columns3 }, { id: "organizacion", label: "Una organización", icon: Building2 }, { id: "plataforma", label: "Toda la plataforma", icon: Globe2 }]} />
+
+      {/* The three parts stay mounted: each one keeps what was loaded and chosen while another is in view. */}
+      <div id="crm-comercial" role="tabpanel" aria-labelledby={idSolapa("crm-comercial", parte)} className="grid gap-3">
+        {inicio && parte === "inicio" ? inicio.nodo : null}
+        <div className={cn("grid gap-3", (parte !== "oportunidades" || fichaEnTelefono) && "hidden")}>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative min-w-[12rem] flex-[2_1_14rem]"><span className="sr-only">Buscar oportunidades</span><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input aria-label="Buscar oportunidades" className={cn(CAMPO, "w-full pl-9")} placeholder="Nombre, correo, teléfono o número" value={leadSearch} onChange={(e) => setLeadSearch(e.target.value)} /></label>
+            <input aria-label="Filtrar CRM por organización" list="crm-organizaciones" className={cn(CAMPO, "min-w-[10rem] flex-[1_1_10rem] max-sm:order-1")} placeholder="Todas las organizaciones" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} />
+            <datalist id="crm-organizaciones">{organizaciones.map((slug) => <option key={slug} value={slug} />)}</datalist>
+            <select aria-label="Período" className={cn(CAMPO, "max-sm:order-3 max-sm:flex-1")} value={sinceDays} onChange={(e) => setSinceDays(Number(e.target.value))}>{[...new Set([...PERIODOS, sinceDays])].sort((a, b) => a - b).map((d) => <option key={d} value={d}>{d === 365 ? "Último año" : `Últimos ${d} días`}</option>)}</select>
+            <select aria-label="Orden" className={cn(CAMPO, "max-sm:order-3 max-sm:flex-1")} value={sortBy} onChange={(e) => setSortBy(e.target.value as "recent" | "relevance")}><option value="recent">Más nuevas</option><option value="relevance">Más importantes</option></select>
+            <Button type="button" variant="outline" className="group min-h-11 max-sm:order-2" onClick={fetchPipeline} disabled={loading}><RefreshCw aria-hidden="true" className={cn("h-4 w-4 sm:mr-2 transition-transform group-hover:rotate-45 motion-reduce:transform-none", loading && "animate-spin motion-reduce:animate-none")} /><span className="sr-only sm:not-sr-only">Actualizar</span></Button>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <EmbudoEtapas cuentas={cuentasEtapa} activa={activeStage} onElegir={setActiveStage} />
+            <div role="group" aria-label="Métricas de la selección comercial" title="Cuenta los casos de esta lista, no todo el CRM" className="grid grid-cols-3 gap-4 rounded-xl border border-border bg-card px-4 py-3 lg:flex lg:h-20 lg:items-center">
+              <p><span className="block text-xs text-muted-foreground">Casos</span><strong className="font-bold tabular-nums">{numeroO(metricCount(data.total))}</strong></p>
+              <p><span className="block text-xs text-muted-foreground">Ganados</span><strong className="font-bold tabular-nums">{numeroO(typeof data.total === "number" && data.total > 0 ? metricPercent(data.conversion_rate, true) : "No disponible")}</strong></p>
+              <p><span className="block text-xs text-muted-foreground">Primera respuesta</span><strong className="font-bold tabular-nums">{numeroO(typeof data.avg_first_response_seconds === "number" && Number.isFinite(data.avg_first_response_seconds) && data.avg_first_response_seconds >= 0 ? `${Math.round(data.avg_first_response_seconds / 60)} min` : "No disponible")}</strong></p>
             </div>
           </div>
-          <details className="rounded-lg border p-4">
-            <summary className="cursor-pointer text-sm font-medium">Resumen comercial de toda la plataforma</summary>
-            <p className="my-3 text-xs text-muted-foreground">Datos globales de los últimos {sinceDays} días. El filtro de organización del listado no se aplica a este resumen.</p>
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div><dt className="text-xs text-muted-foreground">Casos globales</dt><dd>{loading ? 'Cargando…' : metricCount(strategicOverview?.totals?.total_leads)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Casos abiertos globales</dt><dd>{loading ? 'Cargando…' : metricCount(strategicOverview?.totals?.open_leads)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">SLA vencido global</dt><dd>{loading ? 'Cargando…' : metricCount(strategicOverview?.totals?.sla_breached)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Tasa de ganados global</dt><dd>{loading ? 'Cargando…' : typeof strategicOverview?.totals?.total_leads === 'number' && strategicOverview.totals.total_leads > 0 ? metricPercent(strategicOverview?.totals?.win_rate) : 'No disponible'}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Sesiones en tiempo real</dt><dd>{loading ? 'Cargando…' : metricCount(realtimeAi?.active_sessions)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Cobertura de asignación</dt><dd>{loading ? 'Cargando…' : metricPercent(realtimeAi?.coverage_ratio, true)}</dd></div>
-            </dl>
-          </details>
+        </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Interacciones (lead_score desc)</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {filteredInteractions.map((entry, i) => (
-                <div
-                  key={`int-${i}`}
-                  className="rounded border px-3 py-2 text-sm"
-                >
-                  <div className="flex items-center gap-2">
-                    <p className="font-medium">{entry.lead_name || "Lead"}</p>
-                    {entry.sla_breached ? (
-                      <Badge variant="destructive">SLA</Badge>
-                    ) : null}
-                  </div>
-                  <p
-                    className="text-xs text-muted-foreground"
-                    title={`urgencia: ${entry.urgency_score ?? "—"} · completitud: ${entry.completeness_score ?? "—"} · actividad: ${entry.activity_score ?? "—"}`}
-                  >
-                    lead_score: {entry.lead_score ?? "—"} · relevance:{" "}
-                    {entry.relevance_score ?? "—"}
-                  </p>
-                  {entry.last_message ? (
-                    <p className="text-xs mt-1">{entry.last_message}</p>
-                  ) : null}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Cola de calidad de catálogo</CardTitle>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="p-2">Tenant</th>
-                    <th className="p-2">Producto</th>
-                    <th className="p-2">Confidence</th>
-                    <th className="p-2">Issues</th>
-                    <th className="p-2">Review</th>
-                    <th className="p-2">Estado</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {catalogQuality.map((item, idx) => {
-                    const c = item.confidence_score;
-                    const status =
-                      item.review_required ||
-                      (typeof c === "number" && c < 0.65)
-                        ? { label: "Crítico", cls: "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-200" }
-                        : typeof c === "number" && c < 0.85
-                          ? {
-                              label: "Revisar",
-                              cls: "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-200",
-                            }
-                          : typeof c === "number" &&
-                              c >= 0.85 &&
-                              Array.isArray(item.quality_issues) &&
-                              item.quality_issues.length
-                            ? {
-                                label: "Observación",
-                                cls: "bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-200",
-                              }
-                            : {
-                                label: "OK",
-                                cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200",
-                              };
-                    return (
-                      <tr key={`q-${idx}`} className="border-b">
-                        <td className="p-2">{item.tenant_slug || "—"}</td>
-                        <td className="p-2">{item.product_name || "—"}</td>
-                        <td className="p-2">
-                          {typeof c === "number"
-                            ? `${(c * 100).toFixed(0)}%`
-                            : "—"}
-                        </td>
-                        <td className="p-2">
-                          {Array.isArray(item.quality_issues) &&
-                          item.quality_issues.length
-                            ? item.quality_issues.join(", ")
-                            : "—"}
-                        </td>
-                        <td className="p-2">
-                          {item.review_required ? (
-                            <Badge variant="destructive">Requerida</Badge>
-                          ) : (
-                            <Badge variant="outline">No</Badge>
-                          )}
-                        </td>
-                        <td className="p-2">
-                          <span
-                            className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${status.cls}`}
-                          >
-                            {status.label}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Mapa de calor estratégico (CEO)</CardTitle>
-              <CardDescription>
-                Filtros por categoría/zona/tipo con top categorías y zonas.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <input
-                  className="h-9 rounded border px-3 text-sm"
-                  placeholder="Filtrar categoría"
-                  value={heatmapCategoryFilter}
-                  onChange={(e) => setHeatmapCategoryFilter(e.target.value)}
-                />
-                <input
-                  className="h-9 rounded border px-3 text-sm"
-                  placeholder="Filtrar zona"
-                  value={heatmapZoneFilter}
-                  onChange={(e) => setHeatmapZoneFilter(e.target.value)}
-                />
-                <input
-                  className="h-9 rounded border px-3 text-sm"
-                  placeholder="Filtrar tipo"
-                  value={heatmapTypeFilter}
-                  onChange={(e) => setHeatmapTypeFilter(e.target.value)}
-                />
+        <div className={cn("grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]", (parte === "plataforma" || parte === "inicio") && "hidden")}>
+          <div className={cn("min-w-0", fichaEnTelefono && "hidden")}>
+            <div className={cn("flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:h-[calc(100dvh-27rem)] lg:min-h-[26rem]", parte !== "oportunidades" && "hidden")}>
+              <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
+                {selectedFilteredLeadCount ? <>
+                  <strong className="text-sm">{selectedFilteredLeadCount === 1 ? "1 elegido" : `${selectedFilteredLeadCount} elegidos`}</strong>
+                  <label className="flex items-center gap-2 text-sm">Mover a<select className={CAMPO} value={bulkStage} onChange={(e) => setBulkStage(e.target.value as LeadStage)}>{ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label>
+                  <Button type="button" className="min-h-11" onClick={() => setConfirmar("mover")}>Mover</Button>
+                  <Button type="button" variant="ghost" className="min-h-11" onClick={() => setSelectedLeadKeys([])}>Cancelar</Button>
+                </> : <>
+                  <p role="status" className="text-sm text-muted-foreground">{loading ? "Trayendo los casos…" : `${filteredItems.length} ${filteredItems.length === 1 ? "caso" : "casos"}${activeStage ? ` en «${nombreEtapa(activeStage)}»` : ""}`}{data.truncated && !loading ? <span className="block text-xs">Son los más nuevos. Para ver todos, elegí una organización o menos días.</span> : null}</p>
+                  <Button type="button" variant="ghost" className="group ml-auto min-h-11" disabled={moviendo} onClick={() => void handleRunPlaybook(true)}><Clock3 aria-hidden="true" className="mr-1.5 h-4 w-4 transition-transform group-hover:rotate-45 motion-reduce:transform-none" />¿Cuáles conviene retomar?</Button>
+                </>}
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-                    Top categorías
-                  </p>
-                  <div className="space-y-1">
-                    {(heatmapData?.top_categories || []).map(
-                      (c: any, idx: number) => (
-                        <button
-                          key={`cat-${idx}`}
-                          className="flex w-full items-center justify-between rounded border px-2 py-1 text-sm"
-                          onClick={() =>
-                            setHeatmapCategoryFilter(c?.categoria || "")
-                          }
-                        >
-                          <span>{c?.categoria || "—"}</span>
-                          <Badge variant="outline">{c?.count ?? 0}</Badge>
-                        </button>
-                      ),
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-                    Top zonas
-                  </p>
-                  <div className="space-y-1">
-                    {(heatmapData?.top_zones || []).map(
-                      (z: any, idx: number) => (
-                        <button
-                          key={`zone-${idx}`}
-                          className="flex w-full items-center justify-between rounded border px-2 py-1 text-sm"
-                          onClick={() => setHeatmapZoneFilter(z?.zona || "")}
-                        >
-                          <span>{z?.zona || "—"}</span>
-                          <Badge variant="outline">{z?.count ?? 0}</Badge>
-                        </button>
-                      ),
-                    )}
-                  </div>
-                </div>
+              {retomar ? <div className="border-b border-border bg-amber-50 p-3 text-sm text-foreground dark:bg-amber-950/40">
+                <p className="font-semibold">{retomar.anotado ? `Quedaron anotados ${retomar.items.length} casos para retomar.` : retomar.items.length ? `${retomar.items.length} casos llevan más de media hora sin movimiento y tienen teléfono o correo.` : "No hay casos demorados con teléfono o correo."}</p>
+                {retomar.items.length ? <p className="mt-0.5 text-muted-foreground">Son casos de todas las organizaciones. No se manda ningún mensaje.</p> : null}
+                <div className="mt-2 flex flex-wrap gap-2">{!retomar.anotado && retomar.items.length ? <Button type="button" variant="outline" className="min-h-11" onClick={() => setConfirmar("retomar")}><Wand2 aria-hidden="true" className="mr-1.5 h-4 w-4" />Anotarlo en cada caso</Button> : null}<Button type="button" variant="ghost" className="min-h-11" onClick={() => setRetomar(null)}>Cerrar</Button></div>
+              </div> : null}
+              {filteredItems.length ? <ListaOportunidades filas={filteredItems.map(aFila)} elegida={elegido ? leadKey(elegido) : null} marcadas={selectedLeadKeys} vista={`${activeStage}|${sortBy}|${leadSearch}|${tenantSlug}`} onWhatsApp={openWhatsApp}
+                onMarcar={(clave) => { const item = filteredItems.find((x) => leadKey(x) === clave); if (item) handleToggleLeadSelection(item); }} onElegir={(clave) => { const item = filteredItems.find((x) => leadKey(x) === clave); if (item) abrirFicha(item); }} />
+                : loading ? null : <p className="p-8 text-center text-sm text-muted-foreground">{leadSearch || activeStage || tenantSlug ? "Nada coincide con lo que buscás." : "No entraron casos en este período."}</p>}
+            </div>
+
+            <div className={cn("grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm", parte !== "organizacion" && "hidden")}>
+              <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void fetchTenantLeads(); }}>
+                <label className="grid min-w-[12rem] flex-1 gap-1 text-sm font-semibold">Organización<input className={cn(CAMPO, "font-normal")} list="crm-organizaciones" placeholder="por ejemplo, mi-municipio" value={tenantBoardSlug} onChange={(e) => { currentTenantBoardSlug.current = e.target.value; retireTenantBoard(); setTenantBoardSlug(e.target.value); }} /></label>
+                <label className="grid gap-1 text-sm font-semibold">Etapa<select className={cn(CAMPO, "font-normal")} value={tenantStageFilter} onChange={(e) => { retireTenantBoard(); setTenantStageFilter(e.target.value); }}><option value="">Todas</option>{ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label>
+                <Button type="submit" className="min-h-11" disabled={tenantBoardLoading || tenantBulkLoading || !normalizeBoardTenantSlug(tenantBoardSlug)}>{tenantBoardLoading ? <Loader2 aria-hidden="true" className="mr-1.5 h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}Ver casos</Button>
+              </form>
+              {tenantBoardError ? <p role="alert" className="text-sm font-medium text-destructive">{tenantBoardError}</p> : <p role="status" className="text-sm text-muted-foreground">{tenantBoardLoading ? "Trayendo los casos de esta organización…" : loadedBoard ? `${tenantLeads.length} ${tenantLeads.length === 1 ? "caso" : "casos"} de ${loadedBoard.slug}.` : "Elegí una organización para ver sus casos, su equipo y sus encuestas."}</p>}
+              <div className={cn("flex flex-wrap items-center gap-2", !loadedBoard && "hidden")}>
+                <label className="flex items-center gap-2 text-sm">Pasar los elegidos a<select className={CAMPO} value={tenantBulkStage} onChange={(e) => setTenantBulkStage(e.target.value as LeadStage)}>{ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label>
+                <Button type="button" variant="outline" className="min-h-11" onClick={handleTenantBulkStage} disabled={!loadedBoard || tenantBoardLoading || tenantBulkLoading || !tenantSelectedLeadKeys.length}>Actualizar etapa</Button>
+                {tenantSelectedLeadKeys.length ? <span className="text-sm text-muted-foreground">{efectoEtapa(String(tenantBulkStage), tenantSelectedLeadKeys.length)}</span> : null}
               </div>
-              <div className="rounded border p-3 text-sm text-muted-foreground">
-                Points visibles:{" "}
-                {
-                  (heatmapData?.heatmap_points || []).filter(
-                    (p: any) =>
-                      (!heatmapCategoryFilter ||
-                        (p?.categoria || "")
-                          .toLowerCase()
-                          .includes(heatmapCategoryFilter.toLowerCase())) &&
-                      (!heatmapZoneFilter ||
-                        (p?.zona || "")
-                          .toLowerCase()
-                          .includes(heatmapZoneFilter.toLowerCase())) &&
-                      (!heatmapTypeFilter ||
-                        (p?.tipo || "")
-                          .toLowerCase()
-                          .includes(heatmapTypeFilter.toLowerCase())),
-                  ).length
-                }
-              </div>
-            </CardContent>
-          </Card>
+              {tenantLeads.length ? <ZonaDesplazable className="max-h-[50dvh] overflow-auto rounded-xl border border-border"><table className="w-full text-sm">
+                <thead className="sticky top-0 z-10 bg-card"><tr className="border-b border-border text-left text-muted-foreground"><th className="p-2"><span className="sr-only">Elegir</span></th><th className="p-2">Caso</th><th className="p-2">Etapa</th><th className="p-2">Responsable</th><th className="p-2"><span className="sr-only">Ficha</span></th></tr></thead>
+                <tbody>{tenantLeads.map((lead, idx) => { const fila = aFila(lead), viendo = Number(lead?.collaboration_state?.active_viewers_count || 0), sinLeer = Number(lead?.collaboration_state?.unread_viewer_count || 0); return (
+                  <tr key={`${fila.clave}-${idx}`} className={cn("border-b border-border last:border-0", elegido === lead && "bg-primary/10")}>
+                    <td className="p-0"><label className="flex h-12 w-11 cursor-pointer items-center justify-center"><span className="sr-only">Elegir el caso {fila.numero}</span><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" disabled={tenantBoardLoading || tenantBulkLoading} checked={tenantSelectedLeadKeys.includes(leadKey(lead))} onChange={() => setTenantSelectedLeadKeys((prev) => prev.includes(leadKey(lead)) ? prev.filter((k) => k !== leadKey(lead)) : [...prev, leadKey(lead)])} /></label></td>
+                    <td className="p-2"><strong className="block font-semibold">{fila.nombre}</strong><span className="text-xs text-muted-foreground">{[fila.numero && `n.º ${fila.numero}`, fila.pedido && `pedido ${fila.pedido}`, hace(lead.created_at), viendo > 0 && `${viendo} mirándolo`, sinLeer > 0 && `${sinLeer} sin leerlo`].filter(Boolean).join(", ")}</span></td>
+                    <td className="p-2"><span className={cn("whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", tonoEtapa(fila.etapa))}>{nombreEtapa(fila.etapa)}</span>{lead?.assigned_employee_workload_open_tickets !== undefined ? <span className="ml-2 text-xs text-muted-foreground">{lead.assigned_employee_workload_open_tickets} abiertos</span> : null}</td>
+                    <td className="p-2"><LeadAutoAssignmentButton lead={lead} tenantSlug={loadedBoard?.slug || ""} routingSnapshot={tenantAssignmentRouting} requiredPermission={requiredPermission} onConfirmed={() => { if (loadedBoard && isCurrentBoard(loadedBoard)) return fetchTenantLeads(loadedBoard.slug); }} /></td>
+                    <td className="p-2 text-right"><Button type="button" variant="outline" className="min-h-11" onClick={() => abrirFicha(lead)}>Abrir</Button></td>
+                  </tr>); })}</tbody></table></ZonaDesplazable> : null}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Leads</CardTitle>
-              <CardDescription>
-                {filteredItems.length} resultados visibles
-                {leadSearch.trim() ? ` para “${leadSearch.trim()}”` : ""}.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 overflow-x-auto">
-              <div className="flex flex-wrap gap-2">
-                <select
-                  className="h-9 rounded border px-2 text-sm"
-                  value={bulkStage}
-                  onChange={(e) => setBulkStage(e.target.value as LeadStage)}
-                >
-                  {STAGES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  size="sm"
-                  onClick={handleBulkStageUpdate}
-                  disabled={!selectedFilteredLeadCount}
-                >
-                  Mover {selectedFilteredLeadCount || 0}
-                </Button>
-                {!selectedFilteredLeadCount ? (
-                  <span className="text-xs text-muted-foreground">
-                    Selecciona leads visibles para aplicar bulk stage.
-                  </span>
-                ) : null}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleRunPlaybook(true)}
-                >
-                  Playbook preview
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => handleRunPlaybook(false)}
-                >
-                  Playbook ejecutar
-                </Button>
-              </div>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="p-2">Sel</th>
-                    <th className="p-2">Lead</th>
-                    <th className="p-2">Tenant</th>
-                    <th className="p-2">Stage</th>
-                    <th className="p-2">Contacto</th>
-                    <th className="p-2">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredItems.map((item) => {
-                    const name =
-                      normalizeLeadField(item, "nombre", "name") ||
-                      "Sin nombre";
-                    const phone = normalizeLeadField(item, "telefono", "phone");
-                    const email = normalizeLeadField(item, "email");
-                    const mins = minutesSince(item.created_at);
-                    return (
-                      <tr key={leadKey(item)} className="border-b align-top">
-                        <td className="p-2">
-                          <input
-                            type="checkbox"
-                            checked={selectedLeadKeys.includes(leadKey(item))}
-                            onChange={() => handleToggleLeadSelection(item)}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <div className="space-y-1">
-                            <div className="font-medium">{name}</div>
-                            <div className="flex flex-wrap gap-1 text-xs text-muted-foreground">
-                              <Badge variant="outline">
-                                {normalizeLeadField(item, "ticket_type") ||
-                                  "municipio"}
-                              </Badge>
-                              {getLeadSourceLabel(item) ? (
-                                <Badge variant="secondary">
-                                  {getLeadSourceLabel(item)}
-                                </Badge>
-                              ) : null}
-                              {getLeadOrderId(item) ? (
-                                <Badge variant="outline">
-                                  Pedido {getLeadOrderId(item)}
-                                </Badge>
-                              ) : null}
-                              {item.nro_ticket || item.ticket_id ? (
-                                <Badge variant="outline">
-                                  #
-                                  {normalizeLeadField(
-                                    item,
-                                    "nro_ticket",
-                                    "ticket_id",
-                                  )}
-                                </Badge>
-                              ) : null}
-                              {typeof item.relevance_score === "number" ? (
-                                <Badge variant="outline">
-                                  score {item.relevance_score}
-                                </Badge>
-                              ) : null}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="p-2">
-                          <div className="space-y-1">
-                            <div>
-                              {normalizeLeadField(item, "tenant_slug") || "—"}
-                            </div>
-                            {typeof mins === "number" ? (
-                              <div className="text-xs text-muted-foreground">
-                                hace {mins} min
-                              </div>
-                            ) : null}
-                          </div>
-                        </td>
-                        <td className="p-2">
-                          <div className="space-y-2">
-                            <Badge
-                              variant={getStageBadgeVariant(
-                                normalizeLeadField(item, "stage") || "nuevo",
-                              )}
-                              className="capitalize"
-                            >
-                              {normalizeStageLabel(
-                                normalizeLeadField(item, "stage") || "nuevo",
-                              )}
-                            </Badge>
-                            <select
-                              className="h-8 rounded border px-2 text-xs"
-                              value={
-                                normalizeLeadField(item, "stage") || "nuevo"
-                              }
-                              onChange={(e) =>
-                                handleStageChange(item, e.target.value)
-                              }
-                            >
-                              {STAGES.map((s) => (
-                                <option key={`${leadKey(item)}-${s}`} value={s}>
-                                  {normalizeStageLabel(s)}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </td>
-                        <td className="p-2">
-                          <div className="space-y-2">
-                            <div className="text-sm">
-                              {email || phone || "—"}
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {phone ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => openWhatsApp(phone)}
-                                >
-                                  <MessageCircle className="mr-2 h-4 w-4" />
-                                  WhatsApp
-                                </Button>
-                              ) : null}
-                              {phone ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    navigator.clipboard
-                                      .writeText(phone)
-                                      .then(() =>
-                                        toast.success("Teléfono copiado"),
-                                      )
-                                  }
-                                >
-                                  <Phone className="mr-2 h-4 w-4" />
-                                  Copiar tel.
-                                </Button>
-                              ) : null}
-                              {email ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    window.open(
-                                      `mailto:${email}`,
-                                      "_blank",
-                                      "noopener,noreferrer",
-                                    )
-                                  }
-                                >
-                                  <Mail className="mr-2 h-4 w-4" />
-                                  Email
-                                </Button>
-                              ) : null}
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  navigator.clipboard
-                                    .writeText(
-                                      [email, phone]
-                                        .filter(Boolean)
-                                        .join(" | "),
-                                    )
-                                    .then(() => toast.success("Datos copiados"))
-                                }
-                              >
-                                <Copy className="mr-2 h-4 w-4" />
-                                Copiar ficha
-                              </Button>
-                            </div>
-                            {(assigneeSuggestions[leadKey(item)] || [])
-                              .length ? (
-                              <div className="mt-1 flex flex-wrap gap-1">
-                                {assigneeSuggestions[leadKey(item)].map(
-                                  (s: any, idx: number) => (
-                                    <span
-                                      key={`asg-${idx}`}
-                                      className="inline-flex rounded border px-1.5 py-0.5 text-[10px]"
-                                    >
-                                      {s?.name || s?.nombre || "responsable"} (
-                                      {s?.score ?? "—"})
-                                    </span>
-                                  ),
-                                )}
-                              </div>
-                            ) : null}
-                          </div>
-                        </td>
-                        <td className="p-2">
-                          <div className="flex flex-wrap gap-1">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleOpenTimeline(item)}
-                            >
-                              Timeline
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleOpenTenantCase(item)}
-                              disabled={!buildTenantCasePath(item)}
-                            >
-                              Abrir caso
-                            </Button>
-                            {buildTenantOrderPath(item) ? (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleOpenTenantOrder(item)}
-                              >
-                                Abrir pedido
-                              </Button>
-                            ) : null}
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleSuggestAssignee(item)}
-                            >
-                              Sugerir responsable
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
+              <Plegado titulo="Mensajes sin leer" icono={Bell} cuenta={Number(unreadSummary?.total_tickets_with_unread || 0)}>
+                <label className="flex items-center gap-2 text-sm">De los últimos<select className={CAMPO} value={unreadSinceMinutes} onChange={(e) => setUnreadSinceMinutes(Number(e.target.value))}>{[...new Set([30, 60, 240, 1440, unreadSinceMinutes])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m < 60 ? `${m} minutos` : m === 60 ? "60 minutos" : m === 1440 ? "24 horas" : `${m / 60} horas`}</option>)}</select></label>
+                {(unreadSummary?.items || []).length ? <ul className="grid gap-1.5 text-sm">{(unreadSummary?.items || []).slice(0, 8).map((item: any, idx: number) => <li key={`unread-${idx}`} className="flex justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2"><span>Caso {item?.nro_ticket || item?.ticket_id || "sin número"}</span><span className="text-muted-foreground">{[`${item?.unread_count || 0} sin leer`, hace(item?.last_message_at), Number(item?.collaboration_state?.active_viewers_count || 0) > 0 && "alguien lo está mirando"].filter(Boolean).join(", ")}</span></li>)}</ul> : <p className="text-sm text-muted-foreground">No hay mensajes esperando.</p>}
+              </Plegado>
+              <Plegado titulo="Carga del equipo" cuenta={employeeWorkload.length}>
+                <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4" checked={balanceLoadEnabled} onChange={(e) => setBalanceLoadEnabled(e.target.checked)} />Al sugerir responsable, primero quien tiene menos casos</label>
+                <label className="grid gap-1 text-sm">Permiso que tiene que tener (si querés)<input className={CAMPO} value={requiredPermission} onChange={(e) => setRequiredPermission(e.target.value)} /></label>
+                {employeeWorkload.length ? <ul className="grid gap-1.5 text-sm">{employeeWorkload.map((emp, idx) => <li key={`workload-${idx}`} className="flex justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2"><span><strong className="font-semibold">{emp?.name || emp?.nombre || "Sin nombre"}</strong><span className="block text-xs text-muted-foreground">{[...(Array.isArray(emp?.categorias) ? emp.categorias : []), ...(Array.isArray(emp?.zonas) ? emp.zonas : [])].join(", ")}</span></span><span className="text-muted-foreground">{emp?.workload_open_tickets ?? 0} abiertos</span></li>)}</ul> : <p className="text-sm text-muted-foreground">Elegí una organización para ver a su equipo.</p>}
+              </Plegado>
+              <Plegado titulo="Encuestas" cuenta={tenantEncuestas.length}>
+                {tenantEncuestas.length ? <ul className="grid gap-1.5 text-sm">{tenantEncuestas.map((item, idx) => <li key={`tenant-survey-${idx}`} className="flex justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2"><span>{item?.name || item?.encuesta || `Encuesta ${idx + 1}`}</span><span className="text-muted-foreground">{item?.responses ?? item?.count ?? 0} respuestas</span></li>)}</ul> : <p className="text-sm text-muted-foreground">Esta organización no tiene encuestas para mostrar.</p>}
+              </Plegado>
+              <Plegado titulo="Qué puede ver una persona del equipo">
+                <form className="grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void handleUpdateEmployeeScope(); }}>
+                  <label className="grid gap-1 text-sm">Número de usuario<input inputMode="numeric" className={CAMPO} value={employeeScopeUserId} onChange={(e) => setEmployeeScopeUserId(e.target.value)} /></label>
+                  <label className="grid gap-1 text-sm">Temas, separados por coma<input className={CAMPO} value={employeeCategorias} onChange={(e) => setEmployeeCategorias(e.target.value)} /></label>
+                  <label className="grid gap-1 text-sm">Zonas, separadas por coma<input className={CAMPO} value={employeeZonas} onChange={(e) => setEmployeeZonas(e.target.value)} /></label>
+                  <label className="grid gap-1 text-sm">Permisos, separados por coma<input className={CAMPO} value={employeePermisos} onChange={(e) => setEmployeePermisos(e.target.value)} /></label>
+                  <Button type="submit" variant="outline" className="min-h-11 justify-self-start" disabled={!employeeScopeUserId.trim()}>Guardar permisos</Button>
+                </form>
+              </Plegado>
+            </div>
+          </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Timeline de lead</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {selectedTimelineLead ? (
-                <p className="text-xs text-muted-foreground">
-                  {normalizeLeadField(selectedTimelineLead, "nombre", "name")}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Elegí un lead para ver timeline.
-                </p>
-              )}
-              <div className="flex gap-2">
-                <input
-                  className="h-9 flex-1 rounded border px-3 text-sm"
-                  value={timelineNote}
-                  onChange={(e) => setTimelineNote(e.target.value)}
-                  placeholder="Agregar nota"
-                />
-                <Button size="sm" onClick={handleAddTimelineNote}>
-                  Guardar
-                </Button>
-              </div>
-              {timelineEvents.map((evt, idx) => (
-                <div
-                  key={`t-${idx}`}
-                  className="rounded border px-3 py-2 text-sm"
-                >
-                  <p className="font-medium">
-                    {evt.event_type || "evento"}{" "}
-                    {evt.stage ? `· ${evt.stage}` : ""}
-                  </p>
-                  {evt.note ? <p className="text-xs">{evt.note}</p> : null}
-                  {evt.created_at ? (
-                    <p className="text-[11px] text-muted-foreground">
-                      {evt.created_at}
-                    </p>
-                  ) : null}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <aside aria-label="Ficha del caso" className={cn("min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:sticky lg:top-20 lg:self-start", ficha ? (parte === "organizacion" ? "lg:h-[calc(100dvh-17.5rem)]" : "lg:h-[calc(100dvh-27rem)] lg:min-h-[26rem]") : "hidden lg:block")}>
+            {ficha && elegido ? <FichaOportunidad key={leadKey(elegido)} ficha={ficha} eventos={timelineEvents} nota={timelineNote} onNota={setTimelineNote} onGuardarNota={handleAddTimelineNote} onEtapa={(etapa, nota) => handleStageChange(elegido, etapa, nota)} onWhatsApp={() => openWhatsApp(ficha.telefono)} onCopiar={copiar} onVolver={cerrarFicha}
+              onAbrirCaso={buildTenantCasePath(elegido) ? () => handleOpenTenantCase(elegido) : undefined} onAbrirPedido={buildTenantOrderPath(elegido) ? () => handleOpenTenantOrder(elegido) : undefined}
+              sugerencias={(assigneeSuggestions[leadKey(elegido)] || []).map((s: any) => ({ nombre: s?.name || s?.nombre || "Sin nombre", puntaje: typeof s?.workload_open_tickets === "number" ? `${s.workload_open_tickets} abiertos` : "" }))} onSugerir={elegido.tenant_slug ? (pedido) => handleSuggestAssignee(elegido, pedido) : undefined} />
+              : <div className="flex min-h-[16rem] flex-col items-center justify-center gap-2 p-8 text-center text-muted-foreground"><Columns3 aria-hidden="true" className="h-8 w-8 text-primary" /><p>Elegí un caso para ver cómo contactarlo, en qué etapa está y qué se habló.</p></div>}
+          </aside>
+        </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Resultado playbook</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {playbookPreview.map((item, idx) => (
-                <div
-                  key={`pb-${idx}`}
-                  className="rounded border px-3 py-2 text-sm"
-                >
-                  <p className="font-medium">Ticket #{item.ticket_id || "—"}</p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {(item.actions || []).map((a: any, i: number) => (
-                      <span
-                        key={`a-${i}`}
-                        className="inline-flex rounded border px-2 py-0.5 text-xs"
-                      >
-                        {a.channel || "canal"} · {a.status || "pending"}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+        <div className={cn("grid gap-3 lg:grid-cols-6", parte !== "plataforma" && "hidden")}>
+          <Cuadro titulo="Cómo viene la plataforma" nota={`Últimos ${sinceDays} días. El filtro de organización del listado no se aplica acá.`} ancho="todo">
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{[
+              ["Casos", metricCount(strategicOverview?.totals?.total_leads)], ["Abiertos", metricCount(strategicOverview?.totals?.open_leads)], ["Demorados", metricCount(strategicOverview?.totals?.sla_breached)],
+              ["Ganados", typeof strategicOverview?.totals?.total_leads === "number" && strategicOverview.totals.total_leads > 0 ? metricPercent(strategicOverview?.totals?.win_rate) : "No disponible"],
+              ["Conversaciones ahora", metricCount(realtimeAi?.active_sessions)], ["Con responsable", metricPercent(realtimeAi?.coverage_ratio, true)],
+            ].map(([nombre, valor]) => <div key={nombre} className="rounded-xl bg-muted/60 px-3 py-2"><dt className="text-xs text-muted-foreground">{nombre}</dt><dd className="text-lg font-bold tabular-nums">{numeroO(valor)}</dd></div>)}</dl>
+          </Cuadro>
+          <Cuadro ancho="medio" titulo="Organizaciones, de mejor a peor" nota="Puntaje de 0 a 100 según configuración y actividad. No mide si el servicio está en línea.">
+            {tenantHealth.length ? <ZonaDesplazable className="max-h-72 overflow-auto"><table className="w-full text-sm"><thead className="sticky top-0 bg-card text-left text-muted-foreground"><tr><th className="py-2 pr-2">Organización</th><th className="p-2">Puntaje</th><th className="p-2">Ganados</th><th className="p-2">Demorados</th><th className="p-2">Encuestas</th></tr></thead>
+              <tbody>{tenantHealth.slice().sort((a, b) => (b?.health_score || 0) - (a?.health_score || 0)).map((row, idx) => <tr key={`health-${idx}`} className="border-t border-border"><td className="py-1 pr-2 font-medium">{row?.tenant_slug ? <Link to={`/superadmin?section=organizations&organization=${encodeURIComponent(row.tenant_slug)}`} className="inline-flex min-h-9 items-center rounded-md underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{row.tenant_nombre || row.tenant_slug}</Link> : "Sin dato"}</td><td className="whitespace-nowrap p-2"><span className={cn("rounded px-2 py-0.5 text-xs font-semibold", typeof row?.health_score !== "number" ? "bg-muted text-foreground" : row.health_score >= 80 ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : row.health_score >= 60 ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200")}>{metricScore(row?.health_score)}</span></td><td className="p-2">{metricPercent(row?.win_rate)}</td><td className="p-2">{metricCount(row?.sla_breached)}</td><td className="p-2">{metricCount(row?.survey_responses)}</td></tr>)}</tbody></table></ZonaDesplazable> : <Vacio>{loading ? "Trayendo…" : "Todavía no hay evaluaciones."}</Vacio>}
+          </Cuadro>
+          <Cuadro ancho="medio" titulo="De qué se habla y dónde" nota={`${puntosVisibles} ${puntosVisibles === 1 ? "caso con ubicación" : "casos con ubicación"} con estos filtros.`}>
+            <div className="grid grid-cols-3 gap-2">{([["Tema", heatmapCategoryFilter, setHeatmapCategoryFilter], ["Zona", heatmapZoneFilter, setHeatmapZoneFilter], ["Tipo", heatmapTypeFilter, setHeatmapTypeFilter]] as const).map(([nombre, valor, poner]) => <label key={nombre} className="min-w-0"><span className="sr-only">{nombre}</span><input className={cn(CAMPO, "w-full")} placeholder={nombre} value={valor} onChange={(e) => poner(e.target.value)} /></label>)}</div>
+            <div className="mt-3 grid max-h-56 gap-4 overflow-y-auto sm:grid-cols-2">
+              <Barras titulo="Temas" filas={(heatmapData?.top_categories || []).map((c: any) => ({ nombre: c?.categoria || "", cuantos: c?.count ?? 0 }))} elegida={heatmapCategoryFilter} onElegir={setHeatmapCategoryFilter} />
+              <Barras titulo="Zonas" filas={(heatmapData?.top_zones || []).map((z: any) => ({ nombre: z?.zona || "", cuantos: z?.count ?? 0 }))} elegida={heatmapZoneFilter} onElegir={setHeatmapZoneFilter} />
+            </div>
+          </Cuadro>
+          <Cuadro titulo="Conversaciones para mirar primero" accion={<Button type="button" variant={slaOnly ? "default" : "outline"} aria-pressed={slaOnly} className="min-h-11" onClick={() => setSlaOnly((v) => !v)}>Solo demoradas</Button>}>
+            {interaccionesVisibles.length ? <ul className="grid max-h-72 gap-1.5 overflow-y-auto text-sm">{interaccionesVisibles.map((entry, i) => <li key={`int-${i}`} className="rounded-lg bg-muted/60 px-3 py-2"><p className="flex items-center justify-between gap-2"><strong className="font-semibold">{entry.lead_name || "Sin nombre"}</strong><span className="flex items-center gap-2 text-xs text-muted-foreground">{entry.sla_breached ? <Badge variant="destructive">Demorada</Badge> : null}{typeof entry.lead_score === "number" ? `prioridad ${entry.lead_score}` : null}</span></p>{entry.last_message ? <p className="mt-0.5 line-clamp-2 text-muted-foreground">{entry.last_message}</p> : null}</li>)}</ul> : <Vacio>{loading ? "Trayendo…" : slaOnly ? "No hay conversaciones demoradas." : "No hay conversaciones en este período."}</Vacio>}
+          </Cuadro>
+          <Cuadro titulo="Productos para revisar" nota="Lo que se cargó con dudas en los catálogos.">
+            {catalogQuality.length ? <ul className="grid max-h-72 gap-1.5 overflow-y-auto text-sm">{catalogQuality.map((item, idx) => { const c = item.confidence_score, grave = item.review_required || (typeof c === "number" && c < 0.65); return <li key={`q-${idx}`} className="rounded-lg bg-muted/60 px-3 py-2"><p className="flex items-center justify-between gap-2"><strong className="font-semibold">{item.product_name || "Sin nombre"}</strong><span className={cn("whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold", grave ? "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200" : typeof c === "number" && c < 0.85 ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200")}>{grave ? "Hay que revisarlo" : typeof c === "number" && c < 0.85 ? "Conviene mirarlo" : Array.isArray(item.quality_issues) && item.quality_issues.length ? "Con observaciones" : "Bien"}</span></p><p className="text-xs text-muted-foreground">{[item.tenant_slug, typeof c === "number" && `${(c * 100).toFixed(0)} % de seguridad`, Array.isArray(item.quality_issues) && item.quality_issues.join(", ")].filter(Boolean).join(". ")}</p></li>; })}</ul> : <Vacio>{loading ? "Trayendo…" : "No hay productos esperando revisión."}</Vacio>}
+          </Cuadro>
+          <Cuadro titulo="Encuestas con más respuestas">
+            {globalEncuestas.length ? <ul className="grid max-h-72 gap-1.5 overflow-y-auto text-sm">{globalEncuestas.slice().sort((a, b) => (b?.responses || 0) - (a?.responses || 0)).map((item, idx) => <li key={`global-survey-${idx}`} className="flex justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2"><span><strong className="font-semibold">{item?.name || item?.encuesta || item?.tenant_slug || (item?.tenant_id ? `Organización ${item.tenant_id}` : "Sin nombre")}</strong>{item?.tenant_slug && (item?.name || item?.encuesta) ? <span className="block text-xs text-muted-foreground">{item.tenant_slug}</span> : null}</span><span className="text-muted-foreground">{item?.responses ?? item?.count ?? 0} respuestas</span></li>)}</ul> : <Vacio>{loading ? "Trayendo…" : "No hay encuestas con respuestas."}</Vacio>}
+          </Cuadro>
+        </div>
+      </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Casos de la organización</CardTitle>
-              <CardDescription>
-                Revisá la organización y los casos antes de actualizar su etapa.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <input
-                  className="h-9 rounded border px-3 text-sm"
-                  placeholder="tenant slug"
-                  value={tenantBoardSlug}
-                  onChange={(e) => { currentTenantBoardSlug.current = e.target.value; retireTenantBoard(); setTenantBoardSlug(e.target.value); }}
-                />
-                <select
-                  className="h-9 rounded border px-2 text-sm"
-                  value={tenantStageFilter}
-                  onChange={(e) => { retireTenantBoard(); setTenantStageFilter(e.target.value); }}
-                >
-                  <option value="">todas etapas</option>
-                  {STAGES.map((s) => (
-                    <option key={`tenant-stage-${s}`} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <Button size="sm" disabled={tenantBoardLoading || tenantBulkLoading || !normalizeBoardTenantSlug(tenantBoardSlug)} onClick={() => void fetchTenantLeads()}>
-                  Cargar casos
-                </Button>
-              </div>
-              {tenantBoardLoading ? <p role="status">Verificando casos de esta organización…</p> : tenantBoardError ? <p role="alert">{tenantBoardError}</p> : loadedBoard ? <p>Casos verificados de {loadedBoard.slug}.</p> : <p>Cargá la organización para verificar sus casos antes de operar.</p>}
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={balanceLoadEnabled}
-                    onChange={(e) => setBalanceLoadEnabled(e.target.checked)}
-                  />{" "}
-                  Balancear carga
-                </label>
-                <input
-                  className="h-9 rounded border px-3 text-sm"
-                  placeholder="permiso requerido (opcional)"
-                  value={requiredPermission}
-                  onChange={(e) => setRequiredPermission(e.target.value)}
-                />
-                <select
-                  className="h-9 rounded border px-2 text-sm"
-                  value={tenantBulkStage}
-                  onChange={(e) =>
-                    setTenantBulkStage(e.target.value as LeadStage)
-                  }
-                >
-                  {STAGES.map((s) => (
-                    <option key={`tenant-bulk-${s}`} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleTenantBulkStage}
-                  disabled={!loadedBoard || tenantBoardLoading || tenantBulkLoading || !tenantSelectedLeadKeys.length}
-                >
-                  Actualizar etapa
-                </Button>
-              </div>
-
-              <div className="rounded border p-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Bell className="h-4 w-4" /> Notificaciones admin
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      className="h-8 w-20 rounded border px-2 text-xs"
-                      type="number"
-                      value={unreadSinceMinutes}
-                      onChange={(e) =>
-                        setUnreadSinceMinutes(Number(e.target.value) || 60)
-                      }
-                    />
-                    <Badge
-                      variant={
-                        Number(unreadSummary?.total_tickets_with_unread || 0) >
-                        0
-                          ? "destructive"
-                          : "outline"
-                      }
-                    >
-                      {unreadSummary?.total_tickets_with_unread || 0}
-                    </Badge>
-                  </div>
-                </div>
-                <div className="space-y-1 text-xs">
-                  {(unreadSummary?.items || [])
-                    .slice(0, 8)
-                    .map((item: any, idx: number) => (
-                      <div
-                        key={`unread-${idx}`}
-                        className="flex items-center justify-between gap-2 rounded border px-2 py-1"
-                      >
-                        <span>
-                          {item?.ticket_type || "ticket"} #
-                          {item?.ticket_id || "—"}
-                        </span>
-                        <div className="flex flex-wrap items-center justify-end gap-1">
-                          <span className="text-muted-foreground">
-                            {item?.unread_count || 0} · {item?.last_message_at || "—"}
-                          </span>
-                          {Number(item?.collaboration_state?.active_viewers_count || 0) > 0 ? (
-                            <Badge variant="outline">
-                              {Number(item?.collaboration_state?.active_viewers_count || 0)} activos
-                            </Badge>
-                          ) : null}
-                          {Number(item?.collaboration_state?.unread_viewer_count || 0) > 0 ? (
-                            <Badge variant="destructive">
-                              {Number(item?.collaboration_state?.unread_viewer_count || 0)} unread viewers
-                            </Badge>
-                          ) : null}
-                        </div>
-                      </div>
-                    ))}
-                  {!(unreadSummary?.items || []).length ? (
-                    <p className="text-muted-foreground">
-                      Sin tickets con mensajes no-admin.
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-
-              <ZonaDesplazable className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b text-left text-muted-foreground">
-                      <th className="p-2">Sel</th>
-                      <th className="p-2">Lead</th>
-                      <th className="p-2">Etapa</th>
-                      <th className="p-2">Timeline</th>
-                      <th className="p-2">Delegación</th>
-                      <th className="p-2">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tenantLeads.map((lead, idx) => (
-                      <tr key={`tenant-lead-${idx}`} className="border-b">
-                        <td className="p-2">
-                          <input
-                            type="checkbox"
-                            disabled={tenantBoardLoading || tenantBulkLoading}
-                            checked={tenantSelectedLeadKeys.includes(
-                              leadKey(lead),
-                            )}
-                            onChange={() =>
-                              setTenantSelectedLeadKeys((prev) =>
-                                prev.includes(leadKey(lead))
-                                  ? prev.filter((k) => k !== leadKey(lead))
-                                  : [...prev, leadKey(lead)],
-                              )
-                            }
-                          />
-                        </td>
-                        <td className="p-2">
-                          <div className="space-y-1">
-                            <div>
-                              {normalizeLeadField(lead, "nombre", "name") ||
-                                "Sin nombre"}{" "}
-                              #{lead.nro_ticket || lead.ticket_id || "—"}
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              <Badge variant="outline">
-                                {normalizeLeadField(lead, "ticket_type") || "ticket"}
-                              </Badge>
-                              {getLeadSourceLabel(lead) ? (
-                                <Badge variant="secondary">
-                                  {getLeadSourceLabel(lead)}
-                                </Badge>
-                              ) : null}
-                              {getLeadOrderId(lead) ? (
-                                <Badge variant="outline">
-                                  Pedido {getLeadOrderId(lead)}
-                                </Badge>
-                              ) : null}
-                            </div>
-                            {(Number(lead?.collaboration_state?.active_viewers_count || 0) > 0 ||
-                              Number(lead?.collaboration_state?.unread_viewer_count || 0) > 0) ? (
-                              <div className="flex flex-wrap gap-1">
-                                {Number(lead?.collaboration_state?.active_viewers_count || 0) > 0 ? (
-                                  <Badge variant="outline">
-                                    {Number(lead?.collaboration_state?.active_viewers_count || 0)} activos
-                                  </Badge>
-                                ) : null}
-                                {Number(lead?.collaboration_state?.unread_viewer_count || 0) > 0 ? (
-                                  <Badge variant="destructive">
-                                    {Number(lead?.collaboration_state?.unread_viewer_count || 0)} unread viewers
-                                  </Badge>
-                                ) : null}
-                              </div>
-                            ) : null}
-                          </div>
-                        </td>
-                        <td className="p-2">
-                          {normalizeLeadField(lead, "stage") || "nuevo"}
-                          {lead?.assigned_employee_workload_open_tickets !==
-                          undefined ? (
-                            <Badge variant="outline" className="ml-2">
-                              carga{" "}
-                              {lead.assigned_employee_workload_open_tickets}
-                            </Badge>
-                          ) : null}
-                        </td>
-                        <td className="p-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleOpenTimeline(lead)}
-                          >
-                            Abrir
-                          </Button>
-                        </td>
-                        <td className="p-2">
-                          <LeadAutoAssignmentButton
-                            lead={lead}
-                            tenantSlug={loadedBoard?.slug || ""}
-                            routingSnapshot={tenantAssignmentRouting}
-                            requiredPermission={requiredPermission}
-                            onConfirmed={() => { if (loadedBoard && isCurrentBoard(loadedBoard)) return fetchTenantLeads(loadedBoard.slug); }}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <div className="flex flex-wrap gap-1">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleOpenTenantCase(lead)}
-                              disabled={!buildTenantCasePath(lead)}
-                            >
-                              Abrir caso
-                            </Button>
-                            {buildTenantOrderPath(lead) ? (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleOpenTenantOrder(lead)}
-                              >
-                                Abrir pedido
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">
-                                Sin pedido vinculado
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </ZonaDesplazable>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Encuestas del tenant</CardTitle>
-              <CardDescription>
-                Resumen operativo con cantidad de respuestas.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {tenantEncuestas.length ? (
-                tenantEncuestas.map((item, idx) => (
-                  <div
-                    key={`tenant-survey-${idx}`}
-                    className="flex items-center justify-between rounded border px-3 py-2"
-                  >
-                    <span>
-                      {item?.name || item?.encuesta || `Encuesta ${idx + 1}`}
-                    </span>
-                    <Badge variant="outline">
-                      {item?.responses ?? item?.count ?? 0} respuestas
-                    </Badge>
-                  </div>
-                ))
-              ) : (
-                <p className="text-muted-foreground">
-                  Cargá un tenant para ver encuestas.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Encuestas por tenant (global)</CardTitle>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="p-2">Tenant</th>
-                    <th className="p-2">Encuesta</th>
-                    <th className="p-2">Respuestas</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {globalEncuestas
-                    .slice()
-                    .sort((a, b) => (b?.responses || 0) - (a?.responses || 0))
-                    .map((item, idx) => (
-                      <tr key={`global-survey-${idx}`} className="border-b">
-                        <td className="p-2">{item?.tenant_slug || "—"}</td>
-                        <td className="p-2">
-                          {item?.name || item?.encuesta || "—"}
-                        </td>
-                        <td className="p-2">
-                          {item?.responses ?? item?.count ?? 0}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Carga de empleados (tenant)</CardTitle>
-              <CardDescription>
-                Open tickets por empleado para balanceo operativo.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="p-2">Empleado</th>
-                    <th className="p-2">Categorías</th>
-                    <th className="p-2">Zonas</th>
-                    <th className="p-2">Carga abierta</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {employeeWorkload.map((emp, idx) => (
-                    <tr key={`workload-${idx}`} className="border-b">
-                      <td className="p-2">{emp?.name || emp?.nombre || "—"}</td>
-                      <td className="p-2">
-                        {Array.isArray(emp?.categorias)
-                          ? emp.categorias.join(", ")
-                          : "—"}
-                      </td>
-                      <td className="p-2">
-                        {Array.isArray(emp?.zonas) ? emp.zonas.join(", ") : "—"}
-                      </td>
-                      <td className="p-2">
-                        <Badge variant="outline">
-                          {emp?.workload_open_tickets ?? 0}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Evaluación operativa por organización</CardTitle>
-              <CardDescription>
-                Índice operativo en escala de 0 a 100. No representa disponibilidad del servicio.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="p-2">Tenant</th>
-                    <th className="p-2">Índice operativo</th>
-                    <th className="p-2">Win rate</th>
-                    <th className="p-2">SLA breached</th>
-                    <th className="p-2">Encuestas</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tenantHealth
-                    .slice()
-                    .sort(
-                      (a, b) => (b?.health_score || 0) - (a?.health_score || 0),
-                    )
-                    .map((row, idx) => (
-                      <tr key={`health-${idx}`} className="border-b">
-                        <td className="p-2">{row?.tenant_slug || "—"}</td>
-                        <td className="p-2">
-                          <span
-                            className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${typeof row?.health_score !== 'number' ? 'bg-muted text-muted-foreground' : row.health_score >= 80 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200" : row.health_score >= 60 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-200" : "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-200"}`}
-                          >
-                            {metricScore(row?.health_score)}
-                          </span>
-                        </td>
-                        <td className="p-2">
-                          {metricPercent(row?.win_rate)}
-                        </td>
-                        <td className="p-2">{metricCount(row?.sla_breached)}</td>
-                        <td className="p-2">{metricCount(row?.survey_responses)}</td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Editor scope de empleado</CardTitle>
-              <CardDescription>
-                Chips CSV: categorías, zonas y permisos por rol.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <input
-                className="h-9 w-full rounded border px-3 text-sm"
-                placeholder="user_id"
-                value={employeeScopeUserId}
-                onChange={(e) => setEmployeeScopeUserId(e.target.value)}
-              />
-              <input
-                className="h-9 w-full rounded border px-3 text-sm"
-                placeholder="categorías (coma separadas)"
-                value={employeeCategorias}
-                onChange={(e) => setEmployeeCategorias(e.target.value)}
-              />
-              <input
-                className="h-9 w-full rounded border px-3 text-sm"
-                placeholder="zonas (coma separadas)"
-                value={employeeZonas}
-                onChange={(e) => setEmployeeZonas(e.target.value)}
-              />
-              <input
-                className="h-9 w-full rounded border px-3 text-sm"
-                placeholder="permisos (coma separadas)"
-                value={employeePermisos}
-                onChange={(e) => setEmployeePermisos(e.target.value)}
-              />
-              <Button size="sm" onClick={handleUpdateEmployeeScope}>
-                Guardar scope
-              </Button>
-            </CardContent>
-          </Card>
-        </CardContent>
-      </Card>
+      <AlertDialog open={confirmar !== null} onOpenChange={(abierto) => { if (!abierto && !moviendo) setConfirmar(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmar === "mover" ? `¿Pasar ${selectedFilteredLeadCount === 1 ? "1 caso" : `${selectedFilteredLeadCount} casos`} a «${nombreEtapa(String(bulkStage))}»?` : `¿Anotarlo en ${retomar?.items.length ?? 0} casos?`}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmar === "mover" ? efectoEtapa(String(bulkStage), selectedFilteredLeadCount) : "En el historial de cada caso queda escrito que conviene retomarlo. Son casos de las organizaciones clientes. No se manda ningún mensaje ni cambia su estado."}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel className="min-h-11" disabled={moviendo}>Cancelar</AlertDialogCancel>
+            <Button type="button" className="min-h-11" disabled={moviendo} onClick={() => void (confirmar === "mover" ? handleBulkStageUpdate() : handleRunPlaybook(false))}>{moviendo ? <Loader2 aria-hidden="true" className="mr-1.5 h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}{confirmar === "mover" ? "Mover" : "Anotar"}</Button></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 };
+
+const CAMPO = "min-h-11 rounded-xl border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:text-sm";
+
+const Vacio = ({ children }: { children: React.ReactNode }) => <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>;
+
+function Cuadro({ titulo, nota, accion, ancho, children }: { titulo: string; nota?: string; accion?: React.ReactNode; ancho?: "medio" | "todo"; children: React.ReactNode }) {
+  return <section aria-label={titulo} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm", ancho === "todo" ? "lg:col-span-6" : ancho === "medio" ? "lg:col-span-3" : "lg:col-span-2")}>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold text-foreground">{titulo}</h2>{nota ? <p className="text-xs text-muted-foreground">{nota}</p> : null}</div>{accion}</div>{children}</section>;
+}
+
+function Plegado({ titulo, icono: Icono, cuenta, children }: { titulo: string; icono?: typeof Bell; cuenta?: number; children: React.ReactNode }) {
+  return <details className="group rounded-xl border border-border"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-muted/60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+    {Icono ? <Icono aria-hidden="true" className="h-4 w-4 text-primary" /> : null}{titulo}{cuenta ? <span className="rounded-full bg-primary/10 px-2 text-xs tabular-nums">{cuenta}</span> : null}<ChevronDown aria-hidden="true" className="ml-auto h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" /></summary><div className="grid gap-2 p-3 pt-1">{children}</div></details>;
+}
+
+/** Ranking that answers to the pointer: each bar filters by itself. */
+function Barras({ titulo, filas, elegida, onElegir }: { titulo: string; filas: Array<{ nombre: string; cuantos: number }>; elegida: string; onElegir: (nombre: string) => void }) {
+  const mayor = Math.max(1, ...filas.map((f) => f.cuantos));
+  return <div className="min-w-0"><h3 className="mb-1.5 text-xs font-semibold text-muted-foreground">{titulo}</h3>{filas.length ? <ul className="grid gap-1">{filas.map((f, i) => { const activa = Boolean(f.nombre) && elegida === f.nombre; return <li key={`${f.nombre}-${i}`}><button type="button" aria-pressed={activa} disabled={!f.nombre} onClick={() => onElegir(activa ? "" : f.nombre)} className={cn("group relative flex min-h-9 w-full items-center justify-between gap-2 overflow-hidden rounded-lg border px-2.5 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary", activa ? "border-primary" : "border-transparent hover:border-primary/50")}>
+    <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-primary/10 transition-[background-color] group-hover:bg-primary/20" style={{ width: `${(f.cuantos / mayor) * 100}%` }} /><span className="relative truncate">{f.nombre ? f.nombre.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase()) : "Sin dato"}</span><span className="relative tabular-nums text-muted-foreground">{f.cuantos}</span></button></li>; })}</ul> : <p className="text-sm text-muted-foreground">Sin datos.</p>}</div>;
+}
 
 export default SuperadminLeadsPipeline;

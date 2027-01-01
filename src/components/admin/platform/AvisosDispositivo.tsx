@@ -59,7 +59,7 @@ export default function AvisosDispositivo() {
   };
 
   if (!soportado) return <p className="rounded-xl border border-border p-4 text-sm">Este navegador no puede recibir avisos. En el celular, abrí Chatboc con Chrome o agregalo a la pantalla de inicio.</p>;
-  return <section aria-label="Avisos en este dispositivo" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
+  return <section aria-label="Avisos en este dispositivo" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
     <div className="flex min-w-0 items-center gap-3">{activo ? <BellRing className="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" /> : <Bell className="h-6 w-6 shrink-0" aria-hidden="true" />}
       <div className="min-w-0"><p className="font-semibold">{activo ? 'Este dispositivo te avisa' : 'Que te avise el celular'}</p><p className="text-sm text-muted-foreground">Cuando alguien pide que lo llamen, aunque tengas Chatboc cerrado.</p></div></div>
     <div className="flex flex-wrap gap-2">{activo ? <>
