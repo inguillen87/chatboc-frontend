@@ -28,7 +28,8 @@ describe('demo with the visitor’s own school', () => {
   it('lets a family book an invented interview that goes nowhere', async () => {
     const red = vi.spyOn(globalThis, 'fetch');
     render(<DemoColegio />);
-    expect(screen.getByRole('heading', { level: 2, name: '3. La familia pide una entrevista sola' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Entrevistas' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'La familia pide una entrevista sola' })).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('radio', { name: 'Entrevista con dirección' }));
     fireEvent.click(within(await screen.findByRole('group', { name: '2. Elegí el día' })).getAllByRole('radio')[0]);
     fireEvent.click(within(screen.getByRole('group', { name: '3. Elegí el horario' })).getAllByRole('radio')[0]);

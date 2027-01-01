@@ -1,9 +1,10 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
-import { AlertTriangle, ArrowLeft, Building2, CalendarCheck, Check, Home, MessageCircle, Trees, Trophy, Wallet, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Building2, CalendarCheck, Check, Home, Smartphone, Trees, Trophy, Wallet, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
+import MesaDemo from '../demos/MesaDemo';
 import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
 import { vocabularioDe } from '@/pages/admin/comunidades/vocabulario';
 import { TOPE, aplicar, armarDemo, cuentas, mensajeInteres, pesos, type Accion, type EstadoDemo, type TipoDemo } from './demoPropia';
@@ -31,7 +32,8 @@ export default function DemoPropia() {
   const [estado, setEstado] = useState<EstadoDemo | null>(() => { const e = pedidoDelEnlace(); return e.armado ? armar(e.pedido) : null; });
   const [elegida, setElegida] = useState(() => estado ? inicial(estado) : '');
   const [charla, setCharla] = useState<Globo[]>([]);
-  const titulo = useRef<HTMLHeadingElement>(null), telefono = useRef<HTMLElement>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const [llamados, setLlamados] = useState(0);
   useEffect(() => {
     const antes = document.title; document.title = 'Mirá tu edificio funcionando · Chatboc Comunidades';
     return () => { document.title = antes; };
@@ -48,7 +50,7 @@ export default function DemoPropia() {
   const enlace = () => ({ nombre: textoDemo(pedido.nombre), tipo: pedido.tipo, ...(pedido.tipo === 'consorcio' ? { pisos: pedido.pisos, porPiso: pedido.porPiso } : { total: pedido.total }) });
   const elegir = (codigo: string) => {
     setElegida(codigo); setCharla([]);
-    if (window.innerWidth < 1024) telefono.current?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+    setLlamados((n) => n + 1);
   };
   const decir = (vecino: string, respuesta: string, accion?: Accion) => {
     setCharla((antes) => [...antes, { de: 'vecino', texto: vecino }, { de: 'chat', texto: respuesta }]);
@@ -80,16 +82,13 @@ export default function DemoPropia() {
     { texto: 'Hacer un reclamo', usada: !!unidad.reclamo, ir: () => decir('No anda la luz del pasillo', 'Registramos tu reclamo. Te avisamos acá cuando cambie el estado.', { hace: 'reclamar', unidad: unidad.codigo }) },
     { texto: 'Reservar el SUM', usada: !!estado.reservado, ir: () => decir('Quiero el SUM el sábado', 'Listo, el SUM es tuyo el sábado de 20 a 24.', { hace: 'reservar', unidad: unidad.codigo }) }];
 
-  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{estado.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Datos de ejemplo. No se guarda ni se manda nada.</p></div>
-      <div className="flex flex-wrap items-start gap-2">{textoDemo(pedido.nombre) && <CompartirDemo url={enlaceDemo('/comunidades/probar', enlace())} nombre={estado.nombre} />}<button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setEstado(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-      <section aria-labelledby={`${id}-panel`} className="grid content-start gap-4">
-        <h2 id={`${id}-panel`} className="text-xl font-bold">Lo que ve la administración</h2>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">{cajas.map(([texto, valor, Icono]) => <div key={texto} className="rounded-2xl bg-white p-3 last:col-span-2 sm:last:col-span-1 shadow-sm dark:bg-slate-900 sm:p-4"><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{texto}</dt>
-          <dd className="text-2xl font-black tabular-nums sm:text-xl xl:text-3xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.1 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6">
+  return <MesaDemo nombre={estado.nombre} tituloRef={titulo} bajada="Datos de ejemplo. No se guarda ni se manda nada." columnas="lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" mostrar={{ lado: 'vecino', vez: llamados }}
+    acciones={<>{textoDemo(pedido.nombre) && <CompartirDemo url={enlaceDemo('/comunidades/probar', enlace())} nombre={estado.nombre} />}<button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setEstado(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></>}
+    lados={[
+      { id: 'administracion', label: 'La administración', titulo: 'Lo que ve la administración', icon: Building2, novedades: estado.novedades.length, alLlegar: 'Mirá cómo le llegó a la administración', nodo: <div className="grid gap-3">
+        <dl className="grid grid-cols-3 gap-2 sm:gap-3">{cajas.map(([texto, valor, Icono]) => <div key={texto} className="rounded-2xl bg-white p-3 shadow-sm dark:bg-slate-900 sm:p-4"><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{texto}</dt>
+          <dd className="text-lg font-black tabular-nums sm:text-xl xl:text-2xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.1 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
+        <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-5">
           <p className="mb-3 font-semibold">Tocá {estado.tipo === 'consorcio' ? 'una ventana' : `un ${voz.unidad}`} y hablá como ese vecino.</p>
           <div className={estado.tipo === 'consorcio' ? 'grid gap-2' : 'flex flex-wrap gap-2'}>{pisos.map((piso) => <div key={piso || 'todas'} className={estado.tipo === 'consorcio' ? 'grid gap-2' : 'contents'}
             style={estado.tipo === 'consorcio' ? { gridTemplateColumns: `repeat(${estado.unidades.filter((u) => u.piso === piso).length}, minmax(0, 1fr))` } : undefined}>
@@ -99,16 +98,12 @@ export default function DemoPropia() {
                 ? 'border-amber-400 bg-amber-100 text-amber-950' : 'border-emerald-300 bg-emerald-100 text-emerald-950'} ${u.codigo === unidad.codigo ? 'ring-4 ring-sky-600 dark:ring-sky-400' : ''}`}>
               <span className="max-w-full truncate">{u.codigo}</span><span className="flex items-center gap-1" aria-hidden="true">{u.debe ? '$' : <Check className="h-3.5 w-3.5" />}{u.reclamo && <AlertTriangle className="h-3.5 w-3.5" />}</span></button>)}</div>)}</div>
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Referencias"><li className="flex items-center gap-1"><Check className="h-4 w-4" aria-hidden="true" />Al día</li><li><b aria-hidden="true">$ </b>Debe el mes</li><li className="flex items-center gap-1"><AlertTriangle className="h-4 w-4" aria-hidden="true" />Con un reclamo</li></ul></div>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6"><h3 className="font-bold">Lo último que pasó</h3>
-          <ul aria-live="polite" className="mt-2 grid gap-2">{estado.novedades.length ? estado.novedades.slice(0, 5).map((texto) => <motion.li key={texto} initial={quieto ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} className="rounded-xl bg-sky-100 px-3 py-2 font-medium text-sky-950">{texto}</motion.li>)
+        <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-5"><h3 className="font-bold">Lo último que pasó</h3>
+          <ul aria-live="polite" className="mt-2 grid gap-2">{estado.novedades.length ? estado.novedades.slice(0, 3).map((texto) => <motion.li key={texto} initial={quieto ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} className="rounded-xl bg-sky-100 px-3 py-2 font-medium text-sky-950">{texto}</motion.li>)
             : <li className="text-slate-600 dark:text-slate-300">Escribí algo desde el teléfono y aparece acá.</li>}</ul></div>
-      </section>
-      <section ref={telefono} aria-labelledby={`${id}-chat`} className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
-        <h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">Lo que hace el vecino</h2>
-        <TelefonoDemo titulo={estado.nombre} detalle={`Escribe ${unidad.codigo}`} saludo={`¡Hola! Soy el asistente de ${estado.nombre}. ¿Qué necesitás?`} charla={charla} botones={botones} alto="h-72" />
-      </section></div>
-    <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {/^Tu /.test(estado.nombre) ? 'tu comunidad' : estado.nombre}?</h2>
-      <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(mensajeInteres(estado))}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
-        <a href="/?probar=comunidades" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></div>;
+      </div> },
+      { id: 'vecino', label: 'El vecino', titulo: 'Lo que hace el vecino', icon: Smartphone, novedades: charla.length, alLlegar: 'El vecino ya lo recibió',
+        nodo: <TelefonoDemo titulo={estado.nombre} detalle={`Escribe ${unidad.codigo}`} saludo={`¡Hola! Soy el asistente de ${estado.nombre}. ¿Qué necesitás?`} charla={charla} botones={botones} alto="h-[36dvh] lg:h-72" /> },
+    ]}
+    cierre={{ pregunta: `¿Lo querés para ${/^Tu /.test(estado.nombre) ? 'tu comunidad' : estado.nombre}?`, whatsapp: `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensajeInteres(estado))}`, asistente: '/?probar=comunidades' }} />;
 }

@@ -14,10 +14,10 @@ export default function EducationFamilyAccessGate({ children }: EducationFamilyA
   const { data, isLoading } = useEducationShellData('family');
   const verificationState = data?.family_context?.verification_state ?? 'anonymous';
   const gateCopy = data?.family_context?.access_gate;
-  const loadingLabel = gateCopy?.loading_label || 'Validando perfil familiar...';
-  const title = gateCopy?.title || 'Verificación requerida';
-  const description = gateCopy?.description || 'Necesitás validar tu vínculo familiar para acceder a la información protegida.';
-  const ctaLabel = gateCopy?.cta_label || 'Continuar verificación';
+  const loadingLabel = gateCopy?.loading_label || 'Un momento…';
+  const title = gateCopy?.title || 'Primero, confirmá tu familia';
+  const description = gateCopy?.description || 'Son datos de los alumnos: los ve solo la familia que la escuela confirmó.';
+  const ctaLabel = gateCopy?.cta_label || 'Cómo se confirma';
   const ctaPath = gateCopy?.cta_path || '/educacion/familia/verificacion';
 
   if (isLoading) {
@@ -34,7 +34,7 @@ export default function EducationFamilyAccessGate({ children }: EducationFamilyA
       <AlertDescription className="space-y-3">
         <p>{description}</p>
         <div>
-          <Button asChild size="sm">
+          <Button asChild className="min-h-11">
             <Link to={ctaPath}>{ctaLabel}</Link>
           </Button>
         </div>

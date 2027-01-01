@@ -1,75 +1,40 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, Bell, ShieldCheck } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import EducationShell from "@/components/education/EducationShell";
-import { useEducationShellData } from "@/hooks/useEducationShellData";
+import React from 'react';
+import { ArrowRight, MessageCircle, School } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
+import EducationShell from '@/components/education/EducationShell';
+import { Button } from '@/components/ui/button';
+import { useEducationShellData } from '@/hooks/useEducationShellData';
+
+const tarjeta = 'group flex h-full flex-col items-start gap-3 rounded-2xl border border-border bg-card p-6 shadow-sm transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md motion-reduce:transform-none';
+
+/** The door for families. Each school publishes its own options; without a school, it says where to go. */
 export default function EducationPublicPage() {
-  const { data } = useEducationShellData("public");
-  const quickActions = Array.isArray(data?.quick_actions) ? data.quick_actions : [];
+  const { data } = useEducationShellData('public');
+  const acciones = Array.isArray(data?.quick_actions) ? data.quick_actions : [];
 
   return (
     <EducationShell persona="public">
-      <div className="grid gap-5 lg:grid-cols-[1fr_0.72fr]">
-        <div className="space-y-5">
-          {data?.subtitle ? (
-            <Alert className="rounded-[8px] border-primary/20 bg-primary/5">
-              <Bell className="h-4 w-4" />
-              <AlertTitle>Comunicado institucional</AlertTitle>
-              <AlertDescription>{data.subtitle}</AlertDescription>
-            </Alert>
-          ) : null}
-
-          <Card className="rounded-[8px] border-border/70 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-xl">Accesos disponibles</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {quickActions.length > 0 ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {quickActions.map((action) => (
-                    <Button
-                      asChild
-                      key={action.id}
-                      variant="outline"
-                      className="h-auto justify-between rounded-[8px] border-border/80 px-4 py-3 text-left hover:border-primary/40 hover:bg-primary/5"
-                    >
-                      <Link to={action.path}>
-                        <span>{action.label}</span>
-                        <ArrowRight className="ml-3 h-4 w-4" />
-                      </Link>
-                    </Button>
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-[8px] border border-dashed border-border p-6 text-sm text-muted-foreground">
-                  Todavía no hay accesos rápidos publicados para este portal.
-                </div>
-              )}
-            </CardContent>
-          </Card>
+      {acciones.length ? (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {acciones.map((a) => <li key={a.id}><Link to={a.path} className={`${tarjeta} min-h-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
+            <span className="flex w-full items-center justify-between gap-3 text-lg font-semibold text-foreground">{a.label}<ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transform-none" /></span></Link></li>)}
+        </ul>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          <section className={tarjeta}>
+            <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle className="h-6 w-6" /></span>
+            <h2 className="text-xl font-bold text-foreground">Soy una familia</h2>
+            <p className="text-muted-foreground">Escribile a tu colegio por WhatsApp o por el chat de su página. Avisás una falta, pedís un certificado o hacés una consulta en la misma conversación, sin crear una cuenta.</p>
+          </section>
+          <section className={tarjeta}>
+            <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><School className="h-6 w-6" /></span>
+            <h2 className="text-xl font-bold text-foreground">Trabajo en un colegio</h2>
+            <p className="text-muted-foreground">Poné el nombre de tu colegio y mirá cómo llegan los pedidos y cómo se responden. Con datos de ejemplo.</p>
+            <div className="mt-auto flex flex-wrap gap-2 pt-1"><Button asChild className="min-h-11"><Link to="/colegios/probar">Verlo funcionando</Link></Button><Button asChild variant="outline" className="min-h-11"><Link to="/login">Entrar a la secretaría</Link></Button></div>
+          </section>
         </div>
-
-        <Card className="rounded-[8px] border-border/70 bg-card/80 shadow-sm">
-          <CardHeader>
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-[8px] bg-success/10 text-success">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <CardTitle className="text-xl">Información protegida</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-            <p>
-              El portal público muestra información institucional y deriva a verificación cuando la consulta requiere vínculo familiar o datos sensibles.
-            </p>
-            <p>
-              Las acciones visibles las administra la institución para mantener una experiencia clara, segura y adaptable.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      )}
     </EducationShell>
   );
 }

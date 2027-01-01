@@ -1,22 +1,17 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import EducationContractPendingCard from './EducationContractPendingCard';
 
 describe('EducationContractPendingCard', () => {
-  it('describes an unfinished integration without claiming that it is ready', () => {
-    render(
-      <EducationContractPendingCard
-        title="Admisiones"
-        description="Superficie protegida"
-        endpoints={['GET /api/v2/interviews/cases/:id']}
-        blockers={['Permisos y contrato backend']}
-      />,
-    );
+  afterEach(cleanup);
 
-    expect(screen.getByText('Integración pendiente')).toBeInTheDocument();
-    expect(screen.getByText('Funcionalidad no habilitada')).toBeInTheDocument();
-    expect(screen.getByText(/No mostramos datos simulados/i)).toBeInTheDocument();
-    expect(screen.queryByText('Pantalla lista')).not.toBeInTheDocument();
+  it('says the section is not ready and what to do today, without naming how the system is built', () => {
+    const { container } = render(<EducationContractPendingCard title="Asistencia" mientrasTanto="Avisá la falta por el chat." accion={<a href="/chat">Ir al chat</a>} />);
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Asistencia: todavía no está disponible acá' })).toBeInTheDocument();
+    expect(screen.getByText('Avisá la falta por el chat.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir al chat' })).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/contrato|endpoint|backend|integración|\/api\//i);
   });
 });

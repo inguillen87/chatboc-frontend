@@ -10,8 +10,8 @@ const legacyLabels: Record<string, string> = {
   comunidad: 'Comunidades', comunidades: 'Comunidades', consorcio: 'Comunidades', consorcios: 'Comunidades',
 };
 const publishedLabels = new Set(['Gobierno', 'Educación', 'Empresa', 'Comunidades']);
-// The communities line shares the government engine: its published label wins over the type's own.
-const lineLabels = new Set(['Comunidades']);
+// Communities and schools run on the government or the business engine: their published label wins over the type's own.
+const lineLabels = new Set(['Comunidades', 'Educación']);
 
 /** Descriptive metadata only; never use this label to select roles or grants. */
 export function organizationTypeLabel(type: unknown, presentation?: OrganizationTypePresentation | null): string {

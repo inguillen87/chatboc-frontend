@@ -17,9 +17,18 @@ export default function MapaCiudad({ ciudad, reclamos, elegido, onElegir, quieto
   const elegir = useRef(onElegir); elegir.current = onElegir;
   const [puntos, setPuntos] = useState<Punto[] | null>(null);
   const [fallo, setFallo] = useState(false);
+  // On a phone the map starts behind another tab: it is drawn when it first has room, because the claims are placed on the streets in view.
+  const [conLugar, setConLugar] = useState(false);
+  useEffect(() => {
+    if (conLugar || !caja.current) return undefined;
+    if (typeof ResizeObserver === 'undefined') { setConLugar(true); return undefined; }
+    const mirar = new ResizeObserver(([entrada]) => { if (entrada.contentRect.width > 0) setConLugar(true); });
+    mirar.observe(caja.current);
+    return () => mirar.disconnect();
+  }, [conLugar]);
 
   useEffect(() => {
-    if (!caja.current) return undefined;
+    if (!caja.current || !conLugar) return undefined;
     let vivo = true, listo = false;
     const actuales = marcas.current;
     try {
@@ -46,7 +55,7 @@ export default function MapaCiudad({ ciudad, reclamos, elegido, onElegir, quieto
       m.on('error', () => { if (vivo && !listo) setFallo(true); });
     } catch { setFallo(true); }
     return () => { vivo = false; actuales.forEach((marca) => marca.remove()); actuales.clear(); mapa.current?.remove(); mapa.current = null; setPuntos(null); };
-  }, [ciudad, oscuro]);
+  }, [ciudad, oscuro, conLugar]);
 
   useEffect(() => {
     const m = mapa.current;
@@ -76,6 +85,6 @@ export default function MapaCiudad({ ciudad, reclamos, elegido, onElegir, quieto
   }, [elegido, puntos, quieto]);
 
   return fallo ? <p className="grid h-40 place-items-center rounded-3xl bg-white p-6 text-center dark:bg-slate-900">No pudimos cargar el mapa. Abajo tenés la lista completa.</p>
-    : <div className="relative"><div ref={caja} className="h-[22rem] overflow-hidden rounded-3xl bg-slate-200 shadow-sm dark:bg-slate-800 sm:h-[28rem]" />
+    : <div className="relative"><div ref={caja} className="h-[40dvh] min-h-64 overflow-hidden rounded-3xl bg-slate-200 shadow-sm dark:bg-slate-800 lg:h-72" />
       <p role="status" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">{!puntos && <span className="inline-flex items-center gap-2 rounded-full bg-[#0B1B3A] px-5 py-3 font-bold text-white shadow-lg"><Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />Cargando el mapa de {ciudad.nombre}</span>}</p></div>;
 }
