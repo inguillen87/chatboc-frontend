@@ -1339,8 +1339,8 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                         <span
                             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
                             support.hasPendingCustomerMessage
-                              ? "bg-amber-500/15 text-amber-700"
-                              : "bg-emerald-500/15 text-emerald-700"
+                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                              : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                           }`}
                         >
                           {support.hasPendingCustomerMessage ? (
@@ -1461,7 +1461,7 @@ function TrackingExperienceView({ kind }: { kind: TrackingKind }) {
                     className={`mt-3 rounded-lg border px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       supportNotice.tone === "error"
                         ? "border-destructive/30 bg-destructive/10 text-destructive"
-                        : "border-emerald-500/25 bg-emerald-500/10 text-emerald-800"
+                        : "border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
                     }`}
                     role={supportNotice.tone === "error" ? "alert" : "status"}
                     aria-live={supportNotice.tone === "error" ? "assertive" : "polite"}

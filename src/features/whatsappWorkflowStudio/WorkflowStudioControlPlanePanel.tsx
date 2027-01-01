@@ -505,7 +505,7 @@ export default function WorkflowStudioControlPlanePanel({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="h-4 w-4 text-sky-600" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-300" aria-hidden="true" />
               {readContractText(frontend.title, durableContract.contract_version)}
             </CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">

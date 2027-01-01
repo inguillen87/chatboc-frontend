@@ -44,7 +44,7 @@ export default function ReciboPago({ comunidadId, pagoId, onCerrar }: { comunida
       {fallo && <p role="alert" className="text-sm">{fallo}</p>}
       {!recibo && !fallo && <p className="text-sm text-muted-foreground">Preparando el recibo…</p>}
       {recibo && <div id="recibo-imprimible" className="relative">
-        {anulado && <p aria-label="Recibo anulado" className="pointer-events-none absolute inset-x-0 top-24 -rotate-12 text-center text-5xl font-black tracking-widest text-red-600/25">ANULADO</p>}
+        {anulado && <p aria-label="Recibo anulado" className="pointer-events-none absolute inset-x-0 top-24 -rotate-12 text-center text-5xl font-black tracking-widest text-red-600/25 dark:text-red-300">ANULADO</p>}
         <div className="flex items-start justify-between gap-4 border-b-2 border-foreground pb-3 pr-8 print:border-neutral-900 print:pr-0">
           <div><p className="text-lg font-bold">{recibo.administracion}</p>
             <p className="text-sm text-muted-foreground print:text-neutral-600">{recibo.comunidad}{recibo.domicilio ? ` · ${recibo.domicilio}` : ''}</p></div>

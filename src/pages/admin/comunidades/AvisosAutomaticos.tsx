@@ -69,7 +69,7 @@ export default function AvisosAutomaticos() {
     </ul>
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{estado}</p>}
     {cola.sin_numero.length > 0 && <p className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
       <span>Hay avisos en espera porque {cola.sin_numero.length === 1 ? 'esta comunidad no tiene' : 'estas comunidades no tienen'} número propio: <strong>{cola.sin_numero.join(', ')}</strong>.
         Asignalo en «Números por comunidad». Un aviso que espera más de un día vence y no se envía.</span>
     </p>}

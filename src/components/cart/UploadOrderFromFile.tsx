@@ -1854,7 +1854,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-3">
             {!canSubmitToServer ? (
-              <Alert variant="default" className="border-amber-200 bg-amber-50 text-amber-900">
+              <Alert variant="default" className="border-amber-200 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                 <FileWarning className="h-4 w-4" />
                 <AlertTitle>Carga asistida pendiente</AlertTitle>
                 <AlertDescription>
@@ -2206,7 +2206,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           className={cn(
             needsManualReview
               ? 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/25 dark:text-amber-100'
-              : 'border-green-200 bg-green-50 text-green-900',
+              : 'border-green-200 bg-green-50 text-green-900 dark:bg-green-500/10 dark:border-green-400/30 dark:text-green-200',
           )}
         >
           {needsManualReview ? <FileWarning className="h-4 w-4" /> : <ClipboardCheck className="h-4 w-4" />}
@@ -2225,7 +2225,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
               </span>
             ) : null}
             {processedResponse?.source?.text_preview ? (
-              <span className="mt-2 block rounded-md bg-white/70 p-2 text-xs">
+              <span className="mt-2 block rounded-md bg-white/70 p-2 text-xs dark:bg-background/40">
                 Pedido escrito: {processedResponse.source.text_preview}
               </span>
             ) : null}
@@ -2282,7 +2282,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className="border-emerald-300 bg-emerald-100 text-emerald-900">
+                <Badge variant="outline" className="border-emerald-300 bg-emerald-100 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
                   Link seguro
                 </Badge>
                 <Badge variant="outline">{followUpBadgeLabel}</Badge>
@@ -2441,7 +2441,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2 font-semibold">
-                <ClipboardList className={cn('h-4 w-4', needsManualReview ? 'text-amber-600' : 'text-primary')} />
+                <ClipboardList className={cn('h-4 w-4', needsManualReview ? 'text-amber-600 dark:text-amber-300' : 'text-primary')} />
                 {needsManualReview ? 'Revisión manual que recibe el equipo' : 'Borrador que recibe el equipo'}
               </div>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -2672,7 +2672,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
       )}
 
       {missingItems.length > 0 && (
-        <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+        <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
           <FileWarning className="h-4 w-4" />
           <AlertTitle>Artículos para revisión</AlertTitle>
           <AlertDescription>

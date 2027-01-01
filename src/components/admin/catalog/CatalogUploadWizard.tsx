@@ -424,9 +424,9 @@ const CatalogUploadWizard: React.FC<CatalogUploadWizardProps> = ({
             <h3 className="font-medium flex items-center gap-2">
               Resultado del análisis
               {isFailed ? (
-                 <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">No se pudo leer</span>
+                 <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-200">No se pudo leer</span>
               ) : (
-                 <span className="inline-flex items-center rounded-full border border-green-200 bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800">
+                 <span className="inline-flex items-center rounded-full border border-green-200 bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-500/10 dark:border-green-400/30 dark:text-green-200">
                     {previewData.summary?.detected_rows} productos detectados
                  </span>
               )}
@@ -477,8 +477,8 @@ const CatalogUploadWizard: React.FC<CatalogUploadWizardProps> = ({
               </Alert>
             )}
             {hasWarnings && !isFailed && (
-              <Alert className="bg-amber-50 border-amber-200 text-amber-800">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <Alert className="bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                 <AlertTitle>Observaciones</AlertTitle>
                 <AlertDescription>
                    <ul className="list-disc pl-4 mt-1">
@@ -532,8 +532,8 @@ const CatalogUploadWizard: React.FC<CatalogUploadWizardProps> = ({
 
   const renderResult = () => (
     <div className="py-12 flex flex-col items-center justify-center text-center space-y-6">
-      <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center">
-        <CheckCircle2 className="h-10 w-10 text-green-600" />
+      <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center dark:bg-green-500/10">
+        <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-300" />
       </div>
       <div className="space-y-2">
         <h2 className="text-2xl font-bold">Catálogo publicado</h2>

@@ -41,15 +41,15 @@ type CategorizedPedidos = { [status: string]: Order[] };
 // ---------- Constantes de estado ----------
 const PEDIDO_ESTADOS_INFO: Record<string, { label: string; style: string }> = {
   nuevo: { label: 'Nuevo', style: 'bg-blue-100 text-blue-800' },
-  confirmed: { label: 'Confirmado', style: 'bg-indigo-100 text-indigo-800' },
-  paid: { label: 'Pagado', style: 'bg-green-100 text-green-800' },
-  shipped: { label: 'Enviado', style: 'bg-purple-100 text-purple-800' },
-  delivered: { label: 'Entregado', style: 'bg-emerald-100 text-emerald-800' },
-  cancelled: { label: 'Cancelado', style: 'bg-red-100 text-red-800' },
-  pending: { label: 'Pendiente', style: 'bg-yellow-100 text-yellow-800' },
+  confirmed: { label: 'Confirmado', style: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200' },
+  paid: { label: 'Pagado', style: 'bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-200' },
+  shipped: { label: 'Enviado', style: 'bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-200' },
+  delivered: { label: 'Entregado', style: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200' },
+  cancelled: { label: 'Cancelado', style: 'bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-200' },
+  pending: { label: 'Pendiente', style: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/10 dark:text-yellow-200' },
   // Legacy mappings fallback
-  pendiente_confirmacion: { label: 'Pend. Confirmación', style: 'bg-orange-500/20 text-orange-600 border-orange-400' },
-  en_proceso: { label: 'En Proceso', style: 'bg-blue-500/20 text-blue-600 border-blue-400' },
+  pendiente_confirmacion: { label: 'Pend. Confirmación', style: 'bg-orange-500/20 text-orange-600 border-orange-400 dark:text-orange-300' },
+  en_proceso: { label: 'En Proceso', style: 'bg-blue-500/20 text-blue-600 border-blue-400 dark:text-blue-300' },
 };
 
 const ESTADOS_ORDEN_PRIORIDAD = ['nuevo', 'confirmed', 'paid', 'pending', 'shipped', 'delivered', 'cancelled'];

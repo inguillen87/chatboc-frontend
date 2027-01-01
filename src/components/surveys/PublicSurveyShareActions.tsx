@@ -358,7 +358,7 @@ export const PublicSurveyShareActions = ({
               </h2>
             </div>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             {submission ? 'Sincronizado' : 'Preparado'}
           </span>
@@ -367,7 +367,7 @@ export const PublicSurveyShareActions = ({
           {distributionStatus.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.id} className="rounded-lg border border-slate-200/80 bg-white/80 p-3">
+              <div key={item.id} className="rounded-lg border border-slate-200/80 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/60">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>{item.label}</span>

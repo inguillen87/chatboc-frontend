@@ -86,8 +86,8 @@ export default function PlanesDePago({ comunidadId, moneda, deudores, onCambio }
           {plan.calendario.map((c) => <span key={c.numero} title={`Cuota ${c.numero}: ${fechaCorta(c.vence)}`}
             className={`h-2.5 flex-1 rounded-full ${c.estado === 'pagada' ? 'bg-emerald-500' : c.estado === 'vencida' ? 'bg-rose-500' : 'bg-muted'}`} />)}</div>
         <p className="mt-2 flex items-center gap-1.5 text-sm">
-          {plan.estado === 'cumplido' ? <><CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />Plan cumplido</>
-            : plan.atrasado ? <><AlertCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />Cuota atrasada · {plan.cuotas_pagadas} de {plan.cuotas} pagas</>
+          {plan.estado === 'cumplido' ? <><CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />Plan cumplido</>
+            : plan.atrasado ? <><AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-300" aria-hidden="true" />Cuota atrasada · {plan.cuotas_pagadas} de {plan.cuotas} pagas</>
             : <>{plan.cuotas_pagadas} de {plan.cuotas} pagas ({pct} %){plan.proxima ? ` · la ${plan.proxima.numero} vence el ${fechaCorta(plan.proxima.vence)}` : ''}</>}</p>
         {plan.estado === 'vigente' && <button type="button" className="min-h-9 sm:min-h-7 mt-2 text-xs text-muted-foreground underline" disabled={ocupado} onClick={() => void anular(plan)}>Anular plan</button>}
       </li>;

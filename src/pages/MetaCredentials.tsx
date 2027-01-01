@@ -221,7 +221,7 @@ export default function MetaCredentials() {
             const confirmed = receipts[status.target];
             return <Card key={status.target}>
               <CardHeader>
-                <CardTitle className="flex items-center justify-between gap-3">{status.label}{confirmed && <CheckCircle2 aria-label="Credencial confirmada" className="h-5 w-5 text-green-600" />}</CardTitle>
+                <CardTitle className="flex items-center justify-between gap-3">{status.label}{confirmed && <CheckCircle2 aria-label="Credencial confirmada" className="h-5 w-5 text-green-600 dark:text-green-300" />}</CardTitle>
                 <CardDescription>{status.phoneNumber} · {status.environment === 'production' ? 'Producción' : 'Prueba'}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

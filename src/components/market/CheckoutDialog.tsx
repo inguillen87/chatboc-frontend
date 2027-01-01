@@ -80,7 +80,7 @@ export default function CheckoutDialog({
             />
           </div>
 
-          <div className="flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900">
+          <div className="flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               Si el comercio cobra online, el pago se abre en un checkout seguro. No pedimos datos de tarjeta en el chat.

@@ -446,7 +446,7 @@ const ClerkAuthBridge: React.FC<ClerkAuthBridgeProps> = ({
           className="fixed bottom-4 right-4 z-[100] w-[min(92vw,28rem)] rounded-lg border border-amber-300 bg-background p-4 text-foreground shadow-2xl"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">No pudimos completar el acceso</p>
               <p className="mt-1 text-sm text-muted-foreground">{syncError}</p>

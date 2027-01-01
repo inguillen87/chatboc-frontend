@@ -50,7 +50,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
             </TableRow>
           ) : (
             items.map((item) => (
-              <TableRow key={item.id} className={cn(item.errors?.length ? 'bg-red-50/50' : '')}>
+              <TableRow key={item.id} className={cn(item.errors?.length ? 'bg-red-50/50 dark:bg-red-500/10' : '')}>
                 <TableCell>
                   {readOnly ? (
                     <span className="font-mono text-xs">{item.sku || '-'}</span>
@@ -99,7 +99,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                           <Badge
                             key={`${warning}-${index}`}
                             variant="secondary"
-                            className="h-5 border-amber-200 bg-amber-50 px-1 text-[10px] text-amber-700"
+                            className="h-5 border-amber-200 bg-amber-50 px-1 text-[10px] text-amber-700 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200"
                           >
                             <AlertTriangle className="mr-1 h-3 w-3" /> {warning}
                           </Badge>

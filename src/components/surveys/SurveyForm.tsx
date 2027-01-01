@@ -1544,7 +1544,7 @@ export const SurveyForm = ({
         {!previewMode && publicGovernance.required ? (
           publicGovernance.valid ? (
             <section
-              className="space-y-4 rounded-xl border border-sky-300/70 bg-sky-50 p-4 text-sky-950"
+              className="space-y-4 rounded-xl border border-sky-300/70 bg-sky-50 p-4 text-sky-950 dark:bg-sky-500/10 dark:border-sky-400/30 dark:text-sky-200"
               aria-labelledby="survey-governance-title"
               data-testid="survey-governance-ack"
             >
@@ -1560,11 +1560,11 @@ export const SurveyForm = ({
                 </p>
               </div>
               <dl className="grid gap-3 text-xs md:grid-cols-2">
-                <div className="rounded-lg bg-white/70 p-3">
+                <div className="rounded-lg bg-white/70 p-3 dark:bg-background/40">
                   <dt className="font-semibold">Snapshot del instrumento</dt>
                   <dd className="mt-1 break-all font-mono">{publicGovernance.snapshotSha256}</dd>
                 </div>
-                <div className="rounded-lg bg-white/70 p-3">
+                <div className="rounded-lg bg-white/70 p-3 dark:bg-background/40">
                   <dt className="font-semibold">Huella de políticas</dt>
                   <dd className="mt-1 break-all font-mono">{publicGovernance.policySha256}</dd>
                 </div>
@@ -1577,7 +1577,7 @@ export const SurveyForm = ({
                     : ' Sin códigos declarativos adicionales.'}
                   {' '}La elegibilidad no se decide automáticamente y requiere revisión humana.
                 </p>
-                <div className="rounded-lg border border-sky-300 bg-white/80 p-3">
+                <div className="rounded-lg border border-sky-300 bg-white/80 p-3 dark:border-sky-400/30 dark:bg-background/40">
                   <p className="font-semibold">Texto exacto de consentimiento</p>
                   <p
                     className="mt-2 whitespace-pre-wrap break-words"
@@ -1585,17 +1585,17 @@ export const SurveyForm = ({
                   >
                     {publicGovernance.consentPublicText}
                   </p>
-                  <p className="mt-3 break-all font-mono text-xs text-sky-800">
+                  <p className="mt-3 break-all font-mono text-xs text-sky-800 dark:text-sky-200">
                     SHA-256: {publicGovernance.consentTextSha256}
                   </p>
                 </div>
                 {visiblePublicConsentIntegrityStatus === 'pending' ? (
-                  <p className="rounded-lg border border-sky-300 bg-white/80 p-3" role="status">
+                  <p className="rounded-lg border border-sky-300 bg-white/80 p-3 dark:border-sky-400/30 dark:bg-background/40" role="status">
                     Verificando localmente que el texto coincida con su huella SHA-256…
                   </p>
                 ) : null}
                 {visiblePublicConsentIntegrityStatus === 'verified' ? (
-                  <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-emerald-950" role="status">
+                  <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-emerald-950 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200" role="status">
                     Texto público íntegro: la huella coincide con este contenido exacto.
                   </p>
                 ) : null}
@@ -1646,7 +1646,7 @@ export const SurveyForm = ({
         {!previewMode && !readOnly && publicEligibility.restricted ? (
           publicEligibility.valid && publicEligibility.available ? (
             <section
-              className="space-y-3 rounded-xl border border-emerald-300/70 bg-emerald-50 p-4 text-emerald-950"
+              className="space-y-3 rounded-xl border border-emerald-300/70 bg-emerald-50 p-4 text-emerald-950 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200"
               aria-labelledby="survey-eligibility-title"
               data-testid="survey-eligibility-gate"
               data-eligibility-state={eligibilityStatus}

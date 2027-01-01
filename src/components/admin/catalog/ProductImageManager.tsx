@@ -135,8 +135,8 @@ export default function ProductImageManager({
               className={[
                 "inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
                 imageStatus === "missing"
-                  ? "border-red-200 bg-red-50 text-red-700"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-700",
+                  ? "border-red-200 bg-red-50 text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-200"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200",
               ].join(" ")}
             >
               {imageStatus === "missing" ? "Sin imagen" : "Imagen lista"}

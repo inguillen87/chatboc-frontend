@@ -4424,9 +4424,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
             <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 {networkLatency === "good" ? (
-                  <Wifi className="h-3.5 w-3.5 text-emerald-600" />
+                  <Wifi className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
                 ) : (
-                  <WifiOff className="h-3.5 w-3.5 text-amber-600" />
+                  <WifiOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
                 )}
                 {getRealtimeNetworkLabel(networkLatency)}
               </span>
@@ -4439,7 +4439,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
               </span>
             </div>
             {realtimeErrorCode ? (
-              <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] text-amber-800">
+              <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                 {getRealtimeTimelineLabel(realtimeErrorCode)}
               </div>
             ) : null}
@@ -4603,9 +4603,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
                       className={cn(
                         "rounded-md border px-2 py-1 text-[11px]",
                         item.tone === "success"
-                          ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200"
                           : item.tone === "warning"
-                            ? "border-amber-300 bg-amber-50 text-amber-800"
+                            ? "border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200"
                             : "border-border bg-muted/40 text-muted-foreground",
                       )}
                     >
@@ -4916,9 +4916,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
         />
         {smartHint && (
           <div className="absolute bottom-full left-0 w-full px-4 pb-2 z-10">
-            <div className="bg-amber-50 text-amber-900 p-3 rounded-lg shadow-md flex justify-between items-start gap-2 text-sm border border-amber-200 animate-in slide-in-from-bottom-2 fade-in">
+            <div className="bg-amber-50 text-amber-900 p-3 rounded-lg shadow-md flex justify-between items-start gap-2 text-sm border border-amber-200 animate-in slide-in-from-bottom-2 fade-in dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
               <div className="flex gap-2">
-                <Lightbulb className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                <Lightbulb className="w-4 h-4 text-amber-600 mt-0.5 shrink-0 dark:text-amber-300" />
                 <span>{smartHint}</span>
               </div>
               <button
@@ -5121,7 +5121,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
             <span
               className={cn(
                 "font-medium",
-                isLiveChatEnabled ? "text-emerald-700" : "text-amber-700",
+                isLiveChatEnabled ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300",
               )}
             >
               {availabilityLabel ||
@@ -5199,7 +5199,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
               animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
               transition={reducedMotion ? { duration: 0 } : undefined}
-              className="mb-2 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+              className="mb-2 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>
@@ -5225,14 +5225,14 @@ const ChatPanelContent = (props: ChatPanelProps) => {
         ) : null}
 
         {activeTrialLimitNotice ? (
-          <div className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <div className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
             <div className="font-semibold">
               {readFirstString(
                 activeTrialLimitNotice.upgrade?.title,
                 "Ya viste la demo real. Sigamos con una prueba guiada.",
               )}
             </div>
-            <p className="mt-1 text-xs text-amber-900/85">
+            <p className="mt-1 text-xs text-amber-900/85 dark:text-amber-200">
               {activeTrialLimitNotice.message}
               {trialLimitUsageLabel ? ` · ${trialLimitUsageLabel}` : ""}
             </p>
@@ -5269,7 +5269,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
                 </Button>
               ) : null}
               {activeTrialLimitNotice.requestId ? (
-                <span className="inline-flex items-center rounded-md border border-amber-200 bg-white/60 px-2 text-[11px] text-amber-900">
+                <span className="inline-flex items-center rounded-md border border-amber-200 bg-white/60 px-2 text-[11px] text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
                   request_id: {activeTrialLimitNotice.requestId}
                 </span>
               ) : null}

@@ -75,7 +75,7 @@ export default function Actividades({ token, comunidadId, actividades, moneda, o
 
         <AnimatePresence initial={false}>{mias.map((m) => <motion.div key={m.id} layout={!quieto} initial={quieto ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
           className={`mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${m.estado === 'espera' ? 'bg-amber-50 dark:bg-amber-950/30' : 'bg-emerald-50 dark:bg-emerald-950/30'}`}>
-          {m.estado === 'espera' ? <Hourglass className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />}
+          {m.estado === 'espera' ? <Hourglass className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />}
           <span className="min-w-0 flex-1 truncate"><span className="font-bold">{m.nombre}</span> · {m.estado === 'espera' ? t('enEspera', { n: m.puesto ?? 1 }) : t('anotado')}</span>
           <button type="button" disabled={ocupado === a.id} onClick={() => void pedir(a, `inscripcion/${m.id}/baja`, {})} aria-label={`${t('darDeBaja')}: ${m.nombre}`}
             className="rounded-full p-1.5 text-muted-foreground hover:text-destructive"><X className="h-4 w-4" aria-hidden="true" /></button>

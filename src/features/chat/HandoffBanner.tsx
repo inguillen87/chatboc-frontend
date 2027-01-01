@@ -31,8 +31,8 @@ export default function HandoffBanner({
   if (!message && actions.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-amber-300/50 bg-amber-50/70 p-3 text-sm" role="status" aria-live="polite">
-      {message ? <p className="mb-2 text-amber-900">{message}</p> : null}
+    <div className="rounded-lg border border-amber-300/50 bg-amber-50/70 p-3 text-sm dark:bg-amber-500/10 dark:border-amber-400/30" role="status" aria-live="polite">
+      {message ? <p className="mb-2 text-amber-900 dark:text-amber-200">{message}</p> : null}
       {actions.length ? (
         <div className="flex flex-wrap gap-2">
           {actions.map((action) => (

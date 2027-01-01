@@ -44,7 +44,7 @@ const MunicipioDashboard: React.FC<Props> = ({ data }) => {
             <AlertCircle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{formatOptionalCount(kpis.sla_breaches)}</div>
+            <div className="text-2xl font-bold text-red-600 dark:text-red-300">{formatOptionalCount(kpis.sla_breaches)}</div>
             <p className="text-xs text-muted-foreground mt-1">Tickets fuera de tiempo</p>
           </CardContent>
         </Card>

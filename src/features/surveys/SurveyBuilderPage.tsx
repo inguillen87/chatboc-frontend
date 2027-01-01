@@ -917,19 +917,19 @@ export default function SurveyBuilderPage() {
               <Separator />
 
               {saveMessage && saveStatus === 'durable' ? (
-                <div className="flex gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+                <div className="flex gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{saveMessage}</span>
                 </div>
               ) : null}
               {saveMessage && saveStatus === 'queued' ? (
-                <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                   <CloudOff className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{saveMessage}</span>
                 </div>
               ) : null}
               {saveMessage && saveStatus === 'idle' ? (
-                <div className="flex gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">
+                <div className="flex gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800 dark:bg-sky-500/10 dark:border-sky-400/30 dark:text-sky-200">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{saveMessage}</span>
                 </div>
@@ -950,8 +950,8 @@ export default function SurveyBuilderPage() {
                 <div
                   className={`space-y-3 rounded-lg border p-3 text-sm ${
                     materializedSurveyIsCurrent
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-amber-200 bg-amber-50 text-amber-800'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200'
+                      : 'border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200'
                   }`}
                   role="status"
                 >

@@ -48,7 +48,7 @@ const ColumnMappingRow: React.FC<ColumnMappingRowProps> = ({
       </div>
       {isSuggested && (
         <div className="hidden md:flex items-center space-x-2">
-          <Badge variant="outline" className="text-xs bg-green-100 text-green-700 border-green-300">
+          <Badge variant="outline" className="text-xs bg-green-100 text-green-700 border-green-300 dark:bg-green-500/10 dark:border-green-400/30 dark:text-green-200">
             Sugerido
           </Badge>
           {similarity !== undefined && (

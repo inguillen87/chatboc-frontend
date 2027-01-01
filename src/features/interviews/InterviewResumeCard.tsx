@@ -116,7 +116,7 @@ export default function InterviewResumeCard({
                 >
                   <div className="flex items-start gap-3">
                     <StepIcon
-                      className={`mt-0.5 h-4 w-4 shrink-0${completed ? ' text-emerald-600' : ' text-muted-foreground'}`}
+                      className={`mt-0.5 h-4 w-4 shrink-0${completed ? ' text-emerald-600 dark:text-emerald-300' : ' text-muted-foreground'}`}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

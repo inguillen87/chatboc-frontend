@@ -38,14 +38,14 @@ export const AuditExplorerPage: React.FC = () => {
                <td className="py-3 px-4 text-muted-foreground">2026-04-20 14:32:01</td>
                <td className="py-3 px-4 font-mono text-xs">req_1abc23</td>
                <td className="py-3 px-4">user_891</td>
-               <td className="py-3 px-4"><span className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-medium text-xs">tool_call</span></td>
+               <td className="py-3 px-4"><span className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-medium text-xs dark:bg-blue-500/10 dark:text-blue-200">tool_call</span></td>
                <td className="py-3 px-4 text-muted-foreground truncate max-w-[200px]">fetch_municipal_kb (query: "multas")</td>
             </tr>
             <tr className="hover:bg-muted/50">
                <td className="py-3 px-4 text-muted-foreground">2026-04-20 14:32:05</td>
                <td className="py-3 px-4 font-mono text-xs">req_1abc23</td>
                <td className="py-3 px-4">system</td>
-               <td className="py-3 px-4"><span className="px-2 py-1 rounded bg-red-50 text-red-700 font-medium text-xs">policy_block</span></td>
+               <td className="py-3 px-4"><span className="px-2 py-1 rounded bg-red-50 text-red-700 font-medium text-xs dark:bg-red-500/10 dark:text-red-200">policy_block</span></td>
                <td className="py-3 px-4 text-muted-foreground truncate max-w-[200px]">Bloqueo PII Básico (DNI detectado)</td>
             </tr>
           </tbody>

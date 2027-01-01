@@ -1427,7 +1427,7 @@ export function AssistedRequestPanel({
                 </div>
               ) : (
                 <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
                   No hay líneas pendientes de catálogo.
                 </div>
               )}
@@ -1457,7 +1457,7 @@ export function AssistedRequestPanel({
               </ul>
             ) : (
               <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground" role="status">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
                 El contrato no informa campos faltantes.
               </div>
             )}

@@ -20,7 +20,7 @@ export default function RegistrosComunidad({ comunidadId }: { comunidadId: numbe
   if (!datos) return null;
   return <section aria-labelledby={`${id}-t`} className="mt-4 rounded-2xl border border-border bg-card p-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h3 id={`${id}-t`} className="flex items-center gap-2 font-semibold"><Car className="h-5 w-5 text-cyan-600" aria-hidden="true" />Vehículos y mascotas
+      <h3 id={`${id}-t`} className="flex items-center gap-2 font-semibold"><Car className="h-5 w-5 text-cyan-600 dark:text-cyan-300" aria-hidden="true" />Vehículos y mascotas
         <span className="text-xs font-normal text-muted-foreground">{datos.vehiculos} 🚗 · {datos.mascotas} 🐾</span></h3>
       <label className="relative w-full sm:w-64"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
         <Input aria-label="Buscar patente o mascota" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Patente o mascota" className="pl-9" /></label>

@@ -90,7 +90,7 @@ const IntegrationPreviewDialog: React.FC<IntegrationPreviewDialogProps> = ({ pro
     if (error) {
         return (
             <div className="flex flex-col items-center justify-center py-10 text-center space-y-4">
-                <div className="bg-red-100 p-3 rounded-full"><AlertTriangle className="h-6 w-6 text-red-600"/></div>
+                <div className="bg-red-100 p-3 rounded-full dark:bg-red-500/10"><AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-300"/></div>
                 <h3 className="font-medium text-lg">Error de Conexión</h3>
                 <p className="text-muted-foreground max-w-sm mx-auto">{error}</p>
                 <Button onClick={onClose} variant="outline">Cerrar</Button>
@@ -116,19 +116,19 @@ const IntegrationPreviewDialog: React.FC<IntegrationPreviewDialogProps> = ({ pro
 
             {previewData?.summary && (
                 <div className="grid grid-cols-3 gap-4 text-center">
-                    <div className="border rounded-lg p-3 bg-green-50 border-green-100">
-                        <div className="text-2xl font-bold text-green-700">{previewData.summary.new_items}</div>
-                        <div className="text-xs text-green-800 font-medium">Nuevos</div>
+                    <div className="border rounded-lg p-3 bg-green-50 border-green-100 dark:bg-green-500/10 dark:border-green-400/30">
+                        <div className="text-2xl font-bold text-green-700 dark:text-green-300">{previewData.summary.new_items}</div>
+                        <div className="text-xs text-green-800 font-medium dark:text-green-200">Nuevos</div>
                     </div>
-                    <div className="border rounded-lg p-3 bg-blue-50 border-blue-100">
-                        <div className="text-2xl font-bold text-blue-700">{previewData.summary.updates}</div>
-                        <div className="text-xs text-blue-800 font-medium">Actualizaciones</div>
+                    <div className="border rounded-lg p-3 bg-blue-50 border-blue-100 dark:bg-blue-500/10 dark:border-blue-400/30">
+                        <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">{previewData.summary.updates}</div>
+                        <div className="text-xs text-blue-800 font-medium dark:text-blue-200">Actualizaciones</div>
                     </div>
-                    <div className="border rounded-lg p-3 bg-gray-50 border-gray-100">
-                        <div className="text-2xl font-bold text-gray-700">
+                    <div className="border rounded-lg p-3 bg-gray-50 border-gray-100 dark:border-slate-700 dark:bg-slate-800/60">
+                        <div className="text-2xl font-bold text-gray-700 dark:text-slate-100">
                             {previewData.summary.total_found - previewData.summary.new_items - previewData.summary.updates}
                         </div>
-                        <div className="text-xs text-gray-600 font-medium">Sin Cambios</div>
+                        <div className="text-xs text-gray-600 font-medium dark:text-slate-300">Sin cambios</div>
                     </div>
                 </div>
             )}
@@ -153,7 +153,7 @@ const IntegrationPreviewDialog: React.FC<IntegrationPreviewDialogProps> = ({ pro
                                     {item.status === 'new' || item.will_create_new ? (
                                         <Badge className="bg-green-600">Nuevo</Badge>
                                     ) : item.status === 'update' ? (
-                                        <Badge variant="secondary" className="text-blue-700 bg-blue-100">Update</Badge>
+                                        <Badge variant="secondary" className="text-blue-700 bg-blue-100 dark:bg-blue-500/10 dark:text-blue-200">Update</Badge>
                                     ) : (
                                         <span className="text-muted-foreground text-xs">Sin cambios</span>
                                     )}

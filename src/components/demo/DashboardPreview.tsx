@@ -40,7 +40,7 @@ export const DashboardPreview = ({ type, tenantName }: { type: 'municipio' | 'py
                         </div>
                         <div className="text-2xl font-bold">{type === 'municipio' ? '42' : '$ 124.500'}</div>
                         <div className="text-xs text-muted-foreground flex items-center mt-1">
-                            <ArrowRight className="w-3 h-3 rotate-[-45deg] mr-1 text-green-600" />
+                            <ArrowRight className="w-3 h-3 rotate-[-45deg] mr-1 text-green-600 dark:text-green-300" />
                             {type === 'municipio' ? '-5% vs semana anterior' : '+15% objetivo diario'}
                         </div>
                     </div>
@@ -64,7 +64,7 @@ export const DashboardPreview = ({ type, tenantName }: { type: 'municipio' | 'py
                             <BarChart2 className="w-4 h-4 text-blue-500" />
                         </div>
                         <div className="text-2xl font-bold">{type === 'municipio' ? '4.8/5' : '3.2%'}</div>
-                        <div className="text-xs text-green-600 font-medium mt-1">Excelente</div>
+                        <div className="text-xs text-green-600 font-medium mt-1 dark:text-green-300">Excelente</div>
                     </div>
                 </div>
 

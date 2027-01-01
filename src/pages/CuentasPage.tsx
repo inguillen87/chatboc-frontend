@@ -122,7 +122,7 @@ export default function CuentasPage() {
             {mes.comparacion && diferencia !== 0 && <p className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${diferencia > 0 ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200'}`}>
               {diferencia > 0 ? <TrendingUp className="h-4 w-4" aria-hidden="true" /> : <TrendingDown className="h-4 w-4" aria-hidden="true" />}
               {explicar(mes.comparacion, m)}</p>}
-            <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
               {mes.con_comprobante} de {mes.gastos.length} gastos con comprobante</p>
             {mes.vencimiento && <p className="mt-1 text-sm text-muted-foreground">Vencimiento: {fecha(mes.vencimiento)}</p>}
           </div>
@@ -169,7 +169,7 @@ export default function CuentasPage() {
 
       {pct !== null && <section aria-label="Cobranza" className="rounded-2xl bg-card p-5 shadow-sm">
         <div className="flex items-baseline justify-between gap-3"><h2 className="font-bold">Lo que se cobró</h2>
-          <span className="text-2xl font-bold tabular-nums text-emerald-600">{pct.toLocaleString('es-AR')} %</span></div>
+          <span className="text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-300">{pct.toLocaleString('es-AR')} %</span></div>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Se cobró el ${pct} por ciento de lo emitido`}>
           <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500" style={{ width: `${Math.min(100, pct)}%` }} /></div>
         <p className="mt-2 text-sm text-muted-foreground">Cobrado {dinero(cuentas.cobranza.cobrado, m)} de {dinero(cuentas.cobranza.emitido, m)} emitidos.</p>

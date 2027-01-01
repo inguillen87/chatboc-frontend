@@ -610,7 +610,7 @@ export default function ProductCheckoutPage() {
             <Card className="border-l-4 border-l-blue-500 shadow-sm">
                 <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-3">
-                    <div className="bg-blue-500/10 p-2 rounded-full"><MapPin className="h-5 w-5 text-blue-600" /></div>
+                    <div className="bg-blue-500/10 p-2 rounded-full"><MapPin className="h-5 w-5 text-blue-600 dark:text-blue-300" /></div>
                     Entrega
                 </CardTitle>
                 </CardHeader>
@@ -694,7 +694,7 @@ export default function ProductCheckoutPage() {
             <Card className="border-l-4 border-l-green-500 shadow-sm">
                 <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-3">
-                    <div className="bg-green-500/10 p-2 rounded-full"><CreditCard className="h-5 w-5 text-green-600" /></div>
+                    <div className="bg-green-500/10 p-2 rounded-full"><CreditCard className="h-5 w-5 text-green-600 dark:text-green-300" /></div>
                     Pago
                 </CardTitle>
                 </CardHeader>

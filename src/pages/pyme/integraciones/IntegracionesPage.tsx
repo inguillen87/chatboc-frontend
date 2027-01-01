@@ -1930,8 +1930,8 @@ const IntegracionesPage = () => {
                 {catalogData?.links?.upload_section_title && catalogData?.links?.upload_section_button_label && (
                   <Card>
                       <div className="p-6 flex flex-col md:flex-row items-center gap-6">
-                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-blue-50 border border-blue-100">
-                              <FileSpreadsheet className="h-8 w-8 text-blue-600" />
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-blue-50 border border-blue-100 dark:bg-blue-500/10 dark:border-blue-400/30">
+                              <FileSpreadsheet className="h-8 w-8 text-blue-600 dark:text-blue-300" />
                           </div>
                           <div className="flex-1 space-y-1 text-center md:text-left">
                               <h3 className="font-semibold text-lg">{catalogData.links.upload_section_title}</h3>

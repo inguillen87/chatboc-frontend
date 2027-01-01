@@ -73,10 +73,10 @@ const ImportWizard: React.FC<Props> = ({ tenantId, tenantSlug, onComplete }) => 
 
   const renderPreviewTable = (containerClassName: string) => (
     <div
-      className={`${containerClassName} ${isPlainTextPreview ? 'border-amber-200 bg-amber-50/30' : ''}`.trim()}
+      className={`${containerClassName} ${isPlainTextPreview ? 'border-amber-200 bg-amber-50/30 dark:bg-amber-500/10 dark:border-amber-400/30' : ''}`.trim()}
     >
       {isPlainTextPreview && (
-        <div className="flex items-center gap-2 border-b border-amber-200 px-3 py-2 text-xs text-amber-700">
+        <div className="flex items-center gap-2 border-b border-amber-200 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
           <AlertTriangle className="h-4 w-4" />
           <span className="font-medium">{previewColumns[0]?.label ?? previewColumns[0]?.key}</span>
         </div>
@@ -106,7 +106,7 @@ const ImportWizard: React.FC<Props> = ({ tenantId, tenantSlug, onComplete }) => 
                       value={cellValue === null || cellValue === undefined ? '' : String(cellValue)}
                       onChange={(e) => updatePreviewField(idx, column.key, e.target.value)}
                       className={`h-8 border-transparent hover:border-input focus:border-input bg-transparent ${
-                        isEmpty ? 'bg-amber-50/50 border-amber-200/70' : ''
+                        isEmpty ? 'bg-amber-50/50 border-amber-200/70 dark:bg-amber-500/10 dark:border-amber-400/30' : ''
                       }`.trim()}
                     />
                   </td>
@@ -211,17 +211,17 @@ const ImportWizard: React.FC<Props> = ({ tenantId, tenantSlug, onComplete }) => 
                 <p className="text-xs text-gray-500 mt-1">Soporta PDF, Excel (.xlsx) y CSV</p>
                 <Input id="file" type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
                 {file && (
-                    <div className="mt-4 flex items-center justify-center gap-2 text-sm text-green-600 font-medium">
+                    <div className="mt-4 flex items-center justify-center gap-2 text-sm text-green-600 font-medium dark:text-green-300">
                         <CheckCircle className="h-4 w-4" /> {file.name}
                     </div>
                 )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-blue-50 p-4 rounded-md text-xs text-blue-800">
+                <div className="bg-blue-50 p-4 rounded-md text-xs text-blue-800 dark:bg-blue-500/10 dark:text-blue-200">
                     <strong>Tip:</strong> Asegúrate que tu Excel tenga columnas como "Nombre", "Precio" y "SKU".
                 </div>
-                <div className="bg-blue-50 p-4 rounded-md text-xs text-blue-800">
+                <div className="bg-blue-50 p-4 rounded-md text-xs text-blue-800 dark:bg-blue-500/10 dark:text-blue-200">
                     <strong>Imágenes:</strong> Si tienes URLs de imágenes, inclúyelas en una columna "Imagen" o "Foto".
                 </div>
             </div>
@@ -243,7 +243,7 @@ const ImportWizard: React.FC<Props> = ({ tenantId, tenantSlug, onComplete }) => 
 
         {step === 2 && preview && (
           <div className="space-y-4">
-            <div className="flex items-center gap-4 p-4 bg-blue-50 rounded-lg">
+            <div className="flex items-center gap-4 p-4 bg-blue-50 rounded-lg dark:bg-blue-500/10">
                 <CheckCircle className="text-blue-500" />
                 <div>
                     <p className="font-medium">Detectados: {effectiveDetected} productos</p>

@@ -110,7 +110,7 @@ export default function RewardsBenefitsPanel({ tenantSlug }: { tenantSlug: strin
         <Button type="button" onClick={save} disabled={!loaded || saving}>{saving ? 'Guardando…' : 'Guardar puntos y beneficios'}</Button>
         {message ? (
           <p role={message.kind === 'error' ? 'alert' : 'status'}
-            className={message.kind === 'error' ? 'text-sm text-destructive' : 'text-sm text-emerald-600'}>
+            className={message.kind === 'error' ? 'text-sm text-destructive' : 'text-sm text-emerald-600 dark:text-emerald-300'}>
             {message.text}
           </p>
         ) : null}

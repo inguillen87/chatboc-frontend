@@ -251,7 +251,7 @@ export default function CartPage() {
           </div>
           <div>
             <p className="text-xs text-muted-foreground font-medium uppercase mb-1">Restante</p>
-            <p className={`text-2xl font-bold ${hasPointsDeficit ? 'text-destructive' : 'text-green-600'}`}>
+            <p className={`text-2xl font-bold ${hasPointsDeficit ? 'text-destructive' : 'text-green-600 dark:text-green-300'}`}>
               {numberFormatter.format(pointsAfterSubtotal)} pts
             </p>
           </div>
@@ -345,7 +345,7 @@ export default function CartPage() {
                         </div>
 
                         {item.promocion_activa && (
-                        <p className="text-xs font-semibold text-green-600 bg-green-500/10 px-2 py-0.5 rounded-full inline-block">
+                        <p className="text-xs font-semibold text-green-600 bg-green-500/10 px-2 py-0.5 rounded-full inline-block dark:text-green-300">
                              {item.promocion_activa}
                         </p>
                         )}

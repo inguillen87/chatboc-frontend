@@ -108,7 +108,7 @@ export function MasUsados({ destinos }: { destinos: Destino[] }) {
       const Icono = area?.icono ?? Sparkles;
       return <button key={destino.clave} type="button" onClick={() => { registrarUso(destino.clave); destino.ir(); }}
         className={`rounded-2xl border border-border border-l-4 bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${area?.borde ?? 'border-l-indigo-500'}`}>
-        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${area?.chip ?? 'bg-indigo-500/15 text-indigo-800'}`}><Icono className="h-5 w-5" aria-hidden="true" /></span>
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${area?.chip ?? 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-200'}`}><Icono className="h-5 w-5" aria-hidden="true" /></span>
         <span className="mt-2 block truncate font-semibold">{destino.titulo}</span>
         {destino.detalle && <span className="block truncate text-xs text-muted-foreground">{destino.detalle}</span>}
       </button>;

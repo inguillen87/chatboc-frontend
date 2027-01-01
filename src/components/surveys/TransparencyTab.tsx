@@ -35,13 +35,13 @@ const toIsoDate = (value: string): string | null => {
 
 const snapshotStatus = (snapshot: SurveySnapshot) => {
   if (snapshot.externally_verified) {
-    return { label: 'Verificado externamente', className: 'text-emerald-600' };
+    return { label: 'Verificado externamente', className: 'text-emerald-600 dark:text-emerald-300' };
   }
   if (snapshot.is_simulated || snapshot.anchor_status === 'simulated') {
-    return { label: 'Simulación local - no publicada', className: 'text-amber-700' };
+    return { label: 'Simulación local - no publicada', className: 'text-amber-700 dark:text-amber-300' };
   }
   if (snapshot.anchor_status === 'unverified') {
-    return { label: 'Referencia externa no verificada', className: 'text-amber-700' };
+    return { label: 'Referencia externa no verificada', className: 'text-amber-700 dark:text-amber-300' };
   }
   if (snapshot.anchor_status === 'failed') {
     return { label: 'Fallo de evidencia', className: 'text-destructive' };
@@ -95,7 +95,7 @@ export const TransparencyTab = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+      <div className="flex gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
         <div>
           <p className="font-semibold">Evidencia local, no publicación blockchain</p>
@@ -308,7 +308,7 @@ export const TransparencyTab = ({
           {verificationResult && (
             <div className="flex gap-2 rounded-md border p-3 text-sm">
               {verificationResult.local_proof_valid ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
               ) : (
                 <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
               )}

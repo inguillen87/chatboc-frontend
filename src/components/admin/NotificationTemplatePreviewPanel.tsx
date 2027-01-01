@@ -314,7 +314,7 @@ export default function NotificationTemplatePreviewPanel({
 
         {failure ? (
           <div
-            className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:bg-rose-500/10 dark:border-rose-400/30 dark:text-rose-200"
             role="alert"
           >
             <div className="flex items-start gap-2">
@@ -434,7 +434,7 @@ export default function NotificationTemplatePreviewPanel({
                   <ul className="mt-3 space-y-2 text-sm">
                     {preview.readiness.blockers.map((blocker) => (
                       <li key={blocker} className="flex items-start gap-2">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
                         <code className="break-all">{blocker}</code>
                       </li>
                     ))}
@@ -447,7 +447,7 @@ export default function NotificationTemplatePreviewPanel({
               </article>
             </div>
 
-            <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
+            <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
               {'Vista previa sin efectos: 0 mensajes en cola, 0 enviados y ninguna llamada al provider. El transporte no fue verificado y el env\u00edo en producci\u00f3n permanece bloqueado.'}
             </p>
           </section>

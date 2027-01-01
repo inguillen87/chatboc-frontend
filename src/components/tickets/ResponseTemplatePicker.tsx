@@ -311,7 +311,7 @@ const ResponseTemplatePicker: React.FC<ResponseTemplatePickerProps> = ({
         {selectionError ? (
           <div
             role="alert"
-            className="mx-4 mt-4 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-5 text-amber-900"
+            className="mx-4 mt-4 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-5 text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{selectionError}</span>
@@ -344,7 +344,7 @@ const ResponseTemplatePicker: React.FC<ResponseTemplatePickerProps> = ({
         >
           {!tenantSlug ? (
             <div className="p-6 text-center">
-              <AlertTriangle className="mx-auto h-6 w-6 text-amber-600" />
+              <AlertTriangle className="mx-auto h-6 w-6 text-amber-600 dark:text-amber-300" />
               <p className="mt-2 text-sm font-semibold">No pudimos identificar la organización.</p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 Volvé a abrir el caso desde su bandeja antes de usar una respuesta guardada.
@@ -357,7 +357,7 @@ const ResponseTemplatePicker: React.FC<ResponseTemplatePickerProps> = ({
             </div>
           ) : listQuery.isError ? (
             <div className="p-6 text-center">
-              <AlertTriangle className="mx-auto h-6 w-6 text-amber-600" />
+              <AlertTriangle className="mx-auto h-6 w-6 text-amber-600 dark:text-amber-300" />
               <p className="mt-2 text-sm font-semibold">No pudimos cargar las respuestas guardadas.</p>
               <Button
                 type="button"

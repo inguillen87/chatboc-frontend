@@ -66,7 +66,7 @@ const InsightsDashboard: React.FC<Props> = ({ tenantId, tenantProfileId, tenantS
                   ) : (
                       insights.map((insight, i) => (
                           <li key={i} className="flex gap-3 items-start p-3 bg-card rounded-lg shadow-sm border">
-                              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-bold text-xs ${insight.severity === 'high' ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'}`}>
+                              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-bold text-xs ${insight.severity === 'high' ? 'bg-red-100 text-red-600 dark:bg-red-500/10 dark:text-red-200' : 'bg-primary/10 text-primary'}`}>
                                   {i + 1}
                               </span>
                               <div>

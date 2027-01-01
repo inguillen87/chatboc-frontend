@@ -75,7 +75,7 @@ export default function NovedadesPage() {
     <div className="mx-auto -mt-12 max-w-2xl space-y-4 px-4">
       <div className="grid grid-cols-3 gap-3">{[
         [`${datos.participacion_pct} %`, 'participa', HeartHandshake, 'text-pink-500'],
-        [String(datos.mercado), 'en el mercado', Store, 'text-teal-600'],
+        [String(datos.mercado), 'en el mercado', Store, 'text-teal-600 dark:text-teal-300'],
         [String(datos.oficios), 'oficios de confianza', HardHat, 'text-indigo-500'],
       ].map(([valor, texto, Icono, color], n) => { const I = Icono as typeof Wallet; return <motion.div key={String(texto)}
         initial={quieto ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + 0.07 * n }}

@@ -52,7 +52,7 @@ export const AssignmentWidget: React.FC<AssignmentWidgetProps> = ({ currentAssig
             <Button
               variant="ghost"
               size="sm"
-              className="min-h-11 w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
+              className="min-h-11 w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-300"
               onClick={() => {
                 onAssign(null);
                 setOpen(false);

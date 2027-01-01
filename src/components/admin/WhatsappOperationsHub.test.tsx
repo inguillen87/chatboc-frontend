@@ -284,8 +284,8 @@ describe("WhatsappOperationsHub", () => {
     expect(metrics).toHaveClass("grid-cols-2", "2xl:grid-cols-3");
     expect(metrics).not.toHaveClass("xl:grid-cols-6");
     expect(publication).toHaveTextContent("CDN activo");
-    expect(publication).toHaveTextContent("Cloudflare ready");
-    expect(publication).toHaveTextContent("Sin PII");
+    expect(publication).toHaveTextContent("CDN listo");
+    expect(publication).toHaveTextContent("Sin datos personales");
     expect(publication).toHaveTextContent("Cdn");
     expect(publication).toHaveTextContent("MP3");
     expect(publication).toHaveTextContent("cdn.chatboc.ar");

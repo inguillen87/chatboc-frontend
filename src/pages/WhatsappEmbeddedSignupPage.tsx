@@ -527,7 +527,7 @@ function SignupForm({ tenant, appId, configId, actorId, popupOwner, setPopupOwne
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Chatboc Connect</p>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                   Meta Tech Provider
                 </span>
               </div>
@@ -574,7 +574,7 @@ function SignupForm({ tenant, appId, configId, actorId, popupOwner, setPopupOwne
                     className={cn(
                       "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
                       stage.done
-                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-600"
+                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
                         : stage.active
                           ? "border-primary/35 bg-primary/10 text-primary"
                           : "border-border bg-muted/30 text-muted-foreground",

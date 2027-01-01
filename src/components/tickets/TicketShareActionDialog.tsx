@@ -764,7 +764,7 @@ const TicketShareActionDialog: React.FC<TicketShareActionDialogProps> = ({
                 <p className="text-xs text-muted-foreground" aria-live="polite">
                   {geoStatus || 'La geolocalización sólo se solicita al presionar el botón.'}
                 </p>
-                <p className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-950">
+                <p className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-950 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                   El GPS corresponde al dispositivo del operador. No modifica ni prueba la ubicación reportada del reclamo.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">

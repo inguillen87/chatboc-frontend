@@ -287,13 +287,13 @@ const formatQaScore = (value?: number | null) => {
 const qaTone = (status?: string | null, ok?: boolean) => {
   const normalized = normalizeStatus(status);
   if (ok || normalized === "pass" || normalized === "ready" || normalized === "ok") {
-    return "border-emerald-500/35 bg-emerald-500/10 text-emerald-700";
+    return "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
   }
   if (["fail", "failed", "critical", "blocked", "danger"].includes(normalized)) {
-    return "border-red-500/35 bg-red-500/10 text-red-700";
+    return "border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-300";
   }
   if (["warning", "degraded", "review_required"].includes(normalized)) {
-    return "border-amber-500/35 bg-amber-500/10 text-amber-700";
+    return "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300";
   }
   return "border-border bg-muted/35 text-muted-foreground";
 };
@@ -334,9 +334,9 @@ const StatusPill = ({ value }: { value?: string | null }) => {
   const ready = isReadyStatus(rawLabel);
   const pending = isPendingStatus(rawLabel);
   const tone = ready
-    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
+    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
     : pending
-      ? "border-amber-500/40 bg-amber-500/10 text-amber-700"
+      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
       : "border-border bg-muted/30 text-muted-foreground";
   return (
     <span
@@ -377,7 +377,7 @@ const StepCard = ({
         className={cn(
           "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
           done
-            ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-600"
+            ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
             : active
               ? "border-primary/35 bg-primary/10 text-primary"
               : "border-border bg-muted/30 text-muted-foreground",
@@ -808,10 +808,10 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
             ? "Configuración con pendientes"
             : "Configuración completa; falta validar operación";
   const readinessTone = !envReady
-    ? "border-red-500/35 bg-red-500/10 text-red-700"
+    ? "border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-300"
     : platformActivationPending || configurationComplete || liveTestUnavailable || !liveEnabled || !hasMetaAccount || !hasSender || !senderReady || missingConfigurationItems.length
-      ? "border-amber-500/35 bg-amber-500/10 text-amber-700"
-      : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700";
+      ? "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+      : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
   const readinessDetail = availabilityMessage ?? (!envReady
     ? "No abras Meta hasta completar la configuración base."
     : !liveEnabled
@@ -1118,11 +1118,11 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-700">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Tenant no resuelto</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-300">Tenant no resuelto</p>
               <h3 id="whatsapp-missing-tenant-title" className="mt-1 text-base font-semibold text-foreground">No pude cargar la activación de WhatsApp</h3>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
                 La pantalla necesita un tenant activo para revisar sender, plantillas, webviews y pruebas reales. Volve al panel o abri integración con
@@ -1260,7 +1260,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">WhatsApp productivo</p>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                 Meta Tech Provider
               </span>
               <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
@@ -1432,7 +1432,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   <ul className="mt-3 space-y-2 text-xs leading-5 text-muted-foreground">
                     {missingConfigurationItems.map((item) => (
                       <li key={item} className="flex gap-2">
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -1533,7 +1533,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                     <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                       Score {formatQaScore(finalQaScore)}
                     </span>
-                    <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${opsQa.safe_by_default ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700" : "border-amber-500/35 bg-amber-500/10 text-amber-700"}`}>
+                    <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${opsQa.safe_by_default ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>
                       {opsQa.safe_by_default ? "read-only" : "revisar modo"}
                     </span>
                   </div>
@@ -1678,7 +1678,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   {setupBlockers.map((blocker, index) => (
                     <div key={readText(blocker.code, blocker.label) ?? index} className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3">
                       <div className="flex items-start gap-2">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
                         <div>
                           <p className="text-xs font-semibold text-foreground">{readText(blocker.label, blocker.code) ?? "Bloqueo pendiente"}</p>
                           <p className="mt-1 text-xs leading-5 text-muted-foreground">{readText(blocker.message, blocker.detail, blocker.description) ?? "Revisar configuracion."}</p>
@@ -1727,7 +1727,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Smoke tests</p>
                       <p className="mt-1 text-xs text-muted-foreground">Pruebas rápidas para WhatsApp, webviews, plantillas y telemetria.</p>
                     </div>
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                       QA accionable
                     </span>
                   </div>
@@ -1753,7 +1753,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {smokePlaybook?.safe_by_default ? (
-                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                           seguro por defecto
                         </span>
                       ) : null}
@@ -1831,8 +1831,8 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                                 className={cn(
                                   "rounded-full border px-2 py-0.5 text-xs font-medium",
                                   resultOk
-                                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700"
-                                    : "border-amber-500/35 bg-amber-500/10 text-amber-700",
+                                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                    : "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
                                 )}
                               >
                                 {readText(result.status) ?? (resultOk ? "pass" : "warning")}
@@ -1864,7 +1864,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
           {!envReady ? (
             <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 text-amber-600" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 text-amber-600 dark:text-amber-300" />
                 <div>
                   <p className="font-medium text-foreground">Configuración pendiente de plataforma</p>
                   {missingEnv?.length ? (
@@ -1917,7 +1917,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
               <div className="mt-3 space-y-2">
                 {capabilityCards.map((item) => (
                   <div key={item.key} className="flex items-start gap-2 rounded-xl border bg-card/50 p-3">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" />
                     <div>
                       <p className="text-xs font-semibold text-foreground">{item.label}</p>
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.detail}</p>
@@ -2068,7 +2068,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   id="whatsapp-sender-number-help"
                   className={cn(
                     "text-xs leading-5",
-                    requestedPhoneNumber.trim() && !phoneNumberValid ? "text-red-600" : "text-muted-foreground",
+                    requestedPhoneNumber.trim() && !phoneNumberValid ? "text-red-600 dark:text-red-300" : "text-muted-foreground",
                   )}
                 >
                   {phoneNumberValid
