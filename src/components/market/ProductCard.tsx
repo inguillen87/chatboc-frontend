@@ -28,9 +28,13 @@ interface ProductCardProps {
   onAdd: (productId: string) => void;
   onConsult?: (product: MarketProduct, reason?: string | null) => void;
   isAdding?: boolean;
+  /** Units of this product already in the cart. */
+  inCart?: number;
+  /** Lower drawing when nothing in the list has a photo. */
+  short?: boolean;
 }
 
-export default function ProductCard({ product, onAdd, onConsult, isAdding, detailHref }: ProductCardProps) {
+export default function ProductCard({ product, onAdd, onConsult, isAdding, detailHref, inCart = 0, short = false }: ProductCardProps) {
   const [justAdded, setJustAdded] = React.useState(false);
   const addedTimer = React.useRef<number | undefined>(undefined);
   React.useEffect(() => () => window.clearTimeout(addedTimer.current), []);
@@ -63,7 +67,7 @@ export default function ProductCard({ product, onAdd, onConsult, isAdding, detai
   const canAddToCart = validation.canStartCheckout && product.disponible !== false;
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden shadow-sm transition hover:shadow-md">
+    <Card className="relative flex h-full flex-col overflow-hidden shadow-sm transition hover:shadow-md">
       {product.imageUrl && !imageFailed ? (
         <div className="group relative aspect-square w-full overflow-hidden bg-muted">
           {detailHref ? <Link to={detailHref} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[1]" /> : null}
@@ -86,10 +90,16 @@ export default function ProductCard({ product, onAdd, onConsult, isAdding, detai
           ) : null}
         </div>
       ) : (
-        <div className="aspect-square w-full" role="img" aria-label={product.category ? `${product.name}, ${product.category}` : product.name}>
+        <div className={`${short ? 'aspect-[5/3]' : 'aspect-square'} w-full`} role="img" aria-label={product.category ? `${product.name}, ${product.category}` : product.name}>
           <ProductPlaceholder category={product.category} />
         </div>
       )}
+
+      {inCart > 0 ? (
+        <span className="absolute right-2 top-2 z-[2] inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow">
+          <Check className="h-3.5 w-3.5" aria-hidden="true" /> {inCart} en el carrito
+        </span>
+      ) : null}
 
       <CardHeader className="space-y-1 p-3 pb-1 sm:p-4 sm:pb-1">
         <div className="flex items-start justify-between gap-2">
@@ -148,7 +158,7 @@ export default function ProductCard({ product, onAdd, onConsult, isAdding, detai
             </Button>
           ) : (
             <Button
-              className="min-w-0 flex-1"
+              className="min-h-11 min-w-0 flex-1 px-2 sm:min-h-10 sm:px-4 [&_svg]:mr-1.5"
               onClick={() => {
                 if (canAddToCart) {
                   onAdd(product.id);
@@ -162,14 +172,14 @@ export default function ProductCard({ product, onAdd, onConsult, isAdding, detai
               disabled={isAdding || (!canAddToCart && !onConsult)}
               title={!canAddToCart && validation.reason ? validation.reason : undefined}
             >
-              {justAdded && !isAdding ? <Check className="mr-2 h-4 w-4" /> : canAddToCart ? <ShoppingBag className="mr-2 h-4 w-4" /> : <MessageCircle className="mr-2 h-4 w-4" />}
+              {justAdded && !isAdding ? <Check aria-hidden="true" className="hidden h-4 w-4 min-[440px]:block" /> : canAddToCart ? <ShoppingBag aria-hidden="true" className="hidden h-4 w-4 min-[440px]:block" /> : <MessageCircle aria-hidden="true" className="hidden h-4 w-4 min-[440px]:block" />}
               <span aria-live="polite">
                 {isAdding ? 'Agregando…' : justAdded ? 'Agregado' : canAddToCart ? 'Agregar' : 'Consultar'}
               </span>
             </Button>
           )}
           <Button
-            className="shrink-0"
+            className="h-11 w-10 shrink-0 sm:h-10"
             variant="outline"
             size="icon"
             onClick={() => { void shareProduct(); }}

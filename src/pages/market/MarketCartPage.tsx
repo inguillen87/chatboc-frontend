@@ -602,10 +602,10 @@ export default function MarketCartPage() {
 
       <Sheet open={showMobileCart} onOpenChange={setShowMobileCart}>
         {itemsCount ? (
-          <div className="fixed bottom-4 left-4 right-4 z-20 sm:hidden">
+          <div className="fixed bottom-4 left-4 right-24 z-20 sm:hidden">
             <div className="flex items-center justify-between gap-3 rounded-full border bg-card/95 px-4 py-3 shadow-lg">
               <div>
-                <p className="text-xs text-muted-foreground">{itemsCount} ítem(s)</p>
+                <p className="text-xs text-muted-foreground">{itemsCount} en el carrito</p>
                 <p className="text-base font-semibold">{formatCurrency(derivedAmount, 'ARS')}</p>
               </div>
               <SheetTrigger asChild>

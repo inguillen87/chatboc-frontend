@@ -21,6 +21,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { displayMarketPrice } from '@/utils/currency';
+import Campo from '@/components/ui/campo';
+import { ListasCortas, useListaCorta } from '@/components/ui/lista-corta';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { useTenant } from '@/context/TenantContext';
 import { useUser } from '@/hooks/useUser';
 import { buildVerifiedSessionScopeKey } from '@/components/access/SessionAuthorityContext';
@@ -100,14 +104,50 @@ const Metric = ({
   value: React.ReactNode;
   icon: React.ElementType;
 }) => (
-  <div className="rounded-2xl border border-border/60 bg-background/80 p-4">
-    <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-      <Icon className="h-4 w-4" />
+  <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/80 p-3">
+    <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary min-[420px]:inline-flex">
+      <Icon className="h-4 w-4" aria-hidden="true" />
     </div>
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
-    <p className="mt-2 text-2xl font-black tracking-tight">{value}</p>
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-lg font-semibold tabular-nums">{value}</p>
+    </div>
   </div>
 );
+
+const Cola = ({ items, clave, elegido, bloqueado, onEditar }: {
+  items: CatalogQualityQueueItem[]; clave: string; elegido?: CatalogQualityQueueItem['id']; bloqueado: boolean; onEditar: (item: CatalogQualityQueueItem) => void;
+}) => {
+  const [visibles, boton] = useListaCorta(items, 6, 'productos');
+  return (
+    <>
+      <ul className="divide-y">
+        {visibles.map((item) => (
+          <li key={`${clave}_${item.id}`} className={`flex items-center gap-3 px-3 py-2.5 text-sm transition-colors sm:px-4 ${item.id === elegido ? 'bg-primary/5' : 'hover:bg-muted/40'}`}>
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/30">
+              {item.image_url ? (
+                <img src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-cover" />
+              ) : (
+                <ImageOff className="h-4 w-4 text-muted-foreground" aria-label="Sin imagen" role="img" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 font-semibold leading-snug">{item.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {[displayMarketPrice(asString(item.price), null) ?? 'Sin precio', item.category, item.sku, item.status].filter(Boolean).join(', ')}
+              </p>
+            </div>
+            <Button type="button" variant="outline" size="sm" className="min-h-11 shrink-0 sm:min-h-9" disabled={bloqueado} onClick={() => onEditar(item)}>
+              <Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              Editar
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {boton ? <div className="px-3 pb-3 sm:px-4">{boton}</div> : null}
+    </>
+  );
+};
 
 const Pill = ({
   children,
@@ -170,6 +210,8 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
   const readVersion = useRef(0);
   const confirmedTenantId = useRef(expectedTenantId);
   const saveInFlight = useRef(false);
+  const editor = useRef<HTMLDivElement>(null);
+  const quieto = useMovimientoReducido();
   useLayoutEffect(() => {
     mounted.current = true;
     lifecycle.current += 1;
@@ -248,6 +290,11 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
     });
   }, [selectedItem]);
 
+  // On a phone the editor sits under the list: bring it into view, or «Editar» seems to do nothing.
+  const irAlEditor = () => window.setTimeout(() => {
+    editor.current?.focus({ preventScroll: true });
+    editor.current?.scrollIntoView?.({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
+  }, 0);
   const activeItems = quality?.queues[activeQueue] ?? [];
   const imports = quality?.imports;
 
@@ -309,7 +356,7 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
           </div>
         ) : null}
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
           <Metric label="Listos" value={formatPercent(first(summary, ["ready_rate"]))} icon={CheckCircle2} />
           <Metric label="Productos" value={formatNumber(first(summary, ["products", "total"]))} icon={Package} />
           <Metric label="Sin imagen" value={formatNumber(first(summary, ["missing_images", "products_without_image"]))} icon={ImageOff} />
@@ -344,42 +391,20 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="rounded-2xl border border-border/60">
-            <div className="grid grid-cols-[76px_minmax(0,1fr)_110px_90px] gap-3 border-b px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              <span>Imagen</span>
-              <span>Producto</span>
-              <span>Precio</span>
-              <span>Acción</span>
-            </div>
-            <div className="divide-y">
-              {activeItems.map((item) => (
-                <div
-                  key={`${activeQueue}_${item.id}`}
-                  className="grid grid-cols-[76px_minmax(0,1fr)_110px_90px] items-center gap-3 px-4 py-3 text-sm"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border bg-muted/30">
-                    {item.image_url ? (
-                      <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
-                    ) : (
-                      <ImageOff className="h-4 w-4 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{item.name}</p>
-                    <div className="mt-1 flex flex-wrap gap-1 text-xs text-muted-foreground">
-                      {item.sku ? <span>{item.sku}</span> : null}
-                      {item.category ? <span>{item.category}</span> : null}
-                      {item.status ? <span>{item.status}</span> : null}
-                    </div>
-                  </div>
-                  <span className="text-muted-foreground">{asString(item.price) || "--"}</span>
-                  <Button type="button" variant="outline" size="sm" disabled={loading || saving} onClick={() => {
-                    if (isOwned(lifecycle.current) && !saveInFlight.current) setSelectedItem(item);
-                  }}>
-                    <Pencil className="mr-2 h-3.5 w-3.5" />
-                    Editar
-                  </Button>
-                </div>
-              ))}
+            <ListasCortas value>
+              <Cola
+                items={activeItems}
+                clave={activeQueue}
+                elegido={selectedItem?.id}
+                bloqueado={loading || saving}
+                onEditar={(item) => {
+                  if (!isOwned(lifecycle.current) || saveInFlight.current) return;
+                  setSelectedItem(item);
+                  irAlEditor();
+                }}
+              />
+            </ListasCortas>
+            <div>
               {!activeItems.length ? (
                 <div className="px-4 py-8 text-sm text-muted-foreground">
                   {loading ? "Cargando cola..." : "No hay productos en esta cola."}
@@ -388,7 +413,7 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/60 p-4">
+          <div ref={editor} tabIndex={-1} className="scroll-mt-36 rounded-2xl border border-border/60 p-4">
             <h3 className="font-semibold">Editor del producto</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               Completá imagen principal, galería, precio, stock, descripción, promoción y enlaces de compra.
@@ -396,49 +421,49 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
             {selectedItem ? (
               <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
                 <fieldset disabled={saving || loading || !quality} className="space-y-3">
-                <Input
+                <Campo etiqueta="Dirección de la foto principal"><Input
                   value={form.imagen_url}
                   onChange={(event) => setForm((prev) => ({ ...prev, imagen_url: event.target.value }))}
                   placeholder="URL de imagen principal"
-                />
-                <Textarea
+                /></Campo>
+                <Campo etiqueta="Más fotos (una dirección por línea)"><Textarea
                   value={form.gallery_urls}
                   onChange={(event) => setForm((prev) => ({ ...prev, gallery_urls: event.target.value }))}
                   placeholder="Una imagen de galería por línea"
                   className="min-h-[92px]"
-                />
+                /></Campo>
                 <div className="grid grid-cols-2 gap-2">
-                  <Input
+                  <Campo etiqueta="Precio"><Input
                     value={form.precio}
                     onChange={(event) => setForm((prev) => ({ ...prev, precio: event.target.value }))}
                     placeholder="Precio"
-                  />
-                  <Input
+                  /></Campo>
+                  <Campo etiqueta="Stock"><Input
                     value={form.cantidad}
                     onChange={(event) => setForm((prev) => ({ ...prev, cantidad: event.target.value }))}
                     placeholder="Stock"
-                  />
+                  /></Campo>
                 </div>
-                <Input
+                <Campo etiqueta="Descripción corta"><Input
                   value={form.descripcion_corta}
                   onChange={(event) => setForm((prev) => ({ ...prev, descripcion_corta: event.target.value }))}
                   placeholder="Descripción corta"
-                />
-                <Input
+                /></Campo>
+                <Campo etiqueta="Promoción"><Input
                   value={form.promocion_info}
                   onChange={(event) => setForm((prev) => ({ ...prev, promocion_info: event.target.value }))}
                   placeholder="Promoción"
-                />
-                <Input
+                /></Campo>
+                <Campo etiqueta="Enlace de compra externo"><Input
                   value={form.external_url}
                   onChange={(event) => setForm((prev) => ({ ...prev, external_url: event.target.value }))}
                   placeholder="Link externo"
-                />
-                <Input
+                /></Campo>
+                <Campo etiqueta="Forma de compra"><Input
                   value={form.checkout_type}
                   onChange={(event) => setForm((prev) => ({ ...prev, checkout_type: event.target.value }))}
                   placeholder="Tipo de checkout"
-                />
+                /></Campo>
                 <Button type="submit" className="w-full" disabled={saving || loading || !quality}>
                   <Save className="mr-2 h-4 w-4" />
                   {saving ? "Guardando..." : saveMessage?.startsWith('No pudimos confirmar') ? 'Reintentar guardado' : "Guardar"}
@@ -454,7 +479,9 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <details>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold">Qué archivos se pueden importar</summary>
+        <div className="mt-2 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="rounded-2xl border border-border/60 p-4">
             <div className="font-semibold">Importador de catálogo</div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -482,6 +509,7 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
             </div>
           </div>
         </div>
+        </details>
       </CardContent>
     </Card>
   );

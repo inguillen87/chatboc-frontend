@@ -18,7 +18,13 @@ import { buildTenantPath } from '@/utils/tenantPaths';
 import { trackFrontendEvent } from '@/utils/frontendTelemetry';
 import { ArrowRight, Share2, CheckCircle2, ChevronDown, ClipboardList, Copy, FileDown, FileText, MessageCircle, Percent, QrCode, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Upload as UploadIcon } from 'lucide-react';
 
+import BarraCarrito from '@/components/market/BarraCarrito';
+import CategoriasTienda from '@/components/market/CategoriasTienda';
+import { formatCurrency } from '@/utils/currency';
 import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
+/** Three rows on a desktop, six on a phone: enough to choose from without an endless page. */
+const POR_TANDA = 12;
+
 type PromotionItem = NonNullable<NonNullable<MarketCatalogResponse['promotions']>['items']>[number];
 
 const moneyFormatter = new Intl.NumberFormat('es-AR', {
@@ -314,7 +320,8 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
   const [shareMeta, setShareMeta] = useState<Pick<MarketCatalogResponse, 'publicCartUrl' | 'whatsappShareUrl'> | null>(
     null,
   );
-  const { addItem, items: cartItems, isLoading: isCartLoading } = useMarketCart();
+  const { addItem, items: cartItems, totalAmount, isLoading: isCartLoading } = useMarketCart();
+  const [cuantos, setCuantos] = useState(POR_TANDA);
   const deferredSearchTerm = useDeferredValue(searchTerm);
 
   useEffect(
@@ -472,6 +479,17 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
     totalUnfiltered === 0 ||
     (products.length === 0 && effectiveAssistedIntake?.show_on_empty_catalog !== false)
   );
+  const enCarrito = useMemo(() => {
+    const porProducto = new Map<string, number>();
+    cartItems.forEach((item) => {
+      const id = String(item.catalogo_item_id ?? item.catalog_item_id ?? item.product_id ?? item.id);
+      porProducto.set(id, (porProducto.get(id) ?? 0) + (Number(item.quantity) || 1));
+    });
+    return porProducto;
+  }, [cartItems]);
+  const conFotos = products.some((product) => Boolean(product.imageUrl));
+  const conChips = categoryOptions.length > 1 && categoryOptions.length <= 12;
+  useEffect(() => setCuantos(POR_TANDA), [deferredSearchTerm, selectedCategory, promotionOnly, selectedSort, tenantSlug]);
   const cartItemCount = cartItems.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
 
   useEffect(() => {
@@ -723,7 +741,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
             </div>
           ) : null}
           {cartItemCount > 0 ? (
-            <Button asChild variant="outline" size="sm" className="shrink-0">
+            <Button asChild variant="outline" size="sm" className="hidden shrink-0 sm:inline-flex">
               <Link to={buildTenantPath('/cart', tenantSlug)}>
                 <ShoppingBag className="mr-2 h-4 w-4" />
                 Carrito ({cartItemCount})
@@ -755,8 +773,8 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
             {catalogStatusLine}
           </p>
         </div>
-        <div className={`grid min-w-0 gap-2 ${hasPromotions ? 'sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_190px_190px_auto]' : 'sm:grid-cols-[minmax(0,1fr)_220px]'}`}>
-          <div className={`relative min-w-0 ${hasPromotions ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
+        <div className={`grid min-w-0 gap-2 ${hasPromotions ? (conChips ? 'grid-cols-2 lg:grid-cols-[minmax(0,1fr)_190px_auto]' : 'grid-cols-2 lg:grid-cols-[minmax(0,1fr)_190px_190px_auto]') : conChips ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_220px]'}`}>
+          <div className={`relative min-w-0 ${hasPromotions ? 'col-span-2 lg:col-span-1' : ''}`}>
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               value={searchTerm}
@@ -765,6 +783,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
               className="w-full min-w-0 pl-9"
             />
           </div>
+          {conChips ? null : (
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-full min-w-0" aria-label="Filtrar por categoría">
               <SelectValue placeholder="Categoría" />
@@ -778,6 +797,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
               ))}
             </SelectContent>
           </Select>
+          )}
           {hasPromotions ? (<>
           <Select value={selectedSort} onValueChange={setSelectedSort}>
             <SelectTrigger className="w-full min-w-0" aria-label="Ordenar productos">
@@ -803,6 +823,16 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
           </Button>
           </>) : null}
         </div>
+        {conChips ? (
+          <div className="mt-2">
+            <CategoriasTienda
+              categorias={categoryOptions.map((item) => ({ value: item.value, label: item.label ?? item.value, count: item.count }))}
+              elegida={selectedCategory}
+              onElegir={setSelectedCategory}
+              todas="all"
+            />
+          </div>
+        ) : null}
       </section>
 
       {error ? (
@@ -879,7 +909,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
         ) : null}
 
         {!isLoading
-          ? products.map((product, index) => {
+          ? products.slice(0, cuantos).map((product, index) => {
               // Keep the whole first row of the grid (2 / 3 / 4 columns) ahead of
               // the help block on every screen size.
               const responsiveOrder = index <= 1
@@ -900,12 +930,22 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
                     onAdd={(id) => addItem(id)}
                     onConsult={activateProductConsult}
                     isAdding={isCartLoading}
+                    inCart={enCarrito.get(String(product.id)) ?? 0}
+                    short={!conFotos}
                     detailHref={buildTenantPath(`/product/${encodeURIComponent(product.id)}`, tenantSlug)}
                   />
                 </article>
               );
             })
           : null}
+
+        {!isLoading && products.length > cuantos ? (
+          <div className="order-3 col-span-2 flex justify-center md:col-span-3 lg:col-span-4">
+            <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto sm:px-8" onClick={() => setCuantos((n) => n + POR_TANDA * 2)}>
+              Ver más productos ({cuantos} de {products.length})
+            </Button>
+          </div>
+        ) : null}
 
         {showAssistedIntake ? (
           <details
@@ -1008,6 +1048,11 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
           </section>
         ) : null}
       </ContenidoPrincipal>
+      <BarraCarrito
+        cantidad={cartItemCount}
+        total={typeof totalAmount === 'number' && totalAmount > 0 ? formatCurrency(totalAmount, cartItems[0]?.currency ?? 'ARS') : null}
+        href={buildTenantPath('/cart', tenantSlug)}
+      />
     </div>
   );
 }
