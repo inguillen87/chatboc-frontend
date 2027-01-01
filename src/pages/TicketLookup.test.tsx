@@ -438,4 +438,20 @@ describe('TicketLookup request_id support surface', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Datos y lugar' }));
     expect(screen.getByTitle('Mapa de dirección reportada')).toBeInTheDocument();
   });
+
+  it('shows the claim to a first-time visitor whose first read the app itself cancelled', async () => {
+    getTicketByNumberMock
+      .mockRejectedValueOnce(new DOMException('Request context retired', 'AbortError'))
+      .mockRejectedValueOnce(new DOMException('Request retired', 'AbortError'))
+      .mockResolvedValue({ id: 9, tipo: 'municipio', nro_ticket: 'M-9', asunto: 'Luminaria', estado: 'en_proceso', fecha: '2026-06-01T10:00:00.000Z', messages: [], history: [] });
+    render(<TicketLookup />);
+    expect(await screen.findByRole('heading', { name: 'En Proceso' }, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.queryByText(/retired/)).not.toBeInTheDocument();
+  });
+
+  it('never shows the internal words when it cannot get through', async () => {
+    getTicketByNumberMock.mockRejectedValue(new DOMException('Request context retired', 'AbortError'));
+    render(<TicketLookup />);
+    expect(await screen.findByText('No pudimos consultar el reclamo. Probá de nuevo en un rato.', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
 });

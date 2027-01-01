@@ -422,6 +422,21 @@ const getUnifiedStreamAppearance = (item: UnifiedConversationStreamItem) => {
   };
 };
 
+/**
+ * On a first visit the app is still writing down whose page this is, and that retires the requests already on their
+ * way. Whoever came from the link in their message has to see the claim anyway, so the same read is made again.
+ */
+const buscarSinCortes = async <T,>(leer: () => Promise<T>, vigente: () => boolean): Promise<T> => {
+  for (let intento = 0; ; intento += 1) {
+    try {
+      return await leer();
+    } catch (error) {
+      if ((error as Error)?.name !== "AbortError" || intento >= 3 || !vigente()) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (intento + 1)));
+    }
+  }
+};
+
 type ParteReclamo = "conversacion" | "datos" | "actividad" | "ayuda";
 /** The latest messages are the ones people come for; the earlier ones are one tap away. */
 const MENSAJES_A_LA_VISTA = 6;
@@ -684,7 +699,7 @@ export default function TicketLookup() {
       setPrimaryImageUrl(null);
 
       try {
-        const data = await getTicketByNumber(id, pinVal);
+        const data = await buscarSinCortes(() => getTicketByNumber(id, pinVal), isCurrent);
         if (!isCurrent()) return;
         const normalizedTicket = {
           ...data,

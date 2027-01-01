@@ -1762,6 +1762,8 @@ export async function apiFetch<T>(
  * Extrae un mensaje amigable de error para mostrar en la interfaz.
  */
 export function getErrorMessage(error: unknown, fallback = "Ocurrió un error inesperado.") {
+  // A request the app itself cancelled («Request context retired») is internal: nobody can act on those words.
+  if ((error as Error | null)?.name === "AbortError") return fallback;
   if (error instanceof ApiError) {
     const requestIdMsg = error.requestId ? ` (Req ID: ${error.requestId})` : "";
     let baseMessage = isLikelyHtmlErrorBody(error.message)
