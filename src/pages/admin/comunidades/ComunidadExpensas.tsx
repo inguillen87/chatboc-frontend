@@ -14,7 +14,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mensaje, panel } from './comunidadesApi';
 import ExpensaUnidad from './ExpensaUnidad';
-import { Download } from 'lucide-react';
+import { BellRing, ChevronDown, Download, Landmark, Settings2, Wallet } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
 import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
 import ReciboPago from './ReciboPago';
 import Comprobante from './Comprobante';
@@ -94,6 +96,9 @@ const BotonPlanilla = ({ onClick, children }: { onClick: () => void; children: s
     className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted sm:min-h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     <Download className="h-3.5 w-3.5" aria-hidden="true" />{children}</button>;
 
+/** How many accounts are drawn first: a building of 300 units stays quick to read. */
+const TRAMO = 10;
+
 export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerVecino, nombre = 'Comunidad' }: {
   comunidadId: number; onCambio: () => void; vista: 'liquidacion' | 'cobranza'; onVerVecino?: (unidadId: number, codigo: string) => void; nombre?: string;
 }) {
@@ -111,7 +116,11 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
   const [pago, setPago] = useState({ unidad: '', importe: '', medio: 'transferencia', referencia: '' });
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [busqueda, setBusqueda] = useState('');
-  const formPago = React.useRef<HTMLFormElement | null>(null);
+  const [cobrando, setCobrando] = useState(false);
+  const [todosLosPagos, setTodosLosPagos] = useState(false);
+  const [parte, setParte] = useState('cuentas');
+  const [cuantas, setCuantas] = useState(TRAMO);
+  useEffect(() => { setCuantas(TRAMO); }, [filtro, busqueda, comunidadId]);
   const [confirmar, setConfirmar] = useState(false);
   const [imprimir, setImprimir] = useState<{ liquidacionId: number; unidadId: number } | null>(null);
   const [recibo, setRecibo] = useState<number | null>(null);
@@ -248,7 +257,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
         {liquidacion.aviso === 'coeficientes_incompletos' && <p role="alert" className="mt-3 text-sm">
           Para repartir este total, los coeficientes de las unidades tienen que sumar 100 %. Completalos en «Cargar unidades».</p>}
 
-        {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
+        {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador && liquidacion.cargos.length <= 12}>
           <summary className="cursor-pointer py-2.5 text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
           <ZonaDesplazable className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
@@ -294,25 +303,22 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
     </div>}
     <ReciboPago comunidadId={comunidadId} pagoId={recibo} onCerrar={() => setRecibo(null)} />
 
-    {vista === 'cobranza' && <div className="mt-4 rounded-2xl border border-border border-t-4 border-t-emerald-500 bg-card p-3 sm:p-5">
-      <h4 className="font-semibold">Registrar un pago</h4>
-      <form ref={formPago} className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] sm:items-end" onSubmit={(event) => {
-        event.preventDefault();
-        void operar(`${base}/pagos`, { unidad: pago.unidad, importe: pago.importe, medio: pago.medio, ...(pago.referencia.trim() ? { referencia: pago.referencia } : {}) },
-          'Pago registrado.', () => setPago({ unidad: '', importe: '', medio: pago.medio, referencia: '' }));
-      }}>
-        <div><Label htmlFor={`${id}-pago-unidad`}>{voc.Unidad} que paga</Label>
-          <select id={`${id}-pago-unidad`} required className={selectClass} value={pago.unidad} onChange={(event) => setPago({ ...pago, unidad: event.target.value })}>
-            <option value="">Elegí una unidad</option>{cuenta.unidades.map((fila) => <option key={fila.unidad_id}>{fila.unidad}</option>)}</select></div>
-        <div><Label htmlFor={`${id}-pago-importe`}>Importe</Label>
-          <Input id={`${id}-pago-importe`} required inputMode="decimal" value={pago.importe} onChange={(event) => setPago({ ...pago, importe: event.target.value })} /></div>
-        <div><Label htmlFor={`${id}-pago-medio`}>Medio</Label>
-          <select id={`${id}-pago-medio`} className={selectClass} value={pago.medio} onChange={(event) => setPago({ ...pago, medio: event.target.value })}>
-            {cuenta.medios.map((medio) => <option key={medio} value={medio}>{MEDIOS[medio] ?? medio}</option>)}</select></div>
-        <div><Label htmlFor={`${id}-pago-ref`}>Comprobante (opcional)</Label>
-          <Input id={`${id}-pago-ref`} maxLength={80} value={pago.referencia} onChange={(event) => setPago({ ...pago, referencia: event.target.value })} /></div>
-        <Button type="submit" disabled={ocupado} className="h-11 bg-emerald-700 px-6 text-base font-semibold text-white hover:bg-emerald-800">Registrar pago</Button>
-      </form>
+    {vista === 'cobranza' && <SolapasPanel nombre="Partes de la cobranza" panelId={`${id}-partes`} variante="secundaria" className="mt-4" activa={parte} onCambiar={setParte}
+      solapas={[
+        { id: 'cuentas', label: 'Cuentas', icon: Wallet, aviso: String(cuenta.unidades.length) },
+        { id: 'reclamar', label: 'Reclamar deuda', icon: BellRing, aviso: cuenta.totales.unidades_con_deuda_vencida ? String(cuenta.totales.unidades_con_deuda_vencida) : null },
+        { id: 'movimientos', label: 'Movimientos y banco', icon: Landmark },
+        { id: 'ajustes', label: 'Ajustes', icon: Settings2 },
+      ]} />}
+    {vista === 'cobranza' && <div id={`${id}-partes`} role="tabpanel" aria-labelledby={idSolapa(`${id}-partes`, parte, 'secundaria')}
+      className="mt-3 rounded-2xl border border-border border-t-4 border-t-emerald-500 bg-card p-3 sm:p-5">
+      <div hidden={parte !== 'cuentas'}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="font-semibold">Cuenta de cada {voc.unidad}</h4>
+        <Button type="button" className="group h-11 gap-2 bg-emerald-700 px-5 font-semibold text-white hover:bg-emerald-800"
+          onClick={() => { setPago({ unidad: '', importe: '', medio: pago.medio, referencia: '' }); setEstado(null); setCobrando(true); }}>
+          <Wallet className="h-5 w-5 transition-transform group-hover:scale-110 motion-reduce:transform-none" aria-hidden="true" />Registrar un pago</Button>
+      </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por situación">
         {FILTROS.map(([valor, texto, activo]) => { const n = valor === 'todas' ? cuenta.unidades.length : cuenta.unidades.filter((f) => filtroDe(f) === valor).length;
@@ -341,7 +347,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
           <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Pagado</th><th role="columnheader" scope="col" className="p-2 text-right font-semibold sm:p-3">Saldo</th>
           <th role="columnheader" scope="col" className="p-2 font-semibold sm:p-3">Situación</th>
           {onVerVecino && <th scope="col" className="hidden p-3 sm:table-cell"><span className="sr-only">Vista del vecino</span></th>}</tr></thead>
-        <tbody>{filasVisibles.map((fila) => {
+        <tbody>{filasVisibles.slice(0, cuantas).map((fila) => {
           const saldo = Number(fila.saldo);
           const situacion = situacionDe(fila);
           return <tr role="row" key={fila.unidad_id} className="border-t border-border max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:justify-between max-sm:first:border-t-0">
@@ -354,8 +360,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${SITUACION_COLOR[situacion]}`}>{situacion}</span>
               {saldo > 0 && <button type="button" className="min-h-9 rounded-full bg-emerald-700 px-3 py-0.5 text-xs font-semibold text-white hover:bg-emerald-800 sm:min-h-7 sm:px-2.5"
                 aria-label={`Cobrar ${dinero(fila.saldo, moneda)} a ${fila.unidad}`}
-                onClick={() => { setPago({ ...pago, unidad: fila.unidad, importe: Number(fila.saldo).toFixed(2).replace('.', ',') });
-                  formPago.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Cobrar</button>}
+                onClick={() => { setPago({ unidad: fila.unidad, importe: Number(fila.saldo).toFixed(2).replace('.', ','), medio: pago.medio, referencia: '' }); setEstado(null); setCobrando(true); }}>Cobrar</button>}
               {onVerVecino && <button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:hidden"
                 aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button>}
             </span></td>
@@ -363,21 +368,22 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
       </table></ZonaDesplazable>
+      {filasVisibles.length > cuantas && <Button type="button" variant="outline" className="group mt-3 min-h-11 w-full" onClick={() => setCuantas((n) => n + 30)}>
+        Ver {Math.min(30, filasVisibles.length - cuantas)} más <span className="ml-1 font-normal text-muted-foreground">({cuantas} de {filasVisibles.length})</span>
+        <ChevronDown className="ml-2 h-4 w-4 transition-transform group-hover:translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" /></Button>}
       <ResultadosBusqueda className="mt-2" activa={filtro !== 'todas' || busqueda.trim() !== ''} cantidad={filasVisibles.length} total={cuenta.unidades.length}
         uno={voc.unidad} varios={voc.unidades} buscado={busqueda} onBorrar={() => { setFiltro('todas'); setBusqueda(''); }} />
 
+      </div>
+      <div hidden={parte !== 'reclamar'}>
       <PlanesDePago comunidadId={comunidadId} moneda={moneda} deudores={cuenta.unidades.map((fila) => ({ unidad: fila.unidad, saldo: fila.saldo }))} onCambio={() => void cargar()} />
       <RecordatoriosCobranza key={cuenta.totales.a_cobrar} comunidadId={comunidadId} moneda={moneda} />
       <GestionesCobro comunidadId={comunidadId} moneda={moneda} />
-      <LibroMovimientos comunidadId={comunidadId} comunidad={nombre} />
-      <ConciliacionBancaria comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
-      <DatosParaElChat comunidadId={comunidadId} />
-      <PreguntasFrecuentes comunidadId={comunidadId} />
-      <SaldosDeInicio comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
-
+      </div>
+      <div hidden={parte !== 'movimientos'}>
       {cuenta.pagos.length > 0 && <>
-        <h4 className="mt-5 font-semibold">Últimos pagos</h4>
-        <ul className="mt-2 divide-y divide-border text-sm">{cuenta.pagos.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        <h4 className="font-semibold">Últimos pagos</h4>
+        <ul className="mt-2 divide-y divide-border text-sm">{cuenta.pagos.slice(0, todosLosPagos ? undefined : 8).map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span className={item.estado === 'anulado' ? 'text-muted-foreground line-through' : ''}>
             {item.unidad}: {dinero(item.importe, moneda)}, {MEDIOS[item.medio] ?? item.medio}, {new Date(`${item.fecha}T12:00:00`).toLocaleDateString('es-AR')}{item.referencia ? `, ${item.referencia}` : ''}</span>
           <span className="flex items-center gap-3">
@@ -388,7 +394,41 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
                 onClick={() => void operar(`${base}/pagos/${item.id}/anular`, {}, 'Pago anulado.')}>Anular</button>}
           </span>
         </li>)}</ul>
+        {cuenta.pagos.length > 8 && <Button type="button" variant="outline" aria-expanded={todosLosPagos} className="mt-2 min-h-11 w-full" onClick={() => setTodosLosPagos((v) => !v)}>
+          {todosLosPagos ? 'Ver menos' : `Ver ${cuenta.pagos.length - 8} pagos más`}</Button>}
       </>}
+      <LibroMovimientos comunidadId={comunidadId} comunidad={nombre} />
+      <ConciliacionBancaria comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
+      </div>
+      <div hidden={parte !== 'ajustes'}>
+      <DatosParaElChat comunidadId={comunidadId} />
+      <PreguntasFrecuentes comunidadId={comunidadId} />
+      <SaldosDeInicio comunidadId={comunidadId} moneda={moneda} unidades={cuenta.unidades.map((fila) => fila.unidad)} onListo={() => void cargar()} />
+      </div>
+      <Dialog open={cobrando} onOpenChange={setCobrando}>
+        <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto">
+          <DialogTitle>{pago.unidad ? `Cobrar a ${pago.unidad}` : 'Registrar un pago'}</DialogTitle>
+          <DialogDescription>Queda en la cuenta al instante y podés entregar el recibo.</DialogDescription>
+          {estado && <p role="alert" className="rounded-md border border-border bg-muted p-3 text-sm">{estado}</p>}
+      <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={(event) => {
+        event.preventDefault();
+        void operar(`${base}/pagos`, { unidad: pago.unidad, importe: pago.importe, medio: pago.medio, ...(pago.referencia.trim() ? { referencia: pago.referencia } : {}) },
+          `Pago de ${pago.unidad} registrado.`, () => { setPago({ unidad: '', importe: '', medio: pago.medio, referencia: '' }); setCobrando(false); });
+      }}>
+        <div><Label htmlFor={`${id}-pago-unidad`}>{voc.Unidad} que paga</Label>
+          <select id={`${id}-pago-unidad`} required className={selectClass} value={pago.unidad} onChange={(event) => setPago({ ...pago, unidad: event.target.value })}>
+            <option value="">Elegí una unidad</option>{cuenta.unidades.map((fila) => <option key={fila.unidad_id}>{fila.unidad}</option>)}</select></div>
+        <div><Label htmlFor={`${id}-pago-importe`}>Importe</Label>
+          <Input id={`${id}-pago-importe`} required inputMode="decimal" value={pago.importe} onChange={(event) => setPago({ ...pago, importe: event.target.value })} /></div>
+        <div><Label htmlFor={`${id}-pago-medio`}>Medio</Label>
+          <select id={`${id}-pago-medio`} className={selectClass} value={pago.medio} onChange={(event) => setPago({ ...pago, medio: event.target.value })}>
+            {cuenta.medios.map((medio) => <option key={medio} value={medio}>{MEDIOS[medio] ?? medio}</option>)}</select></div>
+        <div><Label htmlFor={`${id}-pago-ref`}>Comprobante (opcional)</Label>
+          <Input id={`${id}-pago-ref`} maxLength={80} value={pago.referencia} onChange={(event) => setPago({ ...pago, referencia: event.target.value })} /></div>
+        <Button type="submit" disabled={ocupado} className="h-12 bg-emerald-700 text-base font-semibold text-white hover:bg-emerald-800 sm:col-span-2">{ocupado ? 'Registrando…' : pago.importe ? `Registrar ${/^\d+([.,]\d{1,2})?$/.test(pago.importe.trim()) ? dinero(pago.importe.trim().replace(',', '.'), moneda) : 'pago'}` : 'Registrar pago'}</Button>
+      </form>
+        </DialogContent>
+      </Dialog>
     </div>}
   </section>;
 }

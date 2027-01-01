@@ -87,6 +87,8 @@ export default function ComunidadesPage() {
   }, [pestana, detalle?.id]);
   const [vecino, setVecino] = useState<{ id: number; codigo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [unidadesVistas, setUnidadesVistas] = useState(10);
+  useEffect(() => { setUnidadesVistas(10); }, [detalle?.id]);
   const [creando, setCreando] = useState(false);
   const [mensajes, setMensajes] = useState(false);
   const [equipo, setEquipo] = useState(false);
@@ -237,13 +239,6 @@ export default function ComunidadesPage() {
           <Button className="mt-3" disabled={ocupado} onClick={() => void copiarEjemplo()}>Copiar comunidades de ejemplo</Button>
         </div>}
       </div>) : <><Prioridades onAbrir={irA} primera={comunidades[0]?.id} /><MasUsados destinos={destinos} /><PedidosDeAlta onCambio={() => void cargar()} />{tablero && <TableroComunidades tablero={tablero} onAbrir={abrir} />}
-      <SeccionesInicio secciones={[
-        { id: 'cierre', titulo: 'Cierre del mes', icono: CalendarCheck, tono: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', contenido: <CierreDelMes onAbrir={irA} /> },
-        { id: 'numeros', titulo: 'Morosidad', icono: BarChart3, tono: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', contenido: <AnaliticaAdministracion onAbrir={irA} /> },
-        { id: 'vencimientos', titulo: 'Vencimientos', icono: AlarmClock, tono: 'bg-rose-500/15 text-rose-800 dark:text-rose-300', contenido: <VencimientosTablero onAbrir={irA} /> },
-        { id: 'participacion', titulo: 'Participación', icono: Vote, tono: 'bg-violet-500/15 text-violet-800 dark:text-violet-300', contenido: <ParticipacionComunidades onAbrir={irA} /> },
-        { id: 'portal', titulo: 'Uso del portal', icono: Smartphone, tono: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', contenido: <UsoPortal /> },
-      ]} />
       <h2 className="mb-3 mt-8 text-lg font-semibold">Tus comunidades</h2>
       <ul className="grid gap-3 sm:grid-cols-2">{comunidades.map((comunidad) => <li key={comunidad.id}>
         <button type="button" onClick={() => abrir(comunidad.id)}
@@ -263,7 +258,14 @@ export default function ComunidadesPage() {
               {Math.abs(Number(comunidad.coeficiente_total) - 100) > 0.000001 && <span className="rounded-full border border-border px-2 py-1">Coeficientes: {porcentaje(comunidad.coeficiente_total)}</span>}
             </>; })()}
           </span>
-        </button></li>)}</ul></>)}
+        </button></li>)}</ul>
+      <SeccionesInicio secciones={[
+        { id: 'cierre', titulo: 'Cierre del mes', icono: CalendarCheck, tono: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', contenido: <CierreDelMes onAbrir={irA} /> },
+        { id: 'numeros', titulo: 'Morosidad', icono: BarChart3, tono: 'bg-sky-500/15 text-sky-800 dark:text-sky-300', contenido: <AnaliticaAdministracion onAbrir={irA} /> },
+        { id: 'vencimientos', titulo: 'Vencimientos', icono: AlarmClock, tono: 'bg-rose-500/15 text-rose-800 dark:text-rose-300', contenido: <VencimientosTablero onAbrir={irA} /> },
+        { id: 'participacion', titulo: 'Participación', icono: Vote, tono: 'bg-violet-500/15 text-violet-800 dark:text-violet-300', contenido: <ParticipacionComunidades onAbrir={irA} /> },
+        { id: 'portal', titulo: 'Uso del portal', icono: Smartphone, tono: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', contenido: <UsoPortal /> },
+      ]} /></>)}
 
     {detalle && <VocabularioContext.Provider value={vocabularioDe(detalle.tipo)}><section aria-labelledby={`${formId}-detalle`}>
       <h1 id={`${formId}-detalle`} className="text-2xl font-semibold">{detalle.nombre}</h1>
@@ -372,7 +374,7 @@ export default function ComunidadesPage() {
             <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="hidden p-3 font-semibold sm:table-cell">Piso</th>
             <th scope="col" className="p-3 font-semibold">Personas</th>
             <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Coeficiente</th></tr></thead>
-          <tbody>{detalle.unidades.map((unidad) => <tr key={unidad.id} className="border-t border-border">
+          <tbody>{detalle.unidades.slice(0, unidadesVistas).map((unidad) => <tr key={unidad.id} className="border-t border-border">
             <td className="p-3 align-top">{unidad.codigo}{unidad.piso != null && unidad.piso !== '' && <span className="block text-xs text-muted-foreground sm:hidden">Piso {unidad.piso}</span>}
               <span className="block text-xs text-muted-foreground sm:hidden">{porcentaje(unidad.coeficiente)}</span>
               <button type="button" className="min-h-9 sm:min-h-7 mt-1 block text-xs underline" onClick={() => setVecino({ id: unidad.id, codigo: unidad.codigo })}
@@ -387,6 +389,8 @@ export default function ComunidadesPage() {
           <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold sm:hidden">Total</td><td className="hidden p-3 font-semibold sm:table-cell" colSpan={3}>Total</td>
             <td className="p-3 text-right font-semibold tabular-nums">{porcentaje(String(total))}</td></tr></tfoot>
         </table></ZonaDesplazable>}
+      {detalle.unidades.length > unidadesVistas && <Button type="button" variant="outline" className="mt-3 min-h-11 w-full" onClick={() => setUnidadesVistas((n) => n + 30)}>
+        Ver {Math.min(30, detalle.unidades.length - unidadesVistas)} más <span className="ml-1 font-normal text-muted-foreground">({unidadesVistas} de {detalle.unidades.length})</span></Button>}
       {detalle.unidades.length > 0 && Math.abs(total - 100) > 0.000001 && <p className="mt-2 text-sm text-muted-foreground">
         Los coeficientes suman {porcentaje(String(total))}. Para liquidar expensas tienen que sumar 100 %.
       </p>}

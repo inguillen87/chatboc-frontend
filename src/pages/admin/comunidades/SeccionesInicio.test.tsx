@@ -16,10 +16,11 @@ const secciones = [
 describe('SeccionesInicio', () => {
   afterEach(() => { vi.unstubAllGlobals(); montado.mockClear(); });
 
-  it('shows every report on a computer', () => {
+  it('shows one report at a time on a computer, the first one open, and fetches the rest when chosen', () => {
     pantalla(false); render(<SeccionesInicio secciones={secciones} />);
-    expect(screen.getByText('Informe de vencimientos')).toBeInTheDocument(); expect(screen.getByText('Informe de morosidad')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Informe de vencimientos')).toBeInTheDocument(); expect(montado.mock.calls).toEqual([['vencimientos']]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Morosidad' }));
+    expect(screen.getByText('Informe de morosidad')).toBeInTheDocument(); expect(screen.queryByText('Informe de vencimientos')).toBeNull();
   });
 
   it('folds them into buttons on a phone and fetches a report only when it is opened', () => {

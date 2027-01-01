@@ -78,7 +78,7 @@ export default function ConciliacionBancaria({ comunidadId, moneda, unidades, on
             <th scope="col" className="p-2">Concepto</th><th scope="col" className="p-2 text-right">Importe</th><th scope="col" className="p-2">Unidad</th></tr></thead>
           <tbody>{resultado.movimientos.map((m) => { const unidad = elegidos[m.huella] ?? m.unidad ?? '';
             return <tr key={m.huella} className={`border-t border-border ${m.ya_registrado ? 'opacity-50' : ''}`}>
-              <td className="p-2">{!m.ya_registrado && <input type="checkbox" className="h-5 w-5 shrink-0" aria-label={`Incluir ${m.descripcion}`} checked={!excluidos.has(m.huella) && !!unidad}
+              <td className="p-2">{!m.ya_registrado && <input type="checkbox" className="h-6 w-6 shrink-0" aria-label={`Incluir ${m.descripcion}`} checked={!excluidos.has(m.huella) && !!unidad}
                 disabled={!unidad} onChange={(e) => { const s = new Set(excluidos); if (e.target.checked) s.delete(m.huella); else s.add(m.huella); setExcluidos(s); }} />}</td>
               <td className="p-2 tabular-nums">{fechaCorta(m.fecha)}</td>
               <td className="p-2">{m.descripcion}{m.motivo && <span className={`mt-0.5 block text-xs ${m.confianza === 'alta' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>{m.motivo}</span>}</td>

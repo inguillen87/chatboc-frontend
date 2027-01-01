@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
-import { Award, BadgeCheck, Home, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
+import { ArrowLeft, DoorOpen, Gift, Lightbulb, Award, BadgeCheck, Home, Package, Building2, CalendarPlus, FolderOpen, Store, HardHat, ImageIcon, CalendarDays, CheckCircle2, ChevronDown, Megaphone, Phone, ReceiptText, Sparkles, Trees, Trophy, Vote, Wallet, Wrench } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { useTenantWebAppManifest } from '@/hooks/useTenantWebAppManifest';
 import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
@@ -181,6 +181,24 @@ export default function VecinoPortalPage() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [festejo, setFestejo] = useState<{ clave: number; texto: string } | null>(null);
   const avisosRef = useRef<HTMLDivElement | null>(null);
+  const volver = useRef<HTMLButtonElement | null>(null);
+  // The open part lives in the address (#reservas): the phone's own «back» closes it, and a link can open it.
+  const [parte, setParte] = useState<string | null>(() => (typeof window === 'undefined' ? null : window.location.hash.slice(1) || null));
+  useEffect(() => {
+    const alCambiar = () => setParte(window.location.hash.slice(1) || null);
+    window.addEventListener('hashchange', alCambiar);
+    window.addEventListener('popstate', alCambiar);
+    return () => { window.removeEventListener('hashchange', alCambiar); window.removeEventListener('popstate', alCambiar); };
+  }, []);
+  useEffect(() => {
+    if (!parte || !portal) return;
+    window.scrollTo?.({ top: 0 });
+    volver.current?.focus({ preventScroll: true });
+  }, [parte, portal !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const irAlInicio = () => {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
+    setParte(null); window.scrollTo?.({ top: 0 });
+  };
   const enviados = useRef(new Set<number>());
   const [idioma, setIdioma] = useState<Idioma>(() => idiomaInicial());
   const t = (clave: Parameters<typeof traducir>[1], vars?: Record<string, string | number>) => traducir(idioma, clave, vars);
@@ -273,19 +291,30 @@ export default function VecinoPortalPage() {
   const tipo = TIPOS[lugar.tipo] ?? TIPOS.consorcio;
   const estado = estadoCuenta(lugar.cuenta.saldo, idioma);
   const abiertos = lugar.reclamos.filter((r) => r.abierto).length;
+  const sinVotar = lugar.votaciones.filter((v) => v.mi_voto == null).length;
   const entrar = (i: number) => reducir ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, duration: 0.3 } };
-  const atajos: [string, string, typeof Building2, string, string | number | null][] = [
-    ['cuenta', idioma === 'es' ? `Mis ${voc.expensas}` : t('miCuenta'), Wallet, 'bg-emerald-500', null],
+  const atajos = ([
+    ['reclamos', t('misReclamos'), Wrench, 'bg-amber-600', abiertos || null],
+    ['reservas', t('misReservas'), CalendarDays, 'bg-violet-500', lugar.reservas.length || null],
+    ['mis-visitas', t('visitas'), DoorOpen, 'bg-violet-700', lugar.visitas?.length || null],
+    ['votaciones', t('votar'), Vote, 'bg-pink-500', sinVotar || null],
+    ['propuestas', t('ideas'), Lightbulb, 'bg-amber-500', lugar.propuestas?.length || null],
     ['puntos', t('misPuntos'), Sparkles, 'bg-orange-500', lugar.participacion ? lugar.participacion.total : null],
-    ['votaciones', t('votar'), Vote, 'bg-pink-500', lugar.votaciones.filter((v) => v.mi_voto == null).length || null],
+    lugar.actividades?.length ? ['actividades', t('actividades'), CalendarPlus, 'bg-emerald-600', lugar.actividades.length] : null,
+    lugar.beneficios?.length || lugar.canjes?.length ? ['beneficios', t('beneficiosCorto'), Gift, 'bg-rose-500', null] : null,
     ['avisos', t('avisos'), Megaphone, 'bg-sky-500', lugar.avisos.filter((a) => !a.leido).length || null],
-    ['obras', t('obras'), HardHat, 'bg-yellow-500', (lugar.obras ?? []).filter((o) => o.estado === 'en_curso').length || null],
+    ['agenda', t('agenda'), CalendarPlus, 'bg-sky-600', (lugar.eventos ?? []).length || null],
+    lugar.obras?.length ? ['obras', t('obras'), HardHat, 'bg-yellow-500', lugar.obras.filter((o) => o.estado === 'en_curso').length || null] : null,
     ['oficios', t('oficios'), BadgeCheck, 'bg-indigo-500', null],
     ['mercado', t('mercado'), Store, 'bg-teal-600', null],
-    ['agenda', t('agenda'), CalendarPlus, 'bg-sky-600', (lugar.eventos ?? []).length || null],
+    ['mi-unidad', t('miLugar'), Home, 'bg-slate-700', null],
     ['documentos', t('documentos'), FolderOpen, 'bg-slate-600', null],
     ['telefonos', t('telefonos'), Phone, 'bg-teal-500', null],
-  ];
+  ] as ([string, string, typeof Building2, string, string | number | null] | null)[]).filter((a): a is [string, string, typeof Building2, string, string | number | null] => a !== null);
+  // Like an app: a short start with what matters today, and each button opens only its own part.
+  const abierta = atajos.some(([ancla]) => ancla === parte) ? parte : null;
+  const enInicio = ['paquetes', ...(lugar.avisos.length ? ['avisos'] : []), ...(sinVotar ? ['votaciones'] : [])];
+  const seVe = (ancla: string) => abierta ? abierta === ancla : enInicio.includes(ancla);
 
   const tinta = tintaSobre(portal.marca?.color);
   return <IdiomaContext.Provider value={idioma}><Festejo clave={festejo?.clave ?? null} texto={festejo?.texto ?? ''} onFin={() => setFestejo(null)} />
@@ -327,6 +356,11 @@ export default function VecinoPortalPage() {
             <t.Icono className="relative h-4 w-4" aria-hidden="true" /><span className="relative">{l.comunidad}<span className="block text-xs font-normal opacity-80">{unidadDe(l.tipo)} {l.unidad}</span></span></button>;
         })}</nav>}
 
+      {abierta && <button ref={volver} type="button" onClick={irAlInicio}
+        className={`flex min-h-12 w-full items-center gap-2 rounded-2xl bg-card px-4 text-left font-bold shadow-sm ${TOQUE}`}>
+        <ArrowLeft className="h-5 w-5 text-primary" aria-hidden="true" />{t('volverInicio')}</button>}
+
+      <div hidden={abierta !== null}>
       <motion.section key={`cuenta-${elegido}`} {...entrar(0)} id="cuenta" aria-label={t('miCuenta')} className={`scroll-mt-24 rounded-3xl p-5 shadow-sm ${estado.al_dia ? 'bg-emerald-50 dark:bg-emerald-950' : 'bg-amber-50 dark:bg-amber-950'}`}>
         <p className="text-sm font-semibold text-muted-foreground">{estado.titulo}</p>
         <p className={`mt-1 text-4xl font-bold tabular-nums ${estado.al_dia ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-200'}`}>
@@ -352,25 +386,31 @@ export default function VecinoPortalPage() {
         {idioma === 'es' && lugar.cuenta.explicada && <details className="mt-3 text-sm"><summary className="cursor-pointer py-3 font-semibold">Tu {voc.expensa} explicada</summary>
           <p className="mt-2 whitespace-pre-line">{lugar.cuenta.explicada}</p></details>}
       </motion.section>
+      </div>
 
       {aviso && <p role="status" className="rounded-2xl bg-emerald-700 p-3 text-center text-sm font-semibold text-white">{aviso}</p>}
 
-      <nav aria-label={t('atajos')} className="grid grid-cols-4 gap-2 sm:gap-3">{atajos.map(([ancla, texto, Icono, color, n], i) =>
+      <div hidden={abierta !== null}><nav aria-label={t('atajos')} className="grid grid-cols-4 gap-2 sm:gap-3">{atajos.map(([ancla, texto, Icono, color, n], i) =>
         <motion.a key={ancla} href={`#${ancla}`} {...entrar(i + 1)} {...(reducir ? {} : { whileHover: { y: -3 }, whileTap: { scale: 0.92 } })}
           className="relative flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center text-xs font-semibold leading-tight shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-sm">
           <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-white ${color}`}><Icono className="h-6 w-6" aria-hidden="true" /></span>{texto}
           {n ? <motion.span className="absolute right-2 top-2 rounded-full bg-rose-600 px-1.5 text-xs font-bold text-white"
-            {...(reducir ? {} : { initial: { scale: 0 }, animate: { scale: 1 }, transition: { type: 'spring', stiffness: 400, damping: 15, delay: 0.3 + 0.04 * i } })}>{n}</motion.span> : null}</motion.a>)}</nav>
+            {...(reducir ? {} : { initial: { scale: 0 }, animate: { scale: 1 }, transition: { type: 'spring', stiffness: 400, damping: 15, delay: 0.3 + 0.04 * i } })}>{n}</motion.span> : null}</motion.a>)}</nav></div>
 
+      <div hidden={!seVe('paquetes')}>
       {!!lugar.paquetes?.length && <motion.section {...entrar(2)} id="paquetes" aria-labelledby="paquetes-t" className="rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 p-5 text-white shadow-sm">
         <h2 id="paquetes-t" className="flex items-center gap-2 text-lg font-bold"><Package className="h-6 w-6" aria-hidden="true" />{t('paquetes')}</h2>
         <ul className="mt-3 space-y-2">{lugar.paquetes.map((p) => <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/20 p-3">
           <span className="min-w-0"><span className="block font-semibold">{p.descripcion}</span><span className="text-xs text-white/90">{t('codigoRetiro')}</span></span>
           <span className="shrink-0 rounded-2xl bg-white px-4 py-2 font-mono text-3xl font-black tracking-[0.3em] text-orange-600 shadow" aria-label={p.codigo.split('').join(' ')}>{p.codigo}</span></li>)}</ul>
       </motion.section>}
+      </div>
 
+      <div hidden={!seVe('puntos')}>
       {lugar.participacion && <MisPuntos p={lugar.participacion} reducir={reducir} />}
+      </div>
 
+      <div hidden={!seVe('votaciones')}>
       <Seccion id="votaciones" titulo={t('votaDesdeAca')} Icono={Vote} color="bg-pink-500">
         {!lugar.votaciones.length ? <p className="text-sm text-muted-foreground">{t('sinVotaciones')}</p>
           : <ul className="space-y-4">{lugar.votaciones.map((v) => <li key={v.id} className="rounded-2xl bg-pink-50 p-4 dark:bg-pink-950/30">
@@ -384,19 +424,27 @@ export default function VecinoPortalPage() {
             <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{v.mi_voto == null ? t('noVotaste') : t('yaVotaste')}
               {v.participacion_pct ? t('participo', { p: Number(v.participacion_pct).toLocaleString('es-AR') }) : ''}</p></li>)}</ul>}
       </Seccion>
+      </div>
 
+      <div hidden={!seVe('actividades')}>
       <Actividades key={`a-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} actividades={lugar.actividades ?? []}
         moneda={lugar.moneda} opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, actividades: lista })}
         onFestejo={(texto) => setFestejo({ clave: Date.now(), texto })} />
+      </div>
 
+      <div hidden={!seVe('beneficios')}>
       <Beneficios<Lugar> key={`b-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} beneficios={lugar.beneficios ?? []}
         canjes={lugar.canjes ?? []} disponibles={lugar.participacion?.disponibles ?? lugar.participacion?.total ?? 0} opciones={OPCIONES} idioma={idioma}
         onLugar={cambiarLugar} onFestejo={(texto) => setFestejo({ clave: Date.now(), texto })} />
+      </div>
 
+      <div hidden={!seVe('propuestas')}>
       <Propuestas key={`p-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} propuestas={lugar.propuestas ?? []}
         opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, propuestas: lista })}
         onFestejo={(texto) => setFestejo({ clave: Date.now(), texto })} />
+      </div>
 
+      <div hidden={!seVe('agenda')}>
       <Seccion id="agenda" titulo={t('agenda')} Icono={CalendarPlus} color="bg-sky-600">
         {!lugar.eventos?.length ? <p className="text-sm text-muted-foreground">{t('sinAgenda')}</p>
           : <ul className="space-y-2">{lugar.eventos.map((e) => { const d = new Date(`${e.fecha}T12:00:00`); return <li key={e.id} className="flex items-center gap-3 rounded-2xl bg-sky-50 p-3 dark:bg-sky-950/30">
@@ -410,7 +458,9 @@ export default function VecinoPortalPage() {
           className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-sky-700 px-4 py-3 text-sm font-bold text-white hover:bg-sky-800">
           <CalendarPlus className="h-5 w-5" aria-hidden="true" />{t('suscribirme')}</a>}
       </Seccion>
+      </div>
 
+      <div hidden={!seVe('obras')}>
       {!!lugar.obras?.length && <Seccion id="obras" titulo={t('obras')} Icono={HardHat} color="bg-yellow-500">
         <ul className="space-y-4">{lugar.obras.map((o) => <li key={o.id} className="rounded-2xl bg-yellow-50 p-4 dark:bg-yellow-950/30">
           <div className="flex items-start justify-between gap-3">
@@ -435,12 +485,17 @@ export default function VecinoPortalPage() {
             <li key={i}><span className="text-xs text-muted-foreground">{fecha(n.fecha)} · {n.avance} %</span><span className="block">{n.texto}</span></li>)}</ol>}
         </li>)}</ul>
       </Seccion>}
+      </div>
 
+      <div hidden={!seVe('mercado')}>
       <MercadoVecinal idioma={idioma} key={`${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} moneda={lugar.moneda} opciones={OPCIONES} />
+      </div>
 
+      <div hidden={!seVe('oficios')}>
       <OficiosConfianza idioma={idioma} key={`o-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} opciones={OPCIONES} />
+      </div>
 
-      <div ref={avisosRef}><Seccion id="avisos" titulo={t('avisos')} Icono={Megaphone} color="bg-sky-500">
+      <div ref={avisosRef} hidden={!seVe('avisos')}><Seccion id="avisos" titulo={t('avisos')} Icono={Megaphone} color="bg-sky-500">
         {!lugar.avisos.length ? <p className="text-sm text-muted-foreground">{t('sinAvisos')}</p>
           : <ul className="space-y-3">{lugar.avisos.map((a) => <li key={a.id} className="rounded-2xl border-l-4 border-sky-500 bg-sky-50 p-3 dark:bg-sky-950/30">
             <p className="flex items-start justify-between gap-2 font-semibold">{a.titulo}{!a.leido && <span className="shrink-0 rounded-full bg-sky-700 px-2 py-0.5 text-xs text-white">{t('nuevo')}</span>}</p>
@@ -448,12 +503,17 @@ export default function VecinoPortalPage() {
             {a.publicado_en && <p className="mt-1 text-xs text-muted-foreground">{fecha(a.publicado_en)}</p>}</li>)}</ul>}
       </Seccion></div>
 
+      <div hidden={!seVe('mi-unidad')}>
       <MiUnidad key={`u-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} registros={lugar.registros ?? []}
         opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, registros: lista })} />
+      </div>
 
+      <div hidden={!seVe('mis-visitas')}>
       <MisVisitas key={`v-${lugar.comunidad_id}-${lugar.unidad_id}`} token={token} comunidadId={lugar.comunidad_id} comunidad={lugar.comunidad}
         visitas={lugar.visitas ?? []} opciones={OPCIONES} idioma={idioma} onCambio={(lista) => cambiarLugar({ ...lugar, visitas: lista })} />
+      </div>
 
+      <div hidden={!seVe('documentos')}>
       <Seccion id="documentos" titulo={t('documentos')} Icono={FolderOpen} color="bg-slate-600">
         {!lugar.documentos?.length ? <p className="text-sm text-muted-foreground">{t('sinDocumentos')}</p>
           : <ul className="grid gap-2 sm:grid-cols-2">{lugar.documentos.map((d) => <li key={d.id}>
@@ -463,7 +523,9 @@ export default function VecinoPortalPage() {
               <span className="min-w-0"><span className="block truncate font-semibold">{d.titulo}</span>
                 <span className="text-xs text-muted-foreground">{d.categoria_texto} · {d.tipo === 'pdf' ? 'PDF' : 'IMG'} · {d.tamano_kb} KB</span></span></button></li>)}</ul>}
       </Seccion>
+      </div>
 
+      <div hidden={!seVe('reclamos')}>
       <Seccion id="reclamos" titulo={t('misReclamos')} Icono={Wrench} color="bg-amber-600">
         {!lugar.reclamos.length ? <p className="text-sm text-muted-foreground">{t('sinReclamos')}</p>
           : <ul className="space-y-2">{lugar.reclamos.map((r) => <li key={r.numero} className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 p-3">
@@ -471,18 +533,23 @@ export default function VecinoPortalPage() {
             <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${r.abierto ? 'bg-orange-700 text-white' : 'bg-emerald-700 text-white'}`}>
               {r.abierto ? (idioma === 'es' ? (r.estado || t('enCurso')) : t('enCurso')) : <><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{t('resuelto')}</>}</span></li>)}</ul>}
       </Seccion>
+      </div>
 
+      <div hidden={!seVe('reservas')}>
       <Seccion id="reservas" titulo={t('misReservas')} Icono={CalendarDays} color="bg-violet-500">
         {!lugar.reservas.length ? <p className="text-sm text-muted-foreground">{t('sinReservas')}</p>
           : <ul className="space-y-2">{lugar.reservas.map((r, i) => <li key={i} className="rounded-2xl bg-violet-50 p-3 text-sm dark:bg-violet-950/30"><b>{r.espacio}</b> · {fecha(r.fecha)} · {r.turno}</li>)}</ul>}
       </Seccion>
+      </div>
 
 
 
+      <div hidden={!seVe('telefonos')}>
       <Seccion id="telefonos" titulo={t('telefonosUtiles')} Icono={Phone} color="bg-teal-500">
         <ul className="grid gap-2 sm:grid-cols-2">{lugar.telefonos.map((t) => <li key={`${t.nombre}-${t.telefono}`}><a href={`tel:${t.telefono.replace(/[^\d+]/g, '')}`} className="flex items-center justify-between rounded-2xl bg-teal-50 p-3 text-sm hover:bg-teal-100 dark:bg-teal-950/30">
             <span className="font-semibold">{t.nombre}</span><span className="tabular-nums text-teal-700 dark:text-teal-300">{t.telefono}</span></a></li>)}</ul>
       </Seccion>
+      </div>
 
       <p className="px-2 text-center text-xs text-slate-600 dark:text-slate-300">{t('enlacePersonal')}</p>
       <PieVecino privacidad={t('privacidad')} hechoCon={t('hechoCon')} />

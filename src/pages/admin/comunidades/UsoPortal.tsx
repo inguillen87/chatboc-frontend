@@ -176,7 +176,7 @@ export default function UsoPortal() {
           <figcaption className="font-semibold">Vecinos activos, mes a mes</figcaption>
           <p className="text-xs text-muted-foreground">Unidades que votaron, leyeron un aviso, avisaron un problema o participaron de la vida vecinal.</p>
           <div className="mt-3 h-56" aria-hidden="true"><ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={datos.activos.map((a) => ({ ...a, mes: mesCorto(a.periodo) }))} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <AreaChart accessibilityLayer={false} data={datos.activos.map((a) => ({ ...a, mes: mesCorto(a.periodo) }))} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <defs><linearGradient id={`${id}-activos`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.55} /><stop offset="100%" stopColor="#14b8a6" stopOpacity={0.03} /></linearGradient></defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
@@ -193,7 +193,7 @@ export default function UsoPortal() {
           <figcaption className="font-semibold">Pago a término</figcaption>
           <p className="text-xs text-muted-foreground">Porcentaje de unidades sin nada pendiente el día del vencimiento de cada período.</p>
           <div className="mt-3 h-56" aria-hidden="true"><ResponsiveContainer width="100%" height="100%">
-            <BarChart data={datos.pago_a_termino.map((p) => ({ ...p, mes: mesCorto(p.periodo), valor: p.pct ?? 0 }))} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <BarChart accessibilityLayer={false} data={datos.pago_a_termino.map((p) => ({ ...p, mes: mesCorto(p.periodo), valor: p.pct ?? 0 }))} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
               <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} />
               <YAxis domain={[0, 100]} tickFormatter={(v) => `${v} %`} tickLine={false} axisLine={false} fontSize={12} width={48} />
@@ -211,7 +211,7 @@ export default function UsoPortal() {
           {!datos.participacion ? <p className="mt-2 text-sm text-muted-foreground">Todavía no hubo votaciones.</p> : <>
             <div className="relative mx-auto mt-2 h-44 w-44" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
-                <RadialBarChart innerRadius="72%" outerRadius="100%" startAngle={90} endAngle={-270} data={[{ v: datos.participacion.pct ?? 0 }]}>
+                <RadialBarChart accessibilityLayer={false} innerRadius="72%" outerRadius="100%" startAngle={90} endAngle={-270} data={[{ v: datos.participacion.pct ?? 0 }]}>
                   <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
                   <RadialBar dataKey="v" cornerRadius={12} background={{ fill: 'hsl(var(--muted))' }} fill={tonoPct(datos.participacion.pct)}
                     isAnimationActive={animar} animationDuration={1200} />
@@ -245,7 +245,7 @@ export default function UsoPortal() {
           <figcaption className="font-semibold">Reclamos recibidos y resueltos</figcaption>
           <p className="text-xs text-muted-foreground">La línea muestra en cuántos días se resolvieron, en promedio.</p>
           <div className="mt-3 h-56" aria-hidden="true"><ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={datos.reclamos.map((r) => ({ ...r, mes: mesCorto(r.periodo) }))} margin={{ top: 8, right: 0, left: -12, bottom: 0 }}>
+            <ComposedChart accessibilityLayer={false} data={datos.reclamos.map((r) => ({ ...r, mes: mesCorto(r.periodo) }))} margin={{ top: 8, right: 0, left: -12, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
               <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} />
               <YAxis yAxisId="n" allowDecimals={false} tickLine={false} axisLine={false} fontSize={12} width={40} />
@@ -263,7 +263,7 @@ export default function UsoPortal() {
           <figcaption className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-pink-500" aria-hidden="true" />Vida vecinal</figcaption>
           <p className="text-xs text-muted-foreground">Lo que hoy se pierde en el grupo de WhatsApp, ordenado en el portal.</p>
           <div className="mt-3 h-56" aria-hidden="true"><ResponsiveContainer width="100%" height="100%">
-            <BarChart data={datos.vida.map((v) => ({ ...v, mes: mesCorto(v.periodo) }))} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <BarChart accessibilityLayer={false} data={datos.vida.map((v) => ({ ...v, mes: mesCorto(v.periodo) }))} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
               <XAxis dataKey="mes" tickLine={false} axisLine={false} fontSize={12} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={12} width={40} />

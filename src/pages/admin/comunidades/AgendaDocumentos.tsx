@@ -92,7 +92,7 @@ export default function AgendaDocumentos({ comunidadId }: { comunidadId: number 
         <Campo etiqueta="Título del documento" className="sm:col-span-2"><Input maxLength={200} value={doc.titulo} placeholder="Ej.: Reglamento de copropiedad" onChange={(e) => setDoc({ ...doc, titulo: e.target.value })} /></Campo>
         <Campo etiqueta="Categoría"><select value={doc.categoria} onChange={(e) => setDoc({ ...doc, categoria: e.target.value })} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
           {Object.entries<{ texto: string; emoji: string }>(docs.categorias).map(([clave, c]) => <option key={clave} value={clave}>{c.emoji} {c.texto}</option>)}</select></Campo>
-        <label className="flex min-h-10 items-center gap-2 self-end text-sm"><input type="checkbox" className="h-5 w-5 shrink-0" checked={doc.visible} onChange={(e) => setDoc({ ...doc, visible: e.target.checked })} />Lo ven los vecinos</label>
+        <label className="flex min-h-10 items-center gap-2 self-end text-sm"><input type="checkbox" className="h-6 w-6 shrink-0" checked={doc.visible} onChange={(e) => setDoc({ ...doc, visible: e.target.checked })} />Lo ven los vecinos</label>
         <input ref={archivo} type="file" aria-label="Archivo" accept="application/pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => subir(e.target.files?.[0])} />
         <Button type="button" variant="secondary" disabled={ocupado} onClick={() => archivo.current?.click()} className="gap-2 sm:col-span-2">
           {ocupado ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}Subir PDF o foto (hasta 8 MB)</Button>
