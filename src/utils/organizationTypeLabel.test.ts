@@ -23,6 +23,8 @@ describe('descriptive organization type contract', () => {
     expect(organizationTypeLabel('municipio', published)).toBe('Comunidades');
     expect(organizationTypeLabel('comunidad')).toBe('Comunidades');
     expect(organizationTypeLabel('consorcios')).toBe('Comunidades');
+    // A private school runs on the business engine.
+    expect(organizationTypeLabel('pyme', { ...published, organization_type_label: 'Educación' })).toBe('Educación');
     // Only the line label may replace a known type's own label.
     expect(organizationTypeLabel('municipio', { ...published, organization_type_label: 'Empresa' })).toBe('Gobierno');
   });

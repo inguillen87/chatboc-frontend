@@ -98,7 +98,8 @@ describe('demo with the visitor’s own town', () => {
     await waitFor(() => expect(screen.getByTestId('mapa')).toHaveTextContent('9'));
     fireEvent.click(screen.getByRole('button', { name: 'Sacar un turno' }));
     expect(within(screen.getByRole('log')).getByText(/Turnos\.\s+Podés sacar turno para: Licencia de conducir y Castración de mascotas\./)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: '3. El vecino saca un turno solo' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Turnos' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'El vecino saca un turno solo' })).toBeInTheDocument();
     const pedidos = red.mock.calls.length, alServidor = vi.mocked(apiFetch).mock.calls.length;
     fireEvent.click(await screen.findByRole('radio', { name: 'Licencia de conducir' }));
     const dias = await screen.findByRole('group', { name: '2. Elegí el día' });

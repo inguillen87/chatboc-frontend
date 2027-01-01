@@ -1,9 +1,10 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
-import { AlertTriangle, CheckCircle2, ChefHat, CircleDot, MessageCircle, Pizza, Shirt, ShoppingBasket, Wrench, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChefHat, CircleDot, Pizza, Shirt, ShoppingBasket, Smartphone, Store, Wrench, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
+import MesaDemo from '../demos/MesaDemo';
 import TelefonoDemo, { type BotonDemo, type Globo } from '../demos/TelefonoDemo';
 import { ESTADOS, POCO, RUBROS, armarComercio, avanzar, confirmar, pesos, quedan, sumar, totalCarrito, type Comercio, type EstadoPedido, type Pedido, type Rubro } from './demoComercio';
 
@@ -55,26 +56,23 @@ export default function DemoComercio() {
   const pedidos = [...comercio.pedidos].sort((a, b) => Number(a.estado === 'entregado') - Number(b.estado === 'entregado') || b.id - a.id);
   const cajas: [string, string][] = [['Vendido hoy', pesos(comercio.vendido)], ['Pedidos nuevos', String(comercio.pedidos.filter((x) => x.estado === 'nuevo').length)]];
 
-  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{comercio.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Productos y precios de ejemplo. No se guarda ni se cobra nada.</p></div>
-      <div className="flex flex-wrap items-start gap-2">{nombre && <CompartirDemo url={enlaceDemo('/comercios/probar', enlace)} nombre={comercio.nombre} />}
-        <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setComercio(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-      <section aria-labelledby={`${id}-chat`} className="lg:sticky lg:top-24 lg:self-start"><h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">1. Tu cliente pide</h2>
-        <TelefonoDemo titulo={comercio.nombre} detalle="Conversación de ejemplo" saludo={`¡Hola! Bienvenido a ${comercio.nombre}. ¿Qué te preparo?`.replace('te preparo', comercio.rubro === 'comida' ? 'te preparo' : 'necesitás')} charla={charla} botones={botones} quien="Cliente" /></section>
-      <section aria-labelledby={`${id}-panel`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-panel`} className="text-xl font-bold">2. Vos lo recibís y avisás</h2>
-        <dl className="grid grid-cols-2 gap-3">{cajas.map(([texto, valor]) => <div key={texto} className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900"><dt className="text-sm font-semibold">{texto}</dt>
-          <dd className="text-2xl font-black tabular-nums sm:text-4xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.1 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6"><h3 className="font-bold">Pedidos</h3>
-          <ul className="mt-2 divide-y divide-slate-200 dark:divide-slate-700">{pedidos.map((x) => { const Icono = ICONO[x.estado]; return <motion.li key={x.id} initial={quieto || !x.propio ? false : { opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} className="flex flex-wrap items-center justify-between gap-2 py-3">
+  return <MesaDemo nombre={comercio.nombre} tituloRef={titulo} bajada={<>Productos y precios de ejemplo. No se guarda ni se cobra nada.</>}
+    acciones={<>{nombre && <CompartirDemo url={enlaceDemo('/comercios/probar', enlace)} nombre={comercio.nombre} />}
+        <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setComercio(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></>}
+    lados={[
+      { id: 'cliente', label: 'Tu cliente', titulo: 'Tu cliente pide', icon: Smartphone, novedades: charla.length, alLlegar: 'Tu cliente ya se enteró',
+        nodo: <TelefonoDemo titulo={comercio.nombre} detalle="Conversación de ejemplo" saludo={`¡Hola! Bienvenido a ${comercio.nombre}. ¿Qué te preparo?`.replace('te preparo', comercio.rubro === 'comida' ? 'te preparo' : 'necesitás')} charla={charla} botones={botones} quien="Cliente" alto="h-[32dvh] lg:h-64" /> },
+      { id: 'mostrador', label: 'Tu mostrador', titulo: 'Vos lo recibís y avisás', icon: Store, novedades: comercio.pedidos.length, alLlegar: 'Mirá cómo te llegó el pedido', nodo: <div className="grid gap-3">
+        <dl className="grid grid-cols-2 gap-3">{cajas.map(([texto, valor]) => <div key={texto} className="flex flex-wrap items-center justify-between gap-x-2 rounded-2xl bg-white px-4 py-3 shadow-sm dark:bg-slate-900"><dt className="text-sm font-semibold">{texto}</dt>
+          <dd className="text-2xl font-black tabular-nums sm:text-3xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.1 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
+        <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-5"><h3 className="font-bold">Pedidos</h3>
+          <ul className="mt-2 divide-y divide-slate-200 dark:divide-slate-700">{pedidos.map((x) => { const Icono = ICONO[x.estado]; return <motion.li key={x.id} initial={quieto || !x.propio ? false : { opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
             <div className="min-w-0"><p className="font-bold">Pedido {x.id}, {pesos(x.total)}</p><p className="break-words">{x.detalle}</p><p className="flex items-center gap-1 text-sm"><Icono className="h-4 w-4" aria-hidden="true" />{ESTADOS[x.estado]}</p></div>
             {x.estado !== 'entregado' && <button type="button" onClick={() => mover(x)} aria-label={`${x.estado === 'nuevo' ? 'Preparar' : 'Entregar'}, pedido ${x.id}`} className="min-h-11 rounded-xl bg-[#0B1B3A] px-4 font-bold text-white hover:bg-[#16305f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-300 dark:text-[#0B1B3A] dark:hover:bg-sky-200">{x.estado === 'nuevo' ? 'Preparar' : 'Entregar'}</button>}</motion.li>; })}</ul></div>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6"><h3 className="font-bold">Lo que te queda</h3>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">{comercio.productos.map((x) => { const inicio = RUBROS[comercio.rubro].productos.find((y) => y.id === x.id)!.stock, poco = x.stock <= POCO; return <li key={x.id}><p className="flex justify-between gap-2"><span>{x.nombre}</span><b className="tabular-nums">{x.stock}</b></p>
+        <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-5"><h3 className="font-bold">Lo que te queda</h3>
+          <ul className="mt-3 grid gap-x-5 gap-y-3 sm:grid-cols-2">{comercio.productos.map((x) => { const inicio = RUBROS[comercio.rubro].productos.find((y) => y.id === x.id)!.stock, poco = x.stock <= POCO; return <li key={x.id}><p className="flex justify-between gap-2"><span>{x.nombre}</span><b className="tabular-nums">{x.stock}</b></p>
             <span aria-hidden="true" className="mt-1 block h-2.5 overflow-hidden rounded-r bg-slate-200 dark:bg-slate-700"><span className="block h-full rounded-r bg-sky-700 transition-all duration-500 motion-reduce:transition-none dark:bg-sky-400" style={{ width: `${x.stock / inicio * 100}%` }} /></span>
-            {poco && <p className="mt-1 flex items-center gap-1 text-sm font-bold"><AlertTriangle className="h-4 w-4" aria-hidden="true" />{x.stock ? 'Queda poco: reponé' : 'Agotado: ya no se ofrece'}</p>}</li>; })}</ul></div></section></div>
-    <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {nombre ? comercio.nombre : 'tu comercio'}?</h2>
-      <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para comercios y la quiero para ${nombre || 'mi comercio'}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
-        <a href="/?probar=empresas" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></div>;
+            {poco && <p className="mt-1 flex items-center gap-1 text-sm font-bold"><AlertTriangle className="h-4 w-4" aria-hidden="true" />{x.stock ? 'Queda poco: reponé' : 'Agotado: ya no se ofrece'}</p>}</li>; })}</ul></div></div> },
+    ]}
+    cierre={{ pregunta: `¿Lo querés para ${nombre ? comercio.nombre : 'tu comercio'}?`, whatsapp: `https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para comercios y la quiero para ${nombre || 'mi comercio'}.`)}`, asistente: '/?probar=empresas' }} />;
 }

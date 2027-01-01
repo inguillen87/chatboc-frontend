@@ -1,9 +1,10 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
-import { Baby, BookOpen, CheckCircle2, CircleDot, GraduationCap, Megaphone, MessageCircle, School, type LucideIcon } from 'lucide-react';
+import { Baby, BookOpen, CalendarCheck, CheckCircle2, CircleDot, GraduationCap, Megaphone, School, Smartphone, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
+import MesaDemo from '../demos/MesaDemo';
 import TelefonoDemo, { type BotonDemo, type Globo } from '../demos/TelefonoDemo';
 import { AVISOS, ENTREVISTAS_DE_EJEMPLO, NIVELES, armarColegio, avisar, confirmarReunion, cuentas, resolver, type Aviso, type Colegio, type Nivel, type TipoAviso } from './demoColegio';
 
@@ -54,30 +55,27 @@ export default function DemoColegio() {
   const comunicar = () => { setColegio({ ...colegio, comunicado: true }); decir({ de: 'chat', texto: `📣 ${colegio.nombre}: mañana hay clases con horario normal. Recordá la reunión del jueves a las 18.` }); };
   const avisos = [...colegio.avisos].sort((a, b) => Number(a.listo) - Number(b.listo) || b.id - a.id);
 
-  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{colegio.nombre}</h1><p className="mt-1 text-slate-600 dark:text-slate-300">Avisos de ejemplo. No es un sitio del colegio.</p></div>
-      <div className="flex flex-wrap items-start gap-2">{nombre && <CompartirDemo url={enlaceDemo('/colegios/probar', enlace)} nombre={colegio.nombre} />}
-        <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setColegio(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></div></div>
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-      <section aria-labelledby={`${id}-chat`} className="lg:sticky lg:top-24 lg:self-start"><h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">1. {nivel.quien === 'Familia' ? 'La familia escribe' : 'El estudiante escribe'}</h2>
-        <TelefonoDemo titulo={colegio.nombre} detalle="Conversación de ejemplo" saludo="¡Hola! ¿En qué te ayudamos?" charla={charla} botones={botones} quien={nivel.quien} /></section>
-      <section aria-labelledby={`${id}-panel`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-panel`} className="text-xl font-bold">2. El colegio lo resuelve</h2>
-        <dl className="grid grid-cols-2 gap-3">{([['Faltas avisadas hoy', numeros.faltas], ['Por resolver', numeros.pendientes]] as const).map(([texto, valor]) => <div key={texto} className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900"><dt className="text-sm font-semibold">{texto}</dt>
-          <dd className="text-3xl font-black tabular-nums sm:text-4xl"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.2 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6"><h3 className="font-bold">Lo que llegó</h3>
-          <ul className="mt-2 divide-y divide-slate-200 dark:divide-slate-700">{avisos.map((a) => { const Icono = a.listo ? CheckCircle2 : CircleDot; return <motion.li key={a.id} initial={quieto || !a.propio ? false : { opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} className="flex flex-wrap items-center justify-between gap-2 py-3">
+  const familia = nivel.quien === 'Familia';
+  return <MesaDemo nombre={colegio.nombre} tituloRef={titulo} bajada={<>Avisos de ejemplo. No es un sitio del colegio.</>}
+    acciones={<>{nombre && <CompartirDemo url={enlaceDemo('/colegios/probar', enlace)} nombre={colegio.nombre} />}
+        <button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setColegio(null); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar los datos</button></>}
+    lados={[
+      { id: 'familia', label: familia ? 'La familia' : 'El estudiante', titulo: familia ? 'La familia escribe' : 'El estudiante escribe', icon: Smartphone, novedades: charla.length, alLlegar: familia ? 'La familia ya lo recibió' : 'El estudiante ya lo recibió',
+        nodo: <TelefonoDemo titulo={colegio.nombre} detalle="Conversación de ejemplo" saludo="¡Hola! ¿En qué te ayudamos?" charla={charla} botones={botones} quien={nivel.quien} alto="h-[36dvh] lg:h-72" /> },
+      { id: 'escuela', label: 'La escuela', titulo: 'El colegio lo resuelve', icon: School, novedades: colegio.avisos.length + Number(colegio.confirmo), alLlegar: 'Mirá cómo le llegó a la escuela', nodo: <div className="grid gap-3">
+        <dl className="grid grid-cols-2 gap-3">{([['Faltas avisadas hoy', numeros.faltas], ['Por resolver', numeros.pendientes]] as const).map(([texto, valor]) => <div key={texto} className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm dark:bg-slate-900"><dt className="text-sm font-semibold">{texto}</dt>
+          <dd className="text-3xl font-black tabular-nums"><motion.span key={valor} className="inline-block" initial={quieto ? false : { scale: 1.2 }} animate={{ scale: 1 }}>{valor}</motion.span></dd></div>)}</dl>
+        <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-5"><h3 className="font-bold">Lo que llegó</h3>
+          <ul className="mt-2 divide-y divide-slate-200 dark:divide-slate-700">{avisos.map((a) => { const Icono = a.listo ? CheckCircle2 : CircleDot; return <motion.li key={a.id} initial={quieto || !a.propio ? false : { opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
             <div><p className="font-bold">{AVISOS[a.tipo].titulo}</p><p className="flex items-center gap-1 text-sm"><Icono className="h-4 w-4" aria-hidden="true" />{a.listo ? AVISOS[a.tipo].listo : 'Nuevo'}. {a.curso}</p></div>
             {!a.listo && <button type="button" onClick={() => atender(a)} aria-label={`${AVISOS[a.tipo].accion}, ${a.curso}, aviso ${a.id}`} className={botonPanel}>{AVISOS[a.tipo].accion}</button>}</motion.li>; })}</ul></div>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6"><h3 className="font-bold">Reunión del jueves</h3>
+        <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-5"><h3 className="font-bold">Reunión del jueves</h3>
           <p className="mt-1">Van <b className="tabular-nums">{colegio.van}</b> de {colegio.familias} {nivel.quien === 'Familia' ? 'familias' : 'estudiantes'}</p>
           <div role="meter" aria-label="Confirmaron la reunión" aria-valuemin={0} aria-valuemax={colegio.familias} aria-valuenow={colegio.van} aria-valuetext={`${numeros.porcentaje} %`} className="mt-2 h-3 overflow-hidden rounded-r bg-slate-200 dark:bg-slate-700"><span className="block h-full rounded-r bg-sky-700 transition-all duration-500 motion-reduce:transition-none dark:bg-sky-400" style={{ width: `${colegio.van / colegio.familias * 100}%` }} /></div>
-          <button type="button" disabled={colegio.comunicado} onClick={comunicar} className={`${botonPanel} mt-4 inline-flex items-center gap-2`}><Megaphone className="h-5 w-5" aria-hidden="true" />{colegio.comunicado ? 'Comunicado enviado' : 'Mandar un comunicado a todos'}</button></div></section></div>
-    <section aria-labelledby={`${id}-turnos`} className="mt-10"><h2 id={`${id}-turnos`} className="text-xl font-bold">3. {nivel.quien === 'Familia' ? 'La familia pide una entrevista sola' : 'El estudiante pide un turno solo'}</h2>
-      <p className="mt-1 text-slate-600 dark:text-slate-300">Elige con quién, el día y el horario desde el celular, y recibe un código. El colegio ve quién viene cada día. Probalo: es una demostración y no se guarda nada.</p>
-      <div className="mt-4 rounded-3xl bg-white p-4 text-foreground shadow-sm dark:bg-slate-900 sm:p-6">
-        <Suspense fallback={<p role="status">Cargando el formulario de turnos…</p>}><TurnosDeEjemplo ciudad={colegio.nombre} agendas={ENTREVISTAS_DE_EJEMPLO} donde="En tu colegio" /></Suspense></div></section>
-    <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {nombre ? colegio.nombre : 'tu colegio'}?</h2>
-      <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para colegios y la quiero para ${nombre || 'mi colegio'}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
-        <a href="/?probar=educacion" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></div>;
+          <button type="button" disabled={colegio.comunicado} onClick={comunicar} className={`${botonPanel} mt-4 inline-flex items-center gap-2`}><Megaphone className="h-5 w-5" aria-hidden="true" />{colegio.comunicado ? 'Comunicado enviado' : 'Mandar un comunicado a todos'}</button></div></div> },
+    ]}
+    extras={[{ id: 'entrevistas', label: 'Entrevistas', icon: CalendarCheck, nodo: <><h2 className="text-xl font-bold">{familia ? 'La familia pide una entrevista sola' : 'El estudiante pide un turno solo'}</h2>
+      <p className="mb-4 mt-1 text-slate-600 dark:text-slate-300">Elige con quién, el día y el horario desde el celular, y recibe un código. El colegio ve quién viene cada día. Probalo: es una demostración y no se guarda nada.</p>
+      <Suspense fallback={<p role="status">Cargando el formulario de turnos…</p>}><TurnosDeEjemplo ciudad={colegio.nombre} agendas={ENTREVISTAS_DE_EJEMPLO} donde="En tu colegio" /></Suspense></> }]}
+    cierre={{ pregunta: `¿Lo querés para ${nombre ? colegio.nombre : 'tu colegio'}?`, whatsapp: `https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para colegios y la quiero para ${nombre || 'mi colegio'}.`)}`, asistente: '/?probar=educacion' }} />;
 }

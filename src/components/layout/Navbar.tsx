@@ -20,6 +20,7 @@ import {
   ClipboardList,
   CreditCard,
   Database,
+  GraduationCap,
   Layout,
   LogOut,
   Menu,
@@ -306,6 +307,13 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
         icon: Building2,
         roles: ["tenant_admin", "employee", "superadmin"],
       }] : []),
+      // A school starts from what the families asked for.
+      ...(organizationType === "Educación" && ordersWorkspaceTenant ? [{
+        to: buildTenantPath("/educacion/staff/inbox", ordersWorkspaceTenant),
+        label: "Pedidos de las familias",
+        icon: GraduationCap,
+        roles: ["tenant_admin", "employee", "superadmin"],
+      }] : []),
       {
         to: ticketDeskHref,
         label: isMunicipal ? "Reclamos" : "Casos",
@@ -386,7 +394,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
 
       return hasAnyCapability(link.requiredAnyCapabilities);
     });
-  }, [analyticsPath, capabilities, publicSiteSlug, hasAnyCapability, isAdminLike, isMunicipal, isPlatformAdmin, isTenantOwnerLike, userRole, canOpenKnowledge, knowledgeHref, ordersHref, employeesHref, ticketDeskHref, hostBinding, organizationType]);
+  }, [analyticsPath, capabilities, publicSiteSlug, hasAnyCapability, isAdminLike, isMunicipal, isPlatformAdmin, isTenantOwnerLike, userRole, canOpenKnowledge, knowledgeHref, ordersHref, employeesHref, ticketDeskHref, hostBinding, organizationType, ordersWorkspaceTenant]);
 
   const menuScope=JSON.stringify([location.pathname,location.search,hasVerifiedSession,user?.id,user?.tenant_slug,userRole,privateShell.identity?.tenantSlug]);
   useLayoutEffect(()=>{setMenuOpen(false);},[menuScope]);
@@ -544,7 +552,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
 
         <div className="hidden items-center gap-3 md:flex">
           {conBuscador ? <BuscadorPanel destinos={destinosDelPanel} /> : null}
-          {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink ? (
+          {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink && organizationType !== "Educación" ? (
             <RouterLink
               to={cartPath}
               className="relative inline-flex min-h-11 items-center gap-2 rounded-[8px] border border-border/70 bg-card/80 px-3 py-1.5 text-sm shadow-sm transition-colors hover:border-primary/50 hover:text-primary"
@@ -721,7 +729,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                 Comunidades
               </RouterLink>
             ) : null}
-            {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink ? (
+            {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink && organizationType !== "Educación" ? (
               <RouterLink to={cartPath} onClick={() => setMenuOpen(false)} className={`${mobileItemClass} flex items-center gap-2`}>
                 <ShoppingCart className="h-4 w-4" />
                 Carrito

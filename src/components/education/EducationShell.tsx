@@ -11,6 +11,9 @@ interface EducationShellProps {
   children: React.ReactNode;
 }
 
+/** Until the school publishes its own title. */
+const TITULOS: Record<EducationPersona, string> = { public: "Tu colegio, en el celular", family: "Para las familias", staff: "Secretaría" };
+
 export default function EducationShell({ persona, children }: EducationShellProps) {
   const location = useLocation();
   const { data } = useEducationShellData(persona);
@@ -22,16 +25,15 @@ export default function EducationShell({ persona, children }: EducationShellProp
   });
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-6xl flex-col gap-5 p-4 md:p-6">
-      <header className="chatboc-landing-panel p-5 md:p-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:p-6">
+      <header className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-[8px] bg-primary/10 text-primary">
+          <div className="flex items-center gap-4">
+            <div aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-primary">Vertical educación</p>
-              <h1 className="text-2xl font-bold tracking-normal text-foreground">{data?.title || "Portal educativo"}</h1>
+              <h1 className="text-2xl font-bold tracking-normal text-foreground">{data?.title || TITULOS[persona]}</h1>
               {data?.subtitle ? <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{data.subtitle}</p> : null}
             </div>
           </div>
@@ -42,7 +44,7 @@ export default function EducationShell({ persona, children }: EducationShellProp
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
               return (
-                <Button asChild size="sm" variant={isActive ? "default" : "outline"} key={item.key} className="rounded-[8px]">
+                <Button asChild size="sm" variant={isActive ? "default" : "outline"} key={item.key} className="rounded-xl">
                   <Link to={item.path}>{item.label}</Link>
                 </Button>
               );

@@ -1,9 +1,10 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
-import { CheckCircle2, CircleDot, Loader2, MapPin, MessageCircle, Search, Truck, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, CircleDot, Landmark, Loader2, MapPin, Search, Smartphone, Truck, type LucideIcon } from 'lucide-react';
 import { enlaceDemo, textoDemo } from '@/demoLinks';
 import CompartirDemo from '../demos/CompartirDemo';
+import MesaDemo from '../demos/MesaDemo';
 import TelefonoDemo, { type Globo } from '../demos/TelefonoDemo';
 import { AYUDA_DE_EJEMPLO, ESTADOS, PARADA_DEMO, TIPOS, TURNO_DE_EJEMPLO, ZONA_DE_EJEMPLO, arribosDeEjemplo, avanzar, buscarCiudades, contar, reclamosDeEjemplo, sumarReclamo, type Ciudad, type EstadoReclamo, type Reclamo, type TipoReclamo } from './demoCiudad';
 
@@ -91,13 +92,11 @@ export default function DemoCiudad() {
 
   const numeros = contar(reclamos), orden = { nuevo: 0, en_camino: 1, resuelto: 2 };
   const visibles = [...reclamos].sort((a, b) => Number(b.propio) - Number(a.propio) || orden[a.estado] - orden[b.estado] || b.id - a.id);
-  return <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 text-[#0B1B3A] dark:bg-[#0B1220] dark:text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 ref={titulo} tabIndex={-1} className="text-3xl font-black outline-none sm:text-5xl">{ciudad.nombre}</h1>
-      <p className="mt-1 text-slate-600 dark:text-slate-300">{ciudad.provincia}. Reclamos de ejemplo; no es un sitio oficial.</p></div>
-      <div className="flex flex-wrap items-start gap-2"><CompartirDemo url={enlaceDemo('/municipios/probar', datosDe(ciudad))} nombre={ciudad.nombre} /><button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setCiudad(null); setTexto(''); setOpciones(null); setAviso(''); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar de ciudad</button></div></div>
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.5fr]">
-      <section aria-labelledby={`${id}-chat`} className="lg:sticky lg:top-24 lg:self-start"><h2 id={`${id}-chat`} className="mb-4 text-xl font-bold">1. El vecino escribe</h2>
-        <TelefonoDemo titulo={`Asistente de ${ciudad.nombre}`} detalle="Conversación de ejemplo" saludo="¡Hola! ¿En qué te ayudo?" charla={charla}
+  return <MesaDemo nombre={ciudad.nombre} tituloRef={titulo} bajada={<>{ciudad.provincia}. Reclamos de ejemplo; no es un sitio oficial.</>} columnas="lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
+    acciones={<><CompartirDemo url={enlaceDemo('/municipios/probar', datosDe(ciudad))} nombre={ciudad.nombre} /><button type="button" className="min-h-11 rounded-xl border-2 border-slate-400 px-4 font-semibold hover:bg-white dark:hover:bg-slate-800" onClick={() => { setCiudad(null); setTexto(''); setOpciones(null); setAviso(''); window.history.replaceState(window.history.state, '', window.location.pathname); }}>Cambiar de ciudad</button></>}
+    lados={[
+      { id: 'vecino', label: 'El vecino', titulo: 'El vecino escribe', icon: Smartphone, novedades: charla.length, alLlegar: 'El vecino ya recibió la novedad',
+        nodo: <TelefonoDemo alto="h-[28dvh] lg:h-64" titulo={`Asistente de ${ciudad.nombre}`} detalle="Conversación de ejemplo" saludo="¡Hola! ¿En qué te ayudo?" charla={charla}
           botones={[...(Object.keys(TIPOS) as TipoReclamo[]).map((tipo) => ({ texto: TIPOS[tipo].titulo, usada: reclamos.length >= 24, ir: () => reclamar(tipo) })),
             // Not a claim: a question answered on the spot, with the next buses at the stop.
             { texto: '¿Cuándo pasa el colectivo?', ir: () => { setCharla((antes) => [...antes, { de: 'vecino', texto: `¿Cuándo pasa el colectivo? Parada ${PARADA_DEMO}` }, { de: 'chat', texto: arribosDeEjemplo(consultas) }]); setConsultas(consultas + 1); } },
@@ -106,22 +105,19 @@ export default function DemoCiudad() {
             // What the municipality does in a zone and when, as each one loads it.
             { texto: 'Recolección en mi zona', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Recolección Centro' }, { de: 'chat', texto: ZONA_DE_EJEMPLO }]) },
             // Appointments: the chat hands the link; the booking itself is the third step of this page.
-            { texto: 'Sacar un turno', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Quiero sacar un turno' }, { de: 'chat', texto: TURNO_DE_EJEMPLO }]) }]} /></section>
-      <section aria-labelledby={`${id}-mapa`} className="grid min-w-0 content-start gap-4"><h2 id={`${id}-mapa`} className="text-xl font-bold">2. El municipio lo ve y responde</h2>
+            { texto: 'Sacar un turno', ir: () => setCharla((antes) => [...antes, { de: 'vecino', texto: 'Quiero sacar un turno' }, { de: 'chat', texto: TURNO_DE_EJEMPLO }]) }]} /> },
+      { id: 'municipio', label: 'El municipio', titulo: 'El municipio lo ve y responde', icon: Landmark, novedades: reclamos.length, alLlegar: 'Mirá cómo le llegó al municipio', nodo: <div className="grid gap-3">
         <dl className="grid grid-cols-3 gap-2 sm:gap-3">{(Object.keys(ESTADOS) as EstadoReclamo[]).map((estado) => { const Icono = ICONO[estado]; return <div key={estado} className={`rounded-2xl p-3 sm:p-4 ${FONDO[estado]}`}><dt className="text-sm font-semibold"><Icono className="mb-1 h-5 w-5" aria-hidden="true" />{{ nuevo: 'Nuevos', en_camino: 'En camino', resuelto: 'Resueltos' }[estado]}</dt>
           <dd className="text-3xl font-black tabular-nums"><motion.span key={numeros[estado]} className="inline-block" initial={quieto ? false : { scale: 1.3 }} animate={{ scale: 1 }}>{numeros[estado]}</motion.span></dd></div>; })}</dl>
-        <Suspense fallback={<div className="h-[22rem] rounded-3xl bg-slate-200 dark:bg-slate-800 sm:h-[28rem]" />}><MapaCiudad ciudad={ciudad} reclamos={reclamos} elegido={elegido} onElegir={setElegido} quieto={quieto} oscuro={oscuro} /></Suspense>
-        <div className="rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-900 sm:p-6"><h3 className="font-bold">Reclamos</h3>
-          <ul className="mt-2 max-h-96 divide-y divide-slate-200 overflow-y-auto dark:divide-slate-700" tabIndex={0} aria-label="Reclamos">{visibles.map((r) => { const Icono = ICONO[r.estado]; return <li key={r.id} className={`flex flex-wrap items-center justify-between gap-2 px-2 py-3 ${elegido === r.id ? 'rounded-xl bg-sky-100 text-[#0B1B3A]' : ''}`}>
+        <Suspense fallback={<div className="h-[40dvh] rounded-3xl bg-slate-200 dark:bg-slate-800 lg:h-72" />}><MapaCiudad ciudad={ciudad} reclamos={reclamos} elegido={elegido} onElegir={setElegido} quieto={quieto} oscuro={oscuro} /></Suspense>
+        <div className="rounded-2xl bg-white p-3 shadow-sm dark:bg-slate-900 sm:p-4"><h3 className="font-bold">Reclamos</h3>
+          <ul className="mt-2 max-h-56 divide-y divide-slate-200 overflow-y-auto dark:divide-slate-700" tabIndex={0} aria-label="Reclamos">{visibles.map((r) => { const Icono = ICONO[r.estado]; return <li key={r.id} className={`flex flex-wrap items-center justify-between gap-2 px-2 py-3 ${elegido === r.id ? 'rounded-xl bg-sky-100 text-[#0B1B3A]' : ''}`}>
             <div><button type="button" className="min-h-11 text-left font-bold underline-offset-4 hover:underline" aria-pressed={elegido === r.id} onClick={() => setElegido(r.id)}>{TIPOS[r.tipo].titulo} <span className="font-normal">n.º {r.id}{r.propio ? ', recién llegado' : ''}</span></button>
               <p className="flex items-center gap-1 text-sm"><Icono className="h-4 w-4" aria-hidden="true" />{ESTADOS[r.estado]}. {TIPOS[r.tipo].area}</p></div>
-            {r.estado !== 'resuelto' && <button type="button" onClick={() => mover(r)} aria-label={`${r.estado === 'nuevo' ? 'Mandar cuadrilla' : 'Marcar resuelto'}, reclamo ${r.id}`} className="min-h-11 rounded-xl bg-[#0B1B3A] px-4 font-bold text-white hover:bg-[#16305f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-300 dark:text-[#0B1B3A] dark:hover:bg-sky-200">{r.estado === 'nuevo' ? 'Mandar cuadrilla' : 'Marcar resuelto'}</button>}</li>; })}</ul></div></section></div>
-    <section aria-labelledby={`${id}-turnos`} className="mt-10"><h2 id={`${id}-turnos`} className="text-xl font-bold">3. El vecino saca un turno solo</h2>
-      <p className="mt-1 text-slate-600 dark:text-slate-300">Elige trámite, día y horario desde el celular y recibe un código. El mostrador ve quién viene cada día. Probalo: es una demostración y no se guarda nada.</p>
-      <div className="mt-4 rounded-3xl bg-white p-4 text-foreground shadow-sm dark:bg-slate-900 sm:p-6">
-        <Suspense fallback={<p role="status">Cargando el formulario de turnos…</p>}><TurnosDeEjemplo ciudad={ciudad.nombre} /></Suspense></div></section>
-    <section className="mt-10 rounded-3xl bg-[#0B1B3A] p-6 text-center text-white sm:p-10"><h2 className="text-balance text-2xl font-black sm:text-4xl">¿Lo querés para {ciudad.nombre}?</h2>
-      <div className="mt-6 flex flex-wrap justify-center gap-3"><a href={`https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para municipios y la quiero para ${ciudad.nombre}, ${ciudad.provincia}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#25D366] px-6 text-lg font-bold text-[#0B1B3A]"><MessageCircle className="h-5 w-5" aria-hidden="true" />Escribinos por WhatsApp</a>
-        <a href="/?probar=gobierno" className="inline-flex min-h-14 items-center rounded-2xl border-2 border-white/40 px-6 text-lg font-bold hover:bg-white/10">Probar el asistente completo</a></div></section>
-  </div></div>;
+            {r.estado !== 'resuelto' && <button type="button" onClick={() => mover(r)} aria-label={`${r.estado === 'nuevo' ? 'Mandar cuadrilla' : 'Marcar resuelto'}, reclamo ${r.id}`} className="min-h-11 rounded-xl bg-[#0B1B3A] px-4 font-bold text-white hover:bg-[#16305f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-300 dark:text-[#0B1B3A] dark:hover:bg-sky-200">{r.estado === 'nuevo' ? 'Mandar cuadrilla' : 'Marcar resuelto'}</button>}</li>; })}</ul></div></div> },
+    ]}
+    extras={[{ id: 'turnos', label: 'Turnos', icon: CalendarCheck, nodo: <><h2 className="text-xl font-bold">El vecino saca un turno solo</h2>
+      <p className="mb-4 mt-1 text-slate-600 dark:text-slate-300">Elige trámite, día y horario desde el celular y recibe un código. El mostrador ve quién viene cada día. Probalo: es una demostración y no se guarda nada.</p>
+      <Suspense fallback={<p role="status">Cargando el formulario de turnos…</p>}><TurnosDeEjemplo ciudad={ciudad.nombre} /></Suspense></> }]}
+    cierre={{ pregunta: `¿Lo querés para ${ciudad.nombre}?`, whatsapp: `https://wa.me/${NUMERO}?text=${encodeURIComponent(`¡Hola! Vi la demo de Chatboc para municipios y la quiero para ${ciudad.nombre}, ${ciudad.provincia}.`)}`, asistente: '/?probar=gobierno' }} />;
 }

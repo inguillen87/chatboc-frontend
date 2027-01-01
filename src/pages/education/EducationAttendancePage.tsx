@@ -1,19 +1,14 @@
 import React from 'react';
 
 import EducationContractPendingCard from '@/components/education/EducationContractPendingCard';
-import EducationShell from '@/components/education/EducationShell';
 import EducationFamilyAccessGate from '@/components/education/EducationFamilyAccessGate';
+import EducationShell from '@/components/education/EducationShell';
 
 export default function EducationAttendancePage() {
   return (
     <EducationShell persona="family">
       <EducationFamilyAccessGate>
-        <EducationContractPendingCard
-          title="Asistencia e inasistencias"
-          description="Historial familiar preparado para asistencia, justificativos y estados de la institución."
-          endpoints={['GET /api/v1/education/attendance/*', 'POST /api/v1/education/attendance/*']}
-          blockers={['Historial por alumno vinculado.', 'Estados de justificativo y adjuntos permitidos.']}
-        />
+        <EducationContractPendingCard title="Asistencia" mientrasTanto="Para avisar una falta o mandar un certificado, escribile a tu colegio por el chat o por WhatsApp. Podés sacarle una foto al certificado." />
       </EducationFamilyAccessGate>
     </EducationShell>
   );

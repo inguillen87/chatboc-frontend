@@ -147,6 +147,9 @@ export const educationApi = {
     return normalizeFamilyContext(response);
   },
 
+  createSchool: (payload: { name: string; school_type?: string }, options?: RequestOptions) =>
+    postWithFallbacks<unknown, { name: string; school_type?: string }>(['/api/v1/education/schools'], payload, options),
+
   getSchool: (schoolId: string | number, options?: RequestOptions) =>
     getWithFallbacks<unknown>([`/api/v1/education/schools/${encodeURIComponent(String(schoolId))}`], options),
 
