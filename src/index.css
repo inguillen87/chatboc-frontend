@@ -1860,7 +1860,7 @@ body:has([data-testid="mobile-ticket-action-bar"]) .chatboc-pwa-install {
 }
 
 :root.a11y-simplified main p,
-:root.a11y-simplified main li {
+:root.a11y-simplified main li:not([class*="flex"]):not([class*="grid"]) { /* reading text only: a row of controls keeps its full width */
   max-width: 72ch;
 }
 

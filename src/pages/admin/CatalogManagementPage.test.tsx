@@ -6,6 +6,7 @@ import CatalogManagementPage from './CatalogManagementPage';
 const apiClientMock = vi.hoisted(() => ({
   adminGetCatalog: vi.fn(),
   adminListProducts: vi.fn(),
+  adminUpdateCatalogItem: vi.fn(),
 }));
 const tenantContextMock = vi.hoisted(() => ({
   currentSlug: 'junin' as string | null,
@@ -262,6 +263,7 @@ describe('CatalogManagementPage catalog truth', () => {
     try {
       render(<CatalogManagementPage embedded tenantSlugOverride="junin" />);
 
+      fireEvent.click(screen.getByRole('tab', { name: /Para mejorar/ }));
       const panelHeading = await screen.findByRole('heading', { name: 'Preparación del marketplace' });
       const statusHeading = screen.getByRole('heading', { name: 'Sin bloqueos técnicos reportados' });
       expect(panelHeading.tagName).toBe('H2');
@@ -320,5 +322,49 @@ describe('CatalogManagementPage catalog truth', () => {
     expect(screen.queryByText(/Servicio Junín/)).not.toBeInTheDocument();
     expect(apiClientMock.adminListProducts).toHaveBeenCalledTimes(1);
     expect(apiClientMock.adminListProducts).toHaveBeenCalledWith('rio-grande');
+  });
+
+  const conCatalogo = (items: unknown[], extra: Record<string, unknown> = {}) => {
+    apiClientMock.adminGetCatalog.mockResolvedValue({ contract_version: 'tenant.catalog_admin.v1', tenant_slug: 'junin', promotions: { items: [] }, ...extra });
+    apiClientMock.adminListProducts.mockResolvedValue(items);
+    return render(<CatalogManagementPage embedded tenantSlugOverride="junin" />);
+  };
+
+  it('a figure takes you to the products behind it', async () => {
+    const { unmount } = conCatalogo([
+      { catalogo_item_id: 1, nombre: 'Con foto', precio: 10, stock: 9, stock_status: 'in_stock', imagen_url: 'https://example.com/a.png' },
+      { catalogo_item_id: 2, nombre: 'Sin foto', precio: 10, stock: 9, stock_status: 'in_stock' },
+    ]);
+    await screen.findByText('Con foto');
+    fireEvent.click(screen.getByRole('button', { name: /Sin imagen/ }));
+    expect(screen.queryByText('Con foto')).not.toBeInTheDocument();
+    expect(screen.getByText('Sin foto')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    expect(screen.getByText('Con foto')).toBeInTheDocument();
+    unmount();
+  });
+
+  it('a readiness notice carries the button that solves it, never an internal address', async () => {
+    const { unmount } = conCatalogo([{ catalogo_item_id: 1, nombre: 'Uno', precio: 10, stock: 9 }], {
+      marketplace_readiness: { ready: false, score: 40, blockers: [{ id: 'checkout_not_configured', label: 'Sin cobros', next_action: 'Configurar /api/admin/x.' }], warnings: [], metrics: {} },
+    });
+    await screen.findByText('Uno');
+    fireEvent.click(screen.getByRole('tab', { name: /Para mejorar/ }));
+    expect(screen.queryByText(/\/api\//)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar cobros' }));
+    expect(screen.getByRole('tab', { name: /Cobros y WhatsApp/ })).toHaveAttribute('aria-selected', 'true');
+    unmount();
+  });
+
+  it('price and stock are changed on the row and saved with Enter', async () => {
+    apiClientMock.adminUpdateCatalogItem.mockResolvedValue({ item: { catalogo_item_id: 1, precio: 25, stock: 4 } });
+    const { unmount } = conCatalogo([{ catalogo_item_id: 1, nombre: 'Uno', precio: 10, stock: 9 }]);
+    fireEvent.click(await screen.findByRole('button', { name: /Cambiar precio y stock de Uno/ }));
+    fireEvent.change(screen.getByLabelText('Precio'), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText('Stock'), { target: { value: '4' } });
+    await act(async () => { fireEvent.submit(screen.getByRole('form', { name: 'Editar Uno' })); });
+    expect(apiClientMock.adminUpdateCatalogItem).toHaveBeenCalledWith('junin', 1, expect.objectContaining({ price: 25, stock_quantity: 4 }));
+    expect(await screen.findByText('4 un.')).toBeInTheDocument();
+    unmount();
   });
 });

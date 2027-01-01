@@ -6,8 +6,8 @@ import ProductCard, { AddToCartOptions, ProductDetails } from '@/components/prod
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Loader2, ShoppingCart, AlertTriangle, Search } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import BarraCarrito from '@/components/market/BarraCarrito';
+import CategoriasTienda from '@/components/market/CategoriasTienda';
 import { useTenant } from '@/context/TenantContext';
 import { enhanceProductDetails, normalizeProductsPayload } from '@/utils/cartPayload';
 import useCartCount from '@/hooks/useCartCount';
@@ -220,6 +220,16 @@ const productMatchesSearch = (product: ProductDetails, searchTerm: string): bool
   ].some((value) => typeof value === 'string' && plano(value).includes(query));
 };
 
+/** The backend says «compra» for a plain sale and older rows say «venta»: the same thing for the shopper. */
+const modalidadDe = (product: ProductDetails) => {
+  const m = (product.modalidad ?? 'venta').toLowerCase();
+  if (m === 'compra' || m === '') return 'venta';
+  if (m === 'canje') return 'puntos';
+  return m === 'donación' ? 'donacion' : m;
+};
+
+const POR_TANDA = 12;
+
 export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCatalogProps) {
   const [allProducts, setAllProducts] = useState<ProductDetails[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<ProductDetails[]>([]);
@@ -309,9 +319,9 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
     const filtered = allProducts.filter(product => {
       const matchesCategory =
         normalizedCategory === 'todos' ||
-        (!!product.categoria && product.categoria.toLowerCase() === normalizedCategory);
+        (!!product.categoria && product.categoria.trim().toLowerCase() === normalizedCategory);
 
-      const modality = (product.modalidad ?? 'venta').toLowerCase();
+      const modality = modalidadDe(product);
       const matchesModality =
         selectedModality === 'todos' ||
         modality === selectedModality;
@@ -320,6 +330,11 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
     });
     setFilteredProducts(filtered);
   }, [allProducts, searchTerm, selectedCategory, selectedModality]);
+
+  const [cuantos, setCuantos] = useState(POR_TANDA);
+  useEffect(() => setCuantos(POR_TANDA), [searchTerm, selectedCategory, selectedModality]);
+  const conFotos = allProducts.some((product) => Boolean(product.imagen_url));
+  const modalidades = useMemo(() => new Set(allProducts.map(modalidadDe)), [allProducts]);
 
   const categories = useMemo(() => {
     const unique = new Map<string, string>();
@@ -331,10 +346,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
         }
       }
     });
-    return [
-      { value: 'todos', label: 'Todos' },
-      ...Array.from(unique.entries()).map(([value, label]) => ({ value, label })),
-    ];
+    return Array.from(unique.entries()).map(([value, label]) => ({ value, label }));
   }, [allProducts]);
 
   const handleToggleAvailability = async (product: ProductDetails) => {
@@ -461,6 +473,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
           });
           toast.success('Producto agregado', {
             description: `${product.nombre} ya está en tu carrito.`,
+            position: 'top-center', // the cart bar lives at the bottom
             action: { label: 'Ver carrito', onClick: () => navigate(cartPath) },
           });
       }
@@ -506,11 +519,11 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
   }
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
-      <header className="mb-8">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground">Nuestro catálogo</h1>
-          <div className="flex gap-2 w-full sm:w-auto">
+    <div className="container mx-auto p-4 md:p-6">
+      <header className="mb-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Nuestro catálogo</h1>
+          <div className="flex gap-2">
             {isAdmin && (
               <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
                 <Button variant="outline" onClick={() => setIsImportOpen(true)}>
@@ -563,7 +576,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
                 </DialogContent>
               </Dialog>
             )}
-            <Button asChild variant="outline" className="w-full sm:w-auto relative">
+            <Button asChild variant="outline" className="relative min-h-11 sm:min-h-10">
               <Link to={cartPath} className="inline-flex items-center">
                 <ShoppingCart className="mr-2 h-4 w-4" />
                 Ver carrito
@@ -583,26 +596,21 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
               <p className="text-xl font-bold text-primary">{numberFormatter.format(pointsBalance)} pts</p>
             </div>
             <div className="md:col-span-2">
-              <p className="text-sm text-muted-foreground mb-2">Sube una nota de pedido para armar el carrito automáticamente.</p>
-              <UploadOrderFromFile onCartUpdated={() => toast.success('Carrito actualizado', { description: 'Revisa tu carrito para confirmar los items detectados.' })} />
+              <p className="text-sm text-muted-foreground mb-2">Subí una nota de pedido para armar el carrito automáticamente.</p>
+              <UploadOrderFromFile onCartUpdated={() => toast.success('Carrito actualizado', { description: 'Revisá tu carrito para confirmar los items detectados.' })} />
             </div>
           </div>
         )}
-        {!user && (
-          <div className="w-full mb-4 rounded-lg border border-dashed border-primary/30 bg-card p-4 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="md:col-span-2">
-              <p className="text-sm text-muted-foreground mb-2">Inicia sesión para ver tu saldo de puntos y canjear productos.</p>
-              <div className="flex gap-2 flex-wrap">
-                <Button asChild variant="default" size="sm">
-                  <Link to={loginPath}>Iniciar sesión</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link to={registerPath}>Crear cuenta</Link>
-                </Button>
-              </div>
-            </div>
-            <div className="flex items-center justify-end">
-              <Badge variant="outline">Puntos</Badge>
+        {!user && modalidades.has('puntos') && (
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-dashed border-primary/30 bg-card px-4 py-2 text-sm">
+            <p className="flex-1 basis-60 text-muted-foreground">Iniciá sesión para ver tu saldo de puntos y canjear productos.</p>
+            <div className="flex gap-2">
+              <Button asChild variant="default" size="sm" className="min-h-11 sm:min-h-9">
+                <Link to={loginPath}>Iniciar sesión</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-9">
+                <Link to={registerPath}>Crear cuenta</Link>
+              </Button>
             </div>
           </div>
         )}
@@ -612,53 +620,49 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
           </div>
         )}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Search aria-hidden="true" className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
           <Input
-            type="text"
-            placeholder="Buscar productos por nombre, descripción, categoría..."
+            type="search"
+            aria-label="Buscar productos"
+            placeholder="Buscar productos"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-10 py-2 text-base rounded-md border-border focus:ring-primary focus:border-primary"
+            className="h-11 w-full pl-10 text-base"
           />
         </div>
-        {categories.length > 1 && (
-          <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mt-4">
-            <TabsList className="flex flex-wrap justify-start gap-2 bg-transparent p-0">
-              {categories.map((category) => (
-                <TabsTrigger
-                  key={category.value}
-                  value={category.value}
-                  className="px-4 py-2 rounded-full border border-border data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-                >
-                  {category.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        )}
-        <div className="flex flex-wrap gap-2 mt-4">
-          {[
-            { value: 'todos', label: 'Todas las modalidades' },
-            { value: 'venta', label: 'Compra' },
-            { value: 'puntos', label: 'Canje con puntos' },
-            { value: 'donacion', label: 'Donación' },
-          ].map((option) => (
-            <Button
-              key={option.value}
-              variant={selectedModality === option.value ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setSelectedModality(option.value as typeof selectedModality)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        {categories.length > 1 ? (
+          <div className="mt-2">
+            <CategoriasTienda categorias={categories} elegida={selectedCategory} onElegir={setSelectedCategory} todas="todos" />
+          </div>
+        ) : null}
+        {/* Only when there is really more than one way to get things. */}
+        {modalidades.size > 1 ? (
+          <div role="group" aria-label="Cómo conseguirlo" className="mt-2 flex flex-wrap gap-2">
+            {[
+              { value: 'todos', label: 'Todas las modalidades' },
+              { value: 'venta', label: 'Compra' },
+              { value: 'puntos', label: 'Canje con puntos' },
+              { value: 'donacion', label: 'Donación' },
+            ].filter((option) => option.value === 'todos' || modalidades.has(option.value)).map((option) => (
+              <Button
+                key={option.value}
+                variant={selectedModality === option.value ? 'default' : 'outline'}
+                size="sm"
+                className="min-h-11 sm:min-h-9"
+                aria-pressed={selectedModality === option.value}
+                onClick={() => setSelectedModality(option.value as typeof selectedModality)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
+        ) : null}
       </header>
 
       {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((product) => (
-            <div key={product.id} className="relative group">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {filteredProducts.slice(0, cuantos).map((product) => (
+            <div key={product.id} className="relative min-w-0">
                 {isAdmin && (
                     <div className="absolute top-2 right-2 z-10 bg-background/90 p-1.5 rounded-full border shadow-sm flex items-center gap-2">
                         <Label htmlFor={`avail-${product.id}`} className="sr-only">Disponible</Label>
@@ -668,13 +672,14 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
                             onCheckedChange={() => handleToggleAvailability(product)}
                             className="scale-75"
                         />
-                        <span className="text-[10px] font-semibold text-muted-foreground uppercase">{product.disponible === false ? 'Oculto' : 'Visible'}</span>
+                        <span className="text-xs font-semibold text-muted-foreground">{product.disponible === false ? 'Oculto' : 'Visible'}</span>
                     </div>
                 )}
-                <div className={product.disponible === false ? 'opacity-60 grayscale' : ''}>
+                <div className={product.disponible === false ? 'h-full opacity-60 grayscale' : 'h-full'}>
                     <ProductCard
                     product={product}
                     onAddToCart={handleAddToCart}
+                    short={!conFotos}
                     />
                 </div>
             </div>
@@ -684,18 +689,27 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
         <div className="text-center py-12">
           <Search className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
           <p className="text-xl text-muted-foreground">
-            {allProducts.length > 0 ? "No se encontraron productos para tu búsqueda." : "Aun no hay productos en el catálogo."}
+            {allProducts.length > 0 ? "No se encontraron productos para tu búsqueda." : "Aún no hay productos en el catálogo."}
           </p>
           {allProducts.length > 0 && searchTerm && (
-             <p className="text-sm text-muted-foreground mt-2">Intenta con otros terminos de búsqueda.</p>
+             <p className="text-sm text-muted-foreground mt-2">Intentá con otros términos de búsqueda.</p>
           )}
         </div>
       )}
 
+      {filteredProducts.length > cuantos ? (
+        <div className="mt-4 flex justify-center">
+          <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto sm:px-8" onClick={() => setCuantos((n) => n + POR_TANDA * 2)}>
+            Ver más productos ({cuantos} de {filteredProducts.length})
+          </Button>
+        </div>
+      ) : null}
+      <BarraCarrito cantidad={cartCount} href={cartPath} />
+
       <Dialog open={showPointsAuthPrompt} onOpenChange={setShowPointsAuthPrompt}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Inicia sesión para usar tus puntos</DialogTitle>
+            <DialogTitle>Iniciá sesión para usar tus puntos</DialogTitle>
             <DialogDescription>{pointsAuthMessage}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex flex-col sm:flex-row sm:justify-end gap-2">

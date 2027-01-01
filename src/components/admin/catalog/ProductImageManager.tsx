@@ -110,9 +110,9 @@ export default function ProductImageManager({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-8 gap-1 px-2">
-          <UploadCloud className="h-3.5 w-3.5" />
-          Imagen
+        <Button type="button" variant="outline" size="sm" className="h-10 gap-1 px-2.5" aria-label={`Imagen de ${product.name || product.nombre || 'este producto'}`}>
+          <UploadCloud className="h-4 w-4 [&]:mr-0" aria-hidden="true" />
+          <span className="hidden sm:inline">Imagen</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">

@@ -47,4 +47,26 @@ describe('ProductCatalog', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Agregar/ }));
     await waitFor(() => expect(screen.getByText('No se pudo agregar Producto 1 al carrito.')).toBeInTheDocument());
   });
+
+  it('shows twelve at a time and lets the shopper ask for more', async () => {
+    abrir(Array.from({ length: 30 }, (_, i) => producto(i + 1)));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver más productos (12 de 30)' }));
+    expect(screen.getAllByRole('button', { name: /^Agregar/ })).toHaveLength(30);
+    fireEvent.click(screen.getByRole('button', { name: 'Bebidas' }));
+    expect(screen.getByRole('button', { name: 'Ver más productos (12 de 15)' })).toBeInTheDocument();
+  });
+
+  it('«Compra» finds the plain sales, which the backend calls «compra»', async () => {
+    abrir([producto(1), producto(2, { modalidad: 'puntos', precio_puntos: 50 })]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Compra' }));
+    expect(screen.getByText('Producto 1')).toBeInTheDocument();
+    expect(screen.queryByText('Producto 2')).not.toBeInTheDocument();
+  });
+
+  it('counts with the plus and minus buttons and sends that amount', async () => {
+    abrir([producto(1)]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Uno más' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Agregar/ }));
+    await waitFor(() => expect(addMarketItem).toHaveBeenCalledWith('tienda', expect.objectContaining({ cantidad: 2 })));
+  });
 });

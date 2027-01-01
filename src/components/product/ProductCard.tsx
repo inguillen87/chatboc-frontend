@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { formatCurrency } from '@/utils/currency';
+import { displayMarketPrice, formatCurrency } from '@/utils/currency';
 import { getMarketCommercialValidation } from '@/utils/marketValidation';
-import { ShoppingCart, ExternalLink, Package } from 'lucide-react';
+import { ShoppingCart, ExternalLink, Minus, Plus } from 'lucide-react';
+import ProductPlaceholder from '@/components/market/ProductPlaceholder';
+import { useMovimientoReducido } from '@/hooks/useMovimientoReducido';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Interfaz detallada del producto
@@ -66,11 +67,14 @@ export interface AddToCartOptions {
 interface ProductCardProps {
   product: ProductDetails;
   onAddToCart: (product: ProductDetails, options: AddToCartOptions) => void; // Callback para añadir al carrito
+  /** Lower drawing when nothing in the list has a photo. */
+  short?: boolean;
 }
 
 const MotionButton = motion(Button);
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, short = false }) => {
+  const quieto = useMovimientoReducido();
   const {
     nombre,
     descripcion,
@@ -100,7 +104,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   const modalidad = typeof modalidadRaw === 'string' ? modalidadRaw.toLowerCase() : 'venta';
   const isDonation = modalidad === 'donacion';
   const isPoints = modalidad === 'puntos';
-  const modalityBadgeLabel = isDonation ? 'Donación' : isPoints ? 'Canje' : 'Venta';
+  const modalityBadgeLabel = isDonation ? 'Donación' : isPoints ? 'Canje' : '';
   const pointsValue = isPoints
     ? Number.isFinite(Number(precio_puntos)) && precio_puntos !== null
       ? Number(precio_puntos)
@@ -114,9 +118,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
     ? `${stock_disponible} ${unidad_medida || 'disponible(s)'}`
     : (stock_disponible === null || stock_disponible === undefined) ? null : 'No disponible';
   const currency = moneda || 'ARS';
-  const unitPriceLabel = precio_texto && precio_texto.trim()
-    ? precio_texto
-    : formatCurrency(precio_unitario, currency);
+  // «1680» is shown as «$ 1.680»; a written price («Consultar») stays as the shop wrote it.
+  const unitPriceLabel = displayMarketPrice(precio_texto, precio_unitario, currency) ?? formatCurrency(precio_unitario, currency);
 
   const [mode, setMode] = useState<'unit' | 'case'>(
     precio_por_caja && unidades_por_caja ? 'case' : 'unit'
@@ -154,7 +157,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   const isExternalCheckout = (checkout_type === 'mercadolibre' || checkout_type === 'tiendanube') && external_url && canAddToCart;
 
   return (
-    <Card className="relative flex flex-col justify-between w-full max-w-sm bg-card rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+    <Card className="relative flex h-full w-full flex-col overflow-hidden bg-card shadow-sm transition-shadow duration-300 hover:shadow-md">
       <CardHeader className="p-0 relative">
         {imagen_url && !imageFailed ? (
           <img
@@ -162,12 +165,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
             alt={nombre}
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className="w-full h-48 object-cover" // Ajustar altura de imagen
+            className="aspect-square w-full object-cover"
           />
         ) : (
-          <div className="w-full h-48 bg-muted flex flex-col items-center justify-center gap-2 text-muted-foreground">
-            <Package className="w-10 h-10" />
-            <span className="text-xs font-medium">Sin imagen</span>
+          <div className={`${short ? 'aspect-[5/3]' : 'aspect-square'} w-full`}>
+            <ProductPlaceholder category={product.categoria} />
           </div>
         )}
         {badge && (
@@ -175,9 +177,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
             {badge}
           </Badge>
         )}
-        <Badge variant={isDonation ? 'success' : isPoints ? 'outline' : 'secondary'} className="absolute top-2 left-2">
-          {modalityBadgeLabel}
-        </Badge>
+        {/* A plain sale needs no sign: only what is different gets one. */}
+        {isDonation || isPoints ? (
+          <Badge variant={isDonation ? 'success' : 'secondary'} className="absolute left-2 top-2">{modalityBadgeLabel}</Badge>
+        ) : null}
         <AnimatePresence>
           {addedFeedback && (
             <motion.div
@@ -193,17 +196,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
         </AnimatePresence>
       </CardHeader>
 
-      <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg font-semibold text-foreground mb-1 truncate" title={nombre}>
+      <CardContent className="flex-grow p-3 sm:p-4">
+        <CardTitle className="mb-1 line-clamp-2 text-sm font-semibold leading-snug text-foreground sm:text-base" title={nombre}>
           {nombre}
         </CardTitle>
 
-        {presentacion && presentacion !== 'NaN' && (
+        {presentacion && presentacion !== 'NaN' && presentacion.trim().length > 2 && (
           <p className="text-xs text-muted-foreground mb-1">{presentacion}</p>
         )}
 
         {descripcion && (
-          <CardDescription className="text-sm text-muted-foreground mb-2 h-10 overflow-hidden text-ellipsis">
+          <CardDescription className="text-sm text-muted-foreground mb-2 line-clamp-2">
             {descripcion}
           </CardDescription>
         )}
@@ -213,7 +216,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
         )}
 
         {stockText && (
-           <p className={`text-xs mb-2 ${hasStock ? 'text-green-600 dark:text-green-300' : 'text-red-600 dark:text-red-300'}`}>
+           <p className={`text-xs mb-2 ${hasStock ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
              Stock: {stockText}
            </p>
         )}
@@ -238,7 +241,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
           </Badge>
         )}
 
-        <div className="mt-3">
+        <div className="mt-2">
           {isDonation ? (
             <p className="text-lg font-semibold text-green-700 dark:text-green-300">Donación</p>
           ) : isPoints ? (
@@ -258,8 +261,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
         </div>
       </CardContent>
 
-      <CardFooter className="p-4 flex flex-col gap-3 border-t">
-        {!isDonation && !isExternalCheckout && (
+      <CardFooter className="flex flex-col gap-2 p-3 pt-0 sm:p-4 sm:pt-0">
+        {/* Unit or box: only when the product is sold both ways. */}
+        {!isDonation && !isExternalCheckout && precio_por_caja && unidades_por_caja ? (
           <div className="flex flex-wrap gap-2">
             <Button
               variant={mode === 'unit' ? 'default' : 'outline'}
@@ -281,7 +285,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
               </Button>
             )}
           </div>
-        )}
+        ) : null}
 
         {isExternalCheckout ? (
            <Button
@@ -295,30 +299,27 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
              </a>
            </Button>
         ) : (
-          <div className="flex items-center gap-2">
-            <Input
-              type="number"
-              min={1}
-              value={quantity}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                if (!Number.isFinite(next) || next <= 0) {
-                  setQuantity(1);
-                  return;
-                }
-                setQuantity(Math.floor(next));
-              }}
-              className="w-20"
-            />
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
+            {canAddToCart ? (
+              <div role="group" aria-label={`Cantidad de ${nombre}`} className="flex items-center justify-between rounded-md border">
+                <button type="button" aria-label="Uno menos" disabled={quantity <= 1} onClick={() => setQuantity((n) => Math.max(1, n - 1))}
+                  className="flex h-11 w-11 items-center justify-center rounded-l-md hover:bg-muted disabled:opacity-40 sm:h-10 sm:w-8">
+                  <Minus className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span aria-live="polite" className="min-w-6 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+                <button type="button" aria-label="Uno más" onClick={() => setQuantity((n) => n + 1)}
+                  className="flex h-11 w-11 items-center justify-center rounded-r-md hover:bg-muted sm:h-10 sm:w-8">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
             <MotionButton
-              size="sm"
               onClick={handleAddToCartClick}
               disabled={!canAddToCart}
               title={!canAddToCart && validation.reason ? validation.reason : undefined}
-              className="flex-1"
-              whileTap={{ scale: 0.96 }}
-              whileHover={{ scale: 1.01 }}
-              animate={addedFeedback ? { scale: [1, 1.05, 1], transition: { duration: 0.3 } } : undefined}
+              className="min-h-11 flex-1 px-3 sm:min-h-10"
+              whileTap={quieto ? undefined : { scale: 0.96 }}
+              animate={addedFeedback && !quieto ? { scale: [1, 1.05, 1], transition: { duration: 0.3 } } : undefined}
             >
               <ShoppingCart className="mr-2 h-4 w-4" />
               {isDonation
