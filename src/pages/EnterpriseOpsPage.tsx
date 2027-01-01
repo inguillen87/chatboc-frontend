@@ -205,7 +205,7 @@ const EnterpriseOpsPage = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
               Preparado para operar
             </CardTitle>
             <CardDescription>Resumen de disponibilidad para este espacio de trabajo.</CardDescription>

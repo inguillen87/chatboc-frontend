@@ -808,7 +808,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
   return (
     <div className="chatboc-chat-composer w-full flex flex-col gap-1.5 px-1 py-1 sm:gap-2 sm:px-2 sm:py-2 bg-background">
       {disabled && disabledReason ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
           {disabledReason}
         </div>
       ) : null}

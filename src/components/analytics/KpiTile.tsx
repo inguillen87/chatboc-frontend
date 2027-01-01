@@ -54,8 +54,8 @@ export function KpiTile({ title, value, suffix, delta, loading, className, icon:
                 className={cn(
                   'mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset',
                   delta.positive
-                    ? 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20'
-                    : 'bg-amber-500/10 text-amber-600 ring-amber-500/20',
+                    ? 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-300'
+                    : 'bg-amber-500/10 text-amber-600 ring-amber-500/20 dark:text-amber-300',
                 )}
               >
                 {delta.positive ? '▲' : '▼'} {Math.abs(delta.value).toFixed(1)}%

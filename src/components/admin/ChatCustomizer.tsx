@@ -792,7 +792,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
                 <h3 className="text-lg font-semibold flex items-center gap-2"><Monitor className="h-5 w-5"/> Vista previa</h3>
              </div>
              {hasUnsavedChanges && (
-                 <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded animate-pulse border border-amber-200">
+                 <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded animate-pulse border border-amber-200 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                      Cambios sin guardar
                  </span>
              )}

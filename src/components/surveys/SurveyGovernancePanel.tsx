@@ -650,7 +650,7 @@ export function SurveyGovernancePanel({
         </Button>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-950">
+        <div className="rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
           <p className="font-bold">Alcance de assurance</p>
           <p className="mt-1">
             Este contrato protege la integridad local del instrumento y sus políticas. NO certifica una elección
@@ -665,7 +665,7 @@ export function SurveyGovernancePanel({
           </div>
         ) : null}
         {notice ? (
-          <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+          <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200" role="status">
             <CheckCircle2 className="mr-2 inline h-4 w-4" aria-hidden="true" />
             {notice}
           </div>
@@ -820,10 +820,10 @@ export function SurveyGovernancePanel({
                         {releaseStatusLabel[release.status] || release.status}
                       </span>
                       {isActive ? (
-                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">Activo</span>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">Activo</span>
                       ) : null}
                       {isLatest ? (
-                        <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800">Más reciente</span>
+                        <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800 dark:bg-sky-500/10 dark:text-sky-200">Más reciente</span>
                       ) : null}
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">

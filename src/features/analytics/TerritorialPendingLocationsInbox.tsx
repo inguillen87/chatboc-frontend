@@ -223,7 +223,7 @@ const PendingLocationDetail = ({ candidate }: { candidate: PendingLocationCandid
       <div className="grid gap-3 p-4 sm:grid-cols-2">
         <section className="rounded-lg border bg-muted/15 p-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            <MapPinOff className="h-4 w-4 text-amber-600" />
+            <MapPinOff className="h-4 w-4 text-amber-600 dark:text-amber-300" />
             Referencia agregada
           </div>
           <p className="mt-2 text-base font-semibold">{candidate.safeAreaLabel}</p>
@@ -346,7 +346,7 @@ const TerritorialAdminDetail = ({
       <div className="grid gap-3 p-4 sm:grid-cols-3">
         <section className="rounded-lg border bg-muted/15 p-3 sm:col-span-2">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            <MapPinOff className="h-4 w-4 text-amber-600" /> Área agregada
+            <MapPinOff className="h-4 w-4 text-amber-600 dark:text-amber-300" /> Área agregada
           </div>
           <p className="mt-2 text-base font-semibold">{candidate.safeAreaLabel}</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -1025,7 +1025,7 @@ export function TerritorialPendingLocationsInbox({
         </div>
       ) : queue.state === 'empty' ? (
         <div role="status" className="m-4 flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center">
-          <Check className="h-8 w-8 text-emerald-600" />
+          <Check className="h-8 w-8 text-emerald-600 dark:text-emerald-300" />
           <h3 className="mt-3 text-base font-semibold">No hay ubicaciones pendientes</h3>
           <p className="mt-1 text-sm text-muted-foreground">El contrato territorial no informó casos para revisar con los filtros actuales.</p>
           <Button asChild size="sm" variant="outline" className="mt-4"><a href={mapHref}>Ver cobertura territorial</a></Button>

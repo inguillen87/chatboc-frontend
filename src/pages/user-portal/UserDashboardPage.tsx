@@ -55,17 +55,17 @@ const UserDashboardPage = () => {
       case 'confirmado':
       case 'entregado':
       case 'resuelto':
-        return 'bg-green-500/15 text-green-700 hover:bg-green-500/25 border-green-200';
+        return 'bg-green-500/15 text-green-700 hover:bg-green-500/25 border-green-200 dark:text-green-300';
       case 'warning':
       case 'en revision':
-        return 'bg-yellow-500/15 text-yellow-700 hover:bg-yellow-500/25 border-yellow-200';
+        return 'bg-yellow-500/15 text-yellow-700 hover:bg-yellow-500/25 border-yellow-200 dark:text-yellow-300';
       case 'info':
       case 'recibido':
       case 'en proceso':
-        return 'bg-blue-500/15 text-blue-700 hover:bg-blue-500/25 border-blue-200';
+        return 'bg-blue-500/15 text-blue-700 hover:bg-blue-500/25 border-blue-200 dark:text-blue-300';
       case 'error':
       case 'rechazado':
-        return 'bg-red-500/15 text-red-700 hover:bg-red-500/25 border-red-200';
+        return 'bg-red-500/15 text-red-700 hover:bg-red-500/25 border-red-200 dark:text-red-300';
       default:
         return 'bg-secondary text-secondary-foreground hover:bg-secondary/80';
     }
@@ -232,10 +232,10 @@ const UserDashboardPage = () => {
             </form>
             {localRegistrationError ? <p className="mt-3 text-sm text-destructive">{localRegistrationError}</p> : null}
             {registrationStatus === 'saved' ? (
-              <p className="mt-3 text-sm text-green-700">Listo. Refrescamos tu historial y tus datos quedan vinculados.</p>
+              <p className="mt-3 text-sm text-green-700 dark:text-green-300">Listo. Refrescamos tu historial y tus datos quedan vinculados.</p>
             ) : null}
             {registrationStatus === 'verification_required' ? (
-              <p className="mt-3 text-sm text-amber-700">Ese email necesita verificación antes de vincular la cuenta.</p>
+              <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">Ese email necesita verificación antes de vincular la cuenta.</p>
             ) : null}
           </SummaryCard>
         </motion.div>

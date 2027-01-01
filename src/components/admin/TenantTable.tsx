@@ -68,7 +68,7 @@ export function TenantTable({ tenants, loading, onEdit, onImpersonate, onToggleS
               <TableCell>
                 <Badge
                   variant={tenant.is_active ? 'secondary' : 'destructive'}
-                  className={tenant.is_active ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : undefined}
+                  className={tenant.is_active ? 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200' : undefined}
                 >
                   {tenant.is_active ? 'Activo' : 'Inactivo'}
                 </Badge>

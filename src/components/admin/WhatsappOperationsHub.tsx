@@ -126,6 +126,15 @@ const formatKey = (value: string) =>
     .trim()
     .replace(/^./, (letter) => letter.toUpperCase());
 
+/** Fixed menus with recorded audio, as people call them. An unknown one falls back to its own name. */
+const AUDIO_MENU_LABELS: Record<string, string> = {
+  main_menu: "Menú principal",
+  claim_categories: "Categorías de reclamo",
+  survey_menu: "Encuestas",
+  catalog_menu: "Catálogo",
+  status_menu: "Estado de trámites",
+};
+
 const labelFrom = (record: AnyRecord, fallback: string) =>
   String(first(record, ["label", "title", "name", "nombre", "display_name"]) || formatKey(fallback));
 
@@ -215,10 +224,10 @@ const StatusPill = ({
   tone?: "ready" | "warning" | "danger" | "neutral";
 }) => {
   const classes = {
-    ready: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    ready: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200",
     warning: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200",
-    danger: "border-red-200 bg-red-50 text-red-700",
-    neutral: "border-slate-200 bg-slate-50 text-slate-700",
+    danger: "border-red-200 bg-red-50 text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-200",
+    neutral: "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200",
   } as const;
 
   return (
@@ -333,7 +342,7 @@ const OperationalCheck = ({
         {detail ? <p className="mt-1 break-all text-xs leading-5 text-muted-foreground">{detail}</p> : null}
       </div>
       {ok ? (
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
       ) : (
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
       )}
@@ -573,7 +582,7 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
           <div className="rounded-2xl border border-border/60 bg-background/85 p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Siguiente acción</p>
             <div className="mt-3 space-y-2">
-              {(nextActions.length ? nextActions : ["Ejecutar QA playbook y monitorear plantillas aprobadas."]).map((item) => (
+              {(nextActions.length ? nextActions : ["Correr las pruebas del canal y seguir las plantillas aprobadas."]).map((item) => (
                 <div key={item} className="flex gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2 text-xs">
                   <Route className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                   <span className="font-medium text-foreground">{formatKey(item)}</span>
@@ -583,33 +592,33 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
           </div>
 
           <div className="rounded-2xl border border-border/60 bg-background/85 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Plantillas y fallback</p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <Metric label="OK" value={formatNumber(approvedTemplates)} tone="ready" />
-              <Metric label="Pend." value={formatNumber(pendingTemplates)} tone={pendingTemplates ? "warning" : "neutral"} />
-              <Metric label="Block" value={formatNumber(blockingTemplates)} tone={blockingTemplates ? "danger" : "ready"} />
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Plantillas y respaldo</p>
+            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))] gap-2">
+              <Metric label="Aprobadas" value={formatNumber(approvedTemplates)} tone="ready" />
+              <Metric label="Pendientes" value={formatNumber(pendingTemplates)} tone={pendingTemplates ? "warning" : "neutral"} />
+              <Metric label="Bloqueadas" value={formatNumber(blockingTemplates)} tone={blockingTemplates ? "danger" : "ready"} />
             </div>
             {fallbackTemplates.length ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 {fallbackTemplates.slice(0, 4).map((item) => (
                   <StatusPill key={item} tone="ready">
-                    Fallback: {formatKey(item)}
+                    Respaldo: {formatKey(item)}
                   </StatusPill>
                 ))}
               </div>
             ) : (
               <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                Sin fallback explicito en el contrato; usar plantillas aprobadas para mensajes fuera de 24h.
+                Sin plantilla de respaldo definida. Fuera de las 24 h, usá plantillas aprobadas.
               </p>
             )}
           </div>
 
           <div className="rounded-2xl border border-border/60 bg-background/85 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">QA playbook</p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <Metric label="Ready" value={formatNumber(qaReadyCount)} tone={qaReadyCount ? "ready" : "warning"} />
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Pruebas del canal</p>
+            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))] gap-2">
+              <Metric label="Listas" value={formatNumber(qaReadyCount)} tone={qaReadyCount ? "ready" : "warning"} />
               <Metric label="Casos" value={formatNumber(qaScenarioCount)} />
-              <Metric label="Runbook" value={qaPlaybook.local_command ? "Si" : "No"} tone={qaPlaybook.local_command ? "ready" : "neutral"} />
+              <Metric label="Guía" value={qaPlaybook.local_command ? "Sí" : "No"} tone={qaPlaybook.local_command ? "ready" : "neutral"} />
             </div>
             {qaRecommended.length ? (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -631,11 +640,11 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
               data-testid="whatsapp-audio-cache-metrics"
               className="mt-3 grid grid-cols-2 gap-2 2xl:grid-cols-3"
             >
-              <Metric label="Cache" value={audioCacheReady ? "Activo" : "Revisar"} tone={audioCacheReady ? "ready" : "warning"} />
-              <Metric label="Menus" value={fixedMenuScopes.length || (fixedMenuAudioCache.enabled ? 1 : 0)} tone={fixedMenuAudioCache.enabled ? "ready" : "neutral"} />
-              <Metric label="Requests" value={formatNumber(audioCacheRequests)} />
-              <Metric label="Hits" value={formatNumber(audioCacheHits)} tone={asNumber(audioCacheHits) ? "ready" : "neutral"} />
-              <Metric label="Hit rate" value={formatPercent(audioCacheHitRate)} tone={audioCacheReady ? "ready" : "neutral"} />
+              <Metric label="Audio guardado" value={audioCacheReady ? "Activo" : "Revisar"} tone={audioCacheReady ? "ready" : "warning"} />
+              <Metric label="Menús" value={fixedMenuScopes.length || (fixedMenuAudioCache.enabled ? 1 : 0)} tone={fixedMenuAudioCache.enabled ? "ready" : "neutral"} />
+              <Metric label="Pedidos" value={formatNumber(audioCacheRequests)} />
+              <Metric label="Reutilizados" value={formatNumber(audioCacheHits)} tone={asNumber(audioCacheHits) ? "ready" : "neutral"} />
+              <Metric label="Reutilización" value={formatPercent(audioCacheHitRate)} tone={audioCacheReady ? "ready" : "neutral"} />
               <Metric label="Fallos" value={formatNumber(audioCacheFailures)} tone={asNumber(audioCacheFailures) ? "warning" : "ready"} />
             </div>
             <div
@@ -644,29 +653,29 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
             >
               <div className="flex flex-wrap items-center gap-2">
                 <StatusPill tone={audioCacheCdnConfigured ? "ready" : "warning"}>
-                  {audioCacheCdnConfigured ? "CDN activo" : "Backend static"}
+                  {audioCacheCdnConfigured ? "CDN activo" : "Servidor propio"}
                 </StatusPill>
                 <StatusPill tone={audioCacheEdgeReady ? "ready" : "warning"}>
-                  {audioCacheEdgeReady ? "Cloudflare ready" : "CDN pendiente"}
+                  {audioCacheEdgeReady ? "CDN listo" : "CDN pendiente"}
                 </StatusPill>
                 <StatusPill>{formatKey(audioCachePublicMode)}</StatusPill>
                 <StatusPill>{audioCacheFileFormat.toUpperCase()}</StatusPill>
                 <StatusPill tone={audioCachePrivacySafe ? "ready" : "danger"}>
-                  {audioCachePrivacySafe ? "Sin PII" : "Revisar PII"}
+                  {audioCachePrivacySafe ? "Sin datos personales" : "Revisar datos personales"}
                 </StatusPill>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-muted-foreground">
                 {audioCacheCdnHost ? (
                   <p>
-                    <span className="font-semibold text-foreground">Host:</span> {audioCacheCdnHost}
+                    <span className="font-semibold text-foreground">Servidor:</span> {audioCacheCdnHost}
                   </p>
                 ) : null}
                 <p>
-                  <span className="font-semibold text-foreground">Path:</span> {audioCachePublicPath}
+                  <span className="font-semibold text-foreground">Ruta:</span> {audioCachePublicPath}
                 </p>
                 {audioCacheControl ? (
                   <p>
-                    <span className="font-semibold text-foreground">Cache:</span> {audioCacheControl}
+                    <span className="font-semibold text-foreground">Conservación:</span> {audioCacheControl}
                   </p>
                 ) : null}
                 {audioCacheNextAction ? (
@@ -677,13 +686,13 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
               </div>
             </div>
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
-              Menus fijos con audio cacheado para usuarios con discapacidad visual o motriz, sin regenerar TTS en cada consulta.
+              Los menús fijos ya tienen su audio listo para personas con discapacidad visual o motriz, sin volver a generarlo en cada consulta.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {fixedMenuScopes.slice(0, 5).map((item) => (
-                <StatusPill key={item} tone="ready">{formatKey(item)}</StatusPill>
+                <StatusPill key={item} tone="ready">{AUDIO_MENU_LABELS[item] ?? formatKey(item)}</StatusPill>
               ))}
-              {audioCacheStatus ? <StatusPill tone={audioCacheStatus === "degraded" ? "warning" : "ready"}>{formatKey(audioCacheStatus)}</StatusPill> : null}
+              {audioCacheStatus ? <StatusPill tone={audioCacheStatus === "degraded" ? "warning" : "ready"}>{audioCacheStatus === "ready" ? "Listo" : audioCacheStatus === "degraded" ? "Con fallas" : formatKey(audioCacheStatus)}</StatusPill> : null}
               {audioCacheTtl ? <StatusPill>TTL {String(audioCacheTtl)}s</StatusPill> : null}
             </div>
           </div>
@@ -769,7 +778,7 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-foreground">{check.label}</p>
                 {check.ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                 ) : (
                   <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                 )}
@@ -915,7 +924,7 @@ const Metric = ({
   tone?: "ready" | "warning" | "danger" | "neutral";
 }) => (
   <div className="rounded-xl border border-border/60 bg-background/80 p-3">
-    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+    <p className="text-xs font-semibold leading-4 [overflow-wrap:anywhere] text-muted-foreground">{label}</p>
     <div className="mt-2">
       <StatusPill tone={tone}>{value}</StatusPill>
     </div>
@@ -2838,7 +2847,7 @@ const TemplateBlueprintPanel = ({
                       {blocking ? "Bloqueos" : pending ? "Pendiente" : "Listo"}
                     </StatusPill>
                   </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))] gap-2">
                     <Metric label="Total" value={formatNumber(groupSummary.total)} />
                     <Metric label="OK" value={formatNumber(groupSummary.approved)} tone="ready" />
                     <Metric label="Web" value={formatNumber(groupSummary.webviews)} />
@@ -3029,7 +3038,7 @@ const TemplateBlueprintPanel = ({
                     <p className="mt-1 text-xs text-muted-foreground">
                       {asArray(scenario.covers).slice(0, 5).map(String).map(formatKey).join(" / ")}
                     </p>
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))] gap-2">
                       <Metric label="Templates OK" value={formatNumber(templateState.approved)} tone={asNumber(templateState.blocking) ? "danger" : "ready"} />
                       <Metric label="Bloqueos" value={formatNumber(templateState.blocking)} tone={asNumber(templateState.blocking) ? "danger" : "ready"} />
                       <Metric label="Casos QA" value={formatNumber(scriptCases.length)} />
@@ -3281,7 +3290,7 @@ const TrackingExperienceLookup = ({
       <EndpointLine label="Endpoint efectivo" value={endpoint} />
 
       {error ? (
-        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-200">
           {error}
         </div>
       ) : null}
@@ -3460,15 +3469,15 @@ export default function WhatsappOperationsHub({
     <section className="space-y-4">
       <div className="flex flex-col gap-3 rounded-[28px] border border-border/60 bg-background/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">WhatsApp Operations</p>
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Operación de WhatsApp</p>
           <h2 className="mt-1 text-2xl font-black tracking-tight">Hub operativo del canal</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {String(experience.frontend_contract.render_as || experience.contract_version || "whatsapp.experience.v1")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <StatusPill tone={channelEnabled ? "ready" : "warning"}>{channelEnabled ? "Ready" : "Setup"}</StatusPill>
-          {refreshSeconds ? <StatusPill>{String(refreshSeconds)}s refresh</StatusPill> : null}
+          <StatusPill tone={channelEnabled ? "ready" : "warning"}>{channelEnabled ? "Activo" : "En configuración"}</StatusPill>
+          {refreshSeconds ? <StatusPill>Se actualiza cada {String(refreshSeconds)} s</StatusPill> : null}
           {experience.request_id ? <StatusPill>{experience.request_id}</StatusPill> : null}
         </div>
       </div>

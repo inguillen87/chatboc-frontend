@@ -695,17 +695,17 @@ const PublicSurveyPage = () => {
   const hasLiveDashboardActivity = useMemo(() => hasSurveyLiveActivity(liveDashboard), [liveDashboard]);
   const trend = liveDashboard?.momentum?.trend;
   const trendChipClass = trend === 'subiendo'
-    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600'
+    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
     : trend === 'bajando'
-      ? 'border-amber-500/40 bg-amber-500/10 text-amber-600'
-      : 'border-blue-500/40 bg-blue-500/10 text-blue-600';
+      ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+      : 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-300';
   const liveStatusToneClass = liveStatus.status === 'live'
-    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
+    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
     : liveStatus.status === 'syncing' || liveStatus.status === 'loading'
-      ? 'border-blue-500/40 bg-blue-500/10 text-blue-700'
+      ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300'
       : liveStatus.status === 'empty' || liveStatus.status === 'stale'
         ? 'border-slate-500/30 bg-slate-500/10 text-slate-700'
-        : 'border-amber-500/40 bg-amber-500/10 text-amber-700';
+        : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   const publicState = useMemo(
     () => (survey?.public_state && typeof survey.public_state === 'object'
       ? survey.public_state as Record<string, unknown>
@@ -1048,12 +1048,12 @@ const PublicSurveyPage = () => {
             >
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  {!liveAccessWithdrawn ? <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                  {!liveAccessWithdrawn ? <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-300">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                     {textOr(votacionUi?.badge_en_vivo, 'En vivo')}
                   </span> : null}
                   {isDemoParticipationSurvey ? (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
                       {textOr(votacionUi?.badge_demo, 'Demo')}
                     </span>
                   ) : null}
@@ -1178,7 +1178,7 @@ const PublicSurveyPage = () => {
                     </div>
                   </div>
                   {liveDashboardConsecutiveErrors > 2 && liveDashboardError ? (
-                    <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700">
+                    <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
                       {liveDashboardError}
                     </div>
                   ) : null}
@@ -1423,7 +1423,7 @@ const PublicSurveyPage = () => {
 
               {activeLiveView === 'results' && shouldRevealLiveResults && !liveDashboard && liveDashboardError && !isLoadingLiveDashboard && !isFetchingLiveDashboard ? (
                 <div
-                  className="flex flex-col gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between dark:text-amber-200"
                   role="alert"
                   aria-live="assertive"
                 >

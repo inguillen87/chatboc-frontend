@@ -29,9 +29,9 @@ const LEVEL_ORDER: Record<string, number> = { ERROR: 3, WARNING: 2, INFO: 1, DEB
 
 const severityBadges: Record<string, string> = {
   ERROR: "bg-destructive/10 text-destructive border border-destructive/30",
-  WARNING: "bg-amber-100 text-amber-900 border border-amber-300",
-  INFO: "bg-blue-100 text-blue-900 border border-blue-300",
-  DEBUG: "bg-slate-100 text-slate-900 border border-slate-300",
+  WARNING: "bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200",
+  INFO: "bg-blue-100 text-blue-900 border border-blue-300 dark:bg-blue-500/10 dark:border-blue-400/30 dark:text-blue-200",
+  DEBUG: "bg-slate-100 text-slate-900 border border-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-600",
   OTHER: "bg-muted text-muted-foreground",
 };
 

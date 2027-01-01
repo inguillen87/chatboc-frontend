@@ -81,7 +81,7 @@ export const GuestContactDialog: React.FC<GuestContactDialogProps> = ({
         </DialogHeader>
 
         {reason === 'points' && (
-          <Alert className="bg-amber-50 text-amber-900 border-amber-200 flex gap-2 items-start">
+          <Alert className="bg-amber-50 text-amber-900 border-amber-200 flex gap-2 items-start dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
             <AlertTriangle className="h-4 w-4 mt-0.5" />
             <AlertDescription>
               Al iniciar sesión vinculamos automáticamente tus puntos y beneficios. Si prefieres continuar como invitado, deja

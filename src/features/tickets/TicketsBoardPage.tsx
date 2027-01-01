@@ -408,7 +408,7 @@ export default function TicketsBoardPage() {
       {header}
       {filtersCard}
 
-      <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" aria-label="Consistencia de datos">
+      <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200" aria-label="Consistencia de datos">
         <div className="flex items-start gap-3">
           <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="space-y-1">
@@ -497,10 +497,10 @@ export default function TicketsBoardPage() {
       )}
 
       {queueQuery.isRefetchError ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between" role="status">
+        <div className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-amber-500/10 dark:border-amber-400/30" role="status">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" />
-            <p className="text-sm text-amber-950">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-200" />
+            <p className="text-sm text-amber-950 dark:text-amber-200">
               No se pudo actualizar la lectura viva. Se conservan los {items.length} registros previamente cargados.
             </p>
           </div>

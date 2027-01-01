@@ -186,7 +186,7 @@ export default function WhatsAppStoreSetupDialog({ tenantSlug }: { tenantSlug: s
                     className={`flex gap-3 rounded-lg border p-3 ${current ? 'border-primary/60 bg-primary/5' : ''}`}
                   >
                     {step.done ? (
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-label="Listo" />
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" aria-label="Listo" />
                     ) : (
                       <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-label="Pendiente" />
                     )}

@@ -213,7 +213,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
         )}
 
         {stockText && (
-           <p className={`text-xs mb-2 ${hasStock ? 'text-green-600' : 'text-red-600'}`}>
+           <p className={`text-xs mb-2 ${hasStock ? 'text-green-600 dark:text-green-300' : 'text-red-600 dark:text-red-300'}`}>
              Stock: {stockText}
            </p>
         )}
@@ -240,7 +240,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
 
         <div className="mt-3">
           {isDonation ? (
-            <p className="text-lg font-semibold text-green-700">Donación</p>
+            <p className="text-lg font-semibold text-green-700 dark:text-green-300">Donación</p>
           ) : isPoints ? (
             <p className="text-xl font-bold text-primary">{pointsValue ?? 0} pts</p>
           ) : (

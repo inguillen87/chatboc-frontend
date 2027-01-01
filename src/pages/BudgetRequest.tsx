@@ -48,7 +48,7 @@ export default function BudgetRequest() {
             href={pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 underline"
+            className="text-blue-600 underline dark:text-blue-300"
           >
             Descargar presupuesto
           </a>

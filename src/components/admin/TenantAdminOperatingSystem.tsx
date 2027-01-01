@@ -136,10 +136,10 @@ const StatePill = ({
   tone?: "ready" | "warning" | "danger" | "neutral";
 }) => {
   const classes = {
-    ready: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    warning: "border-amber-200 bg-amber-50 text-amber-700",
-    danger: "border-red-200 bg-red-50 text-red-700",
-    neutral: "border-slate-200 bg-slate-50 text-slate-700",
+    ready: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200",
+    warning: "border-amber-200 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200",
+    danger: "border-red-200 bg-red-50 text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-200",
+    neutral: "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200",
   } as const;
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${classes[tone]}`}>
@@ -342,7 +342,7 @@ export default function TenantAdminOperatingSystem({ tenantSlug }: { tenantSlug?
 
   if (error || !bundle) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-sm text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-200">
         <div className="flex items-center gap-2 font-semibold">
           <AlertTriangle className="h-4 w-4" />
           {error || "No hay bundle disponible."}
@@ -473,7 +473,7 @@ export default function TenantAdminOperatingSystem({ tenantSlug }: { tenantSlug?
               <div className="grid gap-4 lg:grid-cols-2">
               <div className="rounded-2xl border border-border/60 p-4">
                 <div className="mb-3 flex items-center gap-2 font-semibold">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                   Readiness
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -580,11 +580,11 @@ export default function TenantAdminOperatingSystem({ tenantSlug }: { tenantSlug?
                   );
                 })}
                 {hiddenLeadCount ? (
-                  <div className="rounded-[8px] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <div className="rounded-[8px] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                     <div className="font-semibold">
                       {hiddenLeadCount} leads ocultos en esta vista compacta.
                     </div>
-                    <p className="mt-1 text-xs text-amber-800">
+                    <p className="mt-1 text-xs text-amber-800 dark:text-amber-200">
                       Abrir el pipeline para priorizar por SLA, estado, próximo paso y responsable sin perder casos.
                     </p>
                   </div>
@@ -1021,7 +1021,7 @@ export const TransactionsModulePanel = ({ experience }: { experience?: AnyRecord
               </div>
             </div>
 
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
               <h3 className="font-semibold">Política de seguridad</h3>
               <div className="mt-3 grid gap-2 text-xs">
                 <ContractLine label="Tarjeta en chat" value={financeSecurity.card_data_in_chat_allowed ? "permitido" : "no permitido"} />
@@ -1251,7 +1251,7 @@ export const OpsQaCommandCenter = ({
       </div>
 
       {error ? (
-        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
           {error}
         </div>
       ) : null}

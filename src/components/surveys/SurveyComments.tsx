@@ -534,7 +534,7 @@ export function SurveyComments({ slug, tenantSlug, realtimeComments, copy, comme
                       copyText(copy?.connectFacebook, DEFAULT_COMMENTS_COPY.connectFacebook)}
                   </Button>
                   {socialAuthProfile?.provider === socialProvider && (socialAuthProfile.fullName || socialAuthProfile.firstName || socialAuthProfile.lastName) ? (
-                    <p className="text-xs text-emerald-600">
+                    <p className="text-xs text-emerald-600 dark:text-emerald-300">
                       Conectado como {socialAuthProfile.fullName || `${socialAuthProfile.firstName ?? ''} ${socialAuthProfile.lastName ?? ''}`.trim()}
                     </p>
                   ) : null}

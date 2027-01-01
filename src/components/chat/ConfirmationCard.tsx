@@ -146,7 +146,7 @@ const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
       <CardContent className="space-y-4 p-4">
         <div className="space-y-2">
           {validationNotice ? (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
               <AlertTriangle className="h-3.5 w-3.5" />
               {validationNotice}
             </div>

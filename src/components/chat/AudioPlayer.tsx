@@ -268,7 +268,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, className }) => {
           </span>
 
           <div className="flex items-center gap-1.5">
-            <Mic className="w-3 h-3 text-emerald-600" />
+            <Mic className="w-3 h-3 text-emerald-600 dark:text-emerald-300" />
             <span className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-300">Nota de Voz</span>
           </div>
         </div>

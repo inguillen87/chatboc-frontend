@@ -104,7 +104,7 @@ export const MobileTicketForm: React.FC<MobileTicketFormProps> = ({ onClose, onS
              <div className="space-y-2">
                 <label className="text-sm font-medium">Ubicación</label>
                 {location ? (
-                  <div className="p-3 border rounded-md bg-green-50 text-green-800 text-sm flex items-center gap-2">
+                  <div className="p-3 border rounded-md bg-green-50 text-green-800 text-sm flex items-center gap-2 dark:bg-green-500/10 dark:text-green-200">
                      <MapPin className="w-4 h-4" /> Ubicación capturada
                   </div>
                 ) : (

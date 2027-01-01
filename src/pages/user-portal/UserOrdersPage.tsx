@@ -164,7 +164,7 @@ const LegacyOrderCard = ({ order, currentSlug }: { order: Order; currentSlug: st
                 </div>
               ) : null}
               {anyOrder.commercial_state?.supports_handoff ? (
-                <div className="flex items-center gap-2 text-emerald-700">
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                   <ArrowRightLeft className="h-4 w-4" />
                   <span className="font-medium">Continuidad omnicanal disponible</span>
                 </div>

@@ -51,17 +51,17 @@ const providerRuntimeLabels: Record<string, string> = {
 const statusCopy: Record<string, { label: string; badgeClass: string; panelClass: string }> = {
   ready: {
     label: 'Listo',
-    badgeClass: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-300',
     panelClass: 'border-emerald-500/20 bg-emerald-500/5',
   },
   warning: {
     label: 'Atención',
-    badgeClass: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-300',
     panelClass: 'border-amber-500/20 bg-amber-500/5',
   },
   blocked: {
     label: 'Bloqueado',
-    badgeClass: 'bg-red-500/15 text-red-700 border-red-500/30',
+    badgeClass: 'bg-red-500/15 text-red-700 border-red-500/30 dark:text-red-300',
     panelClass: 'border-red-500/20 bg-red-500/5',
   },
 };
@@ -305,7 +305,7 @@ const BotSettingsEnterprise = () => {
 
           {warnings.length ? (
             <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3">
-              <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-800">
+              <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-200">
                 <AlertCircle className="h-4 w-4" />
                 Alertas de configuración
               </div>
@@ -328,7 +328,7 @@ const BotSettingsEnterprise = () => {
                       <p className="mt-1 text-sm text-muted-foreground">{formatProviderDetail(key, provider)}</p>
                     </div>
                     {active ? (
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
                     ) : (
                       <AlertCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
                     )}
@@ -463,7 +463,7 @@ const BotSettingsEnterprise = () => {
           </div>
 
           {error ? <p className="text-destructive text-sm">{error}</p> : null}
-          {success ? <p className="text-green-600 text-sm">{success}</p> : null}
+          {success ? <p className="text-green-600 text-sm dark:text-green-300">{success}</p> : null}
 
           <div className="flex flex-wrap gap-2">
             <Button onClick={handleSave} disabled={!isValid || saving}>

@@ -3449,7 +3449,7 @@ function OperationsHeatmapPanel({
         <CardContent className="space-y-4 pt-4">
           <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
             <div className="flex items-start gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-background/80 text-amber-600">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-background/80 text-amber-600 dark:text-amber-300">
                 <AlertTriangle className="h-5 w-5" />
               </span>
               <div className="min-w-0">

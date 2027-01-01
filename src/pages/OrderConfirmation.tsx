@@ -162,8 +162,8 @@ const statusCopy: Record<string, { label: string; tone: 'success' | 'warning' | 
 };
 
 const toneToClasses: Record<'success' | 'warning' | 'error' | 'info', string> = {
-  success: 'text-green-600 border-green-200 bg-green-50',
-  warning: 'text-amber-600 border-amber-200 bg-amber-50',
+  success: 'text-green-600 border-green-200 bg-green-50 dark:bg-green-500/10 dark:border-green-400/30 dark:text-green-200',
+  warning: 'text-amber-600 border-amber-200 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200',
   error: 'text-destructive border-destructive/20 bg-destructive/10',
   info: 'text-primary border-primary/20 bg-primary/5',
 };
@@ -335,8 +335,8 @@ const OrderConfirmationPage = () => {
                   <div className="p-4 rounded-lg border bg-muted/30">
                     <p className="text-sm text-muted-foreground">Estado del pago</p>
                     <div className="flex items-center gap-2 text-foreground font-medium">
-                      {statusMeta.tone === 'success' && <CheckCircle className="h-5 w-5 text-green-600" />}
-                      {statusMeta.tone === 'warning' && <Clock className="h-5 w-5 text-amber-600" />}
+                      {statusMeta.tone === 'success' && <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-300" />}
+                      {statusMeta.tone === 'warning' && <Clock className="h-5 w-5 text-amber-600 dark:text-amber-300" />}
                       {statusMeta.tone === 'error' && <XCircle className="h-5 w-5 text-destructive" />}
                       <span>{statusMeta.label}</span>
                     </div>

@@ -159,7 +159,7 @@ export const CuadrillaFieldModal: React.FC<{ triggerButton?: React.ReactNode }> 
         <DialogHeader className="p-5 pb-3 border-b border-border/60 bg-muted/30">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold dark:text-amber-300">
                 <HardHat className="w-5 h-5" />
               </div>
               <div>
@@ -232,8 +232,8 @@ export const CuadrillaFieldModal: React.FC<{ triggerButton?: React.ReactNode }> 
                     <Badge
                       className={`shrink-0 ${
                         task.estado === 'en_proceso'
-                          ? 'border-amber-500/30 bg-amber-500/15 text-amber-600'
-                          : 'border-blue-500/30 bg-blue-500/15 text-blue-600'
+                          ? 'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                          : 'border-blue-500/30 bg-blue-500/15 text-blue-600 dark:text-blue-300'
                       }`}
                     >
                       {task.estado === 'en_proceso' ? 'En cuadrilla' : 'Pendiente'}

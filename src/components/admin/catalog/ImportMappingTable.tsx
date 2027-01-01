@@ -88,7 +88,7 @@ export const ImportMappingTable: React.FC<ImportMappingTableProps> = ({
                      {col.label}
                    </span>
                    {col.confidence && col.confidence < 0.7 && (
-                     <span className="inline-flex h-4 items-center rounded-full border border-amber-200 px-1 text-[10px] font-medium text-amber-600">
+                     <span className="inline-flex h-4 items-center rounded-full border border-amber-200 px-1 text-[10px] font-medium text-amber-600 dark:text-amber-300">
                        Revisar
                      </span>
                    )}

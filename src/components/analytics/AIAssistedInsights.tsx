@@ -55,10 +55,10 @@ export const AIAssistedInsights: React.FC = () => {
 
   const getBgColor = (type: string) => {
      switch (type) {
-        case 'positive': return 'bg-green-50/50 border-green-100';
-        case 'negative': return 'bg-red-50/50 border-red-100';
-        case 'warning': return 'bg-amber-50/50 border-amber-100';
-        default: return 'bg-blue-50/50 border-blue-100';
+        case 'positive': return 'bg-green-50/50 border-green-100 dark:bg-green-500/10 dark:border-green-400/30';
+        case 'negative': return 'bg-red-50/50 border-red-100 dark:bg-red-500/10 dark:border-red-400/30';
+        case 'warning': return 'bg-amber-50/50 border-amber-100 dark:bg-amber-500/10 dark:border-amber-400/30';
+        default: return 'bg-blue-50/50 border-blue-100 dark:bg-blue-500/10 dark:border-blue-400/30';
      }
   };
 
@@ -67,7 +67,7 @@ export const AIAssistedInsights: React.FC = () => {
       <div className="flex items-center gap-2 border-b pb-3">
         <Sparkles className="w-5 h-5 text-indigo-500" />
         <h2 className="text-base font-semibold tracking-tight">Resumen Ejecutivo Inteligente</h2>
-        <Badge variant="secondary" className="ml-auto text-[10px] bg-indigo-100 text-indigo-800">IA Activa</Badge>
+        <Badge variant="secondary" className="ml-auto text-[10px] bg-indigo-100 text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">IA Activa</Badge>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">

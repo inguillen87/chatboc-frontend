@@ -3191,7 +3191,7 @@ export default function Perfil() {
           >
             {mensaje ? (
               <Alert className="mb-5 border-emerald-500/30 bg-emerald-500/5">
-                <CheckCircle className="h-4 w-4 text-emerald-600" />
+                <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                 <AlertTitle>Cambios guardados</AlertTitle>
                 <AlertDescription>{mensaje}</AlertDescription>
               </Alert>
@@ -3922,7 +3922,7 @@ export default function Perfil() {
                       {loadingGuardar ? "Guardando cambios..." : "Guardar cambios"}
                     </Button>
                     {mensaje && (
-                      <div className="mt-3 text-sm text-green-700 bg-green-100 p-3 rounded-md flex items-center gap-2">
+                      <div className="mt-3 text-sm text-green-700 bg-green-100 p-3 rounded-md flex items-center gap-2 dark:bg-green-500/10 dark:text-green-200">
                         <CheckCircle className="w-4 h-4" /> {mensaje}
                       </div>
                     )}

@@ -965,7 +965,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
           <section className="order-4 border-t pt-5 col-span-2 md:col-span-3 lg:col-span-4" aria-label="Promociones activas">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <Badge variant="outline" className="mb-2 border-emerald-200 bg-emerald-50 text-emerald-700">
+                <Badge variant="outline" className="mb-2 border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
                   <Sparkles className="mr-1 h-3.5 w-3.5" />
                   Promociones activas
                 </Badge>
@@ -985,7 +985,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
                 return (
                   <div key={promotion.id} className="rounded-lg border bg-card p-4 shadow-sm">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200">
                         <Percent className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -993,9 +993,9 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
                         {promotionDescription(promotion) ? (
                           <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{promotionDescription(promotion)}</p>
                         ) : null}
-                        {detail ? <p className="mt-2 text-xs font-semibold text-emerald-700">{detail}</p> : null}
+                        {detail ? <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">{detail}</p> : null}
                         {badge ? (
-                          <Badge variant="outline" className="mt-2 border-emerald-200 bg-emerald-50 text-emerald-700">
+                          <Badge variant="outline" className="mt-2 border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
                             {badge}
                           </Badge>
                         ) : null}

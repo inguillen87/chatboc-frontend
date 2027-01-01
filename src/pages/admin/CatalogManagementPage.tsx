@@ -587,7 +587,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
         <div
           className={`rounded-xl border px-4 py-3 text-sm ${
             catalogStale
-              ? 'border-amber-200 bg-amber-50 text-amber-950'
+              ? 'border-amber-200 bg-amber-50 text-amber-950 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200'
               : 'border-destructive/25 bg-destructive/5 text-destructive'
           }`}
           data-testid="catalog-load-error"
@@ -602,7 +602,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
 
       {!loading && catalogSnapshotLoaded && !inventoryStats.hasItemDetail ? (
         <div
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200"
           data-testid="catalog-summary-without-item-detail"
         >
           El resumen informa {inventoryStats.total ?? 'una cantidad no verificada'} registros de catálogo.{' '}
@@ -1000,12 +1000,12 @@ const MarketplaceReadinessPanel = ({ readiness }: { readiness: MarketplaceReadin
                   </div>
                 </div>
               ) : ready ? (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:text-emerald-200">
                   <h3 className="flex items-center gap-2 font-semibold">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     Sin bloqueos técnicos reportados
                   </h3>
-                  <p className="mt-1 text-sm text-emerald-800">
+                  <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-200">
                     La verificación técnica no detectó bloqueos. La publicación y el origen de los registros requieren
                     validación aparte.
                   </p>

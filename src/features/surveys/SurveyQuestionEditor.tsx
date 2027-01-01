@@ -171,7 +171,7 @@ export default function SurveyQuestionEditor({
       </div>
 
       {!materializable ? (
-        <div className="mt-4 flex gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+        <div className="mt-4 flex gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200" role="status">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             Tipo en cuarentena: se conserva sin conversión, pero no puede materializarse ni publicarse hasta tener soporte backend.

@@ -65,7 +65,7 @@ export default function ConciliacionBancaria({ comunidadId, moneda, unidades, on
       <textarea id={`${id}-texto`} rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={'05/12/2026;TRANSF RECIBIDA UF 3B;;305.595,04'}
         className="mt-1 w-full rounded-md border border-input bg-background p-2 font-mono text-xs" />
       {texto.trim() && <Button type="button" size="sm" variant="secondary" className="mt-2" disabled={ocupado} onClick={() => void analizar()}>Analizar lo pegado</Button>}
-      {estado && <p role="status" className="mt-3 flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />{estado}</p>}
+      {estado && <p role="status" className="mt-3 flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />{estado}</p>}
 
       {resultado && resultado.movimientos.length > 0 && <>
         <div className="mt-4 grid gap-2 sm:grid-cols-4">

@@ -83,25 +83,25 @@ export const VotingWidget: React.FC<VotingWidgetProps> = ({
             className="space-y-6 pt-4"
           >
             <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600 mb-2">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600 mb-2 dark:bg-green-500/10 dark:text-green-200">
                     <Check className="w-6 h-6" />
                 </div>
-                <h4 className="text-xl font-bold text-green-700">¡Voto Registrado!</h4>
+                <h4 className="text-xl font-bold text-green-700 dark:text-green-300">¡Voto Registrado!</h4>
             </div>
             <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <span className="font-medium text-green-700">{yesLabel}</span>
+                <span className="font-medium text-green-700 dark:text-green-300">{yesLabel}</span>
                 <span className="font-bold">{yesPercent}%</span>
               </div>
-              <Progress aria-label={yesLabel} value={yesPercent} className="h-2 bg-green-100 [&>div]:bg-green-600" />
+              <Progress aria-label={yesLabel} value={yesPercent} className="h-2 bg-green-100 [&>div]:bg-green-600 dark:bg-green-500/10" />
             </div>
 
             <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <span className="font-medium text-red-700">{noLabel}</span>
+                <span className="font-medium text-red-700 dark:text-red-300">{noLabel}</span>
                 <span className="font-bold">{noPercent}%</span>
               </div>
-              <Progress aria-label={noLabel} value={noPercent} className="h-2 bg-red-100 [&>div]:bg-red-600" />
+              <Progress aria-label={noLabel} value={noPercent} className="h-2 bg-red-100 [&>div]:bg-red-600 dark:bg-red-500/10" />
             </div>
 
             <p className="text-center text-sm text-muted-foreground pt-2">

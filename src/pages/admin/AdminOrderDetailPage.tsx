@@ -27,12 +27,12 @@ type BlockingReasonView = {
 
 const STATUS_MAP: Record<string, { label: string; color: string; icon: any }> = {
   nuevo: { label: 'Nuevo', color: 'bg-blue-100 text-blue-800', icon: Package },
-  pending: { label: 'Pendiente', color: 'bg-yellow-100 text-yellow-800', icon: Package },
-  confirmed: { label: 'Confirmado', color: 'bg-indigo-100 text-indigo-800', icon: CheckCircle },
-  paid: { label: 'Pagado', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-  shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800', icon: Truck },
-  delivered: { label: 'Entregado', color: 'bg-emerald-100 text-emerald-800', icon: CheckCircle },
-  cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800', icon: XCircle },
+  pending: { label: 'Pendiente', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/10 dark:text-yellow-200', icon: Package },
+  confirmed: { label: 'Confirmado', color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200', icon: CheckCircle },
+  paid: { label: 'Pagado', color: 'bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-200', icon: CheckCircle },
+  shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-200', icon: Truck },
+  delivered: { label: 'Entregado', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200', icon: CheckCircle },
+  cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-200', icon: XCircle },
 };
 
 const isRecord = (value: unknown): value is Record<string, any> =>
@@ -251,7 +251,7 @@ function AdminOrderDetailSession({ tenantSlug, id }: { tenantSlug: string; id: s
                     {(order as any).market_order_id ? <p>Market order: #{(order as any).market_order_id}</p> : null}
                     {(order as any).source_model ? <p>Modelo fuente: {(order as any).source_model}</p> : null}
                     {(order as any).commercial_state?.supports_handoff ? (
-                      <p className="flex items-center gap-2 text-emerald-700"><ArrowRightLeft className="h-4 w-4" /> Handoff omnicanal disponible</p>
+                      <p className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300"><ArrowRightLeft className="h-4 w-4" /> Handoff omnicanal disponible</p>
                     ) : null}
                   </CardContent>
                 </Card>
@@ -298,7 +298,7 @@ function AdminOrderDetailSession({ tenantSlug, id }: { tenantSlug: string; id: s
                           </Button>
                       )}
                       {[...statusBlockers, ...blockingReasonsFrom(order)].length > 0 ? (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                           <p className="font-semibold">Antes de confirmar</p>
                           <ul className="mt-2 space-y-1">
                             {[...statusBlockers, ...blockingReasonsFrom(order)].slice(0, 4).map((reason, index) => (
@@ -315,16 +315,16 @@ function AdminOrderDetailSession({ tenantSlug, id }: { tenantSlug: string; id: s
 
               {/* Dispatch Info Block */}
               {(dispatchInfo.email || dispatchInfo.phone) && (
-                  <Card className="bg-blue-50 border-blue-200">
+                  <Card className="bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-400/30">
                       <CardHeader className="pb-2">
-                          <CardTitle className="text-sm text-blue-900 flex items-center gap-2">
+                          <CardTitle className="text-sm text-blue-900 flex items-center gap-2 dark:text-blue-200">
                               <Truck className="h-4 w-4"/> Datos de Despacho
                           </CardTitle>
                       </CardHeader>
-                      <CardContent className="text-sm text-blue-800 space-y-1">
+                      <CardContent className="text-sm text-blue-800 space-y-1 dark:text-blue-200">
                           {dispatchInfo.email && <p>Email: {dispatchInfo.email}</p>}
                           {dispatchInfo.phone && <p>Tel: {dispatchInfo.phone}</p>}
-                          <p className="text-xs text-blue-600 mt-2 italic">
+                          <p className="text-xs text-blue-600 mt-2 italic dark:text-blue-300">
                               Contactos configurados. Esta pantalla no acredita el envío ni la recepción de notificaciones.
                           </p>
                       </CardContent>

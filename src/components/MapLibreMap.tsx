@@ -496,7 +496,7 @@ const appendPopupTicketLink = (
   parent: HTMLElement,
   ticketId: unknown,
   label: string,
-  className = "text-blue-600 underline hover:text-blue-500",
+  className = "text-blue-600 underline hover:text-blue-500 dark:text-blue-300",
 ) => {
   const safeId = String(ticketId ?? "").trim();
   if (!safeId) return null;
@@ -534,7 +534,7 @@ const appendTerritorialTicketLink = (
   paragraph.className = "mt-3 border-t border-slate-200 pt-2 text-xs";
   const link = document.createElement("a");
   link.href = href;
-  link.className = "font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-600";
+  link.className = "font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-600 dark:text-blue-300";
   link.textContent = "Abrir reclamo en CRM";
   paragraph.appendChild(link);
   parent.appendChild(paragraph);

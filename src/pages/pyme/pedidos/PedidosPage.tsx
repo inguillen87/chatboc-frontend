@@ -30,11 +30,11 @@ import {ViewState} from '@/components/app-shell/ViewState';
 
 const STATUS_MAP: Record<string, { label: string; color: string; icon: any }> = {
   nuevo: { label: 'Nuevo', color: 'bg-blue-100 text-blue-800', icon: Package },
-  confirmed: { label: 'Confirmado', color: 'bg-indigo-100 text-indigo-800', icon: CheckCircle },
-  paid: { label: 'Pagado', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-  shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800', icon: Truck },
-  delivered: { label: 'Entregado', color: 'bg-emerald-100 text-emerald-800', icon: CheckCircle },
-  cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800', icon: XCircle },
+  confirmed: { label: 'Confirmado', color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200', icon: CheckCircle },
+  paid: { label: 'Pagado', color: 'bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-200', icon: CheckCircle },
+  shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-200', icon: Truck },
+  delivered: { label: 'Entregado', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200', icon: CheckCircle },
+  cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-200', icon: XCircle },
 };
 
 const CHANNEL_ICONS: Record<string, any> = {
@@ -566,7 +566,7 @@ const CrmReviewCardSummary = ({ card, compact = false }: { card: CrmReviewCardVi
       </div>
       <div className="flex shrink-0 flex-wrap gap-1.5">
         {card.statusLabel ? <Badge variant="outline" className="bg-background/80">{card.statusLabel}</Badge> : null}
-        {card.priorityLabel ? <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">{card.priorityLabel}</Badge> : null}
+        {card.priorityLabel ? <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">{card.priorityLabel}</Badge> : null}
       </div>
     </div>
     {card.nextStep ? (
@@ -649,7 +649,7 @@ const CrmOperatorActionsPanel = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">{label}</p>
                 {action.requires_review ? (
-                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">
+                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                     Requiere revisión
                   </Badge>
                 ) : null}
@@ -1143,7 +1143,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Solicitudes IA</p>
               <p className="mt-1 text-2xl font-bold">{summaryAssistedTotal}</p>
             </div>
-            <Sparkles className="h-5 w-5 text-blue-600" />
+            <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-300" />
           </CardContent>
         </Card>
         <Card
@@ -1164,7 +1164,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Para revisar</p>
               <p className="mt-1 text-2xl font-bold">{summaryNeedsReviewTotal}</p>
             </div>
-            <Package className="h-5 w-5 text-amber-600" />
+            <Package className="h-5 w-5 text-amber-600 dark:text-amber-300" />
           </CardContent>
         </Card>
         <Card
@@ -1185,7 +1185,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Listas para confirmar</p>
               <p className="mt-1 text-2xl font-bold">{summaryReadyTotal}</p>
             </div>
-            <CheckCircle className="h-5 w-5 text-emerald-600" />
+            <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
           </CardContent>
         </Card>
       </div>
@@ -1618,10 +1618,10 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                   {/* Dispatch Info */}
                   {selectedOrder.dispatch_email || selectedOrder.dispatch_phone ? (
                       <div className="space-y-2">
-                          <h3 className="text-sm font-medium text-blue-900 flex items-center gap-2">
+                          <h3 className="text-sm font-medium text-blue-900 flex items-center gap-2 dark:text-blue-200">
                               <Truck className="h-4 w-4"/> Datos de Despacho
                           </h3>
-                          <div className="p-3 bg-blue-50 border border-blue-100 rounded-md text-sm text-blue-900">
+                          <div className="p-3 bg-blue-50 border border-blue-100 rounded-md text-sm text-blue-900 dark:bg-blue-500/10 dark:border-blue-400/30 dark:text-blue-200">
                               {selectedOrder.dispatch_email && <p>Email: {selectedOrder.dispatch_email}</p>}
                               {selectedOrder.dispatch_phone && <p>Tel: {selectedOrder.dispatch_phone}</p>}
                           </div>
@@ -1631,7 +1631,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                   {/* Internal Notes */}
                   <div className="space-y-2">
                       <h3 className="text-sm font-medium">Notas internas</h3>
-                      <div className="p-3 bg-yellow-50 border border-yellow-100 rounded-md text-sm text-yellow-900">
+                      <div className="p-3 bg-yellow-50 border border-yellow-100 rounded-md text-sm text-yellow-900 dark:bg-yellow-500/10 dark:border-yellow-400/30 dark:text-yellow-200">
                           {selectedOrder.notes || "Sin notas adicionales."}
                       </div>
                   </div>

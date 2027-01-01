@@ -643,8 +643,8 @@ const GovernmentJurisdictionReadinessPanelContent: React.FC<GovernmentJurisdicti
                     <div key={step.label} className="rounded-lg border border-border/60 bg-card p-3">
                       <div className="flex items-center gap-2">
                         {step.complete
-                          ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                          : <Clock3 className="h-4 w-4 text-amber-600" aria-hidden="true" />}
+                          ? <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
+                          : <Clock3 className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-hidden="true" />}
                         <span className="text-xs font-semibold text-foreground">{step.label}</span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">{step.detail}</p>

@@ -94,7 +94,7 @@ const TenantImplementationCenterPage = () => {
       <section className="mx-auto w-full max-w-3xl py-8">
         <div role="alert" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6">
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
             <div>
               <h1 className="text-lg font-semibold text-foreground">No pudimos validar el espacio de trabajo</h1>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">

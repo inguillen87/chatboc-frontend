@@ -254,7 +254,7 @@ const UserAccountPage = () => {
           ) : null}
           {avatarError ? <p className="text-sm text-destructive">{avatarError}</p> : null}
           {avatarMessage ? (
-            <div className="flex items-center gap-2 text-sm text-green-700">
+            <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-300">
               <CheckCircle2 className="h-4 w-4" />
               {avatarMessage}
             </div>
@@ -347,13 +347,13 @@ const UserAccountPage = () => {
                 </Button>
                 {localError ? <p className="text-sm text-destructive">{localError}</p> : null}
                 {status === 'saved' ? (
-                  <div className="flex items-center gap-2 text-sm text-green-700">
+                  <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-300">
                     <CheckCircle2 className="h-4 w-4" />
                     Sesión vinculada y portal actualizado.
                   </div>
                 ) : null}
                 {status === 'verification_required' ? (
-                  <p className="text-sm text-amber-700">Ese email requiere verificación antes de quedar vinculado.</p>
+                  <p className="text-sm text-amber-700 dark:text-amber-300">Ese email requiere verificación antes de quedar vinculado.</p>
                 ) : null}
               </div>
             </form>

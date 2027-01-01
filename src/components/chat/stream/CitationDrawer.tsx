@@ -49,7 +49,7 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({ citations }) => 
                         {isInternal ? (
                           <Badge variant="secondary" className="text-[10px] h-4 px-1.5">Interno</Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 bg-blue-50 text-blue-700 border-blue-200">Web</Badge>
+                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:border-blue-400/30 dark:text-blue-200">Web</Badge>
                         )}
                       </div>
                     </div>
@@ -57,7 +57,7 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({ citations }) => 
                       "{cit.content}"
                     </p>
                     {cit.url && (
-                      <a href={cit.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-[10px] font-medium text-blue-600 hover:underline mt-1 w-max">
+                      <a href={cit.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-[10px] font-medium text-blue-600 hover:underline mt-1 w-max dark:text-blue-300">
                         Abrir documento original <ExternalLink className="w-3 h-3 ml-1" />
                       </a>
                     )}

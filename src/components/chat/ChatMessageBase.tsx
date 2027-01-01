@@ -775,7 +775,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
           </div>
         )}
 
-        <MessageBubble className={cn(bubbleBaseClass, bubbleStyleClass, bubbleAnimClass, message.isError && "bg-destructive/20 border border-destructive/50", isHandover && "bg-yellow-50 border-yellow-200")}>
+        <MessageBubble className={cn(bubbleBaseClass, bubbleStyleClass, bubbleAnimClass, message.isError && "bg-destructive/20 border border-destructive/50", isHandover && "bg-yellow-50 border-yellow-200 dark:bg-yellow-500/10 dark:border-yellow-400/30")}>
           {/* Icono de error */}
           {message.isError && (
             <div className="flex items-center gap-2 mb-2 text-destructive">
@@ -785,7 +785,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
           )}
 
           {isHandover && (
-             <div className="flex items-center gap-2 mb-2 text-yellow-800 text-xs font-semibold uppercase tracking-wide">
+             <div className="flex items-center gap-2 mb-2 text-yellow-800 text-xs font-semibold uppercase tracking-wide dark:text-yellow-200">
                 <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"/>
                 {message.ticket_id ? `Ticket #${message.ticket_id} Creado` : 'Conectando con un humano...'}
              </div>
@@ -961,7 +961,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
 
 
           {criticalConfirmationData ? (
-            <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+            <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
               {criticalConfirmationData?.resumen || criticalConfirmationData?.summary ? (
                 <p className="text-xs">
                   {criticalConfirmationData?.resumen || criticalConfirmationData?.summary}

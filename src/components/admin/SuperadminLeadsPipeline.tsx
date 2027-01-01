@@ -873,11 +873,11 @@ const SuperadminLeadsPipeline: React.FC = () => {
                     const status =
                       item.review_required ||
                       (typeof c === "number" && c < 0.65)
-                        ? { label: "Crítico", cls: "bg-red-100 text-red-700" }
+                        ? { label: "Crítico", cls: "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-200" }
                         : typeof c === "number" && c < 0.85
                           ? {
                               label: "Revisar",
-                              cls: "bg-amber-100 text-amber-700",
+                              cls: "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-200",
                             }
                           : typeof c === "number" &&
                               c >= 0.85 &&
@@ -885,11 +885,11 @@ const SuperadminLeadsPipeline: React.FC = () => {
                               item.quality_issues.length
                             ? {
                                 label: "Observación",
-                                cls: "bg-blue-100 text-blue-700",
+                                cls: "bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-200",
                               }
                             : {
                                 label: "OK",
-                                cls: "bg-emerald-100 text-emerald-700",
+                                cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200",
                               };
                     return (
                       <tr key={`q-${idx}`} className="border-b">
@@ -1768,7 +1768,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
                         <td className="p-2">{row?.tenant_slug || "—"}</td>
                         <td className="p-2">
                           <span
-                            className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${typeof row?.health_score !== 'number' ? 'bg-muted text-muted-foreground' : row.health_score >= 80 ? "bg-emerald-100 text-emerald-700" : row.health_score >= 60 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"}`}
+                            className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${typeof row?.health_score !== 'number' ? 'bg-muted text-muted-foreground' : row.health_score >= 80 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200" : row.health_score >= 60 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-200" : "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-200"}`}
                           >
                             {metricScore(row?.health_score)}
                           </span>

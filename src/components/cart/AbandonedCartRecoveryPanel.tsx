@@ -158,9 +158,9 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
                 Carritos Abandonados (&gt;30m)
               </p>
               <h3 className="text-2xl font-extrabold text-foreground mt-1">{carts.length}</h3>
-              <p className="text-[11px] text-amber-600 font-semibold mt-0.5">Requieren recuperación activa</p>
+              <p className="text-[11px] text-amber-600 font-semibold mt-0.5 dark:text-amber-300">Requieren recuperación activa</p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center dark:text-amber-300">
               <ShoppingCart className="w-6 h-6" />
             </div>
           </CardContent>
@@ -177,7 +177,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
               </h3>
               <p className="text-[11px] text-muted-foreground mt-0.5">Ingresos recuperables vía WhatsApp</p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center dark:text-emerald-300">
               <DollarSign className="w-6 h-6" />
             </div>
           </CardContent>
@@ -190,7 +190,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
                 Efectividad del Bot IA
               </p>
               <h3 className="text-2xl font-extrabold text-primary mt-1">32.4%</h3>
-              <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">Tasa de conversión en 24h</p>
+              <p className="text-[11px] text-emerald-600 font-semibold mt-0.5 dark:text-emerald-300">Tasa de conversión en 24h</p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
               <TrendingUp className="w-6 h-6" />
@@ -281,7 +281,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
         <DialogContent className="max-w-lg rounded-3xl p-5 border border-border/80 bg-background/95 backdrop-blur-xl">
           <DialogHeader className="pb-3 border-b border-border/60">
             <DialogTitle className="text-base font-extrabold flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 text-emerald-600" />
+              <MessageCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-300" />
               Disparar Mensaje de Recuperación
             </DialogTitle>
           </DialogHeader>

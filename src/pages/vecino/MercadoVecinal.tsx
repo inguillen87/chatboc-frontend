@@ -154,7 +154,7 @@ export default function MercadoVecinal({ token, comunidadId, moneda, opciones, i
         <div className="flex items-start justify-between gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold text-white ${COLOR_TIPO[p.tipo] ?? 'bg-slate-500'}`}>{p.tipo_texto}</span>
           <span className="flex items-center gap-1">
-            {p.estado === 'reservada' && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">{t('reservada')}</span>}
+            {p.estado === 'reservada' && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">{t('reservada')}</span>}
             <button type="button" disabled={ocupado} onClick={() => void accion(p, 'denunciar', t('graciasAviso'))}
               className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={`${t('denunciar')}: ${p.titulo}`} title={t('denunciar')}>
               <Flag className="h-4 w-4" aria-hidden="true" /></button>

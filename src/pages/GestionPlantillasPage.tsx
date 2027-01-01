@@ -369,7 +369,7 @@ const GestionPlantillasPage: React.FC = () => {
             </CardHeader>
             <CardContent>
               {loadError ? (
-                <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
                   <div className="flex gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4" />
                     <span>{loadError}</span>
@@ -407,7 +407,7 @@ const GestionPlantillasPage: React.FC = () => {
                           </div>
                           <span
                             className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] ${
-                              template.is_active === false ? "bg-muted text-muted-foreground" : "bg-emerald-500/10 text-emerald-600"
+                              template.is_active === false ? "bg-muted text-muted-foreground" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
                             }`}
                           >
                             <CheckCircle2 className="h-4 w-4" />
