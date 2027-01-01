@@ -600,6 +600,12 @@ const LocationObserver = () => {
   return <output data-testid="navigation-location">{location.pathname}{location.search}</output>;
 };
 
+const abrirParte = (name: string | RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+/** Opens the board on its map, as a link to #operations-heatmap does. */
+const renderMapa = (...args: Parameters<typeof renderPanel>) => {
+  window.history.replaceState(null, '', '#operations-heatmap');
+  return renderPanel(...args);
+};
 const renderPanel = (observeLocation = false, initialEntry = '/') => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -670,6 +676,7 @@ const zeroGpsCategoryFixture = (): OperationsHeatmapV1 => heatmapFixture({
 
 describe('OperationsDashboardPanel territory UX', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', window.location.pathname);
     vi.clearAllMocks();
     socketMocks.reset();
     tenantContext.slug = 'junin';
@@ -709,7 +716,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     });
 
     renderPanel();
-    await user.click(await screen.findByText('Desgloses y equipo'));
+    await user.click(await screen.findByRole('tab', { name: 'Reclamos' }));
     const chart = within(await screen.findByRole('region', { name: 'Reclamos por categoría' }));
     const [first, half, zero, missing] = chart.getAllByRole('listitem');
     expect(within(first).getByText(longLabel)).toBeVisible();
@@ -749,11 +756,13 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(within(room).queryByRole('link', { name: /Abrir pública|Resultados API/ })).toBeNull();
     expect(room).not.toHaveTextContent('Invitar por WhatsApp');
     expect(room).not.toHaveTextContent('Compartir QR');
+    abrirParte('Encuestas y canales');
     expect(within(room).getAllByRole('link', { name: 'Analítica' }).map(link => link.getAttribute('href'))).toEqual([
       '/admin/encuestas/631/analytics?focus=live&tenant=junin',
       '/admin/encuestas/632/analytics?focus=live&tenant=junin',
       '/admin/encuestas/634/analytics?focus=live&tenant=junin',
     ]);
+    abrirParte('Resumen');
     expect(screen.getByRole('link', { name: /Ver encuestas/i })).toHaveAttribute('href', '/admin/encuestas?tenant=junin');
   });
 
@@ -782,6 +791,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     ], { accepting_responses: 2, configured_monitors: 2 }));
     renderPanel();
     const room = await screen.findByTestId('operations-survey-control-room');
+    abrirParte('Encuestas y canales');
     expect(within(room).getAllByRole('link', { name: 'Abrir pública' })).toHaveLength(2);
     expect(within(room).getAllByRole('link', { name: 'Resultados API' })).toHaveLength(1);
     expect(room).toHaveTextContent('Recibiendo votos');
@@ -801,7 +811,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('offers all seven trusted categories without GPS and sends the exact canonical key to the backend', async () => {
     const fixture = zeroGpsCategoryFixture();
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
-    renderPanel();
+    renderMapa();
     const category = await screen.findByLabelText('Categoría');
     expect(within(category).getAllByRole('option')).toHaveLength(8);
     expect(within(category).getByRole('option', { name: 'Árbol / Poda (9)' })).toHaveAttribute('value', 'arbol');
@@ -824,7 +834,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     if (reason === 'wrong facet tenant') fixture.territorial_facets!.tenant_slug = 'otro-tenant';
     if (reason === 'privacy suppressed') fixture.privacy!.suppressed = { categories: true };
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
-    renderPanel();
+    renderMapa();
     await screen.findByText('Centro territorial');
     expect(screen.queryByLabelText('Categoría')).toBeNull();
     expect(screen.queryByTestId('premium-territory-heatmap')).toBeNull();
@@ -837,7 +847,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       let finishStartup!: () => void;
       const startup = new Promise<void>(resolve => { finishStartup = resolve; });
       mocks.ensureReady.mockReturnValue(startup);
-      renderPanel();
+      renderMapa();
       await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
       expect(mocks.getOperationsDashboardV2).not.toHaveBeenCalled();
       expect(mocks.getOperationsHeatmapV2).not.toHaveBeenCalled();
@@ -881,7 +891,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     const fixture = heatmapFixture();
     fixture.facets?.push({ key: 'zona', query_param: 'zona', label: 'Zona', items: [{ key: 'Centro', label: 'Centro', count: 1 }] });
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
-    renderPanel(true);
+    renderMapa(true);
     await screen.findByTestId('operations-heatmap');
     fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'alumbrado' } });
     fireEvent.change(await screen.findByLabelText('Zona declarada'), { target: { value: 'Centro' } });
@@ -893,6 +903,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     fireEvent.click(link);
     expect(screen.getByTestId('navigation-location')).toHaveTextContent(destination);
     expect(mocks.getOperationsHeatmapV2).toHaveBeenCalledTimes(reads);
+    fireEvent.click(screen.getByText('Calidad del mapa y lectura del territorio'));
     expect(screen.getByText('Actualización por consulta')).toBeVisible();
     expect(screen.getByText('Consulta periódica')).toBeVisible();
     expect(screen.queryByText(/^activo$/i)).not.toBeInTheDocument();
@@ -948,7 +959,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     const fixture = heatmapFixture();
     fixture.ui = { labels: { period_filter: 'Período de consulta' } };
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
-    renderPanel();
+    renderMapa();
     const selector = await screen.findByRole('combobox', { name: 'Período de consulta' });
     expect(screen.getByLabelText('Período de consulta')).toBe(selector);
     expect(selector).toHaveAttribute('id');
@@ -975,7 +986,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     const fixture = heatmapFixture();
     Object.assign(fixture.geocoding!.guidance!.recommended_actions![0], override);
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
-    renderPanel();
+    renderMapa();
     await screen.findByTestId('operations-heatmap');
     expect(screen.queryByRole('link', { name: 'Revisar cola' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revisar cola' })).not.toBeInTheDocument();
@@ -989,14 +1000,17 @@ describe('OperationsDashboardPanel territory UX', () => {
     renderPanel();
     const metrics = await screen.findByTestId('operations-cockpit-metrics');
     const commerce = screen.getByTestId('operations-commerce');
+    expect(metrics).toBeVisible();
+    abrirParte('Mapa de calor');
     expect(screen.getByTestId('operations-heatmap')).toBeVisible();
+    abrirParte(/^Acciones/);
     expect(screen.getByTestId('operations-ai-queue')).toBeVisible();
     expect(document.getElementById('operations-actions')).toBeVisible();
+    if (kind === 'municipio') abrirParte('Resumen');
     if (kind === 'municipio') {
       expect(metrics).not.toHaveTextContent('Solicitudes asistidas');
       expect(commerce).not.toBeVisible();
       expect(commerce.closest('details')).not.toHaveAttribute('open');
-      expect(screen.getByRole('link', { name: /Abrir pedidos asistidos/ })).not.toBeVisible();
       fireEvent.click(screen.getByText('Actividad publicada adicional'));
       expect(commerce).toBeVisible();
     } else {
@@ -1006,6 +1020,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       expect(screen.queryByText('Actividad publicada adicional')).not.toBeInTheDocument();
     }
     expect(commerce).toHaveTextContent('Pedidos publicados');
+    abrirParte('Resumen');
     expect(screen.getByRole('link', { name: /Abrir pedidos asistidos/ })).toHaveAttribute('href', '/pedidos?focus=assisted&tenant_slug=junin');
     for (const [name, read] of Object.entries(mocks)) {
       if (name === 'ensureReady') continue;
@@ -1041,30 +1056,30 @@ describe('OperationsDashboardPanel territory UX', () => {
     mocks.getOperationsAIProviderStatusV2.mockRejectedValueOnce(new Error('operations_ai_provider_status_timeout')).mockResolvedValue(aiProviderStatusFixture());
     renderPanel();
     const provider = await screen.findByTestId('operations-ai-provider-status');
-    const details = provider.closest('details')!;
-    expect(details).not.toHaveAttribute('open');
     expect(provider).not.toBeVisible();
     expect(screen.getByText('Equipo publicado')).not.toBeVisible();
     expect(screen.getByText('Tendencia publicada')).not.toBeVisible();
     expect(screen.getByText('Canal publicado')).not.toBeVisible();
     const reads = Object.entries(mocks).filter(([name]) => name !== 'ensureReady').map(([name, read]) => [name, read.mock.calls.length] as const);
-    fireEvent.click(screen.getByRole('link', { name: 'Equipo' }));
+    abrirParte('Equipo');
     expect(screen.getByText('Equipo publicado')).toBeVisible();
-    fireEvent.click(screen.getByRole('link', { name: 'Encuestas y canales' }));
+    abrirParte('Encuestas y canales');
+    fireEvent.click(screen.getByText('Detalle de participación y canales'));
     expect(screen.getByText('Canal publicado')).toBeVisible();
-    fireEvent.click(screen.getByRole('link', { name: 'Integraciones IA' }));
-    expect(details).toHaveAttribute('open');
+    expect(screen.getByText('Equipo publicado')).not.toBeVisible();
+    abrirParte('Integraciones IA');
     expect(provider).toBeVisible();
     expect(provider).toHaveTextContent('Estado IA no disponible');
     for (const [name, calls] of reads) expect(mocks[name as keyof typeof mocks]).toHaveBeenCalledTimes(calls);
     fireEvent.click(within(provider).getByRole('button', { name: 'Actualizar integraciones IA' }));
     await waitFor(() => expect(provider).toHaveTextContent('Gemini'));
     expect(mocks.getOperationsAIProviderStatusV2).toHaveBeenCalledTimes(2);
-    expect(screen.getByTestId('operations-heatmap')).toBeVisible();
+    abrirParte('Resumen');
+    fireEvent.click(screen.getByRole('link', { name: /Revisar cola IA/i }));
     expect(screen.getByTestId('operations-ai-queue')).toBeVisible();
-    fireEvent.click(details.querySelector('summary')!);
-    expect(details).not.toHaveAttribute('open');
     expect(provider).not.toBeVisible();
+    // The link also changes the address, a moment later: wait for it so it does not land on the next test.
+    await waitFor(() => expect(window.location.hash).toBe('#operations-ai-queue'));
   });
 
   it('restores a direct secondary anchor once and respects a later manual collapse', async () => {
@@ -1073,14 +1088,11 @@ describe('OperationsDashboardPanel territory UX', () => {
     try {
       renderPanel();
       const provider = await screen.findByTestId('operations-ai-provider-status');
-      const details = provider.closest('details')!;
-      expect(details).toHaveAttribute('open');
-      expect(provider).toBeVisible();
-      fireEvent.click(details.querySelector('summary')!);
-      expect(details).not.toHaveAttribute('open');
+      await waitFor(() => expect(screen.getByTestId('operations-ai-provider-status')).toBeVisible());
+      abrirParte('Resumen');
+      expect(provider).not.toBeVisible();
       fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
       await waitFor(() => expect(mocks.getOperationsDashboardV2).toHaveBeenCalledTimes(2));
-      expect(details).not.toHaveAttribute('open');
       expect(provider).not.toBeVisible();
     } finally {
       window.history.replaceState(null, '', originalUrl);
@@ -1094,13 +1106,14 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByText('Cabina de mando')).toBeTruthy();
     expect(screen.getByText('Vista ejecutiva para operar ahora')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Abrir bandeja de reclamos/i }).getAttribute('href')).toBe('/perfil?tab=tickets&tenant_slug=junin');
-    expect(screen.getByRole('link', { name: /Abrir pedidos asistidos/i })).not.toBeVisible();
     fireEvent.click(screen.getByText('Actividad adicional'));
     expect(screen.getByRole('link', { name: /Abrir pedidos asistidos/i }).getAttribute('href')).toBe('/pedidos?focus=assisted&tenant_slug=junin');
+    abrirParte('Resumen');
     expect(screen.getByRole('link', { name: /Ver mapa de calor/i }).getAttribute('href')).toBe('#operations-heatmap');
     expect(screen.getByRole('link', { name: /Revisar cola IA/i }).getAttribute('href')).toBe('#operations-ai-queue');
     expect(screen.getByRole('link', { name: /Ver encuestas/i }).getAttribute('href')).toBe('/admin/encuestas?tenant=junin');
-    expect(screen.getByTestId('operations-heatmap')).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: /Ver mapa de calor/i }));
+    expect(screen.getByTestId('operations-heatmap')).toBeVisible();
     expect(screen.getByTestId('operations-ai-queue')).toBeTruthy();
     const commercePanel = screen.getByTestId('operations-commerce');
     expect(commercePanel).toHaveTextContent('Pedidos y ventas');
@@ -1184,7 +1197,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       }),
     );
 
-    renderPanel();
+    renderMapa();
 
     const zoneFilter = await screen.findByLabelText('Zona declarada');
     expect(zoneFilter).toHaveTextContent('Centro declarado');
@@ -1210,7 +1223,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     ];
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
 
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByTestId('premium-territory-heatmap')).toHaveTextContent('premium map 2 puntos');
     fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'alumbrado' } });
@@ -1232,7 +1245,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     fixture.points = fixture.points.map((point) => ({ ...point, barrio: 'sin barrio' }));
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
 
-    renderPanel();
+    renderMapa();
 
     const zoneFilter = await screen.findByLabelText('Zona declarada');
     expect(zoneFilter).toBeDisabled();
@@ -1258,7 +1271,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       }),
     );
 
-    renderPanel();
+    renderMapa();
 
     const zoneFilter = await screen.findByLabelText('Zona declarada');
     expect(zoneFilter).toBeDisabled();
@@ -1403,7 +1416,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     const intervalSpy = vi.spyOn(window, 'setInterval');
 
     try {
-      renderPanel();
+      renderMapa();
 
       expect(await screen.findByText('Centro territorial')).toBeTruthy();
       expect(intervalSpy).toHaveBeenCalledWith(expect.any(Function), 20_000);
@@ -1413,7 +1426,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   });
 
   it('refreshes operational analytics after coalescing a scoped realtime event', async () => {
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByText('Centro territorial')).toBeTruthy();
     const initialHeatmapCalls = mocks.getOperationsHeatmapV2.mock.calls.length;
@@ -1432,7 +1445,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   });
 
   it('ignores realtime operations events scoped to another tenant', async () => {
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByText('Centro territorial')).toBeTruthy();
     const initialHeatmapCalls = mocks.getOperationsHeatmapV2.mock.calls.length;
@@ -1449,7 +1462,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('keeps the territorial section visible when the dedicated heatmap endpoint fails', async () => {
     mocks.getOperationsHeatmapV2.mockRejectedValue(new Error('heatmap offline'));
 
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByTestId('operations-command-cockpit')).toBeTruthy();
     expect(await screen.findByTestId('operations-heatmap')).toBeTruthy();
@@ -1466,7 +1479,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('keeps the cockpit, map and AI queue usable when the main dashboard summary times out', async () => {
     mocks.getOperationsDashboardV2.mockRejectedValue(new Error('operations_dashboard_timeout'));
 
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByTestId('operations-dashboard-degraded')).toBeTruthy();
     expect(screen.getByText('Tablero en continuidad operativa')).toBeTruthy();
@@ -1489,6 +1502,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByText('Reclamo requiere revision humana')).toBeTruthy();
     expect(screen.getAllByText('Pedido asistido requiere revision').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Encuesta o votacion en monitoreo')).toBeTruthy();
+    abrirParte(/^Acciones/);
     expect(screen.getByRole('link', { name: /Abrir caso/i }).getAttribute('href')).toBe(
       '/t/junin/tickets?ticket_id=1&source=tenant_ticket',
     );
@@ -1648,7 +1662,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       }),
     );
 
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByText('Mapa sin puntos operativos')).toBeTruthy();
     expect(screen.getByText('4 direcciones pendientes de geocodificación antes de mejorar la cobertura.')).toBeTruthy();
@@ -1674,7 +1688,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       }),
     );
 
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByText('Mapa sin puntos operativos')).toBeTruthy();
     expect(screen.getByText('El backend marcó el heatmap como no renderizable para este periodo.')).toBeTruthy();
@@ -1684,7 +1698,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('keeps an actionable territorial error state when the heatmap API fails', async () => {
     mocks.getOperationsHeatmapV2.mockRejectedValue(new Error('El servidor no pudo responder correctamente.'));
 
-    renderPanel();
+    renderMapa();
 
     expect(await screen.findByText('Centro territorial')).toBeTruthy();
     expect(screen.getByText('mapa en recuperación')).toBeTruthy();
@@ -1712,7 +1726,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByTestId('operations-workspace-status')).toHaveTextContent('con error');
   });
   it('withdraws a previously successful private map after a denied refresh', async () => {
-    renderPanel(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Centro territorial');
     expect(screen.getByTestId('premium-territory-heatmap')).toHaveTextContent('premium map 2 puntos');
     mocks.getOperationsHeatmapV2.mockRejectedValue({ status: 403 });
     fireEvent.click(screen.getByRole('button', { name: 'Actualizar', exact: true }));
@@ -1721,7 +1735,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByTestId('operations-workspace-status')).toHaveTextContent('Se retiró la información anterior.');
   });
   it('batches a burst of tenant events into one refresh without rebuilding the AI brief', async () => {
-    renderPanel(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Centro territorial');
     const initial = mocks.getOperationsHeatmapV2.mock.calls.length;
     const briefs = mocks.getOperationsAIBriefV2.mock.calls.length;
     for (let i = 0; i < 40; i++) socketMocks.emit('ticket.updated', { tenant_slug: 'junin' });
@@ -1729,14 +1743,17 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(mocks.getOperationsAIBriefV2).toHaveBeenCalledTimes(briefs);
   });
   it('uses navigation targets without changing tenant, filters or issuing reads', async () => {
-    renderPanel(); await screen.findByText('Centro territorial');
+    renderPanel(); await screen.findByTestId('operations-command-cockpit');
+    await waitFor(() => expect(mocks.getOperationsHeatmapV2).toHaveBeenCalled());
     const initial = mocks.getOperationsHeatmapV2.mock.calls.length;
-    fireEvent.click(screen.getByRole('link', { name: 'Mapa de calor', exact: true }));
-    expect(document.activeElement).toBe(screen.getByTestId('operations-heatmap'));
+    abrirParte('Mapa de calor');
+    expect(screen.getByTestId('operations-heatmap')).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Mapa de calor' })).toHaveAttribute('aria-selected', 'true');
     expect(mocks.getOperationsHeatmapV2).toHaveBeenCalledTimes(initial);
   });
   it('resets geographic filters and selected scope when the organization changes', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    window.history.replaceState(null, '', '#operations-heatmap');
     const view = render(<MemoryRouter><QueryClientProvider client={client}><OperationsDashboardPanel /></QueryClientProvider></MemoryRouter>);
     await screen.findByText('Centro territorial');
     fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'alumbrado' } });
@@ -1752,14 +1769,14 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('does not mix global hotspots with a filtered territorial response', async () => {
     const data = dashboardFixture(); data.maps = { heatmap: { hotspots: [{ label: 'GLOBAL OUTSIDE FILTER', value: 9 }] } };
     mocks.getOperationsDashboardV2.mockResolvedValue(data);
-    renderPanel(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Centro territorial');
     expect(screen.getAllByText('GLOBAL OUTSIDE FILTER').length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'alumbrado' } });
     await waitFor(() => expect(screen.queryByText('GLOBAL OUTSIDE FILTER')).not.toBeInTheDocument());
   });
   it('reads all private operations only from the verified actor after a public visit', async () => {
     tenantContext.slug = 'tierra-del-fuego';
-    renderPanel(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Centro territorial');
     for (const [name, read] of Object.entries(mocks)) {
       if (name === 'ensureReady') continue;
       expect(read.mock.calls.length).toBeGreaterThan(0);

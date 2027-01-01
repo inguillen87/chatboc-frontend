@@ -1,7 +1,7 @@
 import InstitutionalAssistant from '@/components/knowledge/InstitutionalAssistant';
 import React from 'react';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, BookOpen, Flag, Settings2 } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
 import EnterprisePageHeader from '@/components/enterprise/EnterprisePageHeader';
 import GovernmentJurisdictionReadinessPanel from '@/components/implementation/GovernmentJurisdictionReadinessPanel';
@@ -10,6 +10,7 @@ import TenantBlueprintProvisioningPanel from '@/components/implementation/Tenant
 import TenantProvisioningReadinessPanel from '@/components/implementation/TenantProvisioningReadinessPanel';
 import ChannelActivationChecklist from '@/components/profile/ChannelActivationChecklist';
 import { Button } from '@/components/ui/button';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
 import { useTenant } from '@/context/TenantContext';
 import { useUser } from '@/hooks/useUser';
 import { normalizeRole } from '@/utils/roles';
@@ -20,7 +21,29 @@ import {
   readExplicitTenantRequest,
 } from '@/utils/profileTenantAuthority';
 
+const PARTES = [
+  { id: 'recorrido', label: 'Recorrido', icon: Flag },
+  { id: 'contenido', label: 'Contenido del asistente', icon: BookOpen },
+  { id: 'base', label: 'Configuración base', icon: Settings2 },
+];
+/** Where each link into this page (#…) lives now. */
+const PARTE_DE: Record<string, string> = { '#configuracion-base': 'base', '#controles-salida': 'recorrido' };
+
 const TenantImplementationCenterPage = () => {
+  const { hash, key: navegacion } = useLocation();
+  const [parte, setParte] = React.useState(() => PARTE_DE[hash] ?? 'recorrido');
+  React.useEffect(() => {
+    if (!PARTE_DE[hash]) return;
+    setParte(PARTE_DE[hash]);
+    const cuadro = window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' }));
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [hash, navegacion]);
+  // A plain link to a section of this same page does not go through the router.
+  React.useEffect(() => {
+    const alCambiar = () => { const destino = PARTE_DE[window.location.hash]; if (destino) setParte(destino); };
+    window.addEventListener('hashchange', alCambiar);
+    return () => window.removeEventListener('hashchange', alCambiar);
+  }, []);
   const [searchParams] = useSearchParams();
   const { currentSlug, tenant } = useTenant();
   const { user, loading, hasVerifiedSession } = useUser();
@@ -130,10 +153,34 @@ const TenantImplementationCenterPage = () => {
         )}
       />
 
-      <InstitutionalAssistant tenantSlug={tenantSlug} sessionKey={!loading&&hasVerifiedSession&&user?.id?String(user.id):undefined} />
+      <SolapasPanel nombre="Partes de la implementación" panelId="implementacion-parte" activa={parte} onCambiar={setParte} solapas={PARTES} className="sticky top-[4.5rem] z-30" />
 
+      {/* Every part stays mounted: changing tabs keeps what was being edited. */}
+      <div id="implementacion-parte" role="tabpanel" aria-labelledby={idSolapa('implementacion-parte', parte)}>
+      <div hidden={parte !== 'recorrido'} className="space-y-5">
       <TenantProvisioningReadinessPanel tenantSlug={tenantSlug} />
 
+      <div
+        id="controles-salida"
+        className="scroll-mt-24"
+        data-testid="implementation-tenant-scope"
+        data-tenant-slug={tenantSlug}
+      >
+        <ChannelActivationChecklist
+          key={`${tenantSlug}:${activationRevision}`}
+          tenantSlug={tenantSlug}
+          privateGuideSessionKey={!loading&&hasVerifiedSession&&user?.id?String(user.id):undefined}
+          initialData={initialActivation}
+          highlighted
+          presentation="launch-journey"
+          returnTo={implementationReturnTo}
+        />
+      </div>
+      </div>
+      <div hidden={parte !== 'contenido'}>
+      <InstitutionalAssistant tenantSlug={tenantSlug} sessionKey={!loading&&hasVerifiedSession&&user?.id?String(user.id):undefined} />
+      </div>
+      <div hidden={parte !== 'base'} className="space-y-5">
       <div id="configuracion-base" className="scroll-mt-24">
         <TenantBlueprintProvisioningPanel
           tenantSlug={tenantSlug}
@@ -159,22 +206,7 @@ const TenantImplementationCenterPage = () => {
           />
         </>
       ) : null}
-
-      <div
-        id="controles-salida"
-        className="scroll-mt-24"
-        data-testid="implementation-tenant-scope"
-        data-tenant-slug={tenantSlug}
-      >
-        <ChannelActivationChecklist
-          key={`${tenantSlug}:${activationRevision}`}
-          tenantSlug={tenantSlug}
-          privateGuideSessionKey={!loading&&hasVerifiedSession&&user?.id?String(user.id):undefined}
-          initialData={initialActivation}
-          highlighted
-          presentation="launch-journey"
-          returnTo={implementationReturnTo}
-        />
+      </div>
       </div>
     </section>
   );
