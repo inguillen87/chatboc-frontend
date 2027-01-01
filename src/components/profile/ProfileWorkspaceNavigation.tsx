@@ -388,25 +388,9 @@ export default function ProfileWorkspaceNavigation({
   return (
     <nav
       aria-label="Módulos del centro de control"
-      className="rounded-xl border border-border/70 bg-card/95 p-1 shadow-sm backdrop-blur"
+      className="flex items-center gap-1 rounded-xl border border-border/70 bg-card/95 p-1 shadow-sm backdrop-blur"
       data-testid="profile-workspace-navigation"
     >
-      <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border/60 px-2 pb-2 pt-1">
-        <p className="min-w-0 truncate text-sm font-semibold text-foreground" aria-live="polite">
-          <span className="sr-only">Módulo actual: </span>{activeModule?.label || "Inicio"}
-        </p>
-        <WorkspaceModuleFinder
-          contextKey={JSON.stringify([contextKey, isMunicipal, capabilities])}
-          items={[
-            { id: "home", label: "Inicio", group: "Centro de control", icon: LayoutDashboard, active: isHomeActive, onSelect: () => onTabChange("perfil") },
-            ...groups.flatMap(group => group.modules.map(module => ({
-              id: module.id, label: module.label, description: module.description, group: group.label, icon: module.icon,
-              active: module.tab === activeTab || (!module.tab && module.id === activeActionId),
-              onSelect: () => { if (module.tab) onTabChange(module.tab); else module.action?.(); },
-            }))),
-          ]}
-        />
-      </div>
       <div className="hidden items-center gap-1 lg:flex">
         <Button
           type="button"
@@ -474,12 +458,12 @@ export default function ProfileWorkspaceNavigation({
         })}
       </div>
 
-      <div className="flex items-center gap-2 lg:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-1 lg:hidden">
         <Button
           type="button"
           variant={isHomeActive ? "secondary" : "ghost"}
           size="icon"
-          className={cn("h-9 w-9 shrink-0 rounded-lg", isHomeActive && "bg-primary/10 text-blue-700 dark:text-blue-300")}
+          className={cn("h-11 w-11 shrink-0 rounded-lg", isHomeActive && "bg-primary/10 text-blue-700 dark:text-blue-300")}
           aria-label="Abrir Inicio"
           aria-current={isHomeActive ? "page" : undefined}
           onClick={() => onTabChange("perfil")}
@@ -491,7 +475,7 @@ export default function ProfileWorkspaceNavigation({
             <Button
               type="button"
               variant="outline"
-              className="h-9 min-w-0 flex-1 justify-between rounded-lg px-3"
+              className="h-11 min-w-0 flex-1 justify-between rounded-lg px-3"
               aria-label="Abrir menú de módulos"
             >
               <span className="min-w-0 truncate text-sm font-semibold">
@@ -521,6 +505,20 @@ export default function ProfileWorkspaceNavigation({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <p className="sr-only text-sm" aria-live="polite">
+        <span className="sr-only">Módulo actual: </span>{activeModule?.label || "Inicio"}
+      </p>
+      <WorkspaceModuleFinder compact className="min-h-11 shrink-0 lg:ml-auto lg:min-h-9"
+        contextKey={JSON.stringify([contextKey, isMunicipal, capabilities])}
+        items={[
+          { id: "home", label: "Inicio", group: "Centro de control", icon: LayoutDashboard, active: isHomeActive, onSelect: () => onTabChange("perfil") },
+          ...groups.flatMap(group => group.modules.map(module => ({
+            id: module.id, label: module.label, description: module.description, group: group.label, icon: module.icon,
+            active: module.tab === activeTab || (!module.tab && module.id === activeActionId),
+            onSelect: () => { if (module.tab) onTabChange(module.tab); else module.action?.(); },
+          }))),
+        ]}
+      />
     </nav>
   );
 }

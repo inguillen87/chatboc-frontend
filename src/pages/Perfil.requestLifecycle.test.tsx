@@ -86,7 +86,7 @@ vi.mock('@/components/admin/EventForm', () => ({ EventForm: () => null }));
 vi.mock('@/components/admin/PromotionForm', () => ({ PromotionForm: () => null }));
 vi.mock('@/components/admin/AgendaPasteForm', () => ({ AgendaPasteForm: () => null }));
 vi.mock('@/components/ui/MunicipioIcon', () => ({ default: () => <span /> }));
-vi.mock('@/components/backoffice/BackofficeCommandCenter', () => ({ default: ({scope}: {scope?: string}) => <div data-testid="mock-command-center" data-scope={scope} /> }));
+vi.mock('@/components/backoffice/BackofficeCommandCenter', () => ({ default: ({scope, titulo, accesos}: {scope?: string; titulo?: string; accesos?: React.ReactNode}) => <div data-testid="mock-command-center" data-scope={scope}><h2>{titulo}</h2>{accesos}</div> }));
 vi.mock('@/components/profile/ChannelActivationChecklist', () => ({
   default: ({ tenantSlug, initialData }: { tenantSlug?: string | null; initialData?: any }) => (
     <div
@@ -1651,7 +1651,7 @@ describe('Perfil request lifecycle', () => {
     it('opens the enabled backend survey home card with the verified selected organization', async () => {
       wireSurveyOrganization();
       renderSurveyProfile('tenant_slug=junin');
-      fireEvent.click(await screen.findByRole('button', { name: /Instrumento seleccionado.*Abrir/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Instrumento seleccionado/ }));
       await screen.findByTestId('survey-destination');
       expect(window.location.pathname).toBe('/admin/encuestas');
       expect(new URLSearchParams(window.location.search).get('tenant_slug')).toBe('junin');
@@ -1660,7 +1660,7 @@ describe('Perfil request lifecycle', () => {
     it('preserves an explicit backend survey detail, filter and fragment while replacing its obsolete tenant hints', async () => {
       wireSurveyOrganization(undefined, '/admin/encuestas/632/analytics?focus=live&tenant_slug=tierra-del-fuego&tenant=tierra-del-fuego#results');
       renderSurveyProfile('tenant_slug=junin');
-      fireEvent.click(await screen.findByRole('button', { name: /Instrumento seleccionado.*Abrir/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Instrumento seleccionado/ }));
       await screen.findByTestId('survey-destination');
       expect(window.location.pathname).toBe('/admin/encuestas/632/analytics');
       expect(new URLSearchParams(window.location.search).get('tenant_slug')).toBe('junin');

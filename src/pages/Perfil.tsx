@@ -25,20 +25,10 @@ import {
   UploadCloud,
   CheckCircle,
   XCircle,
-  Check,
-  X,
   Info,
   ChevronDown,
   ChevronUp,
-  Settings2, // Icono para configurar formatos
-  PlusCircle, // Icono para crear nuevo
-  Trash2, // Icono para eliminar
-  Edit3, // Icono para editar
-  FileCog, // Icono general para formatos/mapeos
-  Wand2, // Icono para sugerencias
-  Loader2, // Icono de carga
-  Megaphone, // Icono para promociones
-  ArrowRight,
+  Settings2,
   BarChart3,
   Clock3,
   ClipboardList,
@@ -49,11 +39,19 @@ import {
   UserCog,
   Users,
   Vote,
+  Store,
+  School,
+  Building2,
+  HeartPulse,
+  Landmark,
+  type LucideIcon,
+  PlusCircle,
+  Loader2,
+  Megaphone,
 } from "lucide-react";
 import { EventForm } from "@/components/admin/EventForm";
 import { PromotionForm, PromotionFormValues } from "@/components/admin/PromotionForm";
 import { AgendaPasteForm } from "@/components/admin/AgendaPasteForm";
-import MunicipioIcon from "@/components/ui/MunicipioIcon";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -78,7 +76,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
-import BackofficeCommandCenter from '@/components/backoffice/BackofficeCommandCenter';
+import BackofficeCommandCenter, { type AbrirInicio } from '@/components/backoffice/BackofficeCommandCenter';
+import AccesosInicio from '@/components/backoffice/AccesosInicio';
 import ChannelActivationChecklist from '@/components/profile/ChannelActivationChecklist';
 import {
   fetchTenantChannelActivation,
@@ -469,41 +468,12 @@ const WorkspacePanel = ({
   );
 };
 
-const ControlCenterCardButton = ({
-  item,
-  onOpen,
-}: {
-  item: ControlCenterCard;
-  onOpen: (item: ControlCenterCard) => void;
-}) => {
-  const Icon = item.icon;
-  const enabled = item.enabled !== false;
-
-  return (
-    <button
-      type="button"
-      disabled={!enabled}
-      onClick={() => onOpen(item)}
-      className={cn(
-        "group flex min-h-[128px] w-full flex-col justify-between rounded-xl border border-border/70 bg-card p-4 text-left shadow-sm transition hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-55",
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-          <Icon className="h-4 w-4" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground">{item.title}</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
-        </div>
-      </div>
-      <span className="mt-3 inline-flex items-center gap-2 pl-12 text-xs font-semibold text-primary">
-        {enabled ? item.actionLabel : "No disponible"}
-        {enabled ? <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /> : null}
-      </span>
-    </button>
-  );
-};
+/** The sign of an organization that has not uploaded its logo: a shop is not a town hall. */
+const ICONOS_ORGANIZACION: Record<string, LucideIcon> = { Empresa: Store, 'Educación': School, Comunidades: Building2, Salud: HeartPulse };
+function IconoOrganizacion({ tipo, municipio }: { tipo?: string | null; municipio: boolean }) {
+  const Icono = ICONOS_ORGANIZACION[tipo ?? ''] ?? (municipio ? Landmark : Building2);
+  return <span aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icono className="h-6 w-6" /></span>;
+}
 
 export default function Perfil() {
   const navigate = useNavigate();
@@ -2685,6 +2655,10 @@ export default function Perfil() {
       });
   }, [backofficeNavigation?.modules, esMunicipio, workspaceCapabilities, verifiedOrganizationNavigationTenantSlug]);
 
+  const canReadOrders = [user?.capabilities, user?.permissions, user?.scopes]
+    .flatMap(values => Array.isArray(values) ? values : [])
+    .some(value => ORDER_READ_CAPABILITIES.includes(String(value).trim().toLowerCase()));
+
   const openControlCenterItem = (item: ControlCenterCard) => {
     if (item.enabled === false) return;
     if (item.tab) {
@@ -2696,6 +2670,22 @@ export default function Perfil() {
       if (/^\/admin\/encuestas(?:\/|[?#]|$)/.test(item.path)) openSurveyWorkspace(item.path);
       else navigate(item.path);
     }
+  };
+
+  // Each figure of the home opens what it counts, when this person may see it.
+  const abrirDesdeInicio: AbrirInicio = {
+    casos: workspaceCapabilities.operation ? (filtros = {}) => {
+      const next = new URLSearchParams(searchParams);
+      for (const clave of ['section', 'setup', 'view', 'mode', 'channel', 'status', 'area', 'agent', 'priority', 'sla', 'unread']) next.delete(clave);
+      next.set('tab', 'tickets');
+      for (const [clave, valor] of Object.entries(filtros)) if (valor) next.set(clave, valor);
+      setSearchParams(next);
+      window.scrollTo({ top: 0 });
+    } : undefined,
+    pedidos: workspaceCapabilities.operation && canReadOrders && verifiedOrganizationNavigationTenantSlug
+      ? () => navigate(`/pedidos?tenant_slug=${encodeURIComponent(verifiedOrganizationNavigationTenantSlug)}`) : undefined,
+    contactos: workspaceCapabilities.contacts ? () => updateProfileTab('usuarios') : undefined,
+    equipo: workspaceCapabilities.team ? () => updateProfileTab('empleados') : undefined,
   };
 
   const primaryControlCards: ControlCenterCard[] = ([
@@ -2901,9 +2891,6 @@ export default function Perfil() {
     if (!organizationProfileVerified || tenantSelectionPending) {
       return <ViewState status="loading" title="Validando acceso a pedidos" />;
     }
-    const orderCapabilities = [user?.capabilities, user?.permissions, user?.scopes]
-      .flatMap(values => Array.isArray(values) ? values : []);
-    const canReadOrders = orderCapabilities.some(value => ORDER_READ_CAPABILITIES.includes(String(value).trim().toLowerCase()));
     if (!profileTenantScope || !canReadOrders || matchingRequestedAuthority?.status === 'denied') {
       return <Navigate to="/403" replace state={{ reason: 'capability', from: '/perfil' }} />;
     }
@@ -2936,7 +2923,7 @@ export default function Perfil() {
           "mx-auto w-full shrink-0",
           isWorkspaceProfileTab
             ? "mb-1 max-w-[min(2200px,calc(100vw-0.5rem))] px-1 pt-1"
-            : "mb-5 max-w-7xl px-2 pt-16 sm:pt-0",
+            : "mb-2 max-w-7xl px-2",
         )}
       >
         {isWorkspaceProfileTab ? (
@@ -2965,29 +2952,21 @@ export default function Perfil() {
             </Link></Button> : null}
           </div>
         ) : (
-        <div className="clear-both rounded-2xl border border-border/70 bg-card/90 p-4 shadow-sm backdrop-blur sm:p-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="mt-1 inline-block align-middle">
+        <div className="clear-both flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
                 {workspaceLogoUrl && !workspaceLogoFailed ? (
                   <img
                     src={workspaceLogoUrl}
                     alt=""
-                    className="h-14 w-14 rounded-xl border border-border/60 bg-background object-contain p-1"
+                    className="h-11 w-11 shrink-0 rounded-xl border border-border/60 bg-background object-contain p-1"
                     onError={() => setWorkspaceLogoFailed(true)}
                   />
-                ) : <MunicipioIcon />}
-              </span>
-              <div>
-                <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+                ) : <IconoOrganizacion tipo={authenticatedOrganization?.organizationTypeLabel} municipio={esMunicipio} />}
+                <h1 className="min-w-0 break-words text-xl font-bold leading-tight tracking-tight text-foreground sm:text-2xl">
                   {institutionDisplayName}
                 </h1>
-                <p className="mt-1.5 max-w-3xl text-sm leading-5 text-muted-foreground">
-                  Atención, relaciones, inteligencia y administración organizadas según el trabajo de cada equipo.
-                </p>
-              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 pl-14 lg:pl-0" role="group" aria-label="Contexto de la organización">
+            <div className="flex shrink-0 items-center gap-2" role="group" aria-label="Contexto de la organización">
               {isPlatformWorkspace ? (
                 <Button asChild variant="outline" size="sm"><Link to="/superadmin?section=organizations">
                   <Settings2 className="mr-2 h-4 w-4" />{platformWorkspace?.organization_action?.label || 'Organizaciones'}
@@ -2997,23 +2976,24 @@ export default function Perfil() {
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="min-h-11 sm:min-h-9"
+                  title="Perfil institucional"
                   onClick={() => updateInstitutionSection("general")}
                 >
-                  <Settings2 className="mr-2 h-4 w-4" />
-                  Perfil institucional
+                  <Settings2 className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">Perfil institucional</span>
                 </Button>
               ) : null}
-              <Badge variant="outline" className="rounded-md px-2.5 py-1 text-xs font-medium">
+              <Badge variant="outline" className="hidden rounded-md px-2.5 py-1 text-xs font-medium sm:inline-flex">
                 {isPlatformWorkspace ? platformWorkspace?.organization_label || "Administración de plataforma"
                   : !isPlatformAdministrator && authenticatedOrganization ? authenticatedOrganization.organizationTypeLabel
                     : hasOrganizationContracts && !isPlatformAdministrator ? 'Organización'
                       : esMunicipio ? "Gestión municipal" : "Gestión comercial"}
               </Badge>
-              <Badge variant="secondary" className="rounded-md px-2.5 py-1 text-xs font-medium">
+              <Badge variant="secondary" className="hidden rounded-md px-2.5 py-1 text-xs font-medium sm:inline-flex">
                 {isPlatformWorkspace ? platformWorkspace?.role_label || "SuperAdmin" : isTenantAdministrator ? "Administrador" : "Operador"}
               </Badge>
             </div>
-          </div>
         </div>
         )}
       </div>
@@ -3024,7 +3004,7 @@ export default function Perfil() {
             "z-30 mx-auto w-full shrink-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80",
             isInstitutionProfileViewport
               ? "mb-1 max-w-[min(2200px,calc(100vw-0.5rem))] px-1 py-0.5"
-              : "sticky top-0 mb-5 max-w-7xl px-2 py-2",
+              : "sticky top-0 mb-1 max-w-7xl px-2 py-2",
           )}
         >
           {workspaceNavigation}
@@ -3032,62 +3012,27 @@ export default function Perfil() {
       ) : null}
 
       {activeProfileTab === "perfil" && !isInstitutionProfileOpen && backofficeNavigationStatus === 'ready' && hasAnyWorkspaceCapability && (
-      <section className="mx-auto mb-5 w-full max-w-7xl space-y-5 px-2">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Trabajo de hoy</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Lo que más se usa según tu rol. Cada acceso abre directo donde se hace la tarea.
-            </p>
-          </div>
-          <Badge variant="outline" className="w-fit rounded-md px-2.5 py-1 text-xs font-medium">
-            {renderedPrimaryControlCards.length + renderedSecondaryControlCards.length} módulos habilitados
-          </Badge>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {renderedPrimaryControlCards.map((item) => (
-            <ControlCenterCardButton key={item.id} item={item} onOpen={openControlCenterItem} />
-          ))}
-        </div>
-
-        <BackofficeCommandCenter tenantSlug={derivedTenantSlug} scope={backofficeScope}
+      <section className="mx-auto mb-3 w-full max-w-7xl px-2">
+        <BackofficeCommandCenter tenantSlug={derivedTenantSlug} scope={backofficeScope} titulo="Trabajo de hoy" abrir={abrirDesdeInicio}
           tenantId={matchingOrganizationProfile?.tenant.slug === derivedTenantSlug
             ? matchingOrganizationProfile.tenant.id
             : authenticatedOrganization?.tenantSlug === derivedTenantSlug ? authenticatedOrganization.tenantId : null}
           tenantRevision={matchingOrganizationProfile?.tenant.slug === derivedTenantSlug
-            ? matchingOrganizationProfile.revision : null} />
-
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]">
-          {renderedSecondaryControlCards.length > 0 ? (
-            <Card className="border-border/70 bg-card/80 shadow-sm">
-              <CardHeader className="pb-3">
-                <div className="flex items-center gap-2">
-                  <LayoutDashboard className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">Más áreas de trabajo</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="grid gap-3 md:grid-cols-3">
-                {renderedSecondaryControlCards.map((item) => (
-                  <ControlCenterCardButton key={item.id} item={item} onOpen={openControlCenterItem} />
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
-
+            ? matchingOrganizationProfile.revision : null}
+          accesos={<AccesosInicio items={[...renderedPrimaryControlCards, ...renderedSecondaryControlCards]} onOpen={openControlCenterItem}>
           <details
             className="group rounded-xl border border-border/70 bg-card/80 shadow-sm"
             open={isChannelSetupOpen}
             onToggle={(event) => setIsChannelSetupOpen(event.currentTarget.open)}
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 py-2 hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
               <span>
-                <span className="flex items-center gap-2 text-base font-semibold text-foreground">
-                  <Settings2 className="h-4 w-4 text-primary" />
+                <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Settings2 className="h-4 w-4 text-primary" aria-hidden="true" />
                   Canales e integraciones
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                  Configuración técnica separada de la operación diaria.
+                <span className="block text-xs text-muted-foreground">
+                  Conectar WhatsApp, el chat de la web y las redes.
                 </span>
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -3102,7 +3047,7 @@ export default function Perfil() {
               </div>
             ) : null}
           </details>
-        </div>
+          </AccesosInicio>} />
       </section>
       )}
 

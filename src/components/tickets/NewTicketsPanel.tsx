@@ -51,6 +51,7 @@ import {
   type TicketInboxSourceModel,
 } from '@/services/ticketService';
 import TerritorialPendingLocationsInbox from '@/features/analytics/TerritorialPendingLocationsInbox';
+import { filtrosDeVista } from '@/utils/vistaBandeja';
 import { isTicketSlaOverdue, resolveTicketSlaSource } from '@/utils/ticketSla';
 
 type MobileView = 'tickets' | 'chat' | 'details';
@@ -924,33 +925,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
 
   const applyRecommendedView = React.useCallback(
     (query?: Record<string, unknown>) => {
-      if (!query) return;
-      const nextFilters: Partial<typeof filters> = {};
-      const channel = query.channel ?? query.canal;
-      const status = query.status ?? query.estado;
-      const area = query.area ?? query.category ?? query.categoria;
-      const assigned = query.assigned ?? query.responsable;
-      let agent = query.agent ?? query.assignee ?? query.assigned_agent;
-      const priority = query.priority ?? query.prioridad;
-      const sla = query.sla ?? query.sla_status;
-      const unread = query.unread ?? query.no_leidos;
-
-      if (
-        (agent === undefined || agent === null || agent === '') &&
-        assigned !== undefined &&
-        ['none', 'unassigned', 'sin_responsable'].includes(String(assigned).trim().toLowerCase())
-      ) {
-        agent = 'unassigned';
-      }
-
-      if (channel !== undefined) nextFilters.channel = String(channel);
-      if (status !== undefined) nextFilters.status = String(status);
-      if (area !== undefined) nextFilters.area = String(area);
-      if (agent !== undefined) nextFilters.agent = String(agent);
-      if (priority !== undefined) nextFilters.priority = String(priority);
-      if (sla !== undefined) nextFilters.sla = String(sla);
-      if (unread !== undefined) nextFilters.unread = unread === true || unread === 'true' ? 'unread' : String(unread);
-
+      const nextFilters: Partial<typeof filters> = filtrosDeVista(query);
       if (Object.keys(nextFilters).length > 0) {
         applyQuickFilter(nextFilters);
       }
