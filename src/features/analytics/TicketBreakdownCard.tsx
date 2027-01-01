@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 type TicketBreakdownRow = { id: string; label: string; count?: number };
@@ -21,19 +20,16 @@ export function TicketBreakdownCard({ title, rows }: { title: string; rows: Tick
   const toggleLabel = expanded ? 'Mostrar menos' : `Mostrar ${formatCount.format(remaining)} más`;
 
   return (
-    <Card role="region" aria-labelledby={titleId} aria-describedby={descriptionId} className="min-w-0">
-      <CardHeader className="gap-1 px-4 pt-5 sm:px-6">
-        <CardTitle id={titleId} className="break-words text-lg leading-snug">{title}</CardTitle>
-        <CardDescription id={descriptionId}>
-          {maximum > 0
-            ? 'Las barras comparan cada recuento con el mayor de este grupo.'
-            : 'Recuentos del período seleccionado.'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="px-4 sm:px-6">
-        <ul id={listId} className="divide-y divide-border">
+    <section aria-labelledby={titleId} aria-describedby={descriptionId} className="min-w-0">
+      <h4 id={titleId} className="sr-only">{title}</h4>
+      <p id={descriptionId} className="sr-only">
+        {maximum > 0
+          ? 'Las barras comparan cada recuento con el mayor de este grupo.'
+          : 'Recuentos del período seleccionado.'}
+      </p>
+        <ul id={listId} className="grid gap-x-8 md:grid-cols-2">
           {visibleRows.map(({ id, label, count }) => (
-            <li key={id} className="space-y-2 py-2.5">
+            <li key={id} className="group space-y-1.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm">
                 <span className="min-w-0 break-words text-foreground">{label}</span>
                 <span className="font-semibold tabular-nums">
@@ -43,7 +39,7 @@ export function TicketBreakdownCard({ title, rows }: { title: string; rows: Tick
               {maximum > 0 && count !== undefined ? (
                 <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+                    className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 group-hover:to-primary motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
                     style={{ width: `${(count / maximum) * 100}%` }}
                   />
                 </div>
@@ -67,7 +63,6 @@ export function TicketBreakdownCard({ title, rows }: { title: string; rows: Tick
             />
           </button>
         ) : null}
-      </CardContent>
-    </Card>
+    </section>
   );
 }

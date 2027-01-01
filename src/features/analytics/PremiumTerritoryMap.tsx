@@ -3008,140 +3008,6 @@ export function PremiumTerritoryHeatmap({
         </div>
       ) : null}
 
-      <div
-        data-testid="territory-executive-strip"
-        className="order-5 overflow-hidden rounded-xl border border-border/70 bg-background/80 shadow-sm"
-      >
-        <div className="flex flex-col gap-2 border-b border-border/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="gap-1">
-                <Radar className="h-3.5 w-3.5" />
-                Lectura ejecutiva
-              </Badge>
-              <Badge variant="outline" className="capitalize">
-                {executiveReadinessLabel}
-              </Badge>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Resumen operativo para leer demanda, calidad de datos y acción siguiente sin abrir paneles internos.
-            </p>
-          </div>
-          <Badge variant="outline" className="w-fit gap-1">
-            <Activity className="h-3.5 w-3.5" />
-            {territoryScopeBadgeLabel}
-          </Badge>
-        </div>
-        <div className="grid divide-y divide-border/70 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
-          {executiveSummaryCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div key={card.label} data-testid={card.testId} className="min-w-0 p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  <span className="truncate">{card.label}</span>
-                </div>
-                <p className="mt-2 line-clamp-2 text-lg font-semibold leading-snug">{card.value}</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div
-        data-testid="territory-command-loop"
-        className="order-7 overflow-hidden rounded-xl border border-primary/15 bg-[linear-gradient(135deg,hsl(var(--background)),rgba(59,130,246,0.08),rgba(20,184,166,0.08))] shadow-sm"
-      >
-        <div className="flex flex-col gap-4 border-b border-border/70 p-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="gap-1">
-                <Radar className="h-3.5 w-3.5" />
-                Ciclo de decisión asistido
-              </Badge>
-              <Badge variant={readiness.state === 'ready' ? 'outline' : 'secondary'} className="capitalize">
-                {executiveReadinessLabel}
-              </Badge>
-            </div>
-            <h4 className="mt-2 text-lg font-semibold leading-tight">Pulso operativo territorial</h4>
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-              Priorización territorial para convertir reclamos, encuestas y WhatsApp en una cola de trabajo clara para el equipo.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Badge variant="outline" className="gap-1">
-              <Activity className="h-3.5 w-3.5" />
-              {realtimeFreshness.isFresh ? 'actualización reciente' : 'conectividad no verificada'}
-            </Badge>
-            {commandLoopHref ? (
-              <a
-                href={commandLoopHref}
-                className="inline-flex min-h-9 items-center justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                Abrir cola CRM
-              </a>
-            ) : null}
-          </div>
-        </div>
-        <div className="grid gap-0 divide-y divide-border/70 md:grid-cols-2 md:divide-x md:divide-y-0 xl:grid-cols-4">
-          {commandLoopCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={card.label}
-                data-testid="territory-command-card"
-                data-metric={card.testId}
-                className="min-w-0 p-4"
-              >
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  <span className="truncate">{card.label}</span>
-                </div>
-                <p className="mt-2 line-clamp-2 text-base font-semibold leading-snug">{card.value}</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div
-        data-testid="territory-decision-radar"
-        className="order-8 overflow-hidden rounded-xl border border-border/70 bg-[linear-gradient(135deg,rgba(15,23,42,0.04),hsl(var(--background)),rgba(20,184,166,0.06))] shadow-sm"
-      >
-        <div className="grid gap-0 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)]">
-          <div className="border-b border-border/70 p-4 lg:border-b-0 lg:border-r">
-            <div className="flex items-start gap-3">
-              <span className="relative mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-                <Radar className="h-5 w-5" />
-                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-teal-400 shadow-[0_0_0_4px_rgba(45,212,191,0.18)]" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Radar de decisión</p>
-                <h4 className="mt-1 text-base font-semibold leading-snug">{decisionActionLabel}</h4>
-                <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{decisionActionDetail}</p>
-              </div>
-            </div>
-          </div>
-          <div className="grid min-w-0 grid-cols-2 divide-x divide-y divide-border/60 sm:grid-cols-4 sm:divide-y-0">
-            {commandSignals.map((signal) => {
-              const Icon = signal.icon;
-              return (
-                <div key={signal.label} data-testid={signal.testId} className="min-w-0 p-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span className="truncate">{signal.label}</span>
-                  </div>
-                  <p className="mt-2 truncate text-lg font-semibold">{signal.value}</p>
-                  <p className="mt-1 truncate text-xs text-muted-foreground">{signal.detail}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
       <div className="order-2 flex flex-col gap-1.5 rounded-lg border border-border/70 bg-muted/20 p-1.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Modo de lectura del mapa">
           {focusModes.map((mode) => {
@@ -3495,7 +3361,7 @@ export function PremiumTerritoryHeatmap({
             usá el botón Ver datos accesibles.
           </p>
           {showLiveMap ? (
-            <div data-testid="live-territory-map" className="relative z-10 h-[520px] w-full overflow-hidden sm:h-[620px] 2xl:h-[680px]">
+            <div data-testid="live-territory-map" className="relative z-10 h-[420px] w-full overflow-hidden sm:h-[500px] 2xl:h-[640px]">
               <LazyMapLibreMap
                 className="h-full min-h-0 w-full rounded-none border-0"
                 ariaLabel="Mapa territorial interactivo de reclamos, encuestas y actividad agregada"
@@ -4204,7 +4070,7 @@ export function PremiumTerritoryHeatmap({
             <span className="min-w-0">
               <span className="block text-sm font-semibold">Análisis y acciones territoriales</span>
               <span className="block truncate text-xs text-muted-foreground">
-                Capas, prioridades y evidencia secundaria
+                Lectura ejecutiva, prioridades, capas y calidad de los datos
               </span>
             </span>
           </span>
@@ -4228,6 +4094,141 @@ export function PremiumTerritoryHeatmap({
             El mapa conserva el foco visual; la evidencia secundaria se organiza debajo para comparar y actuar sin una columna interminable.
           </p>
         </div>
+
+{/* The same figures said three ways used to follow the map one below the other: they wait here for whoever wants them. */}
+      <div
+        data-testid="territory-executive-strip"
+        className="lg:col-span-2 overflow-hidden rounded-xl border border-border/70 bg-background/80 shadow-sm"
+      >
+        <div className="flex flex-col gap-2 border-b border-border/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary" className="gap-1">
+                <Radar className="h-3.5 w-3.5" />
+                Lectura ejecutiva
+              </Badge>
+              <Badge variant="outline" className="capitalize">
+                {executiveReadinessLabel}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Resumen operativo para leer demanda, calidad de datos y acción siguiente sin abrir paneles internos.
+            </p>
+          </div>
+          <Badge variant="outline" className="w-fit gap-1">
+            <Activity className="h-3.5 w-3.5" />
+            {territoryScopeBadgeLabel}
+          </Badge>
+        </div>
+        <div className="grid divide-y divide-border/70 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
+          {executiveSummaryCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div key={card.label} data-testid={card.testId} className="min-w-0 p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="truncate">{card.label}</span>
+                </div>
+                <p className="mt-2 line-clamp-2 text-lg font-semibold leading-snug">{card.value}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        data-testid="territory-command-loop"
+        className="lg:col-span-2 overflow-hidden rounded-xl border border-primary/15 bg-[linear-gradient(135deg,hsl(var(--background)),rgba(59,130,246,0.08),rgba(20,184,166,0.08))] shadow-sm"
+      >
+        <div className="flex flex-col gap-4 border-b border-border/70 p-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary" className="gap-1">
+                <Radar className="h-3.5 w-3.5" />
+                Ciclo de decisión asistido
+              </Badge>
+              <Badge variant={readiness.state === 'ready' ? 'outline' : 'secondary'} className="capitalize">
+                {executiveReadinessLabel}
+              </Badge>
+            </div>
+            <h4 className="mt-2 text-lg font-semibold leading-tight">Pulso operativo territorial</h4>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
+              Priorización territorial para convertir reclamos, encuestas y WhatsApp en una cola de trabajo clara para el equipo.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Badge variant="outline" className="gap-1">
+              <Activity className="h-3.5 w-3.5" />
+              {realtimeFreshness.isFresh ? 'actualización reciente' : 'conectividad no verificada'}
+            </Badge>
+            {commandLoopHref ? (
+              <a
+                href={commandLoopHref}
+                className="inline-flex min-h-9 items-center justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Abrir cola CRM
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <div className="grid gap-0 divide-y divide-border/70 md:grid-cols-2 md:divide-x md:divide-y-0 xl:grid-cols-4">
+          {commandLoopCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.label}
+                data-testid="territory-command-card"
+                data-metric={card.testId}
+                className="min-w-0 p-4"
+              >
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="truncate">{card.label}</span>
+                </div>
+                <p className="mt-2 line-clamp-2 text-base font-semibold leading-snug">{card.value}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        data-testid="territory-decision-radar"
+        className="lg:col-span-2 overflow-hidden rounded-xl border border-border/70 bg-[linear-gradient(135deg,rgba(15,23,42,0.04),hsl(var(--background)),rgba(20,184,166,0.06))] shadow-sm"
+      >
+        <div className="grid gap-0 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)]">
+          <div className="border-b border-border/70 p-4 lg:border-b-0 lg:border-r">
+            <div className="flex items-start gap-3">
+              <span className="relative mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+                <Radar className="h-5 w-5" />
+                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-teal-400 shadow-[0_0_0_4px_rgba(45,212,191,0.18)]" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Radar de decisión</p>
+                <h4 className="mt-1 text-base font-semibold leading-snug">{decisionActionLabel}</h4>
+                <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{decisionActionDetail}</p>
+              </div>
+            </div>
+          </div>
+          <div className="grid min-w-0 grid-cols-2 divide-x divide-y divide-border/60 sm:grid-cols-4 sm:divide-y-0">
+            {commandSignals.map((signal) => {
+              const Icon = signal.icon;
+              return (
+                <div key={signal.label} data-testid={signal.testId} className="min-w-0 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    <span className="truncate">{signal.label}</span>
+                  </div>
+                  <p className="mt-2 truncate text-lg font-semibold">{signal.value}</p>
+                  <p className="mt-1 truncate text-xs text-muted-foreground">{signal.detail}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
           {!scopedTerritoryView.globalInsightsCompatible ? (
             <div

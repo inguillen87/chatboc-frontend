@@ -46,9 +46,4 @@ export function OperationsWorkspaceStatus({ tenantSlug, sources, paused, labels 
 }
 
 /** What the filters of the map do and do not change. */
-export function OperationsMapScope({ mapFilterCount }: { mapFilterCount: number }) {
-  return <p className="operations-map-scope"><MapPin size={16} aria-hidden="true" />
-      {mapFilterCount ? `${mapFilterCount} filtros territoriales aplicados sólo al mapa. ` : 'Los filtros territoriales se aplican sólo al mapa. '}
-      El período se comparte con el resumen; un segmento del mapa no filtra toda la cola ni demuestra representatividad de una encuesta.
-    </p>;
-}
+export const OPERATIONS_MAP_SCOPE = 'El período también cambia el resumen. Los demás filtros, solo el mapa.';

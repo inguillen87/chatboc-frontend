@@ -47,6 +47,7 @@ vi.mock('../src/utils/authTokens', () => ({
 }));
 
 vi.mock('../src/utils/tipoChat', () => ({
+  tipoDeLaSesion: (datos: { tipo_chat?: string }) => datos.tipo_chat,
   enforceTipoChatForRubro: vi.fn(),
   parseRubro: vi.fn(),
 }));
