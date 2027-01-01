@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ApiError, apiFetch, getErrorMessage } from '@/utils/api';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ProductCard, { AddToCartOptions, ProductDetails } from '@/components/product/ProductCard';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -233,6 +233,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
   const [importLoading, setImportLoading] = useState(false);
   const { currentSlug, tenant } = useTenant();
   const { user } = useUser();
+  const navigate = useNavigate();
   const cartCount = useCartCount();
   const effectiveTenantSlug = useMemo(
     () => propTenantSlug ?? currentSlug ?? user?.tenantSlug ?? null,
@@ -439,11 +440,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
       const shouldUseLocalCart = !effectiveTenantSlug;
 
       if (shouldUseLocalCart) {
-        toast({
-          title: 'No se pudo resolver el comercio',
-          description: 'Necesitamos el comercio real para guardar el carrito.',
-          variant: 'destructive',
-        });
+        toast.error('No se pudo resolver el comercio', { description: 'Necesitamos el comercio real para guardar el carrito.' });
         return;
       }
 
@@ -451,11 +448,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
       if (effectiveTenantSlug) {
           const catalogItemId = getProductCartId(product);
           if (!catalogItemId || !hasRealCartId(product)) {
-            toast({
-              title: 'Producto no disponible',
-              description: 'Este ítem no tiene un identificador de catálogo válido para comprar.',
-              variant: 'destructive',
-            });
+            toast.error('Producto no disponible', { description: 'Este ítem no tiene un identificador de catálogo válido para comprar.' });
             return;
           }
 
@@ -466,10 +459,9 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
               quantity: totalUnits,
               cantidad: totalUnits,
           });
-          toast({
-            title: "Producto agregado",
-            description: `${product.nombre} agregado al carrito. Escribí "Ver carrito" para continuar o tocá el ícono del carrito.`,
-            className: "bg-green-700 text-white",
+          toast.success('Producto agregado', {
+            description: `${product.nombre} ya está en tu carrito.`,
+            action: { label: 'Ver carrito', onClick: () => navigate(cartPath) },
           });
       }
 
@@ -482,11 +474,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
           return;
         }
       }
-      toast({
-        title: "Error",
-        description: `No se pudo agregar ${product.nombre} al carrito.`,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: `No se pudo agregar ${product.nombre} al carrito.` });
       console.error("Error agregando al carrito:", err);
     }
   };
@@ -596,7 +584,7 @@ export default function ProductCatalog({ tenantSlug: propTenantSlug }: ProductCa
             </div>
             <div className="md:col-span-2">
               <p className="text-sm text-muted-foreground mb-2">Sube una nota de pedido para armar el carrito automáticamente.</p>
-              <UploadOrderFromFile onCartUpdated={() => toast({ title: 'Carrito actualizado', description: 'Revisa tu carrito para confirmar los items detectados.' })} />
+              <UploadOrderFromFile onCartUpdated={() => toast.success('Carrito actualizado', { description: 'Revisa tu carrito para confirmar los items detectados.' })} />
             </div>
           </div>
         )}
