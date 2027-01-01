@@ -6,7 +6,8 @@ import {loadQuestionMetrics,QUESTION_OUTCOMES,type KnowledgeQuestionMetrics,type
 
 import {H3,H4} from './niveles';
 /** Administration-only panel. Every label comes from the server; nothing is requested until it is opened. */
-export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,onOpenNode}:{workspace:KnowledgeWorkspace;label:string;
+export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,hideToggle=false,onOpenNode}:{workspace:KnowledgeWorkspace;label:string;
+  /** The tab that shows it already opens and closes it. */hideToggle?:boolean;
   /** The knowledge page of the institution shows the board from the start. */startOpen?:boolean;onOpenNode?:(nodeId:string,origin:HTMLElement)=>void}){
   const [open,setOpen]=useState(false);
   const [state,setState]=useState<{status:'idle'|'loading'|'error'}|{status:'ready';data:KnowledgeQuestionMetrics}>({status:'idle'});
@@ -40,7 +41,7 @@ export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,o
       <tbody>{rows.map(row=><tr key={row.node_id}><th scope="row">{row.title??copy.retired_node}</th><td>{row.count}</td></tr>)}</tbody></table>
   </section>:null;
   return <div className="institutional-assistant__metrics" data-board={startOpen?'true':undefined}>
-    <button type="button" className="institutional-board__toggle" aria-expanded={open} aria-controls={panelId} onClick={toggle}><BarChart3 size={17} aria-hidden="true"/>{label}</button>
+    {hideToggle?null:<button type="button" className="institutional-board__toggle" aria-expanded={open} aria-controls={panelId} onClick={toggle}><BarChart3 size={17} aria-hidden="true"/>{label}</button>}
     {open?<div id={panelId} className="institutional-assistant__metrics-panel">
       {state.status==='loading'?<p role="status">{ui.loading}</p>:null}
       {state.status==='error'?<p role="alert">{ui.error}</p>:null}

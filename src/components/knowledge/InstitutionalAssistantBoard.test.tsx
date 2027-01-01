@@ -32,12 +32,28 @@ describe('board of consultations',()=>{
   it('is open from the start and says what to improve, with a way to fix it',async()=>{
     show(metrics());
     const improve=within(await screen.findByRole('region',{name:copy.improve}));
-    expect(screen.getByRole('button',{name:'Tablero'})).toHaveAttribute('aria-expanded','true');
+    expect(screen.getByRole('tab',{name:'Tablero'})).toHaveAttribute('aria-selected','true');
     expect(improve.getByText('no sirvió 2')).toBeInTheDocument();expect(improve.getByText(copy.improve_start)).toBeInTheDocument();
     // Questions that matched no topic have no page to open.
     expect(improve.getAllByRole('button')).toHaveLength(1);
     fireEvent.click(improve.getByRole('button',{name:`${copy.improve_open}: Requisitos`}));
     await waitFor(()=>expect(transport.fetch.mock.calls.some(([path])=>String(path).includes('/nodes/requirements'))).toBe(true));
+    // Fixing it shows the answer, not the board it came from.
+    expect(screen.getByRole('tab',{name:'Respuestas'})).toHaveAttribute('aria-selected','true');
+    expect(screen.queryByRole('region',{name:copy.improve})).toBeNull();
+  });
+  it('shows one job at a time and keeps what was typed in another',async()=>{
+    show(metrics());
+    await screen.findByRole('region',{name:copy.improve});
+    expect(screen.getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['Tablero','Respuestas','Datos para vecinos','Revisión e informes','WhatsApp']);
+    fireEvent.click(screen.getByRole('tab',{name:'Respuestas'}));
+    const question=screen.getByRole('textbox',{name:assistantUi.question});
+    fireEvent.change(question,{target:{value:'¿Dónde pido el certificado?'}});
+    fireEvent.click(screen.getByRole('tab',{name:'WhatsApp'}));
+    expect(screen.queryByRole('textbox',{name:assistantUi.question})).toBeNull();
+    expect(screen.getByRole('region',{name:/Encontrá tu trámite/})).toBeVisible();
+    fireEvent.click(screen.getByRole('tab',{name:'Respuestas'}));
+    expect(screen.getByRole('textbox',{name:assistantUi.question})).toHaveValue('¿Dónde pido el certificado?');
   });
   it('names its chart in words and changes the period without hiding what is on screen',async()=>{
     show(metrics());

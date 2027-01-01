@@ -464,7 +464,7 @@ export function SurveyComments({ slug, tenantSlug, realtimeComments, copy, comme
               </div>
             </RadioGroup>
           </div>
-          <Textarea
+          <Textarea aria-label={copyText(copy?.placeholder, DEFAULT_COMMENTS_COPY.placeholder)}
             placeholder={copyText(copy?.placeholder, DEFAULT_COMMENTS_COPY.placeholder)}
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}

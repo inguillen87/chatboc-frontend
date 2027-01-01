@@ -355,7 +355,7 @@ export default function CartPage() {
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleUpdateQuantity(item.nombre, item.cantidad - 1, item.id)} disabled={item.cantidad <= 1}>
                         <MinusCircle className="h-4 w-4" />
                         </Button>
-                        <Input
+                        <Input aria-label={`Cantidad de ${item.nombre}`}
                         type="number"
                         value={item.cantidad}
                         onChange={(e) => {

@@ -59,7 +59,7 @@ const CatalogSpreadsheetEditor: React.FC<CatalogSpreadsheetEditorProps> = ({
               {columns.map((column, index) => (
                 <th key={column.key} className="min-w-[160px] p-3 text-left align-top">
                   <div className="space-y-2">
-                    <Input
+                    <Input aria-label={`Nombre de la columna ${index + 1}`}
                       value={column.label}
                       onChange={(event) =>
                         onUpdateColumn(index, { ...column, label: event.target.value })
@@ -109,7 +109,7 @@ const CatalogSpreadsheetEditor: React.FC<CatalogSpreadsheetEditorProps> = ({
               <tr key={row.id} className="border-t">
                 {columns.map((column) => (
                   <td key={`${row.id}-${column.key}`} className="p-2">
-                    <Input
+                    <Input aria-label={column.label || column.key}
                       value={String(row.cells?.[column.key] ?? "")}
                       onChange={(event) =>
                         onUpdateCell(row.id, column.key, event.target.value)

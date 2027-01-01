@@ -83,6 +83,14 @@ export function isNeighbourPagePath(pathname: string): boolean {
   return /^\/(vecino|consejo|cuentas|novedades)\/[^/]+\/?$/i.test(pathname);
 }
 
+/**
+ * Work screens of the panel, with or without the organization in front. Whoever is managing does not need the
+ * plans, the links and the cart of the public site around what they are doing.
+ */
+export function isPanelScreenPath(pathname: string): boolean {
+  return /^(?:\/[^/]+|\/t\/[^/]+)?\/(?:perfil|admin|empleados|implementacion|integracion|analytics|estadisticas|usuarios|pedidos|tickets|chat-en-vivo|municipal|logs|notificaciones|bot-settings|categorias|crm|chatcrm|surveys|pyme\/(?:catalog|metrics)|educacion\/staff)(?:\/|$)/i.test(pathname);
+}
+
 export function isSelfManagedMetadataPath(pathname: string): boolean {
   const normalized = normalizePathname(pathname).toLowerCase();
   return (

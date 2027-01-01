@@ -1959,7 +1959,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
                   {isCrm ? 'Operador autenticado' : 'Sin login'}
                 </Badge>
               </div>
-              <Textarea
+              <Textarea aria-label="Escribí o pegá lo que necesitás"
                 ref={textAreaRef}
                 data-assisted-textarea="true"
                 value={orderText}

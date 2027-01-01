@@ -222,7 +222,7 @@ const RealtimeHubDashboard: React.FC<Props> = ({ data, loading }) => {
             {sentiments.map((sentimentValue) => <SelectItem key={sentimentValue} value={sentimentValue}>{sentimentValue}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={labels.filters_search || ''} className="md:col-span-2" />
+        <Input aria-label={labels.filters_search || 'Buscar'} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={labels.filters_search || ''} className="md:col-span-2" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

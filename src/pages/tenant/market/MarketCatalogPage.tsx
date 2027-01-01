@@ -776,7 +776,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
         <div className={`grid min-w-0 gap-2 ${hasPromotions ? (conChips ? 'grid-cols-2 lg:grid-cols-[minmax(0,1fr)_190px_auto]' : 'grid-cols-2 lg:grid-cols-[minmax(0,1fr)_190px_190px_auto]') : conChips ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_220px]'}`}>
           <div className={`relative min-w-0 ${hasPromotions ? 'col-span-2 lg:col-span-1' : ''}`}>
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
+            <Input aria-label="Buscar productos"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Buscar productos"

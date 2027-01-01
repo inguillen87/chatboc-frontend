@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { PhoneCall, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, PhoneCall, Plus, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
@@ -53,7 +53,8 @@ export default function KnowledgeHelpLines({ workspace }: { workspace: Knowledge
   };
   const field = 'mt-1 h-11 w-full rounded-md border border-slate-500 bg-background px-3 text-base text-foreground dark:border-slate-400';
   return <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && lines === null && state !== 'loading') void load(); }} data-testid="help-lines">
-    <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><PhoneCall className="h-4 w-4" aria-hidden="true" />Teléfonos de ayuda</summary>
+    <summary className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg text-base font-semibold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><PhoneCall className="h-5 w-5" /></span>
+      <span className="min-w-0"><span className="block">Teléfonos de ayuda</span>{' '}<span className="knowledge-tool-hint block text-sm font-normal text-muted-foreground">Responden a «ayuda» y «emergencia».</span></span><ChevronDown className="knowledge-tool-arrow ml-auto h-5 w-5 shrink-0" aria-hidden="true" /></summary>
     <p className="mt-2 text-sm text-muted-foreground">Cuando alguien escribe «ayuda» o «emergencia», en la web o por WhatsApp, el asistente responde estos teléfonos. Cargá los de tu localidad: no viene ninguno cargado.</p>
     {state === 'loading' ? <p role="status" className="mt-3 text-sm">Leyendo los teléfonos…</p> : null}
     {state === 'failed' ? <div role="alert" className="mt-3 text-sm"><p>No se pudo leer o guardar la lista. Lo que escribiste sigue acá.</p>

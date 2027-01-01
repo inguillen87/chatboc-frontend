@@ -134,13 +134,13 @@ export default function CreateTenantPage() {
             <div className="space-y-2">
                 <Label>Credenciales del Administrador (Owner)</Label>
                 <div className="grid grid-cols-2 gap-4">
-                    <Input
+                    <Input aria-label="Correo del administrador"
                         placeholder="Email"
                         type="email"
                         value={formData.owner_email || ''}
                         onChange={(e) => handleChange('owner_email', e.target.value)}
                     />
-                    <Input
+                    <Input aria-label="Contraseña del administrador"
                         placeholder="Password"
                         type="password"
                         value={formData.owner_password || ''}

@@ -31,7 +31,7 @@ export default function BudgetRequest() {
     <div className="p-4 max-w-xl mx-auto space-y-4">
       <h1 className="text-2xl font-bold">Solicitar Presupuesto</h1>
       <form onSubmit={handleSubmit} className="space-y-3">
-        <Textarea
+        <Textarea aria-label="Detalle de productos o servicios"
           value={detail}
           onChange={(e) => setDetail(e.target.value)}
           placeholder="Detalle de productos o servicios..."

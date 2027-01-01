@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { CalendarCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
+import { ChevronDown, CalendarCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import type { KnowledgeWorkspace } from './institutionalAssistantContract';
 import {H3,H4} from './niveles';
@@ -138,7 +138,8 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
   const frame = (content: ReactNode) => standalone
     ? <div className="rounded-xl border border-border bg-card p-4 sm:p-6" data-testid="appointments">{content}</div>
     : <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && agendas === null && state !== 'loading') void load(); }} data-testid="appointments">
-      <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Turnos</summary>{content}</details>;
+      <summary className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg text-base font-semibold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><CalendarCheck className="h-5 w-5" /></span>
+      <span className="min-w-0"><span className="block">Turnos</span>{' '}<span className="knowledge-tool-hint block text-sm font-normal text-muted-foreground">Cada persona elige día y hora sola.</span></span><ChevronDown className="knowledge-tool-arrow ml-auto h-5 w-5 shrink-0" aria-hidden="true" /></summary>{content}</details>;
   return frame(<>
     <p className={`${standalone ? '' : 'mt-2 '}text-sm text-muted-foreground`}>{canEdit ? 'Cargá para qué se puede sacar turno (un trámite, un servicio, una entrevista), dónde y en qué horarios. Cada persona elige día y hora sola, desde una página pública; cuando alguien escribe «turno» en la web o por WhatsApp, el asistente le pasa el enlace. De cada persona se guarda el nombre y los últimos tres números del documento.'
       : 'Acá ves quién viene cada día y podés cancelar un turno. Los tipos de turno y los horarios los cambia quien administra la organización.'}</p>

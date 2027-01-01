@@ -1690,7 +1690,7 @@ export const SurveyEditor = ({
                         <div className="flex flex-col gap-2">
                           {(Array.isArray(question.opciones) ? question.opciones : []).map((option, optionIndex) => (
                             <div key={option.localId} className="flex items-center gap-2">
-                              <Input
+                              <Input aria-label={`Texto de la opción ${optionIndex + 1}`}
                                 value={option.texto}
                                 onChange={(event) =>
                                   handleOptionChange(question.localId, option.localId, { texto: event.target.value })

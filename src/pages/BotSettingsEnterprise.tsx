@@ -382,7 +382,7 @@ const BotSettingsEnterprise = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1">
-            <Input
+            <Input aria-label="Nombre del asistente"
               value={form.name || ''}
               onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="Nombre bot"
@@ -393,7 +393,7 @@ const BotSettingsEnterprise = () => {
             </div>
           </div>
           <div className="space-y-1">
-            <Input
+            <Input aria-label="Tono"
               value={form.tone || ''}
               onChange={(e) => setForm((prev) => ({ ...prev, tone: e.target.value }))}
               placeholder="Tono"
@@ -404,7 +404,7 @@ const BotSettingsEnterprise = () => {
             </div>
           </div>
           <div className="space-y-1">
-            <Textarea
+            <Textarea aria-label="Instrucciones del asistente"
               value={form.system_prompt || ''}
               onChange={(e) => setForm((prev) => ({ ...prev, system_prompt: e.target.value }))}
               placeholder="System prompt"
@@ -432,7 +432,7 @@ const BotSettingsEnterprise = () => {
           </Select>
           {validation.fallback_behavior ? <p className="text-xs text-destructive">{validation.fallback_behavior}</p> : null}
           <div className="space-y-1">
-            <Input
+            <Input aria-label="Dirección del logo"
               value={form.branding?.logo_url || ''}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, branding: { ...prev.branding, logo_url: e.target.value } }))
@@ -442,7 +442,7 @@ const BotSettingsEnterprise = () => {
             {validation.logo_url ? <p className="text-xs text-destructive">{validation.logo_url}</p> : null}
           </div>
           <div className="space-y-1">
-            <Input
+            <Input aria-label="Color primario"
               value={form.branding?.primary_color || ''}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, branding: { ...prev.branding, primary_color: e.target.value } }))
@@ -452,7 +452,7 @@ const BotSettingsEnterprise = () => {
             {validation.primary_color ? <p className="text-xs text-destructive">{validation.primary_color}</p> : null}
           </div>
           <div className="space-y-1">
-            <Input
+            <Input aria-label="Color secundario"
               value={form.branding?.secondary_color || ''}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, branding: { ...prev.branding, secondary_color: e.target.value } }))

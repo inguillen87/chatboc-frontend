@@ -6,7 +6,7 @@ import Footer from './Footer';
 import ScrollToTopButton from '../ui/ScrollToTopButton';
 import DemoModeBanner from './DemoModeBanner';
 import { useTenant } from '@/context/TenantContext';
-import { isNeighbourPagePath, isTenantShellManagedPath, isTenantStorefrontPath } from '@/utils/pageTitles';
+import { isNeighbourPagePath, isPanelScreenPath, isTenantShellManagedPath, isTenantStorefrontPath } from '@/utils/pageTitles';
 import { DentroDelPrincipal } from '@/components/layout/ContenidoPrincipal';
 
 const Layout = () => {
@@ -31,8 +31,7 @@ const Layout = () => {
     profileTab === 'analytics';
   const isProfileWorkspace = normalizedPath === '/perfil';
   const isPlatformWorkspace = normalizedPath === '/superadmin' || normalizedPath === '/admin/tenants';
-  // Work screens of the panel: whoever is managing does not need the site's plans and links under every list.
-  const isPanelScreen = /^(?:\/[^/]+|\/t\/[^/]+)?\/(?:perfil|admin|empleados|implementacion|integracion|analytics|estadisticas|usuarios|pedidos|tickets|chat-en-vivo|municipal|logs)(?:\/|$)/i.test(normalizedPath);
+  const isPanelScreen = isPanelScreenPath(normalizedPath);
   const isPublicSurveyExperience = /^\/e\/[^/]+$/i.test(normalizedPath);
   const isDemoExperience = normalizedPath === '/demo';
   const isLandingExperience = normalizedPath === '/' && !hostBinding;

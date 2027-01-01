@@ -143,3 +143,10 @@ describe('HTML entrypoints and PWA manifests metadata', () => {
     expect(portalManifest.description).toMatch(/Consultá/);
   });
 });
+
+import { isPanelScreenPath } from './pageTitles';
+
+describe('screens of the panel', () => {
+  it.each(['/perfil', '/t/rio/notificaciones', '/rio/crm/clientes/3', '/notificaciones/', '/educacion/staff/inbox', '/t/rio/educacion/staff/cobranzas', '/pyme/catalog', '/municipal/tramites', '/admin/turnos'])('%s is where somebody manages', (ruta) => expect(isPanelScreenPath(ruta)).toBe(true));
+  it.each(['/', '/comunidades', '/precios', '/educacion', '/educacion/familia', '/t/rio', '/t/rio/productos', '/portal/pedidos-x', '/demo', '/accesibilidad'])('%s keeps the site around it', (ruta) => expect(isPanelScreenPath(ruta)).toBe(false));
+});

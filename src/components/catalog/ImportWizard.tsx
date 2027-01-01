@@ -102,7 +102,7 @@ const ImportWizard: React.FC<Props> = ({ tenantId, tenantSlug, onComplete }) => 
                   (typeof cellValue === 'string' && cellValue.trim().length === 0);
                 return (
                   <td key={`${idx}-${column.key}`} className="p-2">
-                    <Input
+                    <Input aria-label={column.label || column.key}
                       value={cellValue === null || cellValue === undefined ? '' : String(cellValue)}
                       onChange={(e) => updatePreviewField(idx, column.key, e.target.value)}
                       className={`h-8 border-transparent hover:border-input focus:border-input bg-transparent ${

@@ -287,7 +287,7 @@ export const TransparencyTab = ({
                   </SelectContent>
                 </Select>
               ) : (
-                <Input disabled placeholder="Crea un corte para comprobar inclusión" />
+                <Input aria-label="Corte para comprobar inclusión" disabled placeholder="Crea un corte para comprobar inclusión" />
               )}
             </div>
             <div className="space-y-2">

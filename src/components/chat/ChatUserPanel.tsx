@@ -381,7 +381,7 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
             </div>
             <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
               <User className="h-4 w-4 text-muted-foreground" />
-              <Input
+              <Input aria-label="Nombre y apellido"
                 type="text"
                 placeholder="Nombre y apellido"
                 value={name}
@@ -392,7 +392,7 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
             </div>
             <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
               <Mail className="h-4 w-4 text-muted-foreground" />
-              <Input
+              <Input aria-label="Correo electrónico"
                 type="email"
                 placeholder="Correo electrónico"
                 value={email}
@@ -403,7 +403,7 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
             </div>
             <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
               <Phone className="h-4 w-4 text-muted-foreground" />
-              <Input
+              <Input aria-label="Teléfono (opcional)"
                 type="tel"
                 placeholder="Teléfono (opcional)"
                 value={phone}
@@ -440,12 +440,12 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            <Input
+            <Input aria-label="Estado"
               placeholder="Estado"
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
             />
-            <Input
+            <Input aria-label="Categoría"
               placeholder="Categoría"
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value)}
