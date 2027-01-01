@@ -61,8 +61,6 @@ const getMobileTabId = (view: MobileView) => `tickets-mobile-tab-${view}`;
 const getMobilePanelId = (view: MobileView) => `tickets-mobile-panel-${view}`;
 const TICKET_LOADING_GRACE_MS = 12000;
 const INBOX_SUMMARY_DEFER_MS = 1600;
-const DESKTOP_DETAIL_MIN_WIDTH = 1180;
-const EMBEDDED_DETAIL_MIN_WIDTH = 1180;
 const DETAILS_DRAWER_MAX_WIDTH = 1179;
 const DETAILS_WITH_SIDEBAR_MIN_WIDTH = 1440;
 const DESKTOP_TICKET_LIST_COLUMN = 'minmax(300px, 320px)';
@@ -84,9 +82,12 @@ const TICKET_WORKSPACE_FOCUSABLE_SELECTOR = [
 const readViewportWidth = () =>
   typeof window === 'undefined' ? Number.POSITIVE_INFINITY : window.innerWidth;
 
-const shouldShowDesktopDetailsByDefault = (embedded: boolean) =>
-  typeof window === 'undefined' ||
-  window.innerWidth >= (embedded ? EMBEDDED_DETAIL_MIN_WIDTH : DESKTOP_DETAIL_MIN_WIDTH);
+/**
+ * On a laptop the list and the conversation fit, and the third column does not: whoever attends needs to see what is
+ * waiting, so the inspector starts folded there and opens with «Detalles». It used to push the list away instead.
+ */
+const shouldShowDesktopDetailsByDefault = () =>
+  typeof window === 'undefined' || window.innerWidth >= DETAILS_WITH_SIDEBAR_MIN_WIDTH;
 
 const clampDetailWidth = (value: number, maxWidth = DETAIL_MAX_WIDTH) => {
   const effectiveMax = Math.max(DETAIL_MIN_WIDTH, Math.min(DETAIL_MAX_WIDTH, Math.round(maxWidth)));
@@ -577,7 +578,8 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
       .toLowerCase()
       .replace(/[^a-z0-9_-]+/g, '-');
     const userScope = userIdentity.replace(/[^a-z0-9_-]+/gi, '-');
-    return `chatboc:tickets:inspector-layout:${tenantScope}:${userScope}`;
+    // v2: the first version also saved the old default, which hid the list on laptops.
+    return `chatboc:tickets:inspector-layout-v2:${tenantScope}:${userScope}`;
   }, [currentSlug, tenant?.slug, user?.email, user?.id]);
   const [inboxSummary, setInboxSummary] = React.useState<BackofficeInboxSummaryResponse | null>(null);
   const [loadingTimedOut, setLoadingTimedOut] = React.useState(false);
@@ -610,7 +612,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
   // Desktop-specific state
   const [isSidebarVisible, setIsSidebarVisible] = React.useState(!isMobile);
   const [isDetailsVisible, setIsDetailsVisible] = React.useState(
-    () => !isMobile && shouldShowDesktopDetailsByDefault(embedded),
+    () => !isMobile && shouldShowDesktopDetailsByDefault(),
   );
   const [detailsWidth, setDetailsWidth] = React.useState(DETAIL_DEFAULT_WIDTH);
   const [hydratedInspectorStorageKey, setHydratedInspectorStorageKey] = React.useState<string | null>(null);
@@ -687,6 +689,9 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
   const lastMobileTicketId = React.useRef<string | number | null>(null);
   const appliedDeskQueryKeyRef = React.useRef<string>('');
   const selectedDeskQueryTicketRef = React.useRef<string>('');
+  const linkedTicketReadyRef = React.useRef(false);
+  const isMobileRef = React.useRef(isMobile);
+  isMobileRef.current = isMobile;
 
   React.useEffect(() => {
     mobileViewRef.current = mobileView;
@@ -716,10 +721,10 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
     setDetailsWidth(persistedLayout?.width ?? DETAIL_DEFAULT_WIDTH);
     setIsSidebarVisible(true);
     setIsDetailsVisible(
-      persistedLayout?.open ?? shouldShowDesktopDetailsByDefault(embedded),
+      persistedLayout?.open ?? shouldShowDesktopDetailsByDefault(),
     );
     setHydratedInspectorStorageKey(inspectorStorageKey);
-  }, [embedded, inspectorStorageKey, isMobile]);
+  }, [inspectorStorageKey, isMobile]);
 
   React.useEffect(() => {
     if (!inspectorStorageKey || hydratedInspectorStorageKey !== inspectorStorageKey || isMobile) return;
@@ -888,6 +893,10 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
 
     if (lastMobileTicketId.current === null) {
       lastMobileTicketId.current = currentTicketId;
+      if (linkedTicketReadyRef.current) {
+        linkedTicketReadyRef.current = false;
+        setActiveMobileView('chat');
+      }
       return;
     }
 
@@ -1010,9 +1019,12 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
     selectedDeskQueryTicketRef.current = querySelectionKey;
     void resolveDeskTicketTarget(ticketDeskQuery.ticketId, ticketDeskQuery.sourceModel).then((ticket) => {
       if (!ticket) return;
-      if (isMobile) setActiveMobileView('chat');
+      // Whoever follows a link wants that case, not the list. The phone is only recognised after the first render, so
+      // the answer is read when the case arrives; the value from when the search began was always «not a phone».
+      linkedTicketReadyRef.current = true;
+      if (isMobileRef.current) setActiveMobileView('chat');
     });
-  }, [clearTicketTarget, isMobile, resolveDeskTicketTarget, setActiveMobileView, ticketDeskQuery]);
+  }, [clearTicketTarget, resolveDeskTicketTarget, setActiveMobileView, ticketDeskQuery]);
 
   React.useEffect(
     () => () => {

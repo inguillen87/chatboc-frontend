@@ -184,9 +184,7 @@ describe('TicketsBoardPage operational queue', () => {
       cursor: null,
       limit: 25,
     });
-    expect(screen.getByText('Lectura operativa viva, no snapshot histórico')).toBeInTheDocument();
-    expect(screen.getByText(/sin fecha se incluyen al final como calidad desconocida/)).toBeInTheDocument();
-    expect(screen.getByText('1', { selector: 'p.text-3xl' })).toBeInTheDocument();
+    expect(screen.getByTestId('casos-a-la-vista')).toHaveTextContent('1');
   });
 
   it('abre cada item en el workspace local con identidad de origen explicita', async () => {
@@ -216,20 +214,20 @@ describe('TicketsBoardPage operational queue', () => {
 
     renderBoard();
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
-    expect(screen.getByText('Auto cada 30 s')).toBeInTheDocument();
+    expect(screen.getByText('Se actualiza solo')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
     expect(await screen.findByText('Segunda pagina anterior')).toBeInTheDocument();
-    expect(screen.getByText('Actualización manual con varias páginas')).toBeInTheDocument();
+    expect(screen.getByText('Actualizá a mano')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Actualizar desde el inicio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
 
     expect(await screen.findByText('Primera pagina actualizada')).toBeInTheDocument();
     expect(screen.queryByText('Segunda pagina anterior')).not.toBeInTheDocument();
     expect(getOperationalQueuePageMock).toHaveBeenNthCalledWith(3, expect.objectContaining({
       cursor: null,
     }));
-    expect(screen.getByText('Auto cada 30 s')).toBeInTheDocument();
+    expect(screen.getByText('Se actualiza solo')).toBeInTheDocument();
   });
 
   it('conserva la primera pagina y ofrece retry cuando falla el append', async () => {
@@ -241,9 +239,9 @@ describe('TicketsBoardPage operational queue', () => {
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
 
-    expect(await screen.findByText(/No se pudo cargar la pagina siguiente/)).toBeInTheDocument();
+    expect(await screen.findByText(/No se pudieron cargar más casos/)).toBeInTheDocument();
     expect(screen.getByText('Luminaria sin servicio')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reintentar página' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
     expect(getOperationalQueuePageMock).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: 'cursor-page-2' }));
   });
 
@@ -259,7 +257,7 @@ describe('TicketsBoardPage operational queue', () => {
     expect(await screen.findByText('Luminaria sin servicio')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
 
-    expect(await screen.findByText(/No se pudo cargar la pagina siguiente/)).toBeInTheDocument();
+    expect(await screen.findByText(/No se pudieron cargar más casos/)).toBeInTheDocument();
     expect(screen.getByText('Luminaria sin servicio')).toBeInTheDocument();
     expect(screen.queryByText('Pagina de otra lectura')).not.toBeInTheDocument();
   });
@@ -285,7 +283,7 @@ describe('TicketsBoardPage operational queue', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
     expect(await screen.findByText('Segunda pagina anterior')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('SLA'), { target: { value: 'healthy' } });
+    fireEvent.change(screen.getByLabelText('Plazo'), { target: { value: 'healthy' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
 
     expect(await screen.findByText('Resultado saludable')).toBeInTheDocument();
@@ -346,7 +344,7 @@ describe('TicketsBoardPage operational queue', () => {
 
     renderBoard('/t/junin/tickets/board?queue=open&limit=25');
     await waitFor(() => expect(getOperationalQueuePageMock).toHaveBeenCalledTimes(1));
-    fireEvent.change(screen.getByLabelText('SLA'), { target: { value: 'healthy' } });
+    fireEvent.change(screen.getByLabelText('Plazo'), { target: { value: 'healthy' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
     await waitFor(() => expect(getOperationalQueuePageMock).toHaveBeenCalledTimes(2));
 

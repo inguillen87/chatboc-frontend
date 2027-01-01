@@ -38,7 +38,10 @@ const Layout = () => {
   const isLandingExperience = normalizedPath === '/' && !hostBinding;
   // Product pages that paint their own background from edge to edge.
   // What a neighbour opens (portal, council, accounts, news) paints its own header: it goes from edge to edge too.
-  const isNeighbourPortal = isNeighbourPagePath(normalizedPath);
+  // Following a claim is a neighbour's errand too: no sales bar above it and no plans under it. On an office's own
+  // address the bar already carries its name, so it stays.
+  const isClaimTracking = !hostBinding && /^\/(?:ticket(?:\/[^/]+)?|chat\/[^/]+)$/i.test(normalizedPath);
+  const isNeighbourPortal = isNeighbourPagePath(normalizedPath) || isClaimTracking;
   const isFullBleedPage = isNeighbourPortal || (!hostBinding && ['/comunidades', '/comunidades/probar', '/municipios/probar', '/comercios/probar', '/colegios/probar'].includes(normalizedPath));
   const isTenantPublicPortal = isTenantShellManagedPath(location.pathname) ||
     Boolean(hostBinding && normalizedPath === '/');

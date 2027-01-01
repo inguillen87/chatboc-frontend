@@ -1648,6 +1648,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
 
     return formatRelativeTime(value);
   }, [lastMessage]);
+  const personaDelCaso = selectedTicket?.display_name || selectedTicket?.name || selectedTicket?.nombre_usuario || 'Persona';
+  const equipoLector = useMemo(() => ({ persona: personaDelCaso }), [personaDelCaso]);
   const operationalTimelineItems = useMemo(
     () =>
       timelineItems.filter((item) => {
@@ -3431,6 +3433,10 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
               className="h-full min-h-0 overflow-y-auto overscroll-contain p-3 pb-4 [scrollbar-gutter:stable] sm:p-4 sm:pb-8"
               ref={scrollAreaRef}
               onScroll={handleScroll}
+              // Reachable with the keyboard: a long conversation has to scroll without a mouse too.
+              tabIndex={0}
+              role="region"
+              aria-label="Mensajes del caso"
               data-testid="ticket-message-scroll"
             >
               {historyPage.hasMore && (
@@ -3470,17 +3476,25 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold text-muted-foreground">Actividad del reclamo</p>
                     <Badge variant="outline" className="text-[11px]">
-                      {operationalTimelineItems.length} eventos
+                      {operationalTimelineItems.length === 1 ? "1 movimiento" : `${operationalTimelineItems.length} movimientos`}
                     </Badge>
                   </div>
                   <div className="space-y-2">
                     {operationalTimelineItems.slice(-5).map((item) => (
                       <div key={item.id} className="rounded-md border border-border/50 bg-muted/30 px-2 py-1.5">
-                        <p className="text-[11px] font-medium text-muted-foreground">
-                          {formatTicketDisplayLabel(item.source || item.stream_type, 'Actividad')}
-                        </p>
+                        {/* «Historial» over every line of the history says nothing; the other origins do. */}
+                        {!/^(timeline|history|historial|ticket_history|timeline_event)$/i.test(String(item.source || item.stream_type || '')) ? (
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {formatTicketDisplayLabel(item.source || item.stream_type, 'Actividad')}
+                          </p>
+                        ) : null}
                         <p className="text-sm text-foreground">
                           {formatOperatorCopy(item.preview_text, 'Actividad registrada en el caso')}
+                          {item.timestamp && !Number.isNaN(new Date(item.timestamp).getTime()) ? (
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(item.timestamp))}
+                            </span>
+                          ) : null}
                         </p>
                       </div>
                     ))}
@@ -3519,6 +3533,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
                           isTyping={false}
                           onButtonClick={handleButtonClick}
                           tipoChat={selectedTicket.tipo}
+                          equipo={equipoLector}
                         />
                       </motion.div>
                     ))}

@@ -1809,6 +1809,15 @@ body:not(:has([data-workspace-shell])):has(.chatboc-container[data-mode="standal
   justify-content: center;
 }
 
+/* In the inbox every corner is in use (list, composer, actions): the control sits in the free middle of the top bar. */
+@media (min-width: 768px) {
+  body:has([data-workspace-shell="tickets"]) .chatboc-a11y-dock {
+    left: 50%;
+    bottom: auto;
+    top: 0.75rem;
+  }
+}
+
 .chatboc-a11y-dock__button {
   border-color: hsl(var(--border) / 0.85) !important;
   background: hsl(var(--card) / 0.94) !important;
