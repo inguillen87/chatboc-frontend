@@ -31,6 +31,8 @@ const Layout = () => {
     profileTab === 'analytics';
   const isProfileWorkspace = normalizedPath === '/perfil';
   const isPlatformWorkspace = normalizedPath === '/superadmin' || normalizedPath === '/admin/tenants';
+  // Work screens of the panel: whoever is managing does not need the site's plans and links under every list.
+  const isPanelScreen = /^(?:\/[^/]+|\/t\/[^/]+)?\/(?:perfil|admin|empleados|implementacion|integracion|analytics|estadisticas|usuarios|pedidos|tickets|chat-en-vivo|municipal|logs)(?:\/|$)/i.test(normalizedPath);
   const isPublicSurveyExperience = /^\/e\/[^/]+$/i.test(normalizedPath);
   const isDemoExperience = normalizedPath === '/demo';
   const isLandingExperience = normalizedPath === '/' && !hostBinding;
@@ -147,7 +149,7 @@ const Layout = () => {
           {/* The organization's pages keep the content clear: no floating tab. */}
           {/* Restored on the portal with its label: the NVDA review missed «Volver arriba» (TDF, 9/12). */}
           <ScrollToTopButton showLabel={isTenantPublicPortal} />
-          {isNeighbourPortal ? null : <Footer />}
+          {isNeighbourPortal || isPanelScreen ? null : <Footer />}
         </>
       ) : null}
     </div>

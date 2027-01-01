@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -42,7 +43,8 @@ import { captureChatbocSessionRevision, isChatbocSessionRevisionCurrent } from '
 import { operationsEventMatchesTenant, assertOperationsResponseScope, visibleOperationsQuery } from './operationsReadState';
 import { isTerritorialTenantScopeCompatible } from '@/utils/territorialTicketIdentity';
 import { useOperationsRefresh } from './useOperationsRefresh';
-import { OperationsWorkspaceStatus } from './OperationsWorkspaceStatus';
+import { OPERATIONS_PANEL_ID, OPERATIONS_PARTS, OperationsMapScope, OperationsWorkspaceStatus } from './OperationsWorkspaceStatus';
+import { idSolapa } from '@/components/ui/solapas-panel';
 import { TicketBreakdownCard } from './TicketBreakdownCard';
 
 import {
@@ -672,6 +674,14 @@ function OperationsDisclosure({ id, label, children }: { id?: string; label: str
   );
 }
 
+/** The part to open first: the one in the address (#operations-…, or the old «view=mapas»), or the summary. */
+const parteInicial = () => {
+  const hash = typeof window === 'undefined' ? '' : window.location.hash.slice(1);
+  if (OPERATIONS_PARTS.includes(hash)) return hash;
+  const vista = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('view');
+  return vista === 'mapas' ? 'operations-heatmap' : 'operations-overview';
+};
+
 const revealOperationsTarget = (id: string) => {
   if (!id.startsWith('operations-')) return;
   let disclosure = document.getElementById(id)?.closest('details');
@@ -703,6 +713,20 @@ export function OperationsDashboardPanel({ className }: OperationsDashboardPanel
 function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeKey, sessionRevision, className }: OperationsDashboardPanelProps & { tenantSlug: string; organizationKind: PrivateAnalyticsScope['kind']; sessionScopeKey: string; sessionRevision: number }) {
   const { socket, isConnected: socketConnected } = useSocket();
   const [heatmapFilters, setHeatmapFilters] = useState<HeatmapFilterState>(DEFAULT_HEATMAP_FILTERS);
+  const [parte, setParte] = useState(parteInicial);
+  const [mapaAbierto, setMapaAbierto] = useState(parte === 'operations-heatmap');
+  const abrirParte = useCallback((id: string) => {
+    setParte(id);
+    if (id === 'operations-heatmap') setMapaAbierto(true);
+  }, []);
+  /** Opens the part that holds a target (and any fold around it), so a link to it always lands on something visible. */
+  const revelar = useCallback((id: string) => {
+    if (!id.startsWith('operations-')) return;
+    const destino = OPERATIONS_PARTS.includes(id) ? id : document.getElementById(id)?.closest<HTMLElement>('[data-operations-part]')?.dataset.operationsPart;
+    if (destino) flushSync(() => abrirParte(destino));
+    revealOperationsTarget(id);
+  }, [abrirParte]);
+  const deParte = (id: string) => ({ 'data-operations-part': id, hidden: parte !== id, className: 'space-y-5' });
   const activeHeatmapFilters = useMemo(() => cleanHeatmapFilters(heatmapFilters), [heatmapFilters]);
   const activeOperationsPeriod = useMemo(
     () => keepHeatmapPeriodFilters(activeHeatmapFilters),
@@ -850,11 +874,12 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
     : undefined;
   const data = dashboardData ?? OPERATIONS_DASHBOARD_FALLBACK;
   useEffect(() => {
-    const revealHashTarget = () => revealOperationsTarget(window.location.hash.slice(1));
-    revealHashTarget();
+    const revealHashTarget = () => revelar(window.location.hash.slice(1));
+    // After this render: opening a part is a state change of its own.
+    const primera = window.setTimeout(revealHashTarget, 0);
     window.addEventListener('hashchange', revealHashTarget);
-    return () => window.removeEventListener('hashchange', revealHashTarget);
-  }, [dashboardQuery.isLoading]);
+    return () => { window.clearTimeout(primera); window.removeEventListener('hashchange', revealHashTarget); };
+  }, [dashboardQuery.isLoading, revelar]);
   const actionCenter = actionCenterQuery.data;
   const aiBrief = aiBriefQuery.data ?? (data?.ai_brief as OperationsAIBriefV1 | undefined);
   const aiOpsQueue = aiOpsQueueQuery.data;
@@ -941,7 +966,7 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
   return (
     <section className={cn('operations-live-workspace space-y-5', className)} onClickCapture={(event) => {
       const anchor = (event.target as Element).closest('a[href^="#operations-"]');
-      if (anchor) revealOperationsTarget(anchor.getAttribute('href')!.slice(1));
+      if (anchor) revelar(anchor.getAttribute('href')!.slice(1));
     }}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
@@ -974,8 +999,8 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
         </div>
       </div>
 
-      <OperationsWorkspaceStatus tenantSlug={tenantSlug} sources={readSources} paused={liveRefresh.paused} mapFilterCount={mapFilterCount} labels={data.frontend_contract?.labels} />
-      {aiBrief ? <AIBriefBanner brief={aiBrief} /> : null}
+      <OperationsWorkspaceStatus tenantSlug={tenantSlug} sources={readSources} paused={liveRefresh.paused} labels={data.frontend_contract?.labels} activa={parte} onCambiar={abrirParte}
+        avisos={{ 'operations-actions': actions.length ? String(actions.length) : null }} />
       {dashboardFallbackActive ? (
         <div
           data-testid="operations-dashboard-degraded"
@@ -997,7 +1022,9 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
         </div>
       ) : null}
 
-      <div id="operations-overview">
+      <div id={OPERATIONS_PANEL_ID} role="tabpanel" aria-labelledby={idSolapa(OPERATIONS_PANEL_ID, parte)} data-testid="operations-primary-workspace">
+        <div id="operations-overview" {...deParte('operations-overview')}>
+      {aiBrief ? <AIBriefBanner brief={aiBrief} /> : null}
       <OperationsCommandCockpit
         tenantSlug={tenantSlug}
         organizationKind={organizationKind}
@@ -1009,10 +1036,6 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
         actionsCount={actions.length}
         alertsCount={alerts.length}
       />
-
-      <QueueTruthPanel data={data} />
-      </div>
-
       {canRenderDashboard === false ? (
         <ViewState
           status="partial"
@@ -1021,60 +1044,8 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
           className="min-h-[140px]"
         />
       ) : null}
-
       {alerts.length ? <AlertsStrip alerts={alerts} /> : null}
-
-      <div data-testid="operations-primary-workspace" className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-        <div className="space-y-5">
-          <OperationsHeatmapPanel
-            tenantSlug={tenantSlug}
-            heatmap={heatmapQuery.data}
-            freshness={freshness}
-            loading={heatmapQuery.isLoading}
-            error={heatmapQuery.error}
-            canRenderHeatmap={canRenderHeatmap}
-            filters={activeHeatmapFilters}
-            onFiltersChange={setHeatmapFilters}
-            mapConfig={mapConfigQuery.data}
-            refetch={() => void refetchHeatmap()}
-          />
-        </div>
-        <div className="space-y-5">
-          <div id="operations-actions">
-          <ActionCenterPanel
-            items={actions}
-            summary={actionCenter?.summary}
-            loading={actionCenterQuery.isLoading}
-            error={actionCenterQuery.error}
-            refetch={() => void refetchActionCenter()}
-          />
-          </div>
-          <AIOpsQueuePanel
-            queue={aiOpsQueue}
-            loading={aiOpsQueueQuery.isLoading}
-            error={aiOpsQueueQuery.error}
-            refetch={() => void refetchAIOpsQueue()}
-          />
-          {organizationKind === 'pyme' ? <CommerceOpsPanel data={data} /> : null}
-          <HotspotsPanel data={data} heatmap={heatmapQuery.data} mapFiltered={mapFilterCount > 0} />
-        </div>
-      </div>
-
-      <EngagementPanel data={data} tenantSlug={tenantSlug} />
       <KpiGrid data={data} heatmap={heatmapQuery.data} alertsCount={alerts.length} />
-      <OperationsDisclosure label={resolveLabel(data, 'activity_details', 'Desgloses y equipo')}>
-        <TrendsPanel data={data} />
-        <div id="operations-tickets"><TicketBreakdowns data={data} /></div>
-        <div id="operations-team"><EmployeePanel data={data} /></div>
-      </OperationsDisclosure>
-      <OperationsDisclosure label={resolveLabel(data, 'ai_provider_details', 'Configuración e integraciones IA')}>
-          <AIProviderStatusPanel
-            status={aiProviderStatus}
-            loading={aiProviderStatusQuery.isLoading}
-            error={aiProviderStatusQuery.error}
-            refetch={() => void refetchAIProviderStatus()}
-          />
-      </OperationsDisclosure>
       <OperationsDisclosure label={resolveLabel(data, 'priority_details', 'Estado y prioridades')}>
         {freshness ? <FreshnessBanner freshness={freshness} /> : null}
         <div className="grid gap-3 lg:grid-cols-3">
@@ -1096,6 +1067,60 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
           })}
         </div>
       </OperationsDisclosure>
+        </div>
+        <div id="operations-actions" {...deParte('operations-actions')}>
+          <ActionCenterPanel
+            items={actions}
+            summary={actionCenter?.summary}
+            loading={actionCenterQuery.isLoading}
+            error={actionCenterQuery.error}
+            refetch={() => void refetchActionCenter()}
+          />
+          <div className="grid gap-5 xl:grid-cols-2">
+          <AIOpsQueuePanel
+            queue={aiOpsQueue}
+            loading={aiOpsQueueQuery.isLoading}
+            error={aiOpsQueueQuery.error}
+            refetch={() => void refetchAIOpsQueue()}
+          />
+          {organizationKind === 'pyme' ? <CommerceOpsPanel data={data} /> : null}
+          <HotspotsPanel data={data} heatmap={heatmapQuery.data} mapFiltered={mapFilterCount > 0} />
+          </div>
+        </div>
+        <div id="operations-tickets" {...deParte('operations-tickets')}>
+          <QueueTruthPanel data={data} />
+          <TrendsPanel data={data} />
+          <TicketBreakdowns data={data} />
+        </div>
+        {/* The map measures its space when it is created: it waits until someone opens it. */}
+        <div {...deParte('operations-heatmap')}>
+          {mapaAbierto ? <>
+          <OperationsMapScope mapFilterCount={mapFilterCount} />
+          <OperationsHeatmapPanel
+            tenantSlug={tenantSlug}
+            heatmap={heatmapQuery.data}
+            freshness={freshness}
+            loading={heatmapQuery.isLoading}
+            error={heatmapQuery.error}
+            canRenderHeatmap={canRenderHeatmap}
+            filters={activeHeatmapFilters}
+            onFiltersChange={setHeatmapFilters}
+            mapConfig={mapConfigQuery.data}
+            refetch={() => void refetchHeatmap()}
+          />
+          </> : null}
+        </div>
+        <div {...deParte('operations-engagement')}><EngagementPanel data={data} tenantSlug={tenantSlug} /></div>
+        <div id="operations-team" {...deParte('operations-team')}><EmployeePanel data={data} /></div>
+        <div {...deParte('operations-ai-provider-status')}>
+          <AIProviderStatusPanel
+            status={aiProviderStatus}
+            loading={aiProviderStatusQuery.isLoading}
+            error={aiProviderStatusQuery.error}
+            refetch={() => void refetchAIProviderStatus()}
+          />
+        </div>
+      </div>
     </section>
   );
 }
@@ -1461,7 +1486,7 @@ function OperationsCommandCockpit({
           {alertsCount ? <Badge variant="destructive">{formatNumber(alertsCount)} alertas</Badge> : null}
         </div>
       </div>
-      <div data-testid="operations-cockpit-metrics" className={cn('grid gap-0 md:grid-cols-2', organizationKind === 'pyme' ? 'xl:grid-cols-5' : 'xl:grid-cols-4')}>
+      <div data-testid="operations-cockpit-metrics" className={cn('grid grid-cols-1 gap-0 min-[360px]:grid-cols-2', organizationKind === 'pyme' ? 'xl:grid-cols-5' : 'xl:grid-cols-4')}>
         {primaryCards.map((card) => {
           const Icon = card.icon;
           const toneClass =
@@ -2224,10 +2249,10 @@ function AIBriefBanner({ brief }: { brief: OperationsAIBriefV1 }) {
       <div className="grid gap-0 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
         <div className="space-y-4 p-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 text-primary-foreground">
-              <Brain className="h-5 w-5" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-white">
+              <Brain className="h-5 w-5" aria-hidden="true" />
             </span>
-            <Badge variant={priorityVariant(severity)}>{priorityLabel(severity)}</Badge>
+            <Badge variant={priorityVariant(severity)} className={priorityVariant(severity) === 'outline' ? 'border-white/40 text-white' : undefined}>Prioridad {priorityLabel(severity)}</Badge>
             {brief.dominant_intent_label ? <Badge variant="outline" className="border-white/20 text-white">{brief.dominant_intent_label}</Badge> : null}
             {brief.sentiment ? <Badge variant="outline" className="border-white/20 text-white">sentimiento {brief.sentiment}</Badge> : null}
           </div>
@@ -2709,7 +2734,7 @@ function EngagementPanel({ data, tenantSlug }: { data: OperationsDashboardV1; te
   const hasDetails = Boolean(surveyRows.length || channelRows.length || data.live_chat?.active_viewers !== undefined);
   const hasSignal = surveyItems.length || liveItems.length || channelItems.length || liveChatItems.length || data.live_chat?.active_viewers !== undefined || Boolean(data.surveys?.live_control_room?.enabled);
 
-  if (!hasSignal) return <div id="operations-engagement" />;
+  if (!hasSignal) return <div id="operations-engagement"><ViewState status="empty" title="Sin encuestas ni conversaciones en este período" description="Cuando haya respuestas o mensajes, los vas a ver acá." /></div>;
 
   return (
     <div id={hasDetails ? undefined : 'operations-engagement'} className="space-y-4">
@@ -3535,144 +3560,8 @@ function OperationsHeatmapPanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
-        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {mapStateCards.map((metric) => {
-            const Icon = metric.icon;
-            return (
-              <div key={metric.key} className="rounded-lg border bg-background/85 p-3 shadow-sm">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  {metric.badge ? <Badge variant={metric.badgeVariant ?? 'outline'}>{metric.badge}</Badge> : null}
-                </div>
-                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{metric.label}</p>
-                <p className="mt-1 text-lg font-semibold leading-tight">{metric.value}</p>
-                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{metric.detail}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          data-testid="territorial-decision-brief"
-          className="overflow-hidden rounded-xl border border-primary/20 bg-[linear-gradient(135deg,hsl(var(--background)),hsl(var(--primary)/0.08),hsl(var(--background)))] shadow-sm"
-        >
-          <div className="flex flex-col gap-2 border-b bg-background/55 p-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Mesa territorial inteligente</p>
-              <h3 className="mt-1 text-lg font-semibold tracking-tight">Donde actuar, por que y con que prioridad</h3>
-              <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-                Resume calor territorial, senales IA, geocodificación y filtros para que el equipo no tenga que interpretar el mapa desde cero.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary">{mainSegment}</Badge>
-              {coveragePercent !== undefined ? <Badge variant="outline">GPS {formatNumber(coveragePercent, '%')}</Badge> : null}
-            </div>
-          </div>
-          <div className="grid divide-y divide-border/70 md:grid-cols-3 md:divide-x md:divide-y-0">
-            {territorialDecisionCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <div key={card.key} className="min-w-0 p-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span className="truncate">{card.label}</span>
-                  </div>
-                  <p className="mt-2 line-clamp-2 text-base font-semibold leading-snug">{card.value}</p>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {hasAiCockpit ? (
-          <OperationsDisclosure label={uiLabels.ai_technical_details || 'Detalles de la lectura territorial IA'}>
-          <div
-            data-testid="territorial-ai-cockpit"
-            className="overflow-hidden rounded-xl border border-primary/20 shadow-sm"
-            style={{
-              backgroundImage:
-                'linear-gradient(135deg, color-mix(in srgb, var(--brand-accent-1, #2563eb) 9%, transparent), hsl(var(--background)), color-mix(in srgb, var(--brand-accent-4, #14b8a6) 8%, transparent))',
-            }}
-          >
-            <div className="flex flex-col gap-3 border-b bg-background/45 p-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-                  <Brain className="h-5 w-5" />
-                  <span className={cn(
-                    'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full',
-                    aiUsedHf ? 'bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.18)]' : 'bg-amber-400 shadow-[0_0_0_4px_rgba(251,191,36,0.18)]',
-                  )} />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">IA territorial</p>
-                    <Badge variant={aiUsedHf ? 'default' : 'secondary'}>{aiUsedHf ? 'Hugging Face activo' : 'fallback local'}</Badge>
-                    {aiAdvisoryOnly ? <Badge variant="outline">solo recomendaciones</Badge> : null}
-                  </div>
-                  <h3 className="mt-1 text-lg font-semibold leading-tight">Lectura automática de reclamos, encuestas y WhatsApp</h3>
-                  <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-                    El CRM cruza intención, riesgo, participación y actividad conversacional para priorizar sin exponer claves ni cambiar estados automáticamente.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={statusVariant(aiState)}>{aiStateLabel}</Badge>
-                <Badge variant="outline">{aiMode}</Badge>
-                {aiZeroShotEnabled ? <Badge variant="secondary">zero-shot listo</Badge> : null}
-                {aiSafeFallback ? <Badge variant="outline">safe fallback</Badge> : null}
-              </div>
-            </div>
-            <div className="grid gap-0 divide-y divide-border/70 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
-              {aiMetricCards.map((metric) => {
-                const Icon = metric.icon;
-                return (
-                  <div key={metric.key} className="min-w-0 p-4">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-muted-foreground">
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span className="truncate">{metric.label}</span>
-                    </div>
-                    <p className="mt-2 truncate text-base font-semibold">{metric.value}</p>
-                    <p className="mt-1 truncate text-xs text-muted-foreground">{metric.detail}</p>
-                  </div>
-                );
-              })}
-            </div>
-            {aiLayerHints.length || aiRecommendedActions.length ? (
-              <div className="grid gap-3 border-t bg-background/35 p-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-                {aiLayerHints.length ? (
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Capas IA sugeridas</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {aiLayerHints.map((hint) => (
-                        <Badge key={hint} variant="secondary" className="max-w-full truncate">
-                          {hint}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-                {aiRecommendedActions.length ? (
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Siguiente acción IA</p>
-                    <div className="mt-2 grid gap-2 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                      {aiRecommendedActions.map((action, index) => (
-                        <ActionItemRow key={action.id || action.reason_code || action.title || index} item={action} />
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-          </OperationsDisclosure>
-        ) : null}
-
         <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="order-2 space-y-4 2xl:order-1">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-col gap-2 rounded-xl border bg-background/70 p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold">Mapa y hotspots</p>
@@ -3753,129 +3642,7 @@ function OperationsHeatmapPanel({
             ) : null}
           </div>
 
-          <aside className="order-1 space-y-3 2xl:order-2">
-            <div className="rounded-xl border bg-background p-3 shadow-sm">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-2">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                    <Layers className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">{uiLabels.map_stack || 'Capas y motor'}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {uiLabels.map_stack_description ||
-                        'Activa calor territorial, riesgo IA, WhatsApp, encuestas y geocodificación.'}
-                    </p>
-                  </div>
-                </div>
-                <Badge variant="outline">{layerStatusLabel}</Badge>
-              </div>
-
-              {hasLayerSignals ? (
-                <>
-                  <div className="mt-3 rounded-lg border bg-muted/20 p-3">
-                    <p className="text-sm font-medium">{preferredVisualization}</p>
-                    <div className="mt-2 flex flex-wrap gap-1 text-xs text-muted-foreground">
-                      {mapEngines.length ? (
-                        <span>Motor: {mapEngines.map((engine) => humanizeHeatmapToken(engine, 'motor')).join(', ')}</span>
-                      ) : (
-                        <span>Motor no informado</span>
-                      )}
-                      {mapExperience?.supports_reduced_motion ? <Badge variant="outline">motion seguro</Badge> : null}
-                    </div>
-                  </div>
-
-                  {layers.length ? (
-                    <div className="mt-3 space-y-2">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Capas renderizadas</p>
-                      <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
-                        {layers.map((layer) => {
-                          const active = enabledLayers.includes(layer);
-                          return (
-                            <Button
-                              key={layer}
-                              type="button"
-                              size="sm"
-                              variant={active ? 'default' : 'outline'}
-                              aria-pressed={active}
-                              className="h-auto justify-start gap-2 px-3 py-2 text-left"
-                              onClick={() => {
-                                setEnabledLayers((current) =>
-                                  current.includes(layer)
-                                    ? current.filter((item) => item !== layer)
-                                    : [...current, layer],
-                                );
-                              }}
-                            >
-                              <Layers className="h-4 w-4 shrink-0" />
-                              <span className="min-w-0">
-                                <span className="block truncate">{humanizeHeatmapToken(layer)}</span>
-                                <span className={cn('block text-[11px] font-normal', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{describeHeatmapLayer(layer)}</span>
-                              </span>
-                            </Button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {layerGroups.length ? (
-                    <div className="mt-3 space-y-2">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Capas disponibles</p>
-                      <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
-                        {layerGroups.slice(0, 6).map((layer) => (
-                          <div key={layer} className="rounded-lg border bg-muted/20 px-3 py-2">
-                            <p className="text-sm font-medium">{humanizeHeatmapToken(layer)}</p>
-                            <p className="text-xs text-muted-foreground">{describeHeatmapLayer(layer)}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {categoryLayerItems.length ? (
-                    <div className="mt-3 rounded-lg border bg-muted/20 p-3">
-                      <p className="text-sm font-medium">{uiLabels.category_layers || 'Capas por categoria'}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {categoryLayerItems.map((item) => {
-                          const value = asString(item.key) ?? '';
-                          const active = filters.categoria === value;
-                          return (
-                            <Button
-                              key={value}
-                              type="button"
-                              size="sm"
-                              variant={active ? 'default' : 'outline'}
-                              onClick={() =>
-                                onFiltersChange((current) => {
-                                  const next = { ...current };
-                                  if (active) {
-                                    delete next.categoria;
-                                  } else {
-                                    next.categoria = value;
-                                  }
-                                  return next;
-                                })
-                              }
-                            >
-                              {item.label}
-                            </Button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : null}
-                </>
-              ) : (
-                <ViewState
-                  status="empty"
-                  title="Sin capas publicadas"
-                  description="El backend aún no publicó contrato de capas para este mapa."
-                  className="mt-3 min-h-[130px]"
-                />
-              )}
-            </div>
-
+          <aside className="space-y-3">
             <div className="rounded-xl border bg-background p-3 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between 2xl:flex-col">
                 <div className="flex min-w-0 items-start gap-2">
@@ -4020,6 +3787,130 @@ function OperationsHeatmapPanel({
               ) : null}
             </div>
 
+            <OperationsDisclosure label={uiLabels.map_stack || 'Capas y motor'}>
+            <div className="rounded-xl border bg-background p-3 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-2">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <Layers className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{uiLabels.map_stack || 'Capas y motor'}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {uiLabels.map_stack_description ||
+                        'Activa calor territorial, riesgo IA, WhatsApp, encuestas y geocodificación.'}
+                    </p>
+                  </div>
+                </div>
+                <Badge variant="outline">{layerStatusLabel}</Badge>
+              </div>
+
+              {hasLayerSignals ? (
+                <>
+                  <div className="mt-3 rounded-lg border bg-muted/20 p-3">
+                    <p className="text-sm font-medium">{preferredVisualization}</p>
+                    <div className="mt-2 flex flex-wrap gap-1 text-xs text-muted-foreground">
+                      {mapEngines.length ? (
+                        <span>Motor: {mapEngines.map((engine) => humanizeHeatmapToken(engine, 'motor')).join(', ')}</span>
+                      ) : (
+                        <span>Motor no informado</span>
+                      )}
+                      {mapExperience?.supports_reduced_motion ? <Badge variant="outline">motion seguro</Badge> : null}
+                    </div>
+                  </div>
+
+                  {layers.length ? (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Capas renderizadas</p>
+                      <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
+                        {layers.map((layer) => {
+                          const active = enabledLayers.includes(layer);
+                          return (
+                            <Button
+                              key={layer}
+                              type="button"
+                              size="sm"
+                              variant={active ? 'default' : 'outline'}
+                              aria-pressed={active}
+                              className="h-auto justify-start gap-2 px-3 py-2 text-left"
+                              onClick={() => {
+                                setEnabledLayers((current) =>
+                                  current.includes(layer)
+                                    ? current.filter((item) => item !== layer)
+                                    : [...current, layer],
+                                );
+                              }}
+                            >
+                              <Layers className="h-4 w-4 shrink-0" />
+                              <span className="min-w-0">
+                                <span className="block truncate">{humanizeHeatmapToken(layer)}</span>
+                                <span className={cn('block text-[11px] font-normal', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{describeHeatmapLayer(layer)}</span>
+                              </span>
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {layerGroups.length ? (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Capas disponibles</p>
+                      <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
+                        {layerGroups.slice(0, 6).map((layer) => (
+                          <div key={layer} className="rounded-lg border bg-muted/20 px-3 py-2">
+                            <p className="text-sm font-medium">{humanizeHeatmapToken(layer)}</p>
+                            <p className="text-xs text-muted-foreground">{describeHeatmapLayer(layer)}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {categoryLayerItems.length ? (
+                    <div className="mt-3 rounded-lg border bg-muted/20 p-3">
+                      <p className="text-sm font-medium">{uiLabels.category_layers || 'Capas por categoria'}</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {categoryLayerItems.map((item) => {
+                          const value = asString(item.key) ?? '';
+                          const active = filters.categoria === value;
+                          return (
+                            <Button
+                              key={value}
+                              type="button"
+                              size="sm"
+                              variant={active ? 'default' : 'outline'}
+                              onClick={() =>
+                                onFiltersChange((current) => {
+                                  const next = { ...current };
+                                  if (active) {
+                                    delete next.categoria;
+                                  } else {
+                                    next.categoria = value;
+                                  }
+                                  return next;
+                                })
+                              }
+                            >
+                              {item.label}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <ViewState
+                  status="empty"
+                  title="Sin capas publicadas"
+                  description="El backend aún no publicó contrato de capas para este mapa."
+                  className="mt-3 min-h-[130px]"
+                />
+              )}
+            </div>
+            </OperationsDisclosure>
+
             <div className="rounded-xl border bg-background p-3 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-2">
@@ -4128,6 +4019,144 @@ function OperationsHeatmapPanel({
             ) : null}
           </aside>
         </div>
+
+        <OperationsDisclosure label={uiLabels.map_reading || 'Calidad del mapa y lectura del territorio'}>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {mapStateCards.map((metric) => {
+            const Icon = metric.icon;
+            return (
+              <div key={metric.key} className="rounded-lg border bg-background/85 p-3 shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  {metric.badge ? <Badge variant={metric.badgeVariant ?? 'outline'}>{metric.badge}</Badge> : null}
+                </div>
+                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{metric.label}</p>
+                <p className="mt-1 text-lg font-semibold leading-tight">{metric.value}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{metric.detail}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div
+          data-testid="territorial-decision-brief"
+          className="overflow-hidden rounded-xl border border-primary/20 bg-[linear-gradient(135deg,hsl(var(--background)),hsl(var(--primary)/0.08),hsl(var(--background)))] shadow-sm"
+        >
+          <div className="flex flex-col gap-2 border-b bg-background/55 p-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Mesa territorial inteligente</p>
+              <h3 className="mt-1 text-lg font-semibold tracking-tight">Donde actuar, por que y con que prioridad</h3>
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
+                Resume calor territorial, senales IA, geocodificación y filtros para que el equipo no tenga que interpretar el mapa desde cero.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="secondary">{mainSegment}</Badge>
+              {coveragePercent !== undefined ? <Badge variant="outline">GPS {formatNumber(coveragePercent, '%')}</Badge> : null}
+            </div>
+          </div>
+          <div className="grid divide-y divide-border/70 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {territorialDecisionCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div key={card.key} className="min-w-0 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-muted-foreground">
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    <span className="truncate">{card.label}</span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-base font-semibold leading-snug">{card.value}</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {hasAiCockpit ? (
+          <OperationsDisclosure label={uiLabels.ai_technical_details || 'Detalles de la lectura territorial IA'}>
+          <div
+            data-testid="territorial-ai-cockpit"
+            className="overflow-hidden rounded-xl border border-primary/20 shadow-sm"
+            style={{
+              backgroundImage:
+                'linear-gradient(135deg, color-mix(in srgb, var(--brand-accent-1, #2563eb) 9%, transparent), hsl(var(--background)), color-mix(in srgb, var(--brand-accent-4, #14b8a6) 8%, transparent))',
+            }}
+          >
+            <div className="flex flex-col gap-3 border-b bg-background/45 p-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+                  <Brain className="h-5 w-5" />
+                  <span className={cn(
+                    'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full',
+                    aiUsedHf ? 'bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.18)]' : 'bg-amber-400 shadow-[0_0_0_4px_rgba(251,191,36,0.18)]',
+                  )} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">IA territorial</p>
+                    <Badge variant={aiUsedHf ? 'default' : 'secondary'}>{aiUsedHf ? 'Hugging Face activo' : 'fallback local'}</Badge>
+                    {aiAdvisoryOnly ? <Badge variant="outline">solo recomendaciones</Badge> : null}
+                  </div>
+                  <h3 className="mt-1 text-lg font-semibold leading-tight">Lectura automática de reclamos, encuestas y WhatsApp</h3>
+                  <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
+                    El CRM cruza intención, riesgo, participación y actividad conversacional para priorizar sin exponer claves ni cambiar estados automáticamente.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={statusVariant(aiState)}>{aiStateLabel}</Badge>
+                <Badge variant="outline">{aiMode}</Badge>
+                {aiZeroShotEnabled ? <Badge variant="secondary">zero-shot listo</Badge> : null}
+                {aiSafeFallback ? <Badge variant="outline">safe fallback</Badge> : null}
+              </div>
+            </div>
+            <div className="grid gap-0 divide-y divide-border/70 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
+              {aiMetricCards.map((metric) => {
+                const Icon = metric.icon;
+                return (
+                  <div key={metric.key} className="min-w-0 p-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-muted-foreground">
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span className="truncate">{metric.label}</span>
+                    </div>
+                    <p className="mt-2 truncate text-base font-semibold">{metric.value}</p>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">{metric.detail}</p>
+                  </div>
+                );
+              })}
+            </div>
+            {aiLayerHints.length || aiRecommendedActions.length ? (
+              <div className="grid gap-3 border-t bg-background/35 p-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+                {aiLayerHints.length ? (
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Capas IA sugeridas</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {aiLayerHints.map((hint) => (
+                        <Badge key={hint} variant="secondary" className="max-w-full truncate">
+                          {hint}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                {aiRecommendedActions.length ? (
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Siguiente acción IA</p>
+                    <div className="mt-2 grid gap-2 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                      {aiRecommendedActions.map((action, index) => (
+                        <ActionItemRow key={action.id || action.reason_code || action.title || index} item={action} />
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          </OperationsDisclosure>
+        ) : null}
+        </OperationsDisclosure>
       </CardContent>
     </Card>
   );

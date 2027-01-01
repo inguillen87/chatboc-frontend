@@ -282,7 +282,7 @@ describe('TenantImplementationCenterPage', () => {
   });
 
   it('uses the authorized tenant contract without inventing readiness', async () => {
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
 
     expect(screen.getByRole('heading', { name: /preparar la organización para operar/i })).toBeInTheDocument();
     expect(screen.getByTestId('tenant-provisioning-readiness')).toHaveAttribute('data-tenant-slug', 'gobierno-demo');
@@ -306,7 +306,7 @@ describe('TenantImplementationCenterPage', () => {
       nombre: 'Otro tenant',
     };
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
 
     expect(screen.getByTestId('channel-activation-checklist')).toHaveAttribute('data-tenant-slug', 'gobierno-demo');
     expect(screen.getByTestId('channel-activation-checklist')).toHaveAttribute('data-initial-tenant', '');
@@ -322,7 +322,7 @@ describe('TenantImplementationCenterPage', () => {
   });
 
   it('lets a tenant administrator preview but never renders the apply control', async () => {
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
 
     fireEvent.click(await screen.findByRole('button', { name: /previsualizar cambios/i }));
     expect(await screen.findByText(/previsualización verificada/i)).toBeInTheDocument();
@@ -343,7 +343,7 @@ describe('TenantImplementationCenterPage', () => {
       .mockResolvedValueOnce(blueprintDetail)
       .mockResolvedValueOnce({ ...blueprintDetail, application_receipt: blueprintReceipt });
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
 
     await screen.findByRole('heading', { name: /gobierno digital · núcleo operativo/i });
     expect(screen.queryByRole('button', { name: /aplicar configuración base/i })).not.toBeInTheDocument();
@@ -375,7 +375,7 @@ describe('TenantImplementationCenterPage', () => {
       write_performed: false,
     });
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
     fireEvent.click(await screen.findByRole('button', { name: /previsualizar cambios/i }));
     fireEvent.click(await screen.findByRole('button', { name: /aplicar configuración base/i }));
     fireEvent.click(screen.getByRole('button', { name: /confirmar aplicación/i }));
@@ -389,7 +389,7 @@ describe('TenantImplementationCenterPage', () => {
       application_receipt: blueprintReceipt,
     });
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
 
     const panel = await screen.findByTestId('tenant-blueprint-panel');
     expect(panel).toHaveAttribute('data-state', 'applied-compact');
@@ -436,7 +436,7 @@ describe('TenantImplementationCenterPage', () => {
       application_receipt: blueprintReceipt,
     });
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
     expect(await screen.findByTestId('government-mesa-unica-launch')).toBeInTheDocument();
     const channelRendersBeforeApply = channelChecklist.render.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /previsualizar preparación/i }));
@@ -459,7 +459,7 @@ describe('TenantImplementationCenterPage', () => {
       .mockRejectedValueOnce(new NetworkError('connection closed'))
       .mockResolvedValueOnce(blueprintApply);
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
     fireEvent.click(await screen.findByRole('button', { name: /previsualizar cambios/i }));
     fireEvent.click(await screen.findByRole('button', { name: /aplicar configuración base/i }));
     fireEvent.click(screen.getByRole('button', { name: /confirmar aplicación/i }));
@@ -479,7 +479,7 @@ describe('TenantImplementationCenterPage', () => {
       new ApiError('Conflict', 409, { error: { message: 'El manifiesto cambió; actualizá la previsualización.' } }),
     );
 
-    renderPage('/implementacion?tenant_slug=gobierno-demo');
+    renderPage('/implementacion?tenant_slug=gobierno-demo#configuracion-base');
     fireEvent.click(await screen.findByRole('button', { name: /previsualizar cambios/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/el manifiesto cambió/i);
@@ -509,7 +509,7 @@ describe('TenantImplementationCenterPage', () => {
           }),
     );
 
-    const view = renderPage('/implementacion');
+    const view = renderPage('/implementacion#configuracion-base');
     fireEvent.click(await screen.findByRole('button', { name: /previsualizar cambios/i }));
     await waitFor(() => expect(blueprintApi.previewTenantBlueprint).toHaveBeenCalledTimes(1));
 
@@ -517,7 +517,7 @@ describe('TenantImplementationCenterPage', () => {
     pageState.user.tenant_slug = 'organizacion-b';
     pageState.user.channel_activation.tenant = { slug: 'organizacion-b', nombre: 'Organización B' };
     view.rerender(
-      <MemoryRouter initialEntries={['/implementacion']}>
+      <MemoryRouter initialEntries={['/implementacion#configuracion-base']}>
         <TenantImplementationCenterPage />
       </MemoryRouter>,
     );

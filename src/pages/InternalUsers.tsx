@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { contiene } from '@/utils/buscar';
 import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
 
 const EMPLOYEES_API_BASE = '/api/admin/employees';
 
@@ -656,6 +657,7 @@ export default function InternalUsers({ embedded = false }: { embedded?: boolean
 function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; embedded: boolean }) {
   const Titulo = embedded ? 'h2' : 'h1';
   const Seccion = embedded ? 'h3' : 'h2';
+  const [parte, setParte] = useState('equipo');
   const nivelSeccion = embedded ? 3 : 2;
   const nivelSub = embedded ? 4 : 3;
   const [employees, setEmployees] = useState<InternalUser[]>([]);
@@ -879,6 +881,7 @@ function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; emb
         ) ?? null;
 
       setLastCreatedEmployee(createdEmployee);
+      setParte('equipo');
       toast.success('Empleado creado correctamente.');
       await fetchData();
       resetCreateForm();
@@ -958,86 +961,27 @@ function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; emb
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 pb-8">
-      <div className="rounded-lg border border-border/60 bg-card p-6 shadow-sm">
-        <div className="space-y-5">
-          <Badge variant="outline" className="w-fit border-primary/20 bg-background/80 px-3 py-1 text-primary">
-            <UserCog className="mr-2 h-3.5 w-3.5" />
-            Equipo interno
-          </Badge>
-          <div>
-            <Titulo className="text-3xl font-black tracking-tight text-foreground">Empleados, roles y permisos</Titulo>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-              Creá usuarios internos y definí qué puede ver, qué reclamos atiende y desde qué canales trabaja. La configuración operativa queda en avanzado.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="outline" className="rounded-full px-3 py-1">{employees.length} empleados</Badge>
-            <Badge variant="outline" className="rounded-full px-3 py-1">{categories.length} temas de ruteo</Badge>
-            <Badge variant="outline" className="rounded-full px-3 py-1">{coverage ? `${uncoveredCategories.length} temas sin responsable` : 'Cobertura no disponible'}</Badge>
-            <Badge variant="outline" className="rounded-full px-3 py-1">{unassignedCount === null ? 'Asignación no disponible' : `${unassignedCount} tickets sin asignar`}</Badge>
-          </div>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <Titulo className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Empleados, roles y permisos</Titulo>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Quién trabaja, qué puede ver y qué atiende.</p>
         </div>
-      </div>
+        {parte !== 'alta' ? (
+          <Button type="button" className="group min-h-11 shrink-0 gap-2" onClick={() => setParte('alta')}>
+            <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110 motion-reduce:transform-none" aria-hidden="true" /> Sumar empleado
+          </Button>
+        ) : null}
+      </header>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <TeamStatCard label="Empleados" value={employees.length.toLocaleString('es-AR')} helper="Usuarios internos activos" icon={Users2} />
-        <TeamStatCard label="Roles" value={roleOptions.length.toLocaleString('es-AR')} helper="Perfiles disponibles" icon={KeyRound} />
-        <TeamStatCard label="Temas de ruteo" value={categories.length.toLocaleString('es-AR')} helper="Catálogo y taxonomía publicados para asignar alcance" icon={Layers3} />
-        <TeamStatCard label="Sin asignar" value={unassignedCount === null ? 'No informado' : unassignedCount.toLocaleString('es-AR')} helper="Tickets abiertos sin responsable" icon={MapPinned} />
-      </div>
+      <SolapasPanel nombre="Partes de empleados" panelId="empleados-parte" activa={parte} onCambiar={setParte} className={embedded ? undefined : 'sticky top-[4.5rem] z-30'}
+        solapas={[
+          { id: 'equipo', label: 'Equipo', icon: Users2, aviso: employees.length ? String(employees.length) : null },
+          { id: 'alta', label: 'Sumar empleado', icon: UserPlus },
+          { id: 'cobertura', label: 'Cobertura', icon: AlertTriangle, aviso: !coverage ? 'no disponible' : uncoveredCategories.length ? `${uncoveredCategories.length} sin responsable` : null },
+        ]} />
 
-      <Accordion type="single" collapsible className="w-full">
-        <AccordionItem value="coverage">
-          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
-            <span className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
-              Diagnóstico avanzado de cobertura
-              {uncoveredCategories.length ? (
-                <Badge variant="outline" className="ml-2 rounded-full">
-                  {uncoveredCategories.length} sin responsable
-                </Badge>
-              ) : null}
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pt-4">
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-              <Card className="overflow-hidden border-border/60 bg-background/85 shadow-sm">
-                <CardHeader className="border-b border-border/50">
-                  <CardTitle>Cobertura operativa</CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-4 pt-6 md:grid-cols-3">
-                  <CoverageColumn title="Temas de ruteo" items={coverageCategories} emptyLabel="tema" />
-                  <CoverageColumn title="Zonas" items={coverageZones} emptyLabel="zona" />
-                  <CoverageColumn title="Canales" items={coverageChannels} emptyLabel="canal" />
-                </CardContent>
-              </Card>
-
-              <Card className="border-border/60 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <AlertTriangle className="h-4 w-4 text-amber-500" />
-                    Temas sin responsable
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {uncoveredCategories.length ? (
-                    <div className="flex flex-wrap gap-2">
-                      {uncoveredCategories.map((item) => (
-                        <Badge key={item.id || item.label} variant="outline" className="rounded-full px-3 py-1">
-                          {item.label || item.id}
-                        </Badge>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{coverage ? 'No hay temas sin responsable publicados por el servidor.' : 'No pudimos verificar la cobertura. No se puede confirmar que todos los temas tengan responsable.'}</p>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-
+      <div id="empleados-parte" role="tabpanel" aria-labelledby={idSolapa('empleados-parte', parte)}>
+      <div hidden={parte !== 'equipo'} className="space-y-5">
       {lastCreatedEmployee ? (
         <Card className="border-border/60 shadow-sm">
           <CardHeader>
@@ -1052,126 +996,6 @@ function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; emb
           </CardContent>
         </Card>
       ) : null}
-
-      <Accordion type="single" collapsible className="w-full" defaultValue="new-employee">
-        <AccordionItem value="new-employee">
-          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl px-4 py-3 text-left hover:no-underline">
-            <span className="flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-primary" />
-              Registrar nuevo empleado
-            </span>
-          </AccordionTrigger>
-          <AccordionContent>
-            <form onSubmit={handleCreate} className="space-y-5 rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
-              <section className="space-y-3">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">1. Datos de acceso</p>
-                  <p className="text-xs text-muted-foreground">El empleado entra con este email y cambia la contraseña después.</p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div className="space-y-2">
-                    <label htmlFor="empleado-nuevo-nombre" className="text-sm font-medium">Nombre visible</label>
-                    <Input id="empleado-nuevo-nombre" autoComplete="off" value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="Juan Pérez" required />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="empleado-nuevo-email" className="text-sm font-medium">Email de acceso</label>
-                    <Input id="empleado-nuevo-email" type="email" autoComplete="off" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="juan@tenant.gob.ar" required />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="empleado-nuevo-clave" className="text-sm font-medium">Contraseña temporal</label>
-                    <Input id="empleado-nuevo-clave" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-                  </div>
-                </div>
-              </section>
-
-              <section className="space-y-3">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">2. Perfil de trabajo</p>
-                  <p className="text-xs text-muted-foreground">Elegí una plantilla y después ajustá lo necesario.</p>
-                </div>
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                  {ROLE_TEMPLATES.map((template) => {
-                    const active = template.roles.some((role) => roles.includes(role));
-                    return (
-                      <button
-                        key={template.id}
-                        type="button"
-                        onClick={() => applyCreateTemplate(template)}
-                        className={`rounded-xl border p-3 text-left transition ${
-                          active
-                            ? 'border-primary bg-primary/10 text-primary'
-                            : 'border-border bg-background hover:border-primary/50'
-                        }`}
-                      >
-                        <span className="block text-sm font-semibold">{template.label}</span>
-                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">{template.description}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <OptionGroup
-                  label="Rol del usuario"
-                  options={roleOptions}
-                  selected={roles}
-                  keepOne
-                  onToggle={(value) => toggleValue(value, roles, setRoles, { keepOne: true })}
-                  empty="El servidor no publicó roles adicionales."
-                />
-              </section>
-
-              <section className="space-y-3">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">3. Alcance operativo</p>
-                  <p className="text-xs text-muted-foreground">Seleccioná los temas publicados que va a atender. El catálogo se administra por separado.</p>
-                </div>
-                <SearchableOptionGroup
-                  label="Qué reclamos atiende"
-                  options={categoryOptions}
-                  selected={categoriaIds}
-                  onToggle={(value) => toggleValue(value, categoriaIds, setCategoriaIds)}
-                  empty="No hay temas de ruteo publicados para esta organización."
-                />
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <OptionGroup
-                    label="Canales"
-                    options={channelOptions}
-                    selected={selectedChannels}
-                    onToggle={(value) => toggleValue(value, selectedChannels, setSelectedChannels)}
-                    empty="Sin canales publicados."
-                  />
-                  <OptionGroup
-                    label="Zonas operativas"
-                    options={zoneOptions}
-                    selected={selectedZonas}
-                    onToggle={(value) => toggleValue(value, selectedZonas, setSelectedZonas)}
-                    empty="Sin zonas configuradas."
-                  />
-                </div>
-              </section>
-
-              <Accordion type="single" collapsible>
-                <AccordionItem value="permissions">
-                  <AccordionTrigger headingLevel={nivelSub} className="rounded-xl border border-border/60 bg-background px-4 py-3 text-sm hover:no-underline">
-                    Ajustar permisos finos
-                    <Badge variant="outline" className="ml-2 rounded-full">{selectedPermisos.length} activos</Badge>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4">
-                    <PermissionGroupSelector
-                      selected={selectedPermisos}
-                      onToggle={(value) => toggleValue(value, selectedPermisos, setSelectedPermisos)}
-                    />
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-
-              <Button type="submit" className="w-full gap-2 rounded-xl sm:w-auto">
-                <UserPlus className="h-4 w-4" />
-                Crear empleado
-              </Button>
-            </form>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
 
       {editingUser ? (
         <div className="rounded-2xl border border-border/60 bg-card p-4 text-card-foreground shadow-sm">
@@ -1335,7 +1159,12 @@ function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; emb
               {filteredEmployees.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-4 text-center text-muted-foreground">
-                    {employees.length === 0 ? 'No hay empleados registrados.' : 'No hay empleados para ese filtro.'}
+                    {employees.length === 0 ? (
+                      <span className="flex flex-col items-center gap-3 py-4">
+                        Todavía no sumaste a nadie. Empezá por quien atiende los mensajes.
+                        <Button type="button" className="min-h-11 gap-2" onClick={() => setParte('alta')}><UserPlus className="h-4 w-4" aria-hidden="true" /> Sumar el primer empleado</Button>
+                      </span>
+                    ) : 'No hay empleados para ese filtro.'}
                   </td>
                 </tr>
               ) : null}
@@ -1344,6 +1173,186 @@ function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; emb
         </ZonaDesplazable>
       </div>
 
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <TeamStatCard label="Empleados" value={employees.length.toLocaleString('es-AR')} helper="Usuarios internos activos" icon={Users2} />
+        <TeamStatCard label="Roles" value={roleOptions.length.toLocaleString('es-AR')} helper="Perfiles disponibles" icon={KeyRound} />
+        <TeamStatCard label="Temas de ruteo" value={categories.length.toLocaleString('es-AR')} helper="Catálogo y taxonomía publicados para asignar alcance" icon={Layers3} />
+        <TeamStatCard label="Sin asignar" value={unassignedCount === null ? 'No informado' : unassignedCount.toLocaleString('es-AR')} helper="Tickets abiertos sin responsable" icon={MapPinned} />
+      </div>
+      </div>
+      <div hidden={parte !== 'alta'}>
+      <Accordion type="single" collapsible className="w-full" defaultValue="new-employee">
+        <AccordionItem value="new-employee">
+          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl px-4 py-3 text-left hover:no-underline">
+            <span className="flex items-center gap-2">
+              <UserPlus className="h-4 w-4 text-primary" />
+              Registrar nuevo empleado
+            </span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <form onSubmit={handleCreate} className="space-y-5 rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
+              <section className="space-y-3">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">1. Datos de acceso</p>
+                  <p className="text-xs text-muted-foreground">El empleado entra con este email y cambia la contraseña después.</p>
+                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div className="space-y-2">
+                    <label htmlFor="empleado-nuevo-nombre" className="text-sm font-medium">Nombre visible</label>
+                    <Input id="empleado-nuevo-nombre" autoComplete="off" value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="Juan Pérez" required />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="empleado-nuevo-email" className="text-sm font-medium">Email de acceso</label>
+                    <Input id="empleado-nuevo-email" type="email" autoComplete="off" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="juan@tenant.gob.ar" required />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="empleado-nuevo-clave" className="text-sm font-medium">Contraseña temporal</label>
+                    <Input id="empleado-nuevo-clave" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">2. Perfil de trabajo</p>
+                  <p className="text-xs text-muted-foreground">Elegí una plantilla y después ajustá lo necesario.</p>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                  {ROLE_TEMPLATES.map((template) => {
+                    const active = template.roles.some((role) => roles.includes(role));
+                    return (
+                      <button
+                        key={template.id}
+                        type="button"
+                        onClick={() => applyCreateTemplate(template)}
+                        className={`rounded-xl border p-3 text-left transition ${
+                          active
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border bg-background hover:border-primary/50'
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">{template.label}</span>
+                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">{template.description}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <OptionGroup
+                  label="Rol del usuario"
+                  options={roleOptions}
+                  selected={roles}
+                  keepOne
+                  onToggle={(value) => toggleValue(value, roles, setRoles, { keepOne: true })}
+                  empty="El servidor no publicó roles adicionales."
+                />
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">3. Alcance operativo</p>
+                  <p className="text-xs text-muted-foreground">Seleccioná los temas publicados que va a atender. El catálogo se administra por separado.</p>
+                </div>
+                <SearchableOptionGroup
+                  label="Qué reclamos atiende"
+                  options={categoryOptions}
+                  selected={categoriaIds}
+                  onToggle={(value) => toggleValue(value, categoriaIds, setCategoriaIds)}
+                  empty="No hay temas de ruteo publicados para esta organización."
+                />
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <OptionGroup
+                    label="Canales"
+                    options={channelOptions}
+                    selected={selectedChannels}
+                    onToggle={(value) => toggleValue(value, selectedChannels, setSelectedChannels)}
+                    empty="Sin canales publicados."
+                  />
+                  <OptionGroup
+                    label="Zonas operativas"
+                    options={zoneOptions}
+                    selected={selectedZonas}
+                    onToggle={(value) => toggleValue(value, selectedZonas, setSelectedZonas)}
+                    empty="Sin zonas configuradas."
+                  />
+                </div>
+              </section>
+
+              <Accordion type="single" collapsible>
+                <AccordionItem value="permissions">
+                  <AccordionTrigger headingLevel={nivelSub} className="rounded-xl border border-border/60 bg-background px-4 py-3 text-sm hover:no-underline">
+                    Ajustar permisos finos
+                    <Badge variant="outline" className="ml-2 rounded-full">{selectedPermisos.length} activos</Badge>
+                  </AccordionTrigger>
+                  <AccordionContent className="pt-4">
+                    <PermissionGroupSelector
+                      selected={selectedPermisos}
+                      onToggle={(value) => toggleValue(value, selectedPermisos, setSelectedPermisos)}
+                    />
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+
+              <Button type="submit" className="w-full gap-2 rounded-xl sm:w-auto">
+                <UserPlus className="h-4 w-4" />
+                Crear empleado
+              </Button>
+            </form>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+      </div>
+      <div hidden={parte !== 'cobertura'} className="space-y-4">
+      <Accordion type="single" collapsible className="w-full" defaultValue="coverage">
+        <AccordionItem value="coverage">
+          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              Diagnóstico avanzado de cobertura
+              {uncoveredCategories.length ? (
+                <Badge variant="outline" className="ml-2 rounded-full">
+                  {uncoveredCategories.length} sin responsable
+                </Badge>
+              ) : null}
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+              <Card className="overflow-hidden border-border/60 bg-background/85 shadow-sm">
+                <CardHeader className="border-b border-border/50">
+                  <CardTitle>Cobertura operativa</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-4 pt-6 md:grid-cols-3">
+                  <CoverageColumn title="Temas de ruteo" items={coverageCategories} emptyLabel="tema" />
+                  <CoverageColumn title="Zonas" items={coverageZones} emptyLabel="zona" />
+                  <CoverageColumn title="Canales" items={coverageChannels} emptyLabel="canal" />
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/60 shadow-sm">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <AlertTriangle className="h-4 w-4 text-amber-500" />
+                    Temas sin responsable
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {uncoveredCategories.length ? (
+                    <div className="flex flex-wrap gap-2">
+                      {uncoveredCategories.map((item) => (
+                        <Badge key={item.id || item.label} variant="outline" className="rounded-full px-3 py-1">
+                          {item.label || item.id}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{coverage ? 'No hay temas sin responsable publicados por el servidor.' : 'No pudimos verificar la cobertura. No se puede confirmar que todos los temas tengan responsable.'}</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="routing-matrix">
           <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
@@ -1357,6 +1366,8 @@ function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; emb
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+      </div>
+      </div>
     </div>
   );
 }
