@@ -47,9 +47,13 @@ describe('public detail history scope passthrough', () => {
     api.mockResolvedValue({ ...response, estado: 'resuelto', estado_ticket: 'en_proceso' });
     expect((await getTicketByNumber('M-400', '9999')).estado).toBe('resuelto');
   });
-  it('answers «not found» when only the team address asks for a token', async () => {
+  it.each([401, 403])('answers «not found» when only the team address refuses with %s', async (refusal) => {
     const error = (status: number) => Object.assign(new Error(String(status)), { status });
-    api.mockRejectedValueOnce(error(404)).mockRejectedValueOnce(error(404)).mockRejectedValueOnce(error(401));
+    api.mockRejectedValueOnce(error(404)).mockRejectedValueOnce(error(404)).mockRejectedValueOnce(error(refusal));
     await expect(getTicketByNumber('M-999', '9999')).rejects.toMatchObject({ status: 404 });
+  });
+  it('keeps a wrong PIN as such when the public address itself says so', async () => {
+    api.mockRejectedValueOnce(Object.assign(new Error('403'), { status: 403 }));
+    await expect(getTicketByNumber('M-999', '9999')).rejects.toMatchObject({ status: 403 });
   });
 });
