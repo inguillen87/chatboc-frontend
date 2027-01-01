@@ -45,7 +45,7 @@ describe('OrganizationDirectory', () => {
     expect(handlers.onProfile).toHaveBeenCalledWith('org-9');
     fireEvent.click(screen.getByRole('button', { name: 'Exportar CSV' }));
     expect(exportOrganizationsCsv).toHaveBeenLastCalledWith(manyTenants);
-    expect(screen.getByText(/aunque estén en otra página/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Exportar CSV' })).toHaveAttribute('title', expect.stringMatching(/aunque estén en otra página/));
   });
   it('resets pagination when changing page size and reaches the last partial page', () => {
     render(<OrganizationDirectory {...props()} tenants={manyTenants} total={25} />);
@@ -155,5 +155,20 @@ describe('OrganizationDirectory', () => {
     expect(handlers.onImpersonate).not.toHaveBeenCalled();
     expect(handlers.onEdit).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Datos institucionales de Colegio Norte' })).not.toBeInTheDocument();
+  });
+  it('tells a school on the business engine apart from a shop, and opens filtered by what was asked', () => {
+    const records = [tenants[0], { ...tenants[2], organization_type_label_contract: 'organization.type_label.v1', organization_type_label: 'Educación', id: 4, slug: 'escuela', nombre: 'Escuela Este' }, tenants[2]] as Tenant[];
+    render(<OrganizationDirectory {...props()} tenants={records} inicial={{ rubro: 'Educación' }} />);
+    expect(screen.getByRole('button', { name: 'Escuela Este' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Tienda Sur' })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Educación' })).toHaveValue('rubro:Educación');
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(screen.getByRole('button', { name: 'Tienda Sur' })).toBeVisible();
+  });
+  it('keeps the sheet of the chosen organization beside the list and marks its line', () => {
+    render(<OrganizationDirectory {...props()} elegida="colegio" ficha={<aside>Ficha abierta</aside>} />);
+    expect(screen.getByText('Ficha abierta')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Colegio Norte' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: 'Municipio Río' })).not.toHaveAttribute('aria-current');
   });
 });

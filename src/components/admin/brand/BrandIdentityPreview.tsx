@@ -33,7 +33,7 @@ export default function BrandIdentityPreview({ identity, name, portalUrl }: { id
   ].filter((logo) => logo.url);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2" data-testid="brand-preview">
+    <div className="grid gap-4" data-testid="brand-preview">
       <figure className="overflow-hidden rounded-xl border shadow-sm" style={typeStyle}>
         <div className="flex items-center gap-3 px-4 py-3 text-white" style={{ backgroundImage: header }} data-testid="brand-preview-header">
           <div className="min-w-0">
@@ -59,7 +59,7 @@ export default function BrandIdentityPreview({ identity, name, portalUrl }: { id
       </figure>
 
       <div className="grid content-start gap-4">
-        <div>
+        <div className="hidden lg:block">
           <p className="mb-2 text-xs font-medium text-muted-foreground">Paleta</p>
           <ul className="flex flex-wrap gap-3" aria-label="Colores de la paleta">
             {identity.palette.map((color, index) => (

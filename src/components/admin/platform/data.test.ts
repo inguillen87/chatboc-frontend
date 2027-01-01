@@ -50,9 +50,21 @@ describe('platform overview source boundaries', () => {
     } });
     expect(data.health.rows[0]).toEqual({
       slug: 'qa-public', name: 'QA qa-public', score: 66.67, status: 'warning',
-      alerts: ['Check pendiente: whatsapp_configured'],
+      alerts: ['Check pendiente: whatsapp_configured'], inactive: false,
     });
     expect(data.health.mean).toBe(66.67);
+  });
+
+  it('marks the evaluations of organizations that are switched off in the directory', () => {
+    const data = buildPlatformOverview({ tenants, total: 2, executiveSummary: executive([healthItem('qa-shop', 10), healthItem('qa-public', 40)]) });
+    expect(data.health.rows.map((row) => [row.slug, row.inactive])).toEqual([['qa-shop', true], ['qa-public', false]]);
+  });
+
+  it('counts organizations by the label people see, and keeps those without a type apart', () => {
+    const school = { ...tenants[1], id: 5, slug: 'qa-school', organization_type_label_contract: 'organization.type_label.v1', organization_type_label: 'Educación' };
+    const data = buildPlatformOverview({ tenants: [...tenants, school, { ...tenants[1], id: 6, slug: 'qa-none', tipo: '' }], total: 4 });
+    expect(data.rubroDistribution).toContainEqual({ key: 'Educación', count: 1 });
+    expect(data.rubroDistribution).toContainEqual({ key: 'Sin dato', count: 1 });
   });
 
   it('never multiplies a one-point health score by one hundred', () => {

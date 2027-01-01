@@ -24,8 +24,11 @@ const REASONS: Record<string, string> = {
 };
 
 async function call(path: string, method: 'GET' | 'POST', body?: Record<string, unknown>): Promise<Record<string, unknown>> {
+  let base: string;
+  // Outside chatboc.ar there is no address to ask: say it in words instead of showing the internal code.
+  try { base = metaCredentialApiBase(); } catch { throw new Error(REASONS.meta_operation_csrf_origin_required); }
   const response = await apiFetch(path, {
-    ...panelReadOptions(), method, ...(body ? { body } : {}), baseUrlOverride: metaCredentialApiBase(),
+    ...panelReadOptions(), method, ...(body ? { body } : {}), baseUrlOverride: base,
     singleAttempt: true, allowStartupRecovery: false, cache: 'no-store', responseType: 'response',
     suppressPanel401Redirect: true, sendAnonId: false,
   }) as Response;
@@ -48,8 +51,10 @@ export function PlatformActivationsCard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
+    setFailed(false);
     try {
       const [rubro, esquema, list] = await Promise.all([
         call('/api/internal/comunidades/rubro/estado', 'POST'), call('/api/internal/comunidades/esquema/estado', 'POST'),
@@ -64,6 +69,7 @@ export function PlatformActivationsCard() {
       setSenders(Array.isArray(list.senders) ? list.senders as MetaSender[] : []);
     } catch (error) {
       setMessage((error as Error).message);
+      setFailed(true);
     }
   }, []);
 
@@ -97,7 +103,7 @@ export function PlatformActivationsCard() {
 
       <div>
         <h3 className="text-sm font-semibold">Comunidades (consorcios, barrios cerrados y clubes)</h3>
-        {comunidades === null ? <p className="mt-1 text-sm text-muted-foreground">Consultando estado…</p> : <>
+        {comunidades === null ? <p className="mt-1 text-sm text-muted-foreground">{failed ? 'Estado no disponible.' : 'Consultando estado…'}</p> : <>
           <p className="mt-1 text-sm text-muted-foreground">
             Rubro: {comunidades.rubro ? 'creado' : 'pendiente'}. Tablas del módulo: {comunidades.esquema ? 'creadas' : 'pendientes'}.
           </p>
@@ -112,7 +118,7 @@ export function PlatformActivationsCard() {
 
       <div>
         <h3 className="text-sm font-semibold">Números de WhatsApp conectados por Meta</h3>
-        {senders === null ? <p className="mt-1 text-sm text-muted-foreground">Consultando números…</p>
+        {senders === null ? <p className="mt-1 text-sm text-muted-foreground">{failed ? 'Lista no disponible.' : 'Consultando números…'}</p>
           : !senders.length ? <p className="mt-1 text-sm text-muted-foreground">No hay números conectados.</p>
           : <ul className="mt-2 space-y-3">{senders.map((sender) => {
             const name = sender.display_name || sender.phone_number || `Número ${sender.sender_id}`;

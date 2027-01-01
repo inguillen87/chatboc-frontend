@@ -15,6 +15,8 @@ export interface PlatformHealthRow {
   score: number | null;
   status: string | null;
   alerts: string[];
+  /** Switched off in the directory: it is not working today, so it waits behind the ones that are. */
+  inactive: boolean;
 }
 export interface PlatformOverviewInput {
   tenants?: unknown;
@@ -40,6 +42,8 @@ export interface PlatformOverviewData {
   };
   planDistribution: PlatformDistributionItem[];
   typeDistribution: PlatformDistributionItem[];
+  /** By the label people see: a school or a building counts as such whatever engine it runs on. */
+  rubroDistribution: PlatformDistributionItem[];
   statusDistribution: PlatformDistributionItem[];
   crm: {
     loaded: number | null;
@@ -94,7 +98,7 @@ const activeState = (tenant: RecordValue): string => {
   return value === true ? 'active' : value === false ? 'inactive' : 'unknown';
 };
 
-const healthRows = (items: unknown[]): PlatformHealthRow[] => {
+const healthRows = (items: unknown[], off: Set<string>): PlatformHealthRow[] => {
   const seen = new Set<string>();
   const rows: PlatformHealthRow[] = [];
   for (const value of items) {
@@ -114,6 +118,7 @@ const healthRows = (items: unknown[]): PlatformHealthRow[] => {
       status: text(health?.status) ?? text(row.status),
       alerts: alerts.map(alert => text(alert) ?? text(record(alert)?.message) ?? text(record(alert)?.reason_code))
         .filter((alert): alert is string => alert !== null),
+      inactive: off.has(slug),
     });
   }
   return rows.sort((a, b) => (a.score ?? Infinity) - (b.score ?? Infinity) || a.slug.localeCompare(b.slug));
@@ -144,7 +149,7 @@ export function buildPlatformOverview(input: PlatformOverviewInput): PlatformOve
   const executiveItems = record(validExecutive?.tenant_health)?.items;
   const commandItems = record(validCommand?.tenants)?.items;
   const selectedHealth = Array.isArray(executiveItems) ? executiveItems : Array.isArray(commandItems) ? commandItems : null;
-  const rows = selectedHealth ? healthRows(selectedHealth) : [];
+  const rows = selectedHealth ? healthRows(selectedHealth, new Set(tenants.filter((_, index) => states[index] === 'inactive').map((tenant) => tenant.slug as string))) : [];
   const validScores = rows.map(row => row.score).filter((value): value is number => value !== null);
 
   const crmAvailable = !input.crmError && Array.isArray(input.crmItems)
@@ -174,6 +179,7 @@ export function buildPlatformOverview(input: PlatformOverviewInput): PlatformOve
         .map((tenant) => organizationTypeLabel(tenant.tipo, tenant)));
       return { ...row, label: labels.size === 1 ? [...labels][0] : organizationTypeLabel(row.key) };
     }),
+    rubroDistribution: distribution(tenants.map(tenant => text(tenant.tipo) ? organizationTypeLabel(tenant.tipo, tenant) : 'Sin dato')),
     statusDistribution: distribution(states),
     crm: {
       loaded: crmAvailable ? crmItems.length : null,

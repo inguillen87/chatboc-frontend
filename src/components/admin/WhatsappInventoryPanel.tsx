@@ -1,17 +1,18 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RefreshCw } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Tenant } from '@/types/superAdmin';
 import { WhatsappExternalNumberPayload, WhatsappNumberCreatePayload, WhatsappNumberInventoryItem, WhatsappNumberStatus } from '@/types/whatsapp';
 
-interface WhatsappInventoryPanelProps {
+export interface WhatsappInventoryPanelProps {
   numbers: WhatsappNumberInventoryItem[];
   tenants: Tenant[];
   loading: boolean;
@@ -22,6 +23,8 @@ interface WhatsappInventoryPanelProps {
   onAssign: (payload: { number_id: string | number; tenant_slug: string }) => void;
   onCreateNumber: (payload: WhatsappNumberCreatePayload) => void;
   onRegisterExternal: (payload: WhatsappExternalNumberPayload) => void;
+  /** Show only the list or only the forms. What was typed stays when going from one to the other. */
+  parte?: 'lista' | 'alta';
 }
 
 const STATUS_LABELS: Record<WhatsappNumberStatus, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
@@ -48,6 +51,7 @@ export const WhatsappInventoryPanel = ({
   onAssign,
   onCreateNumber,
   onRegisterExternal,
+  parte,
 }: WhatsappInventoryPanelProps) => {
   const formId = useId();
   const unassignedValue = `${formId}-unassigned`;
@@ -77,21 +81,21 @@ export const WhatsappInventoryPanel = ({
 
   return (
     <Card className="border-muted/60 shadow-sm">
-      <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+      <CardHeader className={cn('flex flex-row items-center justify-between gap-3 space-y-0 p-4', parte === 'alta' && 'hidden')}>
         <div>
-          <CardTitle>Inventario de WhatsApp</CardTitle>
-          <CardDescription>Registros y asignaciones por organización. La conexión y la aprobación del proveedor se comprueban por separado.</CardDescription>
+          <h2 className="font-semibold">Inventario de WhatsApp</h2>
+          <CardDescription>Qué número tiene cada organización. La conexión con Meta se comprueba aparte.</CardDescription>
         </div>
         <Button variant="outline" size="sm" className="min-h-11" onClick={onRefresh} disabled={loading}>
           <RefreshCw aria-hidden="true" className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           Recargar
         </Button>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className={cn('grid gap-5 p-4', parte !== 'alta' && 'pt-0')}>
         {error ? (
-          <div className="rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">{error}</div>
+          <div role="alert" className={cn('rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive', parte === 'alta' && 'hidden')}>{error}</div>
         ) : (
-          <div className="rounded-lg border">
+          <div className={cn('overflow-auto rounded-lg border', parte === 'alta' && 'hidden', parte && 'max-h-[calc(100dvh-20rem)] min-h-40')}>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -177,12 +181,12 @@ export const WhatsappInventoryPanel = ({
           </div>
         )}
 
-        <Separator />
+        {parte ? null : <Separator />}
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className={cn('grid gap-6 md:grid-cols-2', parte === 'lista' && 'hidden')}>
           <div className="space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Registrar número en inventario</h3>
+              <h2 className="text-sm font-semibold text-foreground">Registrar número en inventario</h2>
               <p className="text-xs text-muted-foreground">Guarda un número existente y su identificador de remitente en la plataforma.</p>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
@@ -262,7 +266,7 @@ export const WhatsappInventoryPanel = ({
 
           <div className="space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Registrar número externo</h3>
+              <h2 className="text-sm font-semibold text-foreground">Registrar número externo</h2>
               <p className="text-xs text-muted-foreground">Guarda el remitente y su asignación. Este registro no verifica el número con Meta ni prueba la entrega de mensajes.</p>
             </div>
             <div className="grid gap-3">
