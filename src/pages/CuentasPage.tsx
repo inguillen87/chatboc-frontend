@@ -8,6 +8,7 @@ import PieVecino, { useTituloDeComunidad } from '@/pages/vecino/PieVecino';
 import { apiFetch } from '@/utils/api';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 export interface GastoPublico {
   id: number; concepto: string; rubro: string; tipo: string; proveedor: string | null; comprobante: string | null;
   con_comprobante: boolean; importe: string; factura: { numero: string; fecha: string; aprobada_en: string | null } | null;
@@ -76,10 +77,10 @@ export default function CuentasPage() {
   }, [token, periodo]);
 
   useTituloDeComunidad(cuentas?.comunidad, 'Cuentas claras');
-  if (fallo && !cuentas) return <main className="mx-auto max-w-xl px-4 py-16 text-center">
+  if (fallo && !cuentas) return <ContenidoPrincipal className="mx-auto max-w-xl px-4 py-16 text-center">
     <h1 className="text-xl font-semibold">No pudimos abrir estas cuentas</h1>
-    <p className="mt-2 text-sm text-muted-foreground">Revisá que el enlace esté completo o pedile uno nuevo a la administración.</p></main>;
-  if (!cuentas) return <main className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-muted-foreground">Cargando las cuentas…</main>;
+    <p className="mt-2 text-sm text-muted-foreground">Revisá que el enlace esté completo o pedile uno nuevo a la administración.</p></ContenidoPrincipal>;
+  if (!cuentas) return <ContenidoPrincipal className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-muted-foreground">Cargando las cuentas…</ContenidoPrincipal>;
 
   const m = cuentas.moneda;
   const mes = cuentas.mes;
@@ -91,7 +92,7 @@ export default function CuentasPage() {
   const pct = cuentas.cobranza.cobranza_pct === null ? null : Number(cuentas.cobranza.cobranza_pct);
   const entrada = (i: number) => reducir ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.04 * i, duration: 0.25 } };
 
-  return <main className="min-h-screen bg-gradient-to-b from-sky-50 via-background to-background pb-12 dark:from-sky-950/40">
+  return <ContenidoPrincipal className="min-h-screen bg-gradient-to-b from-sky-50 via-background to-background pb-12 dark:from-sky-950/40">
     <header className="bg-gradient-to-r from-sky-700 via-indigo-700 to-violet-700 px-4 pb-10 pt-8 text-white">
       <div className="mx-auto max-w-3xl">
         <p className="flex items-center gap-2 text-sm font-medium text-white/85"><ReceiptText className="h-4 w-4" aria-hidden="true" />Cuentas claras</p>
@@ -177,5 +178,5 @@ export default function CuentasPage() {
       <p className="px-1 text-center text-xs text-muted-foreground">Información de solo lectura. No muestra datos personales ni la deuda de ninguna unidad.</p>
       <PieVecino />
     </div>
-  </main>;
+  </ContenidoPrincipal>;
 }

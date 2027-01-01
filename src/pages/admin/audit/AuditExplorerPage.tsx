@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 export const AuditExplorerPage: React.FC = () => {
   return (
@@ -21,7 +22,7 @@ export const AuditExplorerPage: React.FC = () => {
          <Button variant="outline">Filtrar por fecha</Button>
       </div>
 
-      <div className="border rounded-md bg-card overflow-x-auto">
+      <ZonaDesplazable className="border rounded-md bg-card overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-muted/50 border-b">
             <tr>
@@ -49,7 +50,7 @@ export const AuditExplorerPage: React.FC = () => {
             </tr>
           </tbody>
         </table>
-      </div>
+      </ZonaDesplazable>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { MenuConfig, AnyMenuItem, MenuItemType } from "@/types/TenantConfig";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,104 +11,139 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Trash2, Edit2, ChevronRight, ChevronDown } from "lucide-react";
+import { Plus, Trash2, Edit2, ChevronRight } from "lucide-react";
 
 interface MenuBuilderProps {
   value: MenuConfig;
   onChange: (value: MenuConfig) => void;
 }
 
+/** What each kind of option is called on screen. The stored value does not change. */
+const TIPOS: Record<MenuItemType, string> = {
+  submenu: "Submenú",
+  ticket_category: "Categoría de reclamo",
+  link: "Enlace",
+  action: "Acción",
+};
+
+const nombreDelTipo = (tipo: string) => TIPOS[tipo as MenuItemType] ?? tipo;
+
 const MenuItemEditor: React.FC<{
   item: AnyMenuItem;
+  esNueva?: boolean;
   onSave: (item: AnyMenuItem) => void;
   onCancel: () => void;
-}> = ({ item, onSave, onCancel }) => {
+}> = ({ item, esNueva = false, onSave, onCancel }) => {
   const [editedItem, setEditedItem] = useState<AnyMenuItem>({ ...item });
+  const id = useId();
 
-  const handleChange = (field: string, val: any) => {
-    setEditedItem((prev) => ({ ...prev, [field]: val }));
+  const handleChange = (field: string, val: unknown) => {
+    setEditedItem((prev) => ({ ...prev, [field]: val }) as AnyMenuItem);
   };
 
+  const sinNombre = !editedItem.label.trim();
+
   return (
-    <div className="space-y-3 p-4 border rounded-md bg-muted/20">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label>ID</Label>
+    <form
+      className="space-y-3 rounded-md border bg-muted/20 p-4"
+      aria-label={esNueva ? "Nueva opción del menú" : `Editar la opción ${item.label}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!sinNombre) onSave({ ...editedItem, label: editedItem.label.trim() });
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-nombre`}>Nombre de la opción</Label>
           <Input
-            value={editedItem.id}
-            onChange={(e) => handleChange("id", e.target.value)}
-          />
-        </div>
-        <div>
-          <Label>Label</Label>
-          <Input
+            id={`${id}-nombre`}
             value={editedItem.label}
+            autoFocus
+            required
             onChange={(e) => handleChange("label", e.target.value)}
           />
         </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-id`}>Identificador</Label>
+          <Input
+            id={`${id}-id`}
+            value={editedItem.id}
+            aria-describedby={`${id}-id-ayuda`}
+            onChange={(e) => handleChange("id", e.target.value)}
+          />
+          <p id={`${id}-id-ayuda`} className="text-xs text-muted-foreground">
+            Lo usa el sistema. Si la opción ya abre un submenú, no lo cambies.
+          </p>
+        </div>
       </div>
-      <div>
-        <Label>Description</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${id}-descripcion`}>Descripción (opcional)</Label>
         <Input
+          id={`${id}-descripcion`}
           value={editedItem.description || ""}
           onChange={(e) => handleChange("description", e.target.value)}
         />
       </div>
-      <div>
-        <Label>Type</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${id}-tipo`}>Qué hace al elegirla</Label>
         <Select
           value={editedItem.type}
           onValueChange={(val) => handleChange("type", val)}
         >
-          <SelectTrigger>
+          <SelectTrigger id={`${id}-tipo`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="submenu">Submenu</SelectItem>
-            <SelectItem value="ticket_category">Ticket Category</SelectItem>
-            <SelectItem value="link">Link</SelectItem>
-            <SelectItem value="action">Action</SelectItem>
+            <SelectItem value="submenu">Abre un submenú</SelectItem>
+            <SelectItem value="ticket_category">Inicia un reclamo de una categoría</SelectItem>
+            <SelectItem value="link">Abre un enlace</SelectItem>
+            <SelectItem value="action">Ejecuta una acción</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {editedItem.type === "ticket_category" && (
-        <div>
-          <Label>Ticket Category Slug</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-categoria`}>Categoría de reclamo (identificador)</Label>
           <Input
-            value={(editedItem as any).ticket_category || ""}
+            id={`${id}-categoria`}
+            value={(editedItem as { ticket_category?: string }).ticket_category || ""}
             onChange={(e) => handleChange("ticket_category", e.target.value)}
           />
         </div>
       )}
       {editedItem.type === "link" && (
-        <div>
-          <Label>URL</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-enlace`}>Dirección del enlace</Label>
           <Input
-            value={(editedItem as any).url || ""}
+            id={`${id}-enlace`}
+            inputMode="url"
+            placeholder="https://"
+            value={(editedItem as { url?: string }).url || ""}
             onChange={(e) => handleChange("url", e.target.value)}
           />
         </div>
       )}
       {editedItem.type === "action" && (
-        <div>
-          <Label>Action Name</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-accion`}>Nombre de la acción</Label>
           <Input
-            value={(editedItem as any).action || ""}
+            id={`${id}-accion`}
+            value={(editedItem as { action?: string }).action || ""}
             onChange={(e) => handleChange("action", e.target.value)}
           />
         </div>
       )}
 
-      <div className="flex justify-end gap-2 mt-2">
-        <Button variant="outline" size="sm" onClick={onCancel}>
-          Cancel
+      <div className="mt-2 flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" className="min-h-11 sm:min-h-9" onClick={onCancel}>
+          Cancelar
         </Button>
-        <Button size="sm" onClick={() => onSave(editedItem)}>
-          Save
+        <Button type="submit" className="min-h-11 sm:min-h-9" disabled={sinNombre}>
+          {esNueva ? "Agregar opción" : "Guardar"}
         </Button>
       </div>
-    </div>
+    </form>
   );
 };
 
@@ -119,11 +154,15 @@ const MenuList: React.FC<{
   level?: number;
 }> = ({ items, onUpdate, onEditSubmenu, level = 0 }) => {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [porBorrar, setPorBorrar] = useState<number | null>(null);
+  // A new option lives here until it is saved: cancelling leaves nothing behind in the menu.
+  const [nueva, setNueva] = useState<AnyMenuItem | null>(null);
 
   const handleDelete = (index: number) => {
     const newItems = [...items];
     newItems.splice(index, 1);
     onUpdate(newItems);
+    setPorBorrar(null);
   };
 
   const handleSaveItem = (index: number, newItem: AnyMenuItem) => {
@@ -134,74 +173,125 @@ const MenuList: React.FC<{
   };
 
   const handleAddItem = () => {
-    const newItem: AnyMenuItem = {
-      id: `item_${Date.now()}`,
-      label: "New Item",
-      type: "link",
-      url: "#",
-    };
-    onUpdate([...items, newItem]);
-    setEditingIndex(items.length); // Start editing the new item
+    setEditingIndex(null);
+    setPorBorrar(null);
+    setNueva({ id: `item_${Date.now()}`, label: "", type: "link", url: "" });
   };
 
   return (
     <div className={`space-y-2 ${level > 0 ? "ml-4 border-l pl-4" : ""}`}>
-      {items.map((item, index) => (
-        <div key={item.id || index} className="group">
-          {editingIndex === index ? (
-            <MenuItemEditor
-              item={item}
-              onSave={(newItem) => handleSaveItem(index, newItem)}
-              onCancel={() => setEditingIndex(null)}
-            />
-          ) : (
-            <div className="flex items-center justify-between p-2 border rounded-md hover:bg-muted/50">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-sm">{item.label}</span>
-                <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                  {item.type}
-                </span>
-                {item.type === "submenu" && onEditSubmenu && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6"
-                    onClick={() => onEditSubmenu(item.id)}
-                  >
-                    <ChevronRight size={14} />
-                  </Button>
+      {items.length === 0 && !nueva ? (
+        <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+          Este menú todavía no tiene opciones.
+        </p>
+      ) : null}
+      <ul className="space-y-2">
+        {items.map((item, index) => (
+          <li key={item.id || index}>
+            {editingIndex === index ? (
+              <MenuItemEditor
+                item={item}
+                onSave={(newItem) => handleSaveItem(index, newItem)}
+                onCancel={() => setEditingIndex(null)}
+              />
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 hover:bg-muted/50">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="break-words text-sm font-medium">{item.label}</span>
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                    {nombreDelTipo(item.type)}
+                  </span>
+                </div>
+                {porBorrar === index ? (
+                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Borrar la opción ${item.label}`}>
+                    <span className="text-sm">¿Borrar esta opción?</span>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      className="min-h-11 sm:min-h-9"
+                      autoFocus
+                      onClick={() => handleDelete(index)}
+                    >
+                      Sí, borrar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 sm:min-h-9"
+                      onClick={() => setPorBorrar(null)}
+                    >
+                      No
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1">
+                    {item.type === "submenu" && onEditSubmenu && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-11 gap-1 sm:min-h-9"
+                        onClick={() => onEditSubmenu(item.id)}
+                      >
+                        Ver opciones <ChevronRight size={14} aria-hidden="true" />
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-11 w-11 sm:h-9 sm:w-9"
+                      aria-label={`Editar la opción ${item.label}`}
+                      onClick={() => {
+                        setNueva(null);
+                        setPorBorrar(null);
+                        setEditingIndex(index);
+                      }}
+                    >
+                      <Edit2 size={16} aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-11 w-11 text-destructive hover:text-destructive sm:h-9 sm:w-9"
+                      aria-label={`Borrar la opción ${item.label}`}
+                      onClick={() => {
+                        setEditingIndex(null);
+                        setPorBorrar(index);
+                      }}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </Button>
+                  </div>
                 )}
               </div>
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => setEditingIndex(index)}
-                >
-                  <Edit2 size={14} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 text-destructive hover:text-destructive"
-                  onClick={() => handleDelete(index)}
-                >
-                  <Trash2 size={14} />
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      ))}
-      <Button
-        variant="outline"
-        size="sm"
-        className="w-full border-dashed"
-        onClick={handleAddItem}
-      >
-        <Plus size={14} className="mr-2" /> Add Item
-      </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {nueva ? (
+        <MenuItemEditor
+          item={nueva}
+          esNueva
+          onSave={(newItem) => {
+            onUpdate([...items, newItem]);
+            setNueva(null);
+          }}
+          onCancel={() => setNueva(null)}
+        />
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 w-full border-dashed"
+          onClick={handleAddItem}
+        >
+          <Plus size={14} className="mr-2" aria-hidden="true" /> Agregar opción
+        </Button>
+      )}
     </div>
   );
 };
@@ -234,22 +324,27 @@ const MenuBuilder: React.FC<MenuBuilderProps> = ({ value, onChange }) => {
 
   return (
     <Card className="w-full">
-      <CardHeader className="pb-3 border-b mb-3">
-        <CardTitle className="text-lg flex items-center gap-2">
-           <Button
-             variant="ghost"
-             size="sm"
-             className={activeSubmenuId ? "text-muted-foreground" : "font-bold"}
-             onClick={() => setActiveSubmenuId(null)}
-           >
-             Main Menu
-           </Button>
-           {activeSubmenuId && (
-             <>
-               <ChevronRight size={16} className="text-muted-foreground" />
-               <span className="font-bold">{activeSubmenuLabel}</span>
-             </>
-           )}
+      <CardHeader className="mb-3 border-b pb-3">
+        <CardTitle level={2} className="text-lg">
+          <nav aria-label="Menú que estás editando" className="flex flex-wrap items-center gap-2">
+            {activeSubmenuId ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-11 text-muted-foreground sm:min-h-9"
+                  onClick={() => setActiveSubmenuId(null)}
+                >
+                  Menú principal
+                </Button>
+                <ChevronRight size={16} className="text-muted-foreground" aria-hidden="true" />
+                <span className="font-bold" aria-current="page">{activeSubmenuLabel}</span>
+              </>
+            ) : (
+              <span className="px-3 font-bold" aria-current="page">Menú principal</span>
+            )}
+          </nav>
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -261,6 +356,7 @@ const MenuBuilder: React.FC<MenuBuilderProps> = ({ value, onChange }) => {
           />
         ) : (
           <MenuList
+            key={activeSubmenuId}
             items={value.submenus[activeSubmenuId] || []}
             onUpdate={(items) => handleSubmenuUpdate(activeSubmenuId, items)}
             onEditSubmenu={setActiveSubmenuId} // Allow nested submenus if needed

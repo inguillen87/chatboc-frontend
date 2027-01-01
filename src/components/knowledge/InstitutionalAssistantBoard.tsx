@@ -3,6 +3,7 @@ import {CheckCircle2,Download,Globe,HelpCircle,MessageCircle,Printer,ThumbsDown}
 import {METRIC_PERIODS,type KnowledgeQuestionMetrics} from './institutionalQuestionMetricsContract';
 import {InstitutionalTeamNotices} from './InstitutionalTeamNotices';
 
+import {H3,H4} from './niveles';
 const day=(iso:string)=>new Date(`${iso}T12:00:00`);
 const short=(iso:string)=>day(iso).toLocaleDateString('es-AR',{day:'numeric',month:'short'});
 const fill=(text:string,values:Record<string,string|number>)=>text.replace(/\{(\w+)\}/g,(whole,key)=>key in values?String(values[key]):whole);
@@ -63,7 +64,7 @@ export function InstitutionalAssistantBoard({data,days,canEdit,onDays,onOpenNode
   const more=ui as Record<string,string|undefined>;
   const reasons=Object.entries(feedback.reasons??{}).filter((entry):entry is [string,number]=>Number.isSafeInteger(entry[1])&&entry[1]>0&&typeof more[`reason_${entry[0]}`]==='string');
   return <div className="institutional-board">
-    <header className="institutional-board__head"><div><h3>{ui.title}</h3><p>{ui.description}</p></div>
+    <header className="institutional-board__head"><div><H3>{ui.title}</H3><p>{ui.description}</p></div>
       <div className="institutional-board__tools">
         <div role="group" aria-label={ui.period_choice} className="institutional-board__periods">{METRIC_PERIODS.map(period=>
           <button type="button" key={period} aria-pressed={days===period} onClick={()=>onDays(period)}>{fill(ui.period_option!,{days:period})}</button>)}</div>
@@ -80,7 +81,7 @@ export function InstitutionalAssistantBoard({data,days,canEdit,onDays,onOpenNode
         {reasons.length&&more.feedback_reasons?<dd>{more.feedback_reasons}: {reasons.map(([key,total])=>`${more[`reason_${key}`]} ${amount(total)}`).join(' · ')}.</dd>:null}</div>
     </dl>
     {activity.total?<div className="institutional-board__grid">
-      <section aria-label={chartTitle} className="institutional-board__card institutional-board__card--wide"><h4>{chartTitle}</h4>
+      <section aria-label={chartTitle} className="institutional-board__card institutional-board__card--wide"><H4>{chartTitle}</H4>
         <p className="institutional-board__readout" aria-hidden="true">{shown!==null?<><strong>{amount(columns[shown].count)}</strong> {named(columns[shown])}</>:null}</p>
         <div role="img" aria-label={`${chartTitle}. ${ui.activity}: ${activity.total}. ${named(columns[peak])}: ${top}.`} className="institutional-board__columns" onMouseLeave={()=>setLit(null)}>
           {columns.map((item,index)=><span key={item.date} data-lit={shown===index?'true':undefined} title={`${named(item)}: ${item.count}`} onMouseEnter={()=>setLit(index)} onClick={()=>setLit(index)}>
@@ -88,14 +89,14 @@ export function InstitutionalAssistantBoard({data,days,canEdit,onDays,onOpenNode
         </div>
         <p className="institutional-board__axis" aria-hidden="true"><span>{short(columns[0].date)}</span><span>{short(columns[columns.length-1].date)}</span></p>
       </section>
-      {topics.length?<section aria-label={ui.visited_by_node} className="institutional-board__card"><h4>{ui.visited_by_node}</h4>
+      {topics.length?<section aria-label={ui.visited_by_node} className="institutional-board__card"><H4>{ui.visited_by_node}</H4>
         <ul className="institutional-board__bars">{topics.map(row=><li key={row.node_id}><span>{row.title??ui.retired_node}</span><b>{amount(row.count)}</b>
           <i aria-hidden="true"><i style={{width:`${row.count/most*100}%`}}/></i></li>)}</ul></section>:null}
-      <section aria-label={ui.channels} className="institutional-board__card"><h4>{ui.channels}</h4>
+      <section aria-label={ui.channels} className="institutional-board__card"><H4>{ui.channels}</H4>
         <ul className="institutional-board__bars">{channels.map(({key,label,icon:Icon})=><li key={key}><span><Icon size={18} aria-hidden="true"/>{label}</span><b>{amount(activity.by_channel[key])}</b>
           <i aria-hidden="true"><i style={{width:`${activity.by_channel[key]/activity.total*100}%`}}/></i></li>)}</ul></section>
     </div>:null}
-    <section aria-label={ui.improve} className="institutional-board__card institutional-board__improve"><h4>{ui.improve}</h4>
+    <section aria-label={ui.improve} className="institutional-board__card institutional-board__improve"><H4>{ui.improve}</H4>
       {improve.length?<><p>{ui.improve_description}</p><ol>{improve.map(row=>{
         const name=row.is_start?ui.improve_start!:row.title??ui.retired_node;
         return <li key={row.node_id}><div><strong>{name}</strong><p>

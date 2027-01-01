@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { CalendarCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import type { KnowledgeWorkspace } from './institutionalAssistantContract';
+import {H3,H4} from './niveles';
 import { parseAgendas, parseCounts, parseDeskDay, parseMonth, turnosEndpoint, turnosPath, turnosProblem, turnosRequest, turnosWords,
   type Agenda, type DayCount, type DeskBooking, type TurnosUi } from './municipalTurnos';
 
@@ -203,7 +204,7 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
         <p className="break-all"><a className="inline-flex min-h-11 items-center underline" href={link} target="_blank" rel="noreferrer">{link}</a></p>
         <button type="button" className={`mt-2 ${quiet}`} onClick={() => void copy()}><Copy className="h-4 w-4" aria-hidden="true" />Copiar el enlace</button>
         <p role="status" className="mt-1 min-h-5">{copied ? 'Enlace copiado.' : ''}</p></div> : null}
-      {saved.length ? <section className="mt-4" aria-labelledby={`${id}-desk`}><h3 id={`${id}-desk`} className="text-sm font-semibold">Quién viene</h3>
+      {saved.length ? <section className="mt-4" aria-labelledby={`${id}-desk`}><H3 id={`${id}-desk`} className="text-sm font-semibold">Quién viene</H3>
         {month && month.booked ? <p className="mt-1 text-sm text-muted-foreground" data-testid="appointments-month">Este mes: {month.booked} {month.booked === 1 ? 'turno pedido' : 'turnos pedidos'}
           {month.whatsapp ? `, ${month.whatsapp} desde WhatsApp` : ''}{month.cancelled ? `, ${month.cancelled} ${month.cancelled === 1 ? 'cancelado' : 'cancelados'}` : ''}.</p> : null}
         {saved.every((agenda) => !(counts[agenda.id ?? ''] ?? []).length) ? <p className="mt-1 text-sm">Nadie sacó turno para los próximos días.</p>
@@ -214,7 +215,7 @@ export default function KnowledgeAppointments({ workspace, tenantSlug, standalon
         {deskState === 'loading' ? <p role="status" className="mt-2 text-sm">Leyendo…</p> : null}
         {deskState === 'failed' ? <p role="alert" className="mt-2 text-sm">No se pudo leer o cancelar. Probá de nuevo.</p> : null}
         {desk ? <div className="mt-3" data-testid="appointments-desk">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold first-letter:uppercase">{desk.label}</h4>
+          <div className="flex flex-wrap items-center justify-between gap-2"><H4 className="text-sm font-semibold first-letter:uppercase">{desk.label}</H4>
             {desk.bookings.length ? <button type="button" className={quiet} onClick={() => printDesk(deskDocument((agendas ?? []).find((agenda) => agenda.id === desk.agenda)?.name ?? '', desk.label, desk.bookings))}>
               <Printer className="h-4 w-4" aria-hidden="true" />Imprimir la lista</button> : null}</div>
           {desk.bookings.length ? <ol className="mt-1 divide-y divide-border border-y border-border">{desk.bookings.map((row) => <li key={row.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[4rem_1fr_auto] sm:items-start">

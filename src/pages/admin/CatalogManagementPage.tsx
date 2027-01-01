@@ -544,7 +544,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
             {inventoryStats.requestId ? <Badge variant="secondary">request_id: {String(inventoryStats.requestId)}</Badge> : null}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
             <DialogTrigger asChild>
               <Button disabled={!effectiveTenantSlug}>
@@ -576,7 +576,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         <MetricCard icon={Boxes} label="Ítems registrados" value={String(inventoryStats.total ?? '--')} />
         <MetricCard icon={PackageCheck} label="Disponibilidad informada" value={String(inventoryStats.available ?? '--')} />
         <MetricCard icon={PackageX} label="Stock sin validar" value={String(inventoryStats.stockUnknown ?? '--')} />
@@ -637,14 +637,14 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
             </div>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-5 p-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <CardContent className="grid grid-cols-1 gap-5 p-5 xl:grid-cols-[minmax(0,1fr)_420px]">
           <div className="space-y-3">
             {promotions.length === 0 ? (
               <div className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
                 Todavía no hay promociones configuradas. Creá una primera regla para mostrar descuentos en la tienda, WhatsApp y el pago.
               </div>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {promotions.slice(0, 6).map((promotion) => (
                   <div key={promotion.id} className="rounded-lg border bg-background p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
@@ -793,14 +793,14 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
               <Input aria-label="Precio máximo" placeholder="Máx. $" className="w-[90px]" type="number" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
             </div>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[180px]"><SelectValue placeholder="Categoría" /></SelectTrigger>
+              <SelectTrigger aria-label="Filtrar por categoría" className="w-[180px]"><SelectValue placeholder="Categoría" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
                 {categories.map((category: any) => <SelectItem key={category} value={category}>{category}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={stockFilter} onValueChange={setStockFilter}>
-              <SelectTrigger className="w-[150px]"><SelectValue placeholder="Stock" /></SelectTrigger>
+              <SelectTrigger aria-label="Filtrar por stock" className="w-[150px]"><SelectValue placeholder="Stock" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todo</SelectItem>
                 <SelectItem value="in_stock">Con stock</SelectItem>
@@ -809,7 +809,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
             </Select>
             {isWinery ? (
               <Select value={varietalFilter} onValueChange={setVarietalFilter}>
-                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Varietal" /></SelectTrigger>
+                <SelectTrigger aria-label="Filtrar por varietal" className="w-[150px]"><SelectValue placeholder="Varietal" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
                   {varietals.map((varietal: any) => <SelectItem key={varietal} value={varietal}>{varietal}</SelectItem>)}
@@ -830,7 +830,7 @@ const CatalogManagementPage = ({ tenantSlugOverride, embedded = false }: Catalog
                     <TableHead>Item</TableHead>
                     <TableHead className="w-[180px]">Precio</TableHead>
                     <TableHead className="w-[130px]">Stock</TableHead>
-                    <TableHead className="w-[90px]"></TableHead>
+                    <TableHead className="w-[90px]"><span className="sr-only">Acciones</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -965,7 +965,7 @@ const MarketplaceReadinessPanel = ({ readiness }: { readiness: MarketplaceReadin
   return (
     <Card className="overflow-hidden border-primary/10">
       <CardContent className="p-0">
-        <div className="grid gap-0 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-0 lg:grid-cols-[340px_minmax(0,1fr)]">
           <div className="border-b bg-muted/30 p-5 lg:border-b-0 lg:border-r">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -979,13 +979,13 @@ const MarketplaceReadinessPanel = ({ readiness }: { readiness: MarketplaceReadin
                 {ready ? 'Sin bloqueos' : blockers.length ? 'Bloqueado' : readinessKnown ? 'Revisar' : 'Sin verificar'}
               </Badge>
             </div>
-            <Progress value={score ?? 0} className="mt-4 h-2" />
+            <Progress aria-label="Preparación del marketplace" value={score ?? 0} className="mt-4 h-2" />
             <p className="mt-3 text-sm text-muted-foreground">
               Estado calculado por backend con productos, imágenes, precios, stock, promociones y checkout.
             </p>
           </div>
 
-          <div className="grid gap-4 p-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid grid-cols-1 gap-4 p-5 xl:grid-cols-[minmax(0,1fr)_300px]">
             <div className="space-y-3">
               {blockers.length ? (
                 <div className="rounded-lg border border-destructive/25 bg-destructive/5 p-4">
@@ -1025,7 +1025,7 @@ const MarketplaceReadinessPanel = ({ readiness }: { readiness: MarketplaceReadin
               {warnings.length ? (
                 <div className="rounded-lg border p-4">
                   <p className="mb-3 font-semibold">Mejoras recomendadas</p>
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {warnings.slice(0, 4).map((item) => (
                       <ReadinessIssue key={item.id || item.label || item.next_action} item={item} compact />
                     ))}

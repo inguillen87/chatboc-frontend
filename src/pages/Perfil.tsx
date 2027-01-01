@@ -494,7 +494,7 @@ const ControlCenterCardButton = ({
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">{item.title}</p>
-          <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{item.description}</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
         </div>
       </div>
       <span className="mt-3 inline-flex items-center gap-2 pl-12 text-xs font-semibold text-primary">
@@ -4425,7 +4425,7 @@ export default function Perfil() {
         {workspaceCapabilities.team && (
           <WorkspacePanel active={activeProfileTab === "empleados" && workspaceCapabilities.team} label="Equipo y permisos">
             <React.Suspense fallback={<ProfileTabFallback label="Cargando empleados..." />}>
-              <InternalUsers />
+              <InternalUsers embedded />
             </React.Suspense>
           </WorkspacePanel>
         )}

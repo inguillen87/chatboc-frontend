@@ -31,6 +31,7 @@ import { fechaCorta, guardarIdioma, IDIOMAS, IdiomaContext, idiomaInicial, tradu
 import type { Idioma } from '@/pages/vecino/idioma';
 import { fondoDeMarca, tintaSobre } from '@/pages/vecino/tinta';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 export interface Lugar {
   comunidad_id: number; unidad_id: number; comunidad: string; tipo: string; moneda: string; unidad: string; rol: string;
   whatsapp?: string | null;
@@ -143,7 +144,7 @@ const TOQUE = 'transition active:scale-[0.97] motion-reduce:transition-none moti
 /** While the portal opens: the shape of what is coming, instead of a blank page. */
 export function EsqueletoPortal({ texto }: { texto: string }) {
   const bloque = 'animate-pulse rounded-3xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-800';
-  return <main aria-busy="true" className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
+  return <ContenidoPrincipal aria-busy="true" className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
     <div className="bg-gradient-to-br from-slate-300 to-slate-200 px-5 pb-16 pt-8 dark:from-slate-800 dark:to-slate-700">
       <div className="mx-auto flex max-w-2xl items-center gap-4">
         <img src={CHATBOC_AGENT_AVATAR} alt="" className="h-20 w-20 shrink-0 animate-bounce motion-reduce:animate-none" />
@@ -157,7 +158,7 @@ export function EsqueletoPortal({ texto }: { texto: string }) {
       <div className={`h-56 ${bloque}`} />
       <p role="status" className="text-center text-sm text-muted-foreground">{texto}</p>
     </div>
-  </main>;
+  </ContenidoPrincipal>;
 }
 
 function Seccion({ id, titulo, Icono, color, children }: { id: string; titulo: string; Icono: typeof Building2; color: string; children: React.ReactNode }) {
@@ -259,10 +260,10 @@ export default function VecinoPortalPage() {
     return () => { document.title = anterior; };
   }, [marcaDe, comunidadActual]);
 
-  if (fallo) return <main className="mx-auto max-w-md px-6 py-16 text-center">
+  if (fallo) return <ContenidoPrincipal className="mx-auto max-w-md px-6 py-16 text-center">
     <img src={CHATBOC_AGENT_AVATAR} alt="" className="mx-auto h-32 w-32" />
     <h1 className="mt-4 text-xl font-bold">{fallo === 'vencido' ? t('vencido') : t('noAbre')}</h1>
-    <p className="mt-2 text-muted-foreground">{t('pedirOtro')}</p></main>;
+    <p className="mt-2 text-muted-foreground">{t('pedirOtro')}</p></ContenidoPrincipal>;
   if (!portal) return <EsqueletoPortal texto={t('abriendo')} />;
 
   const lugar = portal.lugares[Math.min(elegido, portal.lugares.length - 1)];
@@ -289,7 +290,7 @@ export default function VecinoPortalPage() {
   const tinta = tintaSobre(portal.marca?.color);
   return <IdiomaContext.Provider value={idioma}><Festejo clave={festejo?.clave ?? null} texto={festejo?.texto ?? ''} onFin={() => setFestejo(null)} />
     <BienvenidaVecino nombre={portal.nombre} comunidad={lugar.comunidad} />
-    <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
+    <ContenidoPrincipal className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
     {/* Painted with the administration's colour; the letters take whichever ink reads on it. */}
     <header className={`relative bg-gradient-to-br ${portal.marca?.color ? '' : tipo.fondo} px-5 pb-16 pt-14 ${tinta === 'blanca' ? 'text-white' : 'text-slate-950'} sm:pt-8`}
       style={portal.marca?.color ? { backgroundImage: fondoDeMarca(portal.marca.color) } : undefined}>
@@ -486,5 +487,5 @@ export default function VecinoPortalPage() {
       <p className="px-2 text-center text-xs text-slate-600 dark:text-slate-300">{t('enlacePersonal')}</p>
       <PieVecino privacidad={t('privacidad')} hechoCon={t('hechoCon')} />
     </div>
-  </main></IdiomaContext.Provider>;
+  </ContenidoPrincipal></IdiomaContext.Provider>;
 }

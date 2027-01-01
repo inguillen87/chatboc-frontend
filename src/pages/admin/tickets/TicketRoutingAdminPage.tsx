@@ -32,7 +32,7 @@ export const TicketRoutingAdminPage: React.FC = () => {
             {rules.map((rule, idx) => (
                <div key={rule.id} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-4 items-center bg-muted/20 p-2 rounded border border-transparent hover:border-muted-foreground/20 transition-colors">
                   <Select defaultValue={rule.category}>
-                    <SelectTrigger className="bg-background"><SelectValue placeholder="Categoría..." /></SelectTrigger>
+                    <SelectTrigger aria-label="Categoría" className="bg-background"><SelectValue placeholder="Categoría..." /></SelectTrigger>
                     <SelectContent>
                        <SelectItem value="Vialidad">Vialidad (Baches, Calles)</SelectItem>
                        <SelectItem value="Luminarias">Luminarias</SelectItem>
@@ -43,7 +43,7 @@ export const TicketRoutingAdminPage: React.FC = () => {
                   </Select>
 
                   <Select defaultValue={rule.zone}>
-                    <SelectTrigger className="bg-background"><SelectValue placeholder="Zona..." /></SelectTrigger>
+                    <SelectTrigger aria-label="Zona" className="bg-background"><SelectValue placeholder="Zona..." /></SelectTrigger>
                     <SelectContent>
                        <SelectItem value="Zona Norte">Zona Norte</SelectItem>
                        <SelectItem value="Zona Sur">Zona Sur</SelectItem>
@@ -53,7 +53,7 @@ export const TicketRoutingAdminPage: React.FC = () => {
                   </Select>
 
                   <Select defaultValue={rule.assignee}>
-                    <SelectTrigger className="bg-background"><SelectValue placeholder="Empleado / Equipo..." /></SelectTrigger>
+                    <SelectTrigger aria-label="Empleado o equipo" className="bg-background"><SelectValue placeholder="Empleado / Equipo..." /></SelectTrigger>
                     <SelectContent>
                        <SelectItem value="equipo_a">Equipo A (Cuadrilla)</SelectItem>
                        <SelectItem value="empleado_b">Empleado B (Supervisor)</SelectItem>

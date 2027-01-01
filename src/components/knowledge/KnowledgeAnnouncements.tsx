@@ -3,6 +3,7 @@ import { Megaphone } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
+import {H3} from './niveles';
 type Template = { name: string; language: string; category: string; body: string; footer: string; quick_reply: string; example: string[] };
 export type AnnouncementsOverview = { organization: string; audience: number; signup_offered: boolean; sending: { available: boolean; blocked: string | null };
   limits: { notice: number }; template: Template; ui: Record<string, string> };
@@ -82,7 +83,7 @@ export default function KnowledgeAnnouncements({ workspace }: { workspace: Knowl
   return <section className="mt-4 rounded-xl border border-border bg-card p-4" aria-labelledby={`${id}-title`}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 id={`${id}-title`} className="text-base font-semibold">{ui('title', 'Avisos por WhatsApp')}</h3>
+        <H3 id={`${id}-title`} className="text-base font-semibold">{ui('title', 'Avisos por WhatsApp')}</H3>
         <p className="text-sm text-muted-foreground">{ui('intro', 'Para avisar un cambio de horario, una fecha o un trámite nuevo a quienes pidieron recibir avisos.')}</p>
       </div>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

@@ -116,7 +116,7 @@ export const ChatStreamRenderer: React.FC<ChatStreamRendererProps> = ({ streamSo
 
       {/* Error state */}
       {error && (
-         <div className="mt-2 text-xs text-red-500 font-medium">
+         <div className="mt-2 text-xs text-red-700 dark:text-red-400 font-medium">
            ⚠️ Se interrumpió la conexión: {error}
          </div>
       )}

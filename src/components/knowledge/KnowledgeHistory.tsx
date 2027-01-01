@@ -3,6 +3,7 @@ import { History } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
+import {H3} from './niveles';
 type Entry = { at: string | null; operation: string; label: string; version: string | null; topic_count: number;
   topics: Array<{ id: string; title: string | null }>; current: boolean; by: string | null };
 type HistoryUi = { title: string; intro: string; empty: string; current: string; topics_one: string; topics_many: string;
@@ -64,7 +65,7 @@ export default function KnowledgeHistory({ workspace }: { workspace: KnowledgeWo
   return <section className="mt-4 rounded-xl border border-border bg-card p-4" aria-labelledby="knowledge-history-title">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 id="knowledge-history-title" className="text-base font-semibold">{ui?.title ?? 'Historial de cambios'}</h3>
+        <H3 id="knowledge-history-title" className="text-base font-semibold">{ui?.title ?? 'Historial de cambios'}</H3>
         <p className="text-sm text-muted-foreground">{ui?.intro ?? 'Qué se cambió en las respuestas y cuándo.'}</p>
       </div>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

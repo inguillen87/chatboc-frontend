@@ -556,7 +556,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
   return (
     <div className={`space-y-6 ${isEmbeddedInProfile ? 'p-0 bg-transparent min-h-0' : 'p-3 sm:p-6 bg-gray-50 dark:bg-slate-950 min-h-screen'}`}>
       {error ? (
-        <div role="alert" className="p-8 text-center text-red-500">
+        <div role="alert" className="p-8 text-center text-red-700 dark:text-red-400">
           <AlertCircle className="w-12 h-12 mx-auto mb-4" />
           <p>{error}</p>
           <Button onClick={fetchData} variant="outline" className="mt-4">Reintentar</Button>
@@ -781,7 +781,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
           </div>
           <div className="mb-3 grid gap-2 md:grid-cols-3">
             <Select value={leadPriorityFilter} onValueChange={setLeadPriorityFilter}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtrar por prioridad">
                 <SelectValue placeholder="Prioridad" />
               </SelectTrigger>
               <SelectContent>
@@ -792,7 +792,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
               </SelectContent>
             </Select>
             <Select value={leadTenantFilter} onValueChange={setLeadTenantFilter}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtrar por organización">
                 <SelectValue placeholder="Tenant" />
               </SelectTrigger>
               <SelectContent>

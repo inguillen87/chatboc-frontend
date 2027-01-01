@@ -3,6 +3,7 @@ import { FileText, Printer } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
+import {H3,H4,H5} from './niveles';
 type Row = { title: string | null; count: number };
 export type MonthlyReport = {
   organization: string; month: string; month_label: string; title?: string; period?: { from: string; to: string } | null; partial: boolean; generated: string; months: Array<{ value: string; label: string }>; summary: string[];
@@ -146,7 +147,7 @@ export default function KnowledgeMonthlyReport({ workspace }: { workspace: Knowl
   return <section className="mt-4 rounded-xl border border-border bg-card p-4" aria-labelledby={`${id}-title`}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 id={`${id}-title`} className="text-base font-semibold">{ui('title', 'Informe mensual')}</h3>
+        <H3 id={`${id}-title`} className="text-base font-semibold">{ui('title', 'Informe mensual')}</H3>
         <p className="text-sm text-muted-foreground">{ui('intro', 'El mes del asistente en una página: cuánta gente lo usó, qué buscó, qué quedó sin respuesta y qué corrigió el equipo.')}</p>
       </div>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
@@ -177,15 +178,15 @@ export default function KnowledgeMonthlyReport({ workspace }: { workspace: Knowl
           {invalid ? <p role="alert" className="mt-2 text-sm text-destructive">{ui('period_invalid', 'Elegí dos fechas, la primera anterior a la segunda, con 62 días como máximo entre ambas.')}</p> : null}
         </details>
         <div>
-          <h4 className="text-lg font-semibold">{heading(data)}</h4>
+          <H4 className="text-lg font-semibold">{heading(data)}</H4>
           <p className="text-sm text-muted-foreground">{data.organization} · {ui('generated', 'Generado el {date}.').replace('{date}', data.generated)}{data.partial ? ` ${ui('partial', 'Mes en curso: datos hasta hoy.')}` : ''}</p>
         </div>
         <div>
-          <h5 className="text-sm font-semibold">{ui('summary', 'En pocas palabras')}</h5>
+          <H5 className="text-sm font-semibold">{ui('summary', 'En pocas palabras')}</H5>
           <div className="mt-1 grid gap-1 text-base">{data.summary.map((line) => <p key={line}>{line}</p>)}</div>
         </div>
         <div>
-          <h5 className="text-sm font-semibold">{ui('activity', 'Uso del asistente')}</h5>
+          <H5 className="text-sm font-semibold">{ui('activity', 'Uso del asistente')}</H5>
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {tile(n(data.activity.total), ui('activity_total', 'Consultas en total'), data.partial ? undefined : ui('previous', 'Mes anterior: {n}').replace('{n}', n(data.activity.previous_total)))}
             {tile(n(data.activity.by_channel.web_reader), ui('channel_web', 'Por la web'))}
@@ -210,18 +211,18 @@ export default function KnowledgeMonthlyReport({ workspace }: { workspace: Knowl
           </figure> : null}
         </div>
         {data.activity.total === 0 ? null : <div className="grid gap-5 md:grid-cols-2">
-          {data.top_topics.length ? <div><h5 className="text-sm font-semibold">{ui('top_topics', 'Lo más consultado')}</h5>{ranking(data.top_topics)}</div> : null}
-          {data.missing_topics.length ? <div><h5 className="text-sm font-semibold">{ui('missing_topics', 'Dónde faltó información')}</h5>{ranking(data.missing_topics)}</div> : null}
+          {data.top_topics.length ? <div><H5 className="text-sm font-semibold">{ui('top_topics', 'Lo más consultado')}</H5>{ranking(data.top_topics)}</div> : null}
+          {data.missing_topics.length ? <div><H5 className="text-sm font-semibold">{ui('missing_topics', 'Dónde faltó información')}</H5>{ranking(data.missing_topics)}</div> : null}
         </div>}
         <div className="grid gap-5 md:grid-cols-3">
-          <div><h5 className="text-sm font-semibold">{ui('feedback', 'Opinión de la gente')}</h5>
+          <div><H5 className="text-sm font-semibold">{ui('feedback', 'Opinión de la gente')}</H5>
             {data.feedback.helpful + data.feedback.unhelpful ? <ul className="mt-1 text-sm"><li>{ui('helpful', 'Dijeron que les sirvió')}: <strong className="tabular-nums">{n(data.feedback.helpful)}</strong></li>
               <li>{ui('unhelpful', 'Dijeron que no les sirvió')}: <strong className="tabular-nums">{n(data.feedback.unhelpful)}</strong></li>
               {data.feedback.reasons?.length ? <li>{ui('reasons', 'Por qué no sirvió')}: {data.feedback.reasons.map((item) => `${item.label} ${n(item.count)}`).join(' · ')}</li> : null}</ul>
               : <p className="mt-1 text-sm text-muted-foreground">{ui('no_feedback', 'Nadie dejó su opinión este mes.')}</p>}</div>
-          <div><h5 className="text-sm font-semibold">{ui('changes', 'Trabajo del equipo sobre el contenido')}</h5>
+          <div><H5 className="text-sm font-semibold">{ui('changes', 'Trabajo del equipo sobre el contenido')}</H5>
             {work.length ? <ul className="mt-1 text-sm">{work.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="mt-1 text-sm text-muted-foreground">{ui('changes_none', 'No hubo cambios en el contenido este mes.')}</p>}</div>
-          <div><h5 className="text-sm font-semibold">{ui('content', 'Estado del contenido hoy')}</h5>
+          <div><H5 className="text-sm font-semibold">{ui('content', 'Estado del contenido hoy')}</H5>
             <ul className="mt-1 text-sm"><li>{ui('content_topics', 'Temas publicados')}: <strong className="tabular-nums">{n(data.content.topics)}</strong></li>
               <li>{ui('content_sources', 'Documentos y fuentes')}: <strong className="tabular-nums">{n(data.content.sources)}</strong></li>
               {data.content.pending_review === null ? null : <li>{ui('content_pending', 'Puntos para revisar')}: <strong className="tabular-nums">{n(data.content.pending_review)}</strong></li>}</ul></div>

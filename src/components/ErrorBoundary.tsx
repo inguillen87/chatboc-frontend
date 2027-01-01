@@ -293,7 +293,7 @@ class ErrorBoundaryImpl extends (React.Component as any)<React.PropsWithChildren
       const message = this.props.fallbackMessage ||
         'Ocurrió un error inesperado. Por favor, recargá la página.';
       return (
-        <div className="p-4 text-center text-red-500">
+        <div className="p-4 text-center text-red-700 dark:text-red-400">
           {message}
         </div>
       );

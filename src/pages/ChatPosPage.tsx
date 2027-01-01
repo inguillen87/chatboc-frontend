@@ -3,11 +3,12 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { CHATBOC_ORBIT_AVATAR } from "@/utils/brandAssets";
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 const ChatPosPage = () => {
   const whatsappURL = "https://wa.me/2613168608?text=Hola!%20Estoy%20interesado%20en%20probar%20la%20demo%20de%20ChatPos.";
 
   return (
-    <main className="bg-background text-foreground py-20 px-6 md:px-12">
+    <ContenidoPrincipal className="bg-background text-foreground py-20 px-6 md:px-12">
       {/* Hero Section */}
       <section className="text-center max-w-5xl mx-auto mb-24">
         <motion.img
@@ -117,7 +118,7 @@ const ChatPosPage = () => {
           </motion.div>
         </div>
       </section>
-    </main>
+    </ContenidoPrincipal>
   );
 };
 

@@ -54,6 +54,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 import {
   Activity,
   AlertCircle,
@@ -1159,7 +1160,7 @@ export default function MunicipalAnalytics() {
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <Label className="text-sm">Categoría</Label>
-            <select
+            <select aria-label="Categoría"
               className="mt-1 border rounded p-2 bg-background"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -1174,7 +1175,7 @@ export default function MunicipalAnalytics() {
           </div>
           <div>
             <Label className="text-sm">Género</Label>
-            <select
+            <select aria-label="Género"
               className="mt-1 border rounded p-2 bg-background"
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value)}
@@ -1187,7 +1188,7 @@ export default function MunicipalAnalytics() {
           </div>
           <div>
             <Label className="text-sm">Edad mínima</Label>
-            <input
+            <input aria-label="Edad mínima"
               type="number"
               className="mt-1 border rounded p-2 w-24 bg-background"
               value={ageMin}
@@ -1196,7 +1197,7 @@ export default function MunicipalAnalytics() {
           </div>
           <div>
             <Label className="text-sm">Edad máxima</Label>
-            <input
+            <input aria-label="Edad máxima"
               type="number"
               className="mt-1 border rounded p-2 w-24 bg-background"
               value={ageMax}
@@ -1206,7 +1207,7 @@ export default function MunicipalAnalytics() {
           <div>
             <Label className="text-sm">Ordenar por</Label>
             <Select value={sortOption} onValueChange={(value: SortOption) => setSortOption(value)}>
-              <SelectTrigger className="mt-1 w-48">
+              <SelectTrigger aria-label="Ordenar por" className="mt-1 w-48">
                 <SelectValue placeholder="Ordenar" />
               </SelectTrigger>
               <SelectContent>
@@ -1322,7 +1323,7 @@ export default function MunicipalAnalytics() {
           <CardTitle className="text-xl">Detalle por Municipio</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <ZonaDesplazable className="overflow-x-auto rounded-lg border border-border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1361,7 +1362,7 @@ export default function MunicipalAnalytics() {
               ))}
             </TableBody>
           </Table>
-          </div>
+          </ZonaDesplazable>
         </CardContent>
       </Card>
 

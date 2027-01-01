@@ -274,7 +274,7 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
                                     <FormItem>
                                     <FormLabel>Plan</FormLabel>
                                     <Select onValueChange={field.onChange} value={field.value} disabled={loading}>
-                                        <FormControl><SelectTrigger><SelectValue placeholder="Seleccionar plan" /></SelectTrigger></FormControl>
+                                        <FormControl><SelectTrigger aria-label="Plan"><SelectValue placeholder="Seleccionar plan" /></SelectTrigger></FormControl>
                                         <SelectContent>
                                         <SelectItem value="free">Gratis</SelectItem>
                                         <SelectItem value="pro">Pro</SelectItem>
@@ -452,7 +452,7 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
                             <FormItem>
                             <FormLabel>Tipo</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value} disabled={loading}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Seleccionar" /></SelectTrigger></FormControl>
+                                <FormControl><SelectTrigger aria-label="Tipo"><SelectValue placeholder="Seleccionar" /></SelectTrigger></FormControl>
                                 <SelectContent>
                                 <SelectItem value="pyme">{organizationTypeLabel('pyme')}</SelectItem>
                                 <SelectItem value="municipio">{organizationTypeLabel('municipio')}</SelectItem>
@@ -473,7 +473,7 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
                             <FormItem>
                             <FormLabel>Plan</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value} disabled={loading}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Seleccionar" /></SelectTrigger></FormControl>
+                                <FormControl><SelectTrigger aria-label="Plan"><SelectValue placeholder="Seleccionar" /></SelectTrigger></FormControl>
                                 <SelectContent>
                                 <SelectItem value="free">Gratis</SelectItem>
                                 <SelectItem value="pro">Pro</SelectItem>

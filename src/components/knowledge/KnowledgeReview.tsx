@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, reviseWorkspace, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
+import {H3,H4,H5} from './niveles';
 type Topic = { id: string; title: string };
 type Value = { value: string; topics: Topic[]; more_topics: number };
 export type ReviewFinding = { id: string; kind: string; about: string | null; values: Value[] };
@@ -123,7 +124,7 @@ export default function KnowledgeReview({ workspace, onOpenTopic, onSaved }: { w
     : link.days <= 0 ? ui('link_today', 'Deja de mostrarse hoy') : link.days === 1 ? ui('link_soon_one', 'Deja de mostrarse mañana')
     : ui('link_soon_many', 'Deja de mostrarse en {n} días, el {date}').replace('{n}', String(link.days)).replace('{date}', link.date);
   const card = (item: ReviewFinding, accepted: boolean) => <li key={item.id} className="rounded-lg border border-border p-3">
-    <h5 className="text-sm font-semibold">{ui(`kind_${item.kind}`, fallbackKind[item.kind] ?? item.kind)}{item.about ? <span className="font-normal text-muted-foreground"> · {item.about}</span> : null}</h5>
+    <H5 className="text-sm font-semibold">{ui(`kind_${item.kind}`, fallbackKind[item.kind] ?? item.kind)}{item.about ? <span className="font-normal text-muted-foreground"> · {item.about}</span> : null}</H5>
     <ul className="mt-2 grid gap-3">
       {item.values.map((entry) => <li key={entry.value} className="grid gap-1">
         <p className="w-fit rounded-md bg-muted px-2 py-1 text-base font-semibold [overflow-wrap:anywhere]">{entry.value}</p>
@@ -138,7 +139,7 @@ export default function KnowledgeReview({ workspace, onOpenTopic, onSaved }: { w
   return <section ref={section} className="mt-4 rounded-xl border border-border bg-card p-4" aria-labelledby={`${id}-title`}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 id={`${id}-title`} className="text-base font-semibold">{ui('title', 'Revisión del contenido')}</h3>
+        <H3 id={`${id}-title`} className="text-base font-semibold">{ui('title', 'Revisión del contenido')}</H3>
         <p className="text-sm text-muted-foreground">{ui('intro', 'La plataforma compara teléfonos, correos y horarios entre todos los temas, y avisa qué enlaces hay que volver a revisar.')}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -155,12 +156,12 @@ export default function KnowledgeReview({ workspace, onOpenTopic, onSaved }: { w
         <p className="text-sm text-muted-foreground">{ui('checked', 'Se revisaron {topics} temas y {links} enlaces.').replace('{topics}', String(data.checked.topics)).replace('{links}', String(data.checked.links))}
           {!data.pending ? ` ${ui('all_good', 'No se encontraron datos que se contradigan ni enlaces por vencer.')}` : ''}</p>
         {data.findings.length ? <div>
-          <h4 className="text-sm font-semibold">{ui('findings_title', 'Datos que no coinciden')}</h4>
+          <H4 className="text-sm font-semibold">{ui('findings_title', 'Datos que no coinciden')}</H4>
           <p className="text-sm text-muted-foreground">{ui('findings_help', 'La plataforma no sabe cuál es el correcto. Abrí el tema, corregilo, o marcá que está bien así.')}</p>
           <ul className="mt-2 grid gap-3">{data.findings.map((item) => card(item, false))}</ul>
         </div> : null}
         {data.links.length ? <div>
-          <h4 className="text-sm font-semibold">{ui('links_title', 'Enlaces para volver a revisar')}</h4>
+          <H4 className="text-sm font-semibold">{ui('links_title', 'Enlaces para volver a revisar')}</H4>
           <p className="text-sm text-muted-foreground">{ui('links_help', 'Cada enlace tiene una fecha de revisión. Cuando esa fecha pasa, el asistente deja de mostrarlo hasta que el equipo confirme que sigue funcionando.')}</p>
           <ul className="mt-2 grid gap-3">{data.links.map((link) => <li key={link.id} className="grid gap-1 rounded-lg border border-border p-3">
             <p className="text-sm font-semibold [overflow-wrap:anywhere]">{link.label ?? link.id}</p>

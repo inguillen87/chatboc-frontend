@@ -1042,7 +1042,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                     <div className="space-y-4 py-2">
                         <div className="space-y-2">
                             <Label>Nombre del Cliente</Label>
-                            <Input
+                            <Input aria-label="Nombre del Cliente"
                                 value={newItem.contact_name}
                                 onChange={e => setNewItem({...newItem, contact_name: e.target.value})}
                                 placeholder="Juan Pérez"
@@ -1050,7 +1050,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                         </div>
                         <div className="space-y-2">
                             <Label>Producto</Label>
-                            <Input
+                            <Input aria-label="Producto"
                                 value={newItem.product_name}
                                 onChange={e => setNewItem({...newItem, product_name: e.target.value})}
                                 placeholder="Producto ejemplo"
@@ -1059,7 +1059,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Precio Unitario</Label>
-                                <Input
+                                <Input aria-label="Precio Unitario"
                                     type="number"
                                     value={newItem.price}
                                     onChange={e => setNewItem({...newItem, price: e.target.value})}
@@ -1068,7 +1068,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                             </div>
                             <div className="space-y-2">
                                 <Label>Cantidad</Label>
-                                <Input
+                                <Input aria-label="Cantidad"
                                     type="number"
                                     value={newItem.quantity}
                                     onChange={e => setNewItem({...newItem, quantity: e.target.value})}
@@ -1097,7 +1097,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                 />
             </div>
             <Select value={channelFilter} onValueChange={setChannelFilter}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger aria-label="Filtrar por canal" className="w-[180px]">
                     <SelectValue placeholder="Canal" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1111,7 +1111,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
                 </SelectContent>
             </Select>
             <Select value={aiFilter} onValueChange={setAiFilter}>
-                <SelectTrigger className="w-[190px]">
+                <SelectTrigger aria-label="Filtrar por intervención de la IA" className="w-[190px]">
                     <SelectValue placeholder="IA" />
                 </SelectTrigger>
                 <SelectContent>

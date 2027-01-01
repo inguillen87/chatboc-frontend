@@ -216,7 +216,7 @@ const StatusPill = ({
 }) => {
   const classes = {
     ready: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    warning: "border-amber-200 bg-amber-50 text-amber-700",
+    warning: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200",
     danger: "border-red-200 bg-red-50 text-red-700",
     neutral: "border-slate-200 bg-slate-50 text-slate-700",
   } as const;
@@ -335,7 +335,7 @@ const OperationalCheck = ({
       {ok ? (
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
       ) : (
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
       )}
     </div>
     {action ? (
@@ -569,7 +569,7 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
           ))}
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-2xl border border-border/60 bg-background/85 p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Siguiente acción</p>
             <div className="mt-3 space-y-2">
@@ -655,7 +655,7 @@ const ChannelConfigurationPanel = ({ experience }: { experience: WhatsappExperie
                   {audioCachePrivacySafe ? "Sin PII" : "Revisar PII"}
                 </StatusPill>
               </div>
-              <div className="mt-3 grid gap-2 text-xs text-muted-foreground">
+              <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-muted-foreground">
                 {audioCacheCdnHost ? (
                   <p>
                     <span className="font-semibold text-foreground">Host:</span> {audioCacheCdnHost}
@@ -743,35 +743,35 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
   const completed = checks.filter((check) => check.ok).length;
 
   return (
-    <Card className="border-amber-200 bg-amber-50/70">
+    <Card className="border-amber-200 bg-amber-50/70 dark:border-amber-400/30 dark:bg-amber-500/10">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-amber-950">
+        <CardTitle className="flex items-center gap-2 text-base text-amber-950 dark:text-amber-50">
           <AlertTriangle className="h-4 w-4" />
           Checklist de configuración
         </CardTitle>
-        <CardDescription className="text-amber-900/80">
+        <CardDescription className="text-amber-900 dark:text-amber-100">
           El canal no está activo; se muestra una configuración segura para completar la conexión.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-amber-900/80">
-            <span>Readiness</span>
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-amber-900 dark:text-amber-100">
+            <span>Preparación</span>
             <span>
               {completed}/{checks.length}
             </span>
           </div>
-          <Progress value={(completed / checks.length) * 100} className="h-2 bg-amber-100" />
+          <Progress aria-label="Preparación del canal" value={(completed / checks.length) * 100} className="h-2 bg-amber-100 dark:bg-amber-400/20" />
         </div>
-        <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
           {checks.map((check) => (
-            <div key={check.id} className="rounded-2xl border border-amber-200 bg-background/80 p-3">
+            <div key={check.id} className="rounded-2xl border border-amber-200 bg-background/80 p-3 dark:border-amber-400/30">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-foreground">{check.label}</p>
                 {check.ok ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 ) : (
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
+                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                 )}
               </div>
               {check.detail ? <p className="break-all text-xs text-muted-foreground">{String(check.detail)}</p> : null}
@@ -842,7 +842,7 @@ const ChannelHealth = ({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <EndpointLine label="Número" value={first(channel, ["number", "phone_number", "sender_id"])} />
           <EndpointLine label="Webhook" value={channel.webhook} />
           <EndpointLine label="Status webhook" value={channel.status_webhook} />
@@ -870,7 +870,7 @@ const EnterpriseRules = ({ experience }: { experience: WhatsappExperienceV2 }) =
   const blockedKeywords = asArray(rules.blocked_keywords);
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <Card className="border-border/60">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -879,12 +879,12 @@ const EnterpriseRules = ({ experience }: { experience: WhatsappExperienceV2 }) =
           </CardTitle>
           <CardDescription>Límites y política de salida configurados para este canal.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-2 sm:grid-cols-2">
-          <Metric label="Configured" value={boolish(rules.configured) ? "Si" : "No"} tone={boolish(rules.configured) ? "ready" : "warning"} />
-          <Metric label="Templates 24h" value={boolish(rules.enforce_template_outside_24h) ? "Activo" : "Libre"} />
-          <Metric label="Max outbound/h" value={formatNumber(rules.max_outbound_per_hour)} />
-          <Metric label="Quiet hours" value={`${quietHours.start ?? "-"}-${quietHours.end ?? "-"}`} />
-          <Metric label="Blocked keywords" value={formatNumber(blockedKeywords.length)} />
+        <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Metric label="Configuradas" value={boolish(rules.configured) ? "Sí" : "No"} tone={boolish(rules.configured) ? "ready" : "warning"} />
+          <Metric label="Plantilla fuera de las 24 h" value={boolish(rules.enforce_template_outside_24h) ? "Obligatoria" : "Libre"} />
+          <Metric label="Máximo de envíos por hora" value={formatNumber(rules.max_outbound_per_hour)} />
+          <Metric label="Horario de silencio" value={`${quietHours.start ?? "-"}-${quietHours.end ?? "-"}`} />
+          <Metric label="Palabras bloqueadas" value={formatNumber(blockedKeywords.length)} />
         </CardContent>
       </Card>
 
@@ -896,7 +896,7 @@ const EnterpriseRules = ({ experience }: { experience: WhatsappExperienceV2 }) =
           </CardTitle>
           <CardDescription>{String(window.window_policy || "Política de conversación")}</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-2 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Metric label="Activas 24h" value={formatNumber(window.active_24h)} tone="ready" />
           <Metric label="Contactos conocidos" value={formatNumber(window.known_contacts)} />
         </CardContent>
@@ -1018,7 +1018,7 @@ const ConversationCapabilities = ({ experience }: { experience: WhatsappExperien
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
           {Object.entries(inputs).map(([key, value]) => {
             const input = asRecord(value);
             const Icon = INPUT_ICONS[key] || MessageCircle;
@@ -1046,7 +1046,7 @@ const ConversationCapabilities = ({ experience }: { experience: WhatsappExperien
               </div>
               <StatusPill>{actionCapabilities.length}</StatusPill>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
               {actionCapabilities.map((item) => (
                 <CapabilityTile
                   key={item.id}
@@ -1121,7 +1121,7 @@ const ContentModules = ({ experience }: { experience: WhatsappExperienceV2 }) =>
         <CardDescription>Catálogo, encuestas, novedades, promociones y links configurables.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
           {Object.entries(modules).map(([key, value]) => {
             const module = asRecord(value);
             const Icon = MODULE_ICONS[key] || Link2;
@@ -1143,19 +1143,19 @@ const ContentModules = ({ experience }: { experience: WhatsappExperienceV2 }) =>
         </div>
 
         {lowCoverage ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
             <div className="flex items-center gap-2 font-semibold">
               <AlertTriangle className="h-4 w-4" />
               Cobertura de imagen baja
             </div>
             <div className="mt-3">
-              <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-amber-900/80">
-                <span>Image coverage</span>
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-amber-900 dark:text-amber-100">
+                <span>Productos con imagen</span>
                 <span>{imageCoverage}%</span>
               </div>
-              <Progress value={imageCoverage} className="h-2 bg-amber-100" />
+              <Progress aria-label="Productos con imagen" value={imageCoverage} className="h-2 bg-amber-100 dark:bg-amber-400/20" />
             </div>
-            <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
               {catalogTasks.length ? (
                 catalogTasks.map((task) => {
                   const Icon = task.icon;
@@ -1163,9 +1163,9 @@ const ContentModules = ({ experience }: { experience: WhatsappExperienceV2 }) =>
                     <a
                       key={task.id}
                       href={String(task.endpoint)}
-                      className="rounded-2xl border border-amber-200 bg-background/85 p-3 text-foreground transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-sm"
+                      className="rounded-2xl border border-amber-200 bg-background/85 p-3 text-foreground transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-sm dark:border-amber-400/30 dark:hover:border-amber-300/60"
                     >
-                      <span className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                      <span className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-200">
                         <Icon className="h-4 w-4" />
                       </span>
                       <p className="text-sm font-semibold">{task.label}</p>
@@ -1236,7 +1236,7 @@ const MetaCapabilityRow = ({
 }) => {
   const state = metaCapabilityState(capability);
   return (
-    <div className="grid gap-3 border-b border-border/60 py-4 last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+    <div className="grid grid-cols-1 gap-3 border-b border-border/60 py-4 last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
       <div className="flex min-w-0 items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Icon className="h-4 w-4" />
@@ -1271,9 +1271,10 @@ const FlowLifecycleStep = ({
   ready: boolean;
   current?: boolean;
 }) => (
-  <div className="min-w-0 border-l border-border/70 pl-3 first:border-l-0 first:pl-0">
+  <li className="min-w-0 border-l border-border/70 pl-3 first:border-l-0 first:pl-0" aria-current={current ? "step" : undefined}>
     <div className="flex items-center gap-2">
       <span
+        aria-hidden="true"
         className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
           ready
             ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
@@ -1284,10 +1285,13 @@ const FlowLifecycleStep = ({
       >
         {ready ? <CheckCircle2 className="h-3.5 w-3.5" /> : index}
       </span>
-      <p className="truncate text-xs font-semibold text-foreground">{title}</p>
+      <p className="truncate text-xs font-semibold text-foreground">
+        {title}
+        <span className="sr-only">: {ready ? "listo" : current ? "en curso" : "pendiente"}</span>
+      </p>
     </div>
     <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{detail}</p>
-  </div>
+  </li>
 );
 
 const MetaPlatformPanel = ({
@@ -1953,7 +1957,7 @@ const MetaPlatformPanel = ({
               </div>
             </div>
 
-            <label className="grid max-w-xl gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-candidate">
+            <label className="grid grid-cols-1 max-w-xl gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-candidate">
               Flow de Chatboc
               <select
                 id="meta-flow-candidate"
@@ -1969,7 +1973,7 @@ const MetaPlatformPanel = ({
               </select>
             </label>
 
-            <div className="grid gap-4 border-y border-border/60 py-4 sm:grid-cols-2 xl:grid-cols-4" role="list" aria-label="Estado del ciclo del Flow">
+            <ol className="grid grid-cols-1 gap-4 border-y border-border/60 py-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Estado del ciclo del Flow">
               <FlowLifecycleStep
                 index={1}
                 title="Artefacto"
@@ -1998,9 +2002,9 @@ const MetaPlatformPanel = ({
                 ready={wrapperReady}
                 current={effectiveMetaPublished && dataExchangeReady && !wrapperReady}
               />
-            </div>
+            </ol>
 
-            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
               <div className="flex min-w-0 items-start gap-3">
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <FileJson2 className="h-4 w-4" />
@@ -2065,8 +2069,8 @@ const MetaPlatformPanel = ({
                 </StatusPill>
               </div>
 
-              <div className="grid gap-3 lg:grid-cols-[minmax(220px,0.8fr)_minmax(0,1fr)] lg:items-end">
-                <label className="grid gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-id">
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(220px,0.8fr)_minmax(0,1fr)] lg:items-end">
+                <label className="grid grid-cols-1 gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-id">
                   Meta Flow ID publicado o borrador existente
                   <Input
                     id="meta-flow-id"
@@ -2180,7 +2184,7 @@ const MetaPlatformPanel = ({
                   {boolish(nativeFlowSecurity.dedicated_token_key_ready) ? "Seguridad lista" : "Clave pendiente"}
                 </StatusPill>
               </div>
-              <div className="mt-3 grid gap-2">
+              <div className="mt-3 grid grid-cols-1 gap-2">
                 <div
                   className={`grid gap-3 lg:items-end ${
                     isSurveyVoteFlow
@@ -2189,7 +2193,7 @@ const MetaPlatformPanel = ({
                   }`}
                   data-testid="native-flow-test-controls"
                 >
-                  <label className="grid gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-test-recipient">
+                  <label className="grid grid-cols-1 gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-test-recipient">
                     Número destino
                     <Input
                       id="meta-flow-test-recipient"
@@ -2213,7 +2217,7 @@ const MetaPlatformPanel = ({
                     />
                   </label>
                   {isSurveyVoteFlow ? (
-                    <label className="grid gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-test-survey-slug">
+                    <label className="grid grid-cols-1 gap-1.5 text-xs font-semibold text-foreground" htmlFor="meta-flow-test-survey-slug">
                       Slug o token público de encuesta
                       <Input
                         id="meta-flow-test-survey-slug"
@@ -2347,7 +2351,7 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Metric label="Flows" value={formatNumber(summary.flows_total)} tone="ready" />
           <Metric label="Listos" value={formatNumber(summary.ready_flows)} tone="ready" />
           <Metric
@@ -2375,14 +2379,14 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
         </div>
 
         {Object.keys(endpoints).length ? (
-          <div className="grid gap-2 rounded-2xl border border-border/60 bg-muted/20 p-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-border/60 bg-muted/20 p-3 lg:grid-cols-2">
             {Object.entries(endpoints).slice(0, 6).map(([label, endpoint]) => (
               <EndpointLine key={label} label={formatKey(label)} value={String(endpoint || "")} />
             ))}
           </div>
         ) : null}
 
-        <div className="grid gap-3 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
           {flows.slice(0, 6).map((flow, index) => {
             const actions = asArray(flow.actions).map(asRecord);
             return (
@@ -2398,7 +2402,7 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
                 {flow.url_template ? (
                   <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">{String(flow.url_template)}</p>
                 ) : null}
-                <div className="mt-3 grid gap-2">
+                <div className="mt-3 grid grid-cols-1 gap-2">
                   {actions.slice(0, 3).map((action, actionIndex) => (
                     <div
                       key={`${action.id || "action"}-${actionIndex}`}
@@ -2602,7 +2606,7 @@ const TemplateBlueprintPanel = ({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <Metric label="Registradas" value={formatNumber(summary.total_registered)} tone="ready" />
           <Metric label="Aprobadas" value={formatNumber(summary.operational_approved)} tone="ready" />
           <Metric label="Pendientes" value={formatNumber(summary.operational_pending)} tone={asNumber(summary.operational_pending) ? "warning" : "neutral"} />
@@ -2620,7 +2624,7 @@ const TemplateBlueprintPanel = ({
               </div>
               <StatusPill>{nextActions.length}</StatusPill>
             </div>
-            <div className="grid gap-2 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
               {nextActions.slice(0, 6).map((action, index) => (
                 <div key={`${action.id || "template"}-${index}`} className="rounded-2xl border border-border/60 bg-background/85 p-3">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -2708,7 +2712,7 @@ const TemplateBlueprintPanel = ({
               </div>
             ) : null}
             {creationItems.length ? (
-              <div className="grid gap-2 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
                 {creationItems.slice(0, 4).map((item, index) => {
                   const createRequest = asRecord(item.create_request);
                   const createTypes = asRecord(createRequest.types);
@@ -2818,7 +2822,7 @@ const TemplateBlueprintPanel = ({
         ) : null}
 
         {groups.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {groups.slice(0, 6).map((group) => {
               const groupSummary = asRecord(group.summary);
               const blocking = asNumber(groupSummary.blocking) || 0;
@@ -2845,7 +2849,7 @@ const TemplateBlueprintPanel = ({
           </div>
         ) : null}
 
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {Object.entries(metaStrategy).map(([key, value]) => {
             const strategy = asRecord(value);
             return (
@@ -2872,7 +2876,7 @@ const TemplateBlueprintPanel = ({
             </div>
             <StatusPill tone={boolish(webview.enabled) ? "ready" : "warning"}>{boolish(webview.enabled) ? "Activo" : "Bloqueado"}</StatusPill>
           </div>
-          <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
             <Metric label="Sesión firmada" value={boolish(webviewSecurity.signed_session_required) ? "Si" : "No"} tone={boolish(webviewSecurity.signed_session_required) ? "ready" : "warning"} />
             <Metric label="Webhook server" value={boolish(webviewSecurity.server_to_server_confirmation) ? "Si" : "No"} tone={boolish(webviewSecurity.server_to_server_confirmation) ? "ready" : "warning"} />
             <Metric label="Tarjeta en chat" value={boolish(webviewSecurity.card_data_in_chat_allowed) ? "Permitido" : "No"} tone={boolish(webviewSecurity.card_data_in_chat_allowed) ? "danger" : "ready"} />
@@ -2889,7 +2893,7 @@ const TemplateBlueprintPanel = ({
                 </div>
                 <StatusPill>{formatNumber(webviewSummary.flows_total)} flows</StatusPill>
               </div>
-              <div className="grid gap-2 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
                 {webviewFlows.slice(0, 8).map((flow) => {
                   const status = String(flow.status || "review");
                   const templateIds = asArray(flow.template_ids).map(String);
@@ -2958,7 +2962,7 @@ const TemplateBlueprintPanel = ({
                             {metaFlow.category ? <StatusPill>{formatKey(String(metaFlow.category))}</StatusPill> : null}
                             {metaFlow.endpoint_mode ? <StatusPill>{formatKey(String(metaFlow.endpoint_mode))}</StatusPill> : null}
                           </div>
-                          <div className="mt-2 grid gap-1">
+                          <div className="mt-2 grid grid-cols-1 gap-1">
                             {metaScreens.slice(0, 3).map((screen) => (
                               <div key={String(screen.id)} className="flex items-center justify-between gap-2 rounded-lg bg-muted/30 px-2 py-1 text-[11px]">
                                 <span className="font-semibold text-foreground">{String(screen.title || screen.id)}</span>
@@ -3005,7 +3009,7 @@ const TemplateBlueprintPanel = ({
                 <StatusPill>{formatNumber(qaPlaybook.scenario_count)} escenarios</StatusPill>
               </div>
             </div>
-            <div className="grid gap-2 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
               {qaScenarios.map((scenario) => {
                 const templateState = asRecord(scenario.template_state);
                 const webviewState = asRecord(scenario.webview_state);
@@ -3109,7 +3113,7 @@ const TrackingExperienceResult = ({ result }: { result: AnyRecord }) => {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         <Metric label="Actual" value={String(first(current, ["label", "status", "title"]) || first(source, ["current_status", "status"]) || "-")} tone="ready" />
         <Metric label="Mapa" value={String(first(renderContract, ["fallback_when_no_coordinates"]) || first(map, ["state", "status"]) || "timeline_only")} />
         <Metric label="Eventos" value={formatNumber(timeline.length)} />
@@ -3121,7 +3125,7 @@ const TrackingExperienceResult = ({ result }: { result: AnyRecord }) => {
             <span className="font-semibold uppercase tracking-[0.14em]">Progreso</span>
             <span>{progressPercent}%</span>
           </div>
-          <Progress value={progressPercent} className="h-2" />
+          <Progress aria-label="Progreso" value={progressPercent} className="h-2" />
           <div className="mt-3 flex flex-wrap gap-2">
             {timelineLabels.slice(0, 6).map((label, index) => (
               <span key={`${label}-${index}`} className="rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[11px] font-semibold">
@@ -3248,7 +3252,7 @@ const TrackingExperienceLookup = ({
         <StatusPill>{kind}</StatusPill>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid items-end gap-2 md:grid-cols-[160px_1fr_140px_auto]">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 items-end gap-2 md:grid-cols-[160px_1fr_140px_auto]">
         <Campo etiqueta="Qué seguir"><select
           value={kind}
           onChange={(event) => setKind(event.target.value === "order" ? "order" : "claim")}
@@ -3318,7 +3322,7 @@ const TrackingContract = ({
         <CardDescription>{String(renderContract.type || "tracking_map_timeline")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <EndpointLine label="Experience reclamo" value={claims.experience_endpoint} />
           <EndpointLine label="Experience pedido" value={orders.experience_endpoint} />
           <EndpointLine label="Estado reclamo legacy" value={claims.public_status_alias || claims.public_status_endpoint} />
@@ -3334,7 +3338,7 @@ const TrackingContract = ({
             </StatusPill>
             <StatusPill>{String(renderContract.fallback_when_no_coordinates || "timeline_only")}</StatusPill>
           </div>
-          <div className="mb-4 grid gap-3 md:grid-cols-2">
+          <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="rounded-2xl border border-border/60 bg-muted/20 p-3">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Layers</p>
               <div className="mt-3 flex flex-wrap gap-2">

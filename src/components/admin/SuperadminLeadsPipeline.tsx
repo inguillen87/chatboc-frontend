@@ -23,6 +23,7 @@ import { trackFrontendEvent } from "@/utils/frontendTelemetry";
 import { getEmployeeRoutingV2 } from "@/api/v2/saas";
 import LeadAutoAssignmentButton, { type LeadAssignmentRoutingSnapshot } from "./LeadAutoAssignmentButton";
 import { plano } from '@/utils/buscar';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 type LeadStage =
   | "nuevo"
@@ -1503,7 +1504,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              <ZonaDesplazable className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-left text-muted-foreground">
@@ -1630,7 +1631,7 @@ const SuperadminLeadsPipeline: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ZonaDesplazable>
             </CardContent>
           </Card>
 

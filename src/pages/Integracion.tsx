@@ -49,6 +49,7 @@ import { WhatsappNumberInventoryItem } from "@/types/whatsapp";
 import MetaAppReviewApproval from "@/components/brand/MetaAppReviewApproval";
 import { tenantService } from "@/services/tenantService";
 import MenuBuilder from "@/components/tenant/MenuBuilder";
+import ContactosForm from "@/components/tenant/ContactosForm";
 import IntegracionesPage from "@/pages/pyme/integraciones/IntegracionesPage"; // Import new professional integrations page
 import { extractDemoExperienceSources, type DemoExperienceSources } from "@/utils/demoExperienceBlueprint";
 import WhatsappMetaClaimsSwitch from '@/components/integrations/WhatsappMetaClaimsSwitch';
@@ -505,7 +506,7 @@ const Integracion = () => {
           <TabsContent value="general">
             <Card>
               <CardHeader>
-                <CardTitle>Información de la organización</CardTitle>
+                <CardTitle level={2}>Información de la organización</CardTitle>
                 <CardDescription>Datos básicos de la organización.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -533,16 +534,16 @@ const Integracion = () => {
                     {appearanceHasChanges ? <p className="text-sm text-muted-foreground">Guardá o descartá el logo pendiente antes de abrir el perfil.</p> : null}
                   </div>
                   <div className="space-y-2">
-                    <Label>Slug (Identificador)</Label>
-                    <Input value={config.tenant.slug} disabled className="bg-muted" />
+                    <Label htmlFor="integration-organization-slug">Slug (Identificador)</Label>
+                    <Input id="integration-organization-slug" value={config.tenant.slug} disabled className="bg-muted" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="integration-organization-sector">Sector</Label>
                     <Input id="integration-organization-sector" value={organizationTypeLabel(config.tenant.tipo, config.tenant)} disabled className="bg-muted" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Plan</Label>
-                    <Input value={config.tenant.plan} disabled className="bg-muted" />
+                    <Label htmlFor="integration-organization-plan">Plan</Label>
+                    <Input id="integration-organization-plan" value={config.tenant.plan} disabled className="bg-muted" />
                   </div>
                   <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">Los colores, el nombre y el avatar del asistente se configuran en Apariencia del chat.</p>
@@ -602,7 +603,7 @@ const Integracion = () => {
           <TabsContent value="whatsapp">
             <Card>
               <CardHeader>
-                <CardTitle>Tu WhatsApp</CardTitle>
+                <CardTitle level={2}>Tu WhatsApp</CardTitle>
                 <CardDescription>
                   Conectá el número de tu organización para atender, vender y cobrar por WhatsApp.
                 </CardDescription>
@@ -797,7 +798,7 @@ const Integracion = () => {
                     <div className="grid gap-3 md:grid-cols-3">
                       <div className="space-y-2">
                         <Label>Número propio</Label>
-                        <Input
+                        <Input aria-label="Número propio"
                           value={externalNumberPayload.number}
                           onChange={(event) => setExternalNumberPayload((prev) => ({ ...prev, number: event.target.value }))}
                           placeholder="Ej: +549261555111"
@@ -805,7 +806,7 @@ const Integracion = () => {
                       </div>
                       <div className="space-y-2">
                         <Label>Sender ID</Label>
-                        <Input
+                        <Input aria-label="Sender ID"
                           value={externalNumberPayload.sender_id}
                           onChange={(event) => setExternalNumberPayload((prev) => ({ ...prev, sender_id: event.target.value }))}
                           placeholder="Sender ID"
@@ -854,7 +855,7 @@ const Integracion = () => {
                     <div className="grid gap-3 md:grid-cols-3">
                       <div className="space-y-2">
                         <Label>Número</Label>
-                        <Input
+                        <Input aria-label="Número"
                           value={createPayload.phone_number}
                           onChange={(event) => setCreatePayload((prev) => ({ ...prev, phone_number: event.target.value }))}
                           placeholder="Ej: +549261555111"
@@ -862,7 +863,7 @@ const Integracion = () => {
                       </div>
                       <div className="space-y-2">
                         <Label>Sender ID</Label>
-                        <Input
+                        <Input aria-label="Sender ID"
                           value={createPayload.sender_id}
                           onChange={(event) => setCreatePayload((prev) => ({ ...prev, sender_id: event.target.value }))}
                           placeholder="whatsapp:+549261555111"
@@ -889,7 +890,7 @@ const Integracion = () => {
             <div className="space-y-6">
               <Card>
                  <CardHeader>
-                    <CardTitle>Apariencia del chat</CardTitle>
+                    <CardTitle level={2}>Apariencia del chat</CardTitle>
                     <CardDescription>Colores, avatar y mensajes del asistente para esta organización.</CardDescription>
                  </CardHeader>
                  <CardContent className="space-y-4">
@@ -905,11 +906,11 @@ const Integracion = () => {
 
               <Card>
                 <CardHeader>
-                    <CardTitle>1. Burbuja de chat (script)</CardTitle>
+                    <CardTitle level={2}>1. Burbuja de chat (script)</CardTitle>
                     <CardDescription>Copiá y pegá este código en tu sitio web. Aparece como un botón en la esquina.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
+                    <div tabIndex={0} role="region" aria-label="Código para copiar" className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
                         {generateEmbedCode("script")}
                     </div>
                     {currentEmbed?.message && <p role="alert">{currentEmbed.message}</p>}
@@ -918,7 +919,7 @@ const Integracion = () => {
                         Copiar script (recomendado)
                     </Button>
                     <p className="text-sm font-medium mt-4">Versión corta (una sola línea, toma la configuración guardada):</p>
-                    <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
+                    <div tabIndex={0} role="region" aria-label="Código para copiar" className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
                         {generateEmbedCode("iframe")}
                     </div>
                     <Button variant="outline" className="w-full" disabled={!currentEmbed?.snippet} onClick={() => copiarCodigo("iframe")}>
@@ -930,7 +931,7 @@ const Integracion = () => {
 
               <Card>
                 <CardHeader>
-                    <CardTitle>2. Insertar el asistente en una página de tu sitio</CardTitle>
+                    <CardTitle level={2}>2. Insertar el asistente en una página de tu sitio</CardTitle>
                     <CardDescription>
                       El asistente completo, con temas, fuentes y accesibilidad, dentro de una página de tu web, sin la cabecera de Chatboc.
                       Se adapta al ancho y crece en alto solo. Mostrá la información que tengas publicada.
@@ -954,7 +955,7 @@ const Integracion = () => {
             {(demoExperienceSources.demoOnboarding || demoExperienceSources.widget || demoExperienceSources.quickMenu.length > 0) && (
               <Card className="mt-6">
                 <CardHeader>
-                  <CardTitle>Resumen de módulos y flujos</CardTitle>
+                  <CardTitle level={2}>Resumen de módulos y flujos</CardTitle>
                   <CardDescription>
                     Vista previa de los bloques y recorridos configurados para esta organización.
                   </CardDescription>
@@ -962,7 +963,7 @@ const Integracion = () => {
                 <CardContent className="space-y-6">
                   {demoExperienceSources.demoOnboarding?.component_pack?.length ? (
                     <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-foreground">Demo onboarding · Component pack</h4>
+                      <h3 className="text-sm font-semibold text-foreground">Demo onboarding · Component pack</h3>
                       <div className="grid gap-2 md:grid-cols-2">
                         {demoExperienceSources.demoOnboarding.component_pack.map((item, index) => (
                           <div key={`${item.id || item.label}-${index}`} className="rounded-md border p-3">
@@ -978,7 +979,7 @@ const Integracion = () => {
 
                   {demoExperienceSources.widget?.component_pack?.length ? (
                     <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-foreground">Widget · Component pack</h4>
+                      <h3 className="text-sm font-semibold text-foreground">Widget · Component pack</h3>
                       <div className="grid gap-2 md:grid-cols-2">
                         {demoExperienceSources.widget.component_pack.map((item, index) => (
                           <div key={`${item.id || item.label}-${index}`} className="rounded-md border p-3">
@@ -994,7 +995,7 @@ const Integracion = () => {
 
                   {Object.entries(demoExperienceSources.widget?.channel_playbooks || {}).map(([channel, items]) => (
                     <div key={channel} className="space-y-3">
-                      <h4 className="text-sm font-semibold text-foreground">{channel} · Channel playbooks</h4>
+                      <h3 className="text-sm font-semibold text-foreground">{channel} · Channel playbooks</h3>
                       <div className="grid gap-2 md:grid-cols-2">
                         {(items as NonNullable<DemoExperienceSources['widget']>['component_pack']).map((item, index) => (
                           <div key={`${item.id || item.label}-${index}`} className="rounded-md border p-3">
@@ -1010,7 +1011,7 @@ const Integracion = () => {
 
                   {demoExperienceSources.quickMenu.length > 0 ? (
                     <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-foreground">Menú rápido</h4>
+                      <h3 className="text-sm font-semibold text-foreground">Menú rápido</h3>
                       <div className="grid gap-2 md:grid-cols-2">
                         {demoExperienceSources.quickMenu.map((item, index) => (
                           <div key={`${item.id || item.label}-${index}`} className="rounded-md border p-3">
@@ -1041,37 +1042,21 @@ const Integracion = () => {
               <div className="grid gap-6 md:grid-cols-2">
                   <Card>
                       <CardHeader>
-                          <CardTitle>Información de contacto</CardTitle>
+                          <CardTitle level={2}>Información de contacto</CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                          <div className="space-y-2">
-                              <Label>Teléfono</Label>
-                              <Input
-                                  value={getContactsConfig().telefono || ""}
-                                  onChange={(e) => handleSave("configs", { contacts: { default: { ...getContactsConfig(), telefono: e.target.value } } })}
-                              />
-                          </div>
-                          <div className="space-y-2">
-                              <Label>WhatsApp (atención humana)</Label>
-                              <Input
-                                  value={getContactsConfig().whatsapp_humano || ""}
-                                  onChange={(e) => handleSave("configs", { contacts: { default: { ...getContactsConfig(), whatsapp_humano: e.target.value } } })}
-                              />
-                          </div>
-                           <div className="space-y-2">
-                              <Label>Email</Label>
-                              <Input
-                                  value={getContactsConfig().email || ""}
-                                  onChange={(e) => handleSave("configs", { contacts: { default: { ...getContactsConfig(), email: e.target.value } } })}
-                              />
-                          </div>
+                      <CardContent>
+                          <ContactosForm
+                              value={getContactsConfig()}
+                              saving={saving}
+                              onSave={(contactos) => handleSave("configs", { contacts: { default: contactos } })}
+                          />
                       </CardContent>
                   </Card>
 
                   {/* Future implementation: Links builder */}
                   <Card>
                       <CardHeader>
-                          <CardTitle>Enlaces y trámites</CardTitle>
+                          <CardTitle level={2}>Enlaces y trámites</CardTitle>
                           <CardDescription>Próximamente: editor de enlaces directos.</CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -1085,29 +1070,29 @@ const Integracion = () => {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Información de la organización</CardTitle>
+              <CardTitle level={2}>Información de la organización</CardTitle>
               <CardDescription>Datos básicos de la organización.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Nombre / Razón social</Label>
-                  <Input value={config.tenant.nombre} disabled className="bg-muted" />
+                  <Label htmlFor="integration-basic-name">Nombre / Razón social</Label>
+                  <Input id="integration-basic-name" value={config.tenant.nombre} disabled className="bg-muted" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Plan</Label>
-                  <Input value={config.tenant.plan} disabled className="bg-muted" />
+                  <Label htmlFor="integration-basic-plan">Plan</Label>
+                  <Input id="integration-basic-plan" value={config.tenant.plan} disabled className="bg-muted" />
                 </div>
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
-                <CardTitle>Código de integración</CardTitle>
+                <CardTitle level={2}>Código de integración</CardTitle>
                 <CardDescription>Copiá y pegá este código en tu sitio web.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
+                <div tabIndex={0} role="region" aria-label="Código para copiar" className="rounded-md bg-muted p-4 font-mono text-xs overflow-x-auto">
                     {generateEmbedCode("script")}
                 </div>
                 {currentEmbed?.message && <p role="alert">{currentEmbed.message}</p>}
@@ -1119,7 +1104,7 @@ const Integracion = () => {
           </Card>
           <Card className="border-primary">
             <CardHeader>
-              <CardTitle>Mejorá tu plan</CardTitle>
+              <CardTitle level={2}>Mejorá tu plan</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-center text-muted-foreground p-8">

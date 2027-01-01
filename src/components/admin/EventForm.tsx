@@ -120,7 +120,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                 <FormLabel>Tipo de Publicación</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Tipo de Publicación">
                       <SelectValue placeholder="Selecciona un tipo" />
                     </SelectTrigger>
                   </FormControl>

@@ -40,6 +40,7 @@ import PrimerosPasos from './PrimerosPasos';
 import SeccionesInicio from './SeccionesInicio';
 import RegistrosComunidad from './RegistrosComunidad';
 import { movimientoReducidoAhora } from '@/hooks/movimientoDelSitio';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 interface Comunidad {
   id: number; tipo: string; nombre: string; direccion: string | null; localidad: string | null;
@@ -366,7 +367,7 @@ export default function ComunidadesPage() {
         {detalle.unidades_sin_personas} {detalle.unidades_sin_personas === 1 ? 'unidad todavía no tiene' : 'unidades todavía no tienen'} personas cargadas.
       </p>}
       {!detalle.unidades.length ? <p className="mt-1 text-sm text-muted-foreground">Esta comunidad todavía no tiene unidades.</p>
-        : <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+        : <ZonaDesplazable className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
             <th scope="col" className="p-3 font-semibold">{vocabularioDe(detalle.tipo).Unidad}</th><th scope="col" className="hidden p-3 font-semibold sm:table-cell">Piso</th>
             <th scope="col" className="p-3 font-semibold">Personas</th>
@@ -385,7 +386,7 @@ export default function ComunidadesPage() {
             <td className="hidden p-3 text-right align-top tabular-nums sm:table-cell">{porcentaje(unidad.coeficiente)}</td></tr>)}</tbody>
           <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-3 font-semibold sm:hidden">Total</td><td className="hidden p-3 font-semibold sm:table-cell" colSpan={3}>Total</td>
             <td className="p-3 text-right font-semibold tabular-nums">{porcentaje(String(total))}</td></tr></tfoot>
-        </table></div>}
+        </table></ZonaDesplazable>}
       {detalle.unidades.length > 0 && Math.abs(total - 100) > 0.000001 && <p className="mt-2 text-sm text-muted-foreground">
         Los coeficientes suman {porcentaje(String(total))}. Para liquidar expensas tienen que sumar 100 %.
       </p>}

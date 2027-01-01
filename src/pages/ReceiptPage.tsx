@@ -4,6 +4,7 @@ import { CheckCircle2, AlertCircle, Clock3, MessageCircle, Printer, ReceiptText 
 
 import { ApiError, apiFetch } from '@/utils/api';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type Receipt = {
   code: string;
   order_number: number;
@@ -88,11 +89,11 @@ export default function ReceiptPage() {
   }, [code, attempt, returningApproved]);
 
   if (state === 'loading') {
-    return <main className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando tu comprobante…</main>;
+    return <ContenidoPrincipal className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando tu comprobante…</ContenidoPrincipal>;
   }
   if (state !== 'ready' || !receipt) {
     return (
-      <main className="mx-auto max-w-sm px-6 py-24 text-center">
+      <ContenidoPrincipal className="mx-auto max-w-sm px-6 py-24 text-center">
         <ReceiptText className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-semibold">
           {state === 'missing' ? 'No encontramos este comprobante' : 'No pudimos cargar el comprobante'}
@@ -111,7 +112,7 @@ export default function ReceiptPage() {
             Cargar de nuevo
           </button>
         ) : null}
-      </main>
+      </ContenidoPrincipal>
     );
   }
 
@@ -120,7 +121,7 @@ export default function ReceiptPage() {
   const StatusIcon = status.icon;
 
   return (
-    <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col px-6 py-12">
+    <ContenidoPrincipal className="mx-auto flex min-h-[80vh] max-w-sm flex-col px-6 py-12">
       <header className="text-center">
         {receipt.store.name ? <p className="text-sm font-medium text-muted-foreground">{receipt.store.name}</p> : null}
         <h1 className="mt-2 text-2xl font-semibold">Pedido #{receipt.order_number}</h1>
@@ -186,6 +187,6 @@ export default function ReceiptPage() {
           </button>
         ) : null}
       </div>
-    </main>
+    </ContenidoPrincipal>
   );
 }

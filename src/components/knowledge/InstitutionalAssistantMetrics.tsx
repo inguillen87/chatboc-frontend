@@ -4,6 +4,7 @@ import {InstitutionalAssistantBoard} from './InstitutionalAssistantBoard';
 import type {KnowledgeWorkspace} from './institutionalAssistantContract';
 import {loadQuestionMetrics,QUESTION_OUTCOMES,type KnowledgeQuestionMetrics,type QuestionNodeCount} from './institutionalQuestionMetricsContract';
 
+import {H3,H4} from './niveles';
 /** Administration-only panel. Every label comes from the server; nothing is requested until it is opened. */
 export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,onOpenNode}:{workspace:KnowledgeWorkspace;label:string;
   /** The knowledge page of the institution shows the board from the start. */startOpen?:boolean;onOpenNode?:(nodeId:string,origin:HTMLElement)=>void}){
@@ -34,7 +35,7 @@ export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,o
     ?data.ui.resolution_detail.replace('{answered}',()=>String(data.totals.answered)).replace('{interpreted}',()=>String(data.interpreted)):null;
   const feedback=data?.feedback??null;
   const table=(title:string,rows:QuestionNodeCount[],copy:KnowledgeQuestionMetrics['ui'])=>rows.length?<section aria-label={title}>
-    <h4>{title}</h4>
+    <H4>{title}</H4>
     <table><thead><tr><th scope="col">{copy.node}</th><th scope="col">{copy.count}</th></tr></thead>
       <tbody>{rows.map(row=><tr key={row.node_id}><th scope="row">{row.title??copy.retired_node}</th><td>{row.count}</td></tr>)}</tbody></table>
   </section>:null;
@@ -47,7 +48,7 @@ export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,o
         onDays={period=>{setDays(period);read(period);}} onOpenNode={onOpenNode}>{table(data.ui.visited_by_node??'',data.activity.by_node,data.ui)}
         {table(data.ui.uncovered_by_node,data.uncovered_by_node,data.ui)}{table(data.ui.answered_by_node,data.answered_by_node,data.ui)}
         {table(data.ui.feedback_by_node??'',data.feedback.unhelpful_by_node,data.ui)}</InstitutionalAssistantBoard>:data?<>
-        <div><h3>{data.ui.title}</h3><p>{data.ui.description}</p>
+        <div><H3>{data.ui.title}</H3><p>{data.ui.description}</p>
           <p className="institutional-assistant__metrics-note">{data.ui.period.replace('{days}',()=>String(data.days))}</p></div>
         {total===0?<p>{data.ui.empty}</p>:<>
           {resolution!==null&&data.ui.resolution_rate?<div className="institutional-assistant__metrics-resolution">
@@ -65,7 +66,7 @@ export function KnowledgeQuestionMetricsPanel({workspace,label,startOpen=false,o
           {table(data.ui.answered_by_node,data.answered_by_node,data.ui)}
         </>}
         {feedback?<section className="institutional-assistant__metrics-feedback" aria-labelledby={`${panelId}-feedback`}>
-          <h3 id={`${panelId}-feedback`}>{data.ui.feedback_title}</h3><p>{data.ui.feedback_description}</p>
+          <H3 id={`${panelId}-feedback`}>{data.ui.feedback_title}</H3><p>{data.ui.feedback_description}</p>
           {feedback.helpful+feedback.unhelpful===0?<p>{data.ui.feedback_empty}</p>:<>
             <dl className="institutional-assistant__metrics-totals">
               <div><dt>{data.ui.feedback_helpful}</dt><dd>{feedback.helpful}</dd></div>

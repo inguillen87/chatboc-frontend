@@ -23,6 +23,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ApiError, NetworkError, getErrorMessage } from '@/utils/api';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 const moneyFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
@@ -228,7 +229,7 @@ export default function FinanceWebviewPage() {
   }, [tenantSlug, flow, operationCode, searchParams.toString()]);
 
   return (
-    <main className="min-h-screen bg-[#07111f] text-white">
+    <ContenidoPrincipal className="min-h-screen bg-[#07111f] text-white">
       <section className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-white/10 bg-white/[0.04] px-4 py-3">
           <div className="flex items-center gap-3">
@@ -526,6 +527,6 @@ export default function FinanceWebviewPage() {
           </div>
         ) : null}
       </section>
-    </main>
+    </ContenidoPrincipal>
   );
 }

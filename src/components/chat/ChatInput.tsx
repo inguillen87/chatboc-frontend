@@ -851,7 +851,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(({
           </div>
             <span className="rounded-full bg-background/80 px-2 py-1 font-semibold text-foreground shadow-sm">{currentGuidedStepIndex >= 0 ? `${currentGuidedStepIndex + 1}/${guidedFields.length}` : guidedFields.length}</span>
           </div>
-          <Progress value={guidedProgress || undefined} className="h-1.5 bg-background" />
+          <Progress aria-label="Avance de los pasos guiados" value={guidedProgress || undefined} className="h-1.5 bg-background" />
           <div className="mt-3 flex flex-wrap gap-2">
             {guidedFields.map((field, index) => {
               const isActive = field === currentGuidedFieldLabel;

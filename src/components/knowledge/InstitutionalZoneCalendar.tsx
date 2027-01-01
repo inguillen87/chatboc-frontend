@@ -3,6 +3,7 @@ import { CalendarDays, X } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint } from './institutionalAssistantContract';
 
+import {H3} from './niveles';
 export type ZoneLine = { service: string; when: string };
 export type Zone = { name: string; lines: ZoneLine[] };
 
@@ -67,8 +68,8 @@ export default function InstitutionalZoneCalendar({ zones, topic, zone, onClose 
   useEffect(() => { setChosen(zone); }, [zone, zones, topic]);
   useEffect(() => { title.current?.focus(); }, [chosen, zones, topic]);
   return <section aria-labelledby="que-pasa-en-mi-zona" className="institutional-assistant__notice institutional-assistant__local" data-testid="zone-calendar-answer">
-    <h3 id="que-pasa-en-mi-zona" ref={title} tabIndex={-1} style={{ display: 'flex', alignItems: 'center', gap: '.5em', margin: 0 }}>
-      <CalendarDays size={18} aria-hidden="true" />{chosen ? `Zona ${chosen.name}` : '¿De qué zona?'}</h3>
+    <H3 id="que-pasa-en-mi-zona" ref={title} tabIndex={-1} style={{ display: 'flex', alignItems: 'center', gap: '.5em', margin: 0 }}>
+      <CalendarDays size={18} aria-hidden="true" />{chosen ? `Zona ${chosen.name}` : '¿De qué zona?'}</H3>
     {chosen ? <ul style={{ listStyle: 'none', padding: 0, margin: '.75em 0', display: 'grid', gap: '.4em' }}>
       {zoneLines(chosen, topic).map((line) => <li key={line.service}><strong>{line.service}:</strong> {line.when}.</li>)}</ul>
       : <ul className="institutional-assistant__local-choices" style={{ listStyle: 'none', padding: 0, margin: '.75em 0', display: 'flex', flexWrap: 'wrap', gap: '.5em' }}>

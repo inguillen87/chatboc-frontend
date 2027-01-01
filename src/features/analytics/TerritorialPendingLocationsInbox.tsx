@@ -1168,7 +1168,7 @@ export function TerritorialPendingLocationsInbox({
               </div>
             </aside>
 
-            <main className="min-w-0 overflow-y-auto p-3 sm:p-4">
+            <div className="min-w-0 overflow-y-auto p-3 sm:p-4">
               {selectedAdminItem ? (
                 <TerritorialAdminDetail
                   candidate={selectedCandidate}
@@ -1203,7 +1203,7 @@ export function TerritorialPendingLocationsInbox({
               ) : (
                 <PendingLocationDetail candidate={selectedCandidate} />
               )}
-            </main>
+            </div>
           </div>
         </>
       )}

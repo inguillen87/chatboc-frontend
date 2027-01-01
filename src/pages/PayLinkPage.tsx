@@ -4,6 +4,7 @@ import { Loader2, ShieldCheck, Wallet } from 'lucide-react';
 
 import { ApiError, apiFetch } from '@/utils/api';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type PayLink = {
   code: string;
   concept: string;
@@ -80,11 +81,11 @@ export default function PayLinkPage() {
   };
 
   if (state === 'loading') {
-    return <main className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando…</main>;
+    return <ContenidoPrincipal className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando…</ContenidoPrincipal>;
   }
   if (state !== 'ready' || !link) {
     return (
-      <main className="mx-auto max-w-sm px-6 py-24 text-center">
+      <ContenidoPrincipal className="mx-auto max-w-sm px-6 py-24 text-center">
         <Wallet className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-semibold">
           {state === 'missing' ? 'No encontramos este cobro' : 'No pudimos cargar el cobro'}
@@ -92,12 +93,12 @@ export default function PayLinkPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           {state === 'missing' ? 'Revisá que el link esté completo.' : 'Puede ser la conexión. Probá de nuevo en unos segundos.'}
         </p>
-      </main>
+      </ContenidoPrincipal>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col px-6 py-12">
+    <ContenidoPrincipal className="mx-auto flex min-h-[80vh] max-w-sm flex-col px-6 py-12">
       <header className="text-center">
         {link.store.name ? <p className="text-sm font-medium text-muted-foreground">{link.store.name}</p> : null}
         <h1 className="mt-2 text-2xl font-semibold leading-tight">{link.concept}</h1>
@@ -166,6 +167,6 @@ export default function PayLinkPage() {
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Pagás en Mercado Pago. Después ves tu comprobante.
         </p>
       </form>
-    </main>
+    </ContenidoPrincipal>
   );
 }

@@ -43,6 +43,7 @@ import { apiFetch, getErrorMessage } from "@/utils/api";
 import { hasRequiredRole } from "@/utils/roles";
 import { buildTenantPath } from "@/utils/tenantPaths";
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type TemplateDraft = Partial<GestionResponseTemplate> & {
   keywords?: string[] | string;
 };
@@ -280,10 +281,10 @@ const GestionPlantillasPage: React.FC = () => {
 
   return (
     <AlertDialog>
-      <main className="min-h-screen bg-background px-4 py-6 text-foreground md:px-6 lg:px-8">
+      <ContenidoPrincipal className="min-h-screen bg-background px-4 py-6 text-foreground md:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl space-y-6">
           <section className="overflow-hidden rounded-[28px] border border-border/70 bg-card shadow-sm">
-            <div className="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="grid grid-cols-1 gap-0 lg:grid-cols-[1.15fr_0.85fr]">
               <div className="p-6 md:p-8">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
@@ -322,7 +323,7 @@ const GestionPlantillasPage: React.FC = () => {
                 </div>
               </div>
               <div className="border-t border-border/70 bg-muted/20 p-6 lg:border-l lg:border-t-0">
-                <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
                   <div className="rounded-2xl border border-border/70 bg-background p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Rápidas</p>
                     <p className="mt-2 text-3xl font-black">{plantillas.length}</p>
@@ -386,7 +387,7 @@ const GestionPlantillasPage: React.FC = () => {
               {!isLoading && !plantillas.length ? (
                 <EmptyLegacyTemplates onCreate={abrirFormularioNueva} />
               ) : (
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {plantillas.map((template) => {
                     const keywords = normalizeKeywords(template.keywords);
                     const isGlobal = isGlobalTemplate(template);
@@ -581,7 +582,7 @@ const GestionPlantillasPage: React.FC = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </main>
+      </ContenidoPrincipal>
     </AlertDialog>
   );
 };

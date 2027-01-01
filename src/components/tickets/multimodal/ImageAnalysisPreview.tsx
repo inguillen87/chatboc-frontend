@@ -32,11 +32,11 @@ export const ImageAnalysisPreview: React.FC<ImageAnalysisPreviewProps> = ({
          <div className="w-2/3 flex flex-col gap-3">
             <div className="space-y-1.5">
                <Label className="text-xs text-muted-foreground">Título sugerido</Label>
-               <Input value={title} onChange={e => setTitle(e.target.value)} className="h-8 text-sm" />
+               <Input aria-label="Título sugerido" value={title} onChange={e => setTitle(e.target.value)} className="h-8 text-sm" />
             </div>
             <div className="space-y-1.5">
                <Label className="text-xs text-muted-foreground">Descripción detectada</Label>
-               <Textarea value={desc} onChange={e => setDesc(e.target.value)} className="min-h-[80px] resize-none text-sm" />
+               <Textarea aria-label="Descripción detectada" value={desc} onChange={e => setDesc(e.target.value)} className="min-h-[80px] resize-none text-sm" />
             </div>
          </div>
       </div>

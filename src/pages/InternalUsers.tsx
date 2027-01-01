@@ -40,6 +40,7 @@ import {
   Users2,
 } from 'lucide-react';
 import { contiene } from '@/utils/buscar';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 const EMPLOYEES_API_BASE = '/api/admin/employees';
 
@@ -641,17 +642,22 @@ const ScopeBadges = ({ employee }: { employee: InternalUser }) => {
   );
 };
 
-export default function InternalUsers() {
+/** `embedded`: inside the profile, which already has the page title; alone, this screen's title is the page's. */
+export default function InternalUsers({ embedded = false }: { embedded?: boolean } = {}) {
   useRequireRole(['admin', 'super_admin', 'tenant_admin'] as Role[]);
   const { user } = useUser();
   const { scope, pending, key } = usePrivateAnalyticsScope();
   if (pending) return <ViewState status="loading" title="Validando acceso al equipo" />;
   if (!hasRequiredRole(user?.rol, ['admin', 'super_admin', 'tenant_admin'])) return <ViewState status="denied" title="No tenés acceso a la administración del equipo" />;
   if (!scope) return <ViewState status="denied" title="Organización del equipo no verificada" />;
-  return <ScopedInternalUsers key={key} tenantSlug={scope.tenantSlug} />;
+  return <ScopedInternalUsers key={key} tenantSlug={scope.tenantSlug} embedded={embedded} />;
 }
 
-function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
+function ScopedInternalUsers({ tenantSlug, embedded }: { tenantSlug: string; embedded: boolean }) {
+  const Titulo = embedded ? 'h2' : 'h1';
+  const Seccion = embedded ? 'h3' : 'h2';
+  const nivelSeccion = embedded ? 3 : 2;
+  const nivelSub = embedded ? 4 : 3;
   const [employees, setEmployees] = useState<InternalUser[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -959,7 +965,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
             Equipo interno
           </Badge>
           <div>
-            <h2 className="text-3xl font-black tracking-tight text-foreground">Empleados, roles y permisos</h2>
+            <Titulo className="text-3xl font-black tracking-tight text-foreground">Empleados, roles y permisos</Titulo>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
               Creá usuarios internos y definí qué puede ver, qué reclamos atiende y desde qué canales trabaja. La configuración operativa queda en avanzado.
             </p>
@@ -982,7 +988,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
 
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="coverage">
-          <AccordionTrigger className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
+          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-500" />
               Diagnóstico avanzado de cobertura
@@ -1049,7 +1055,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
 
       <Accordion type="single" collapsible className="w-full" defaultValue="new-employee">
         <AccordionItem value="new-employee">
-          <AccordionTrigger className="rounded-2xl px-4 py-3 text-left hover:no-underline">
+          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl px-4 py-3 text-left hover:no-underline">
             <span className="flex items-center gap-2">
               <UserPlus className="h-4 w-4 text-primary" />
               Registrar nuevo empleado
@@ -1064,16 +1070,16 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Nombre visible</label>
-                    <Input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="Juan Pérez" required />
+                    <label htmlFor="empleado-nuevo-nombre" className="text-sm font-medium">Nombre visible</label>
+                    <Input id="empleado-nuevo-nombre" autoComplete="off" value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="Juan Pérez" required />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Email de acceso</label>
-                    <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="juan@tenant.gob.ar" required />
+                    <label htmlFor="empleado-nuevo-email" className="text-sm font-medium">Email de acceso</label>
+                    <Input id="empleado-nuevo-email" type="email" autoComplete="off" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="juan@tenant.gob.ar" required />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Contraseña temporal</label>
-                    <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                    <label htmlFor="empleado-nuevo-clave" className="text-sm font-medium">Contraseña temporal</label>
+                    <Input id="empleado-nuevo-clave" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
                   </div>
                 </div>
               </section>
@@ -1145,7 +1151,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
 
               <Accordion type="single" collapsible>
                 <AccordionItem value="permissions">
-                  <AccordionTrigger className="rounded-xl border border-border/60 bg-background px-4 py-3 text-sm hover:no-underline">
+                  <AccordionTrigger headingLevel={nivelSub} className="rounded-xl border border-border/60 bg-background px-4 py-3 text-sm hover:no-underline">
                     Ajustar permisos finos
                     <Badge variant="outline" className="ml-2 rounded-full">{selectedPermisos.length} activos</Badge>
                   </AccordionTrigger>
@@ -1170,10 +1176,10 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
       {editingUser ? (
         <div className="rounded-2xl border border-border/60 bg-card p-4 text-card-foreground shadow-sm">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="flex items-center gap-2 text-lg font-semibold">
-              <PencilLine className="h-4 w-4 text-primary" />
+            <Seccion className="flex items-center gap-2 text-lg font-semibold">
+              <PencilLine className="h-4 w-4 text-primary" aria-hidden="true" />
               Editar empleado: {editingUser.nombre}
-            </h3>
+            </Seccion>
             <Button variant="ghost" onClick={cancelEdit} className="w-full sm:w-auto">Cancelar</Button>
           </div>
           <form onSubmit={handleUpdate} className="space-y-5">
@@ -1184,12 +1190,12 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Nombre visible</label>
-                  <Input value={editNombre} onChange={(event) => setEditNombre(event.target.value)} required />
+                  <label htmlFor="empleado-editar-nombre" className="text-sm font-medium">Nombre visible</label>
+                  <Input id="empleado-editar-nombre" autoComplete="off" value={editNombre} onChange={(event) => setEditNombre(event.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Nueva contraseña</label>
-                  <Input type="password" value={editPassword} onChange={(event) => setEditPassword(event.target.value)} placeholder="Dejar vacío para no cambiar" />
+                  <label htmlFor="empleado-editar-clave" className="text-sm font-medium">Nueva contraseña</label>
+                  <Input id="empleado-editar-clave" type="password" autoComplete="new-password" value={editPassword} onChange={(event) => setEditPassword(event.target.value)} placeholder="Dejar vacío para no cambiar" />
                 </div>
               </div>
             </section>
@@ -1242,7 +1248,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
 
             <Accordion type="single" collapsible>
               <AccordionItem value="edit-permissions">
-                <AccordionTrigger className="rounded-xl border border-border/60 bg-background px-4 py-3 text-sm hover:no-underline">
+                <AccordionTrigger headingLevel={nivelSub} className="rounded-xl border border-border/60 bg-background px-4 py-3 text-sm hover:no-underline">
                   Ajustar permisos finos
                   <Badge variant="outline" className="ml-2 rounded-full">{editPermisos.length} activos</Badge>
                 </AccordionTrigger>
@@ -1268,7 +1274,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
       <div className="overflow-hidden rounded-[28px] border border-border/60 bg-card shadow-sm">
         <div className="flex flex-col gap-3 border-b border-border/50 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h3 className="text-base font-semibold tracking-tight text-foreground">Directorio interno</h3>
+            <Seccion className="text-base font-semibold tracking-tight text-foreground">Directorio interno</Seccion>
             <p className="mt-1 text-sm text-muted-foreground">Roles, alcance operativo y carga abierta por empleado.</p>
           </div>
           <div className="flex h-10 min-w-0 items-center gap-2 rounded-md border border-border bg-background px-3 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring lg:w-80">
@@ -1282,7 +1288,7 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
             />
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <ZonaDesplazable className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="bg-muted/60 text-muted-foreground">
               <tr>
@@ -1335,12 +1341,12 @@ function ScopedInternalUsers({ tenantSlug }: { tenantSlug: string }) {
               ) : null}
             </tbody>
           </table>
-        </div>
+        </ZonaDesplazable>
       </div>
 
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="routing-matrix">
-          <AccordionTrigger className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
+          <AccordionTrigger headingLevel={nivelSeccion} className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-left hover:no-underline">
             <span className="flex items-center gap-2">
               <Settings className="h-4 w-4 text-primary" />
               Matriz técnica de ruteo

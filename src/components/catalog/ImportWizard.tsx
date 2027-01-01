@@ -229,7 +229,7 @@ const ImportWizard: React.FC<Props> = ({ tenantId, tenantSlug, onComplete }) => 
             <div className="space-y-2">
               <Label>Tipo de Catálogo</Label>
               <Select value={processor} onValueChange={setProcessor}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Tipo de Catálogo"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="generic">Genérico</SelectItem>
                   <SelectItem value="bodega">Bodega / Vinos</SelectItem>

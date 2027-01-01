@@ -4,12 +4,13 @@ import { Loader2, ShieldCheck } from 'lucide-react';
 
 import { useClerkRuntime } from '@/components/auth/ClerkRuntimeContext';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 const ClerkSsoCallbackPage: React.FC = () => {
   const clerkRuntime = useClerkRuntime();
   const unavailable = !clerkRuntime.loading && !clerkRuntime.enabled;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
+    <ContenidoPrincipal className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
       <section className="w-full max-w-md rounded-lg border border-white/10 bg-white/[0.04] p-6 shadow-2xl">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-600">
@@ -34,7 +35,7 @@ const ClerkSsoCallbackPage: React.FC = () => {
         </div>
         {clerkRuntime.enabled ? <AuthenticateWithRedirectCallback /> : null}
       </section>
-    </main>
+    </ContenidoPrincipal>
   );
 };
 

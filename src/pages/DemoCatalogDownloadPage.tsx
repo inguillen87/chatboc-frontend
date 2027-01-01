@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { findDemoCatalogAsset } from "@/data/demoCatalogAssets";
 import { downloadDemoCatalogPdf } from "@/utils/demoCatalogPdf";
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 const DemoCatalogDownloadPage = () => {
   const { catalogFile } = useParams();
   const [isDownloading, setIsDownloading] = useState(false);
@@ -21,7 +22,7 @@ const DemoCatalogDownloadPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <ContenidoPrincipal className="min-h-screen bg-background text-foreground">
       <section className="chatboc-hero-grid flex min-h-screen items-center px-4 py-16">
         <div className="mx-auto w-full max-w-4xl">
           <Link to="/demo" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
@@ -82,7 +83,7 @@ const DemoCatalogDownloadPage = () => {
           </div>
         </div>
       </section>
-    </main>
+    </ContenidoPrincipal>
   );
 };
 

@@ -15,6 +15,7 @@ import {
   type MetaCredentialPlan, type MetaCredentialReceipt, type MetaCredentialStatus, type MetaCredentialTarget,
 } from '@/features/metaCredentials/metaCredentialApi';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type Phase = 'loading' | 'editing' | 'validating' | 'review' | 'applying' | 'uncertain' | 'checking' | 'done';
 const utc = (value: number | null) => value === null ? 'Sin fecha registrada' :
   `${new Date(value * 1000).toLocaleString('es-AR', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })} UTC`;
@@ -205,7 +206,7 @@ export default function MetaCredentials() {
   if (loading) return <ViewState status="loading" title="Verificando la sesión" />;
   if (!authorized) return <ViewState status="denied" title="Acceso exclusivo de administración" description="Ingresá con una sesión verificada de superadmin." />;
 
-  return <main className="mx-auto max-w-4xl space-y-6 p-4 md:p-8" data-private="true" data-sentry-mask="true">
+  return <ContenidoPrincipal className="mx-auto max-w-4xl space-y-6 p-4 md:p-8" data-private="true" data-sentry-mask="true">
     <div className="space-y-3">
       <Link to="/integracion?channel=whatsapp" onClick={clearSecrets} className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />Integraciones</Link>
       <h1 className="flex items-center gap-3 text-2xl font-semibold"><KeyRound className="h-6 w-6" />Credenciales de WhatsApp</h1>
@@ -277,5 +278,5 @@ export default function MetaCredentials() {
       <MetaConnectionCheck statuses={statuses} scopeKey={scopeKey}
         blocked={busy || uncertain !== null || !['editing', 'done'].includes(phase)} />
     </>}
-  </main>;
+  </ContenidoPrincipal>;
 }

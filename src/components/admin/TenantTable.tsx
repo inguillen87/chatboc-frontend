@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Edit, LogIn, MoreVertical, Power, PowerOff, UserPlus, KeyRound, MessageSquare, Trash2 } from 'lucide-react';
 import { Tenant } from '@/types/superAdmin';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 const TENANT_TYPE_LABELS: Record<string, string> = {
   municipio: 'Municipio',
@@ -38,7 +39,7 @@ export function TenantTable({ tenants, loading, onEdit, onImpersonate, onToggleS
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <ZonaDesplazable className="overflow-x-auto rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -129,6 +130,6 @@ export function TenantTable({ tenants, loading, onEdit, onImpersonate, onToggleS
           ))}
         </TableBody>
       </Table>
-    </div>
+    </ZonaDesplazable>
   );
 }

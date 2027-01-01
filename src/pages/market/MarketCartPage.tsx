@@ -39,6 +39,7 @@ import { buildTenantPath } from '@/utils/tenantPaths';
 import { isBackofficeRole } from '@/utils/roles';
 import { contiene } from '@/utils/buscar';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type ContactInfo = {
   name?: string;
   phone?: string;
@@ -521,7 +522,7 @@ export default function MarketCartPage() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/30 pb-24 text-foreground sm:pb-12">
       {/* The cart is only the cart: what the buyer takes, the total and one next step.
           The catalog, sharing tools and store-team context live on their own pages. */}
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-6 sm:px-6">
+      <ContenidoPrincipal className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-6 sm:px-6">
         <Link to={buildTenantPath('/market', tenantSlug)} className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" aria-hidden /> Seguir comprando
         </Link>
@@ -588,7 +589,7 @@ export default function MarketCartPage() {
             <Link to={buildTenantPath('/market', tenantSlug)}>Ver productos</Link>
           </Button>
         ) : null}
-      </main>
+      </ContenidoPrincipal>
 
       <CheckoutDialog
         open={showContactDialog}

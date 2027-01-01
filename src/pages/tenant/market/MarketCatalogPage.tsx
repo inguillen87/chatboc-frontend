@@ -18,6 +18,7 @@ import { buildTenantPath } from '@/utils/tenantPaths';
 import { trackFrontendEvent } from '@/utils/frontendTelemetry';
 import { ArrowRight, Share2, CheckCircle2, ChevronDown, ClipboardList, Copy, FileDown, FileText, MessageCircle, Percent, QrCode, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Upload as UploadIcon } from 'lucide-react';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type PromotionItem = NonNullable<NonNullable<MarketCatalogResponse['promotions']>['items']>[number];
 
 const moneyFormatter = new Intl.NumberFormat('es-AR', {
@@ -811,7 +812,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
         </Alert>
       ) : null}
 
-      <main
+      <ContenidoPrincipal
         data-testid="market-products-region"
         className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         aria-label="Productos del catálogo"
@@ -1006,7 +1007,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
             </div>
           </section>
         ) : null}
-      </main>
+      </ContenidoPrincipal>
     </div>
   );
 }

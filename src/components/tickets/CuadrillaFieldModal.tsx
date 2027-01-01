@@ -324,7 +324,7 @@ export const CuadrillaFieldModal: React.FC<{ triggerButton?: React.ReactNode }> 
                     <label className="text-xs font-bold text-foreground block mb-1">
                       URL de la foto de resolución ("Después"):
                     </label>
-                    <Input
+                    <Input aria-label="URL de la foto de resolución (Después)"
                       placeholder="https://res.cloudinary.com/.../foto_reparacion.jpg"
                       value={closurePhoto}
                       onChange={(e) => setClosurePhoto(e.target.value)}
@@ -336,7 +336,7 @@ export const CuadrillaFieldModal: React.FC<{ triggerButton?: React.ReactNode }> 
                     <label className="text-xs font-bold text-foreground block mb-1">
                       Comentario técnico del trabajo realizado:
                     </label>
-                    <Textarea
+                    <Textarea aria-label="Comentario técnico del trabajo realizado"
                       placeholder="Se reparó luminaria LED 150W y se despejaron ramas circundantes."
                       value={closureComment}
                       onChange={(e) => setClosureComment(e.target.value)}

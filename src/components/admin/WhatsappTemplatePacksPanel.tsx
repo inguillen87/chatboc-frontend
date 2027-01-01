@@ -58,10 +58,10 @@ type MaterializeResponse = {
 };
 
 const lifecycleTone = (state?: string) => {
-  if (state === "approved") return "border-emerald-200 bg-emerald-50 text-emerald-800";
-  if (state === "rejected" || state === "stale") return "border-rose-200 bg-rose-50 text-rose-800";
+  if (state === "approved") return "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/10 dark:text-emerald-200";
+  if (state === "rejected" || state === "stale") return "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200";
   if (state === "approval_pending" || state === "content_created") {
-    return "border-amber-200 bg-amber-50 text-amber-800";
+    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200";
   }
   return "border-border/70 bg-muted/40 text-muted-foreground";
 };
@@ -200,7 +200,7 @@ export default function WhatsappTemplatePacksPanel({
       </CardHeader>
       <CardContent className="space-y-4">
         {error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
             <AlertTriangle className="mr-2 inline h-4 w-4" />
             {error}
           </div>
@@ -216,7 +216,7 @@ export default function WhatsappTemplatePacksPanel({
             {copy.empty || "No hay packs disponibles."}
           </div>
         ) : null}
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
           {packs.map((pack) => (
             <section key={pack.pack_id || pack.vertical} className="rounded-2xl border border-border/70 bg-muted/15 p-4">
               <div className="flex items-start justify-between gap-3">
@@ -259,21 +259,21 @@ export default function WhatsappTemplatePacksPanel({
                         </div>
                       ) : null}
                       {(template.blockers || []).length ? (
-                        <ul className="mt-2 space-y-1 text-xs text-amber-800">
+                        <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-200">
                           {(template.blockers || []).map((blocker) => (
                             <li key={blocker} className="flex gap-1.5">
-                              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                               <span>{blockerLabels[blocker] || blocker}</span>
                             </li>
                           ))}
                         </ul>
                       ) : verifiedApproved ? (
-                        <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                        <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                           <CheckCircle2 className="h-3 w-3" />
                           {lifecycleLabels.approved || "Aprobada"}
                         </div>
                       ) : (
-                        <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-rose-700">
+                        <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
                           <AlertTriangle className="h-3 w-3" />
                           {lifecycleLabels.unverified || "Sin verificación"}
                         </div>

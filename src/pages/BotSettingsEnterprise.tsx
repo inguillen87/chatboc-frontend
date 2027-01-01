@@ -421,7 +421,7 @@ const BotSettingsEnterprise = () => {
               setForm((prev) => ({ ...prev, fallback_behavior: value as BotSettingsPayload['fallback_behavior'] }))
             }
           >
-            <SelectTrigger>
+            <SelectTrigger aria-label="Qué hace el asistente cuando no encuentra respuesta">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

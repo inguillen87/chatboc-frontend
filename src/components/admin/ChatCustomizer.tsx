@@ -843,7 +843,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
                       <Button
                         size="sm"
                         variant={simulateError ? "secondary" : "ghost"}
-                        className="h-6 px-2 text-xs text-red-500 hover:text-red-500"
+                        className="h-6 px-2 text-xs text-red-700 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
                         onClick={() => setSimulateError(!simulateError)}
                      >
                         {simulateError && <AlertCircle className="w-3 h-3 mr-1"/>} Error

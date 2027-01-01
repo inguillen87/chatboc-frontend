@@ -2,6 +2,7 @@ import React,{useId} from 'react';
 import {ChevronRight,PenLine,Phone} from 'lucide-react';
 import type {KnowledgeAcronym,KnowledgeNode} from './institutionalAssistantContract';
 
+import {H3} from './niveles';
 type TextBlock =
   | {kind:'paragraph'; text:string}
   | {kind:'unordered'; items:{text:string}[]}
@@ -334,7 +335,7 @@ export function InstitutionalNoAnswerFallback({
     aria-atomic={announcePolite?'true':undefined}
     data-testid="institutional-no-answer"
   >
-    <h3 id={headingId} className="institutional-no-answer__heading">{labels.otherWays}</h3>
+    <H3 id={headingId} className="institutional-no-answer__heading">{labels.otherWays}</H3>
     {ordered.length>0?<div className="institutional-no-answer__actions" data-no-answer-actions>
       {ordered.map(({action,isContact})=>{
         const label=formatChoiceLabel(action.label);

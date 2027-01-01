@@ -209,14 +209,14 @@ const RealtimeHubDashboard: React.FC<Props> = ({ data, loading }) => {
       </Card>
       <div className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-2 xl:grid-cols-4">
         <Select value={selectedChannel} onValueChange={setSelectedChannel}>
-          <SelectTrigger><SelectValue placeholder={labels.filters_channel || ''} /></SelectTrigger>
+          <SelectTrigger aria-label={labels.filters_channel || 'Canal'}><SelectValue placeholder={labels.filters_channel || ''} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{labels.option_all || '—'}</SelectItem>
             {channels.map((channel) => <SelectItem key={channel} value={channel}>{channel}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={selectedSentiment} onValueChange={setSelectedSentiment}>
-          <SelectTrigger><SelectValue placeholder={labels.filters_sentiment || ''} /></SelectTrigger>
+          <SelectTrigger aria-label={labels.filters_sentiment || 'Sentimiento'}><SelectValue placeholder={labels.filters_sentiment || ''} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{labels.option_all || '—'}</SelectItem>
             {sentiments.map((sentimentValue) => <SelectItem key={sentimentValue} value={sentimentValue}>{sentimentValue}</SelectItem>)}

@@ -3,6 +3,7 @@ import { CheckCircle2, MessageCircle, RefreshCw, AlertTriangle } from 'lucide-re
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
+import {H3} from './niveles';
 type AccountState = 'published' | 'outdated' | 'failed' | 'none';
 type Account = { ref: string; tail: string; state: AccountState; published_at: string | null; can_publish: boolean; blocked: string | null; problem: string | null };
 export type WhatsAppFormStatus = { form: { cities: string[]; topics: string[] } | null; accounts: Account[]; blocked?: string; ui: Record<string, string> };
@@ -89,7 +90,7 @@ export default function KnowledgeWhatsAppForm({ workspace }: { workspace: Knowle
   return <section className="mt-4 rounded-xl border border-border bg-card p-4" aria-labelledby="knowledge-whatsapp-form-title">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 id="knowledge-whatsapp-form-title" className="text-base font-semibold">{ui('title', 'Formulario de WhatsApp «Encontrá tu trámite»')}</h3>
+        <H3 id="knowledge-whatsapp-form-title" className="text-base font-semibold">{ui('title', 'Formulario de WhatsApp «Encontrá tu trámite»')}</H3>
         <p className="text-sm text-muted-foreground">{ui('intro', 'Un formulario dentro de WhatsApp para elegir ciudad y tema de una vez.')}</p>
       </div>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

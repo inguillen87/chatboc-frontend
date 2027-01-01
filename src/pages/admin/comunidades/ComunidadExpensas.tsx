@@ -20,6 +20,7 @@ import ReciboPago from './ReciboPago';
 import Comprobante from './Comprobante';
 import { contiene } from '@/utils/buscar';
 import ResultadosBusqueda from '@/components/ui/resultados-busqueda';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 interface Cabecera { id: number; periodo: string; estado: string; total: string; vencimiento: string | null }
 interface Gasto { id: number; concepto: string; rubro: string; proveedor: string | null; importe: string; comprobante_url?: string | null; con_comprobante?: boolean }
@@ -223,7 +224,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               csv(['Período', 'Gasto', 'Rubro', 'Proveedor', 'Importe', 'Comprobante'], liquidacion.gastos.map((g) => [
                 periodoTexto(liquidacion.periodo), g.concepto, RUBROS[g.rubro] ?? g.rubro, g.proveedor, numeroPlanilla(g.importe), g.comprobante_url?.startsWith('https://') ? g.comprobante_url : (g.con_comprobante ? 'Archivo adjunto' : '')]))
             )}>Descargar gastos</BotonPlanilla></div>
-          <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+          <ZonaDesplazable className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <caption className="sr-only">Gastos de {periodoTexto(liquidacion.periodo)}</caption>
             {/* On a phone the category goes under the expense, so the amount stays on screen. */}
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">Gasto</th>
@@ -242,14 +243,14 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             </tr>)}</tbody>
             <tfoot><tr className="border-t border-border bg-muted/30"><td className="p-2 font-semibold sm:hidden">Total del período</td><td className="hidden p-3 font-semibold sm:table-cell" colSpan={2}>Total del período</td>
               <td className="whitespace-nowrap p-2 text-right text-[0.8125rem] font-semibold tabular-nums sm:p-3 sm:text-sm">{dinero(liquidacion.total, moneda)}</td>{borrador && <td />}</tr></tfoot>
-          </table></div></>}
+          </table></ZonaDesplazable></>}
 
         {liquidacion.aviso === 'coeficientes_incompletos' && <p role="alert" className="mt-3 text-sm">
           Para repartir este total, los coeficientes de las unidades tienen que sumar 100 %. Completalos en «Cargar unidades».</p>}
 
         {liquidacion.cargos.length > 0 && <details className="mt-4" open={!borrador}>
           <summary className="cursor-pointer py-2.5 text-sm font-medium">{borrador ? 'Cuánto le tocaría a cada unidad' : 'Lo que le corresponde a cada unidad'}</summary>
-          <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
+          <ZonaDesplazable className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th scope="col" className="p-2 font-semibold sm:p-3">{voc.Unidad}</th>
               <th scope="col" className="hidden p-3 text-right font-semibold sm:table-cell">Coeficiente</th><th scope="col" className="p-2 text-right font-semibold sm:p-3">{voc.Expensa}</th>
               {Number(liquidacion.intereses_total ?? 0) > 0 && <th scope="col" className="p-3 text-right font-semibold">Interés</th>}
@@ -263,7 +264,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
               {Number(liquidacion.multas_total ?? 0) > 0 && <td className="p-3 text-right tabular-nums">{Number(cargo.multas ?? 0) > 0 ? dinero(cargo.multas ?? '0', moneda) : '—'}</td>}
               {!borrador && <td className="p-2 text-right sm:p-3"><button type="button" className="min-h-9 whitespace-nowrap text-xs underline sm:min-h-7"
                 aria-label={`Ver la expensa de la unidad ${cargo.unidad}`} onClick={() => setImprimir({ liquidacionId: liquidacion.id, unidadId: cargo.unidad_id })}>Ver expensa</button></td>}</tr>)}</tbody>
-          </table></div>
+          </table></ZonaDesplazable>
         </details>}
 
         {borrador && liquidacion.cargos.length > 0 && (!confirmar
@@ -331,7 +332,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             p.fecha, p.unidad, numeroPlanilla(p.importe), MEDIOS[p.medio] ?? p.medio, p.referencia, p.estado === 'anulado' ? 'Anulado' : 'Registrado'])))}>
           Descargar pagos</BotonPlanilla>}
       </div>
-      <div className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table role="table" className="w-full text-sm max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:sr-only">
+      <ZonaDesplazable className="relative mt-2 overflow-x-auto rounded-lg border border-border"><table role="table" className="w-full text-sm max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:sr-only">
         <caption className="sr-only">Saldo de cada unidad</caption>
         {/* On a phone the six columns did not fit and the balance was off screen: there the holder goes under the unit,
             what was paid under the balance, and the chat link under the status. */}
@@ -361,7 +362,7 @@ export default function ComunidadExpensas({ comunidadId, onCambio, vista, onVerV
             {onVerVecino && <td className="hidden p-3 text-right sm:table-cell"><button type="button" className="min-h-9 sm:min-h-7 whitespace-nowrap text-xs underline"
               aria-label={`Probar la conversación de la unidad ${fila.unidad}`} onClick={() => onVerVecino(fila.unidad_id, fila.unidad)}>Probar el chat</button></td>}</tr>;
         })}</tbody>
-      </table></div>
+      </table></ZonaDesplazable>
       <ResultadosBusqueda className="mt-2" activa={filtro !== 'todas' || busqueda.trim() !== ''} cantidad={filasVisibles.length} total={cuenta.unidades.length}
         uno={voc.unidad} varios={voc.unidades} buscado={busqueda} onBorrar={() => { setFiltro('todas'); setBusqueda(''); }} />
 

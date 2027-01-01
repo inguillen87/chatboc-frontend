@@ -7,6 +7,8 @@ import { apiFetch } from '@/utils/api';
 import { VerComprobantePublico } from '@/pages/CuentasPage';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 interface Consejo {
   comunidad: string; moneda: string;
   cobranza: { emitido: string; cobrado: string; a_cobrar: string; vencido: string; cobranza_pct: string | null; unidades_con_deuda_vencida: number };
@@ -32,10 +34,10 @@ export default function ConsejoPage() {
   }, [token]);
 
   useTituloDeComunidad(consejo?.comunidad, 'Consejo');
-  if (fallo) return <main className="mx-auto max-w-xl px-4 py-16 text-center">
+  if (fallo) return <ContenidoPrincipal className="mx-auto max-w-xl px-4 py-16 text-center">
     <h1 className="text-xl font-semibold">Este enlace ya no está disponible</h1>
-    <p className="mt-2 text-sm text-muted-foreground">Pedile a la administración un enlace nuevo para el consejo.</p></main>;
-  if (!consejo) return <main className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-muted-foreground">Cargando…</main>;
+    <p className="mt-2 text-sm text-muted-foreground">Pedile a la administración un enlace nuevo para el consejo.</p></ContenidoPrincipal>;
+  if (!consejo) return <ContenidoPrincipal className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-muted-foreground">Cargando…</ContenidoPrincipal>;
 
   const m = consejo.moneda;
   const pct = consejo.cobranza.cobranza_pct ? Number(consejo.cobranza.cobranza_pct) : null;
@@ -47,7 +49,7 @@ export default function ConsejoPage() {
       <VerComprobantePublico token={consejo.cuentas_token} gastoId={gasto.id} /></span>
     : gasto.comprobante || <span className="text-muted-foreground">Sin cargar</span>;
 
-  return <main className="mx-auto w-full max-w-5xl px-4 py-8">
+  return <ContenidoPrincipal className="mx-auto w-full max-w-5xl px-4 py-8">
     <p className="text-sm text-muted-foreground">Consejo de propietarios</p>
     <h1 className="text-2xl font-semibold">{consejo.comunidad}</h1>
     <p className="mt-1 text-sm text-muted-foreground">Información de solo lectura, actualizada al momento de abrir esta página. No incluye datos personales de ningún vecino.</p>
@@ -85,7 +87,7 @@ export default function ConsejoPage() {
 
     {consejo.mes && <section aria-labelledby="consejo-gastos" className={`${tarjeta} mt-4`}>
       <h2 id="consejo-gastos" className="font-semibold">Cada gasto, con su comprobante</h2>
-      <div className="mt-3 overflow-x-auto"><table className="w-full text-sm">
+      <ZonaDesplazable className="mt-3 overflow-x-auto"><table className="w-full text-sm">
         <thead className="text-left"><tr className="border-b border-border"><th scope="col" className="py-2 font-semibold">Gasto</th>
           <th scope="col" className="hidden py-2 font-semibold sm:table-cell">Rubro</th><th scope="col" className="hidden py-2 font-semibold sm:table-cell">Comprobante</th>
           <th scope="col" className="py-2 text-right font-semibold">Importe</th></tr></thead>
@@ -97,7 +99,7 @@ export default function ConsejoPage() {
           <td className="hidden py-2 sm:table-cell">{RUBROS[gasto.rubro] ?? gasto.rubro}</td>
           <td className="hidden py-2 sm:table-cell">{comprobanteDe(gasto)}</td>
           <td className="whitespace-nowrap py-2 text-right align-top tabular-nums sm:align-middle">{dinero(gasto.importe, m)}</td></tr>)}</tbody>
-      </table></div>
+      </table></ZonaDesplazable>
     </section>}
 
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -118,5 +120,5 @@ export default function ConsejoPage() {
       </section>
     </div>
     <PieVecino className="mt-8" />
-  </main>;
+  </ContenidoPrincipal>;
 }

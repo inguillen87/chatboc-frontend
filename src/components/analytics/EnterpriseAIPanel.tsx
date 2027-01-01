@@ -7,6 +7,7 @@ import { ApiError } from '@/utils/api';
 import { getEnterpriseErrorMessage } from '@/utils/enterpriseErrors';
 import { toast } from 'sonner';
 import { resolveDraftCounts, validateOrderDraftFile, ORDER_DRAFT_ALLOWED_EXTENSIONS } from '@/utils/enterpriseAi';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 interface Props {
   tenantId: number;
@@ -250,7 +251,7 @@ const EnterpriseAIPanel = ({ tenantId, tenantSlug, scope }: Props) => {
 
               {draftItems.length > 0 ? (
                 <div className="space-y-2">
-                  <div className="max-h-56 overflow-auto rounded border">
+                  <ZonaDesplazable className="max-h-56 overflow-auto rounded border">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-muted sticky top-0">
                         <tr>
@@ -289,7 +290,7 @@ const EnterpriseAIPanel = ({ tenantId, tenantSlug, scope }: Props) => {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </ZonaDesplazable>
 
                   <Button variant="outline" onClick={downloadDraftJson}>
                     Descargar JSON editado

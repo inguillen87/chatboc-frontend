@@ -2,6 +2,7 @@ import {useEffect,useId,useState} from 'react';
 import {ListChecks,Share2} from 'lucide-react';
 import {openInstitutionalWhatsAppShare} from './InstitutionalTextBlocks';
 
+import {H4} from './niveles';
 type Labels=Record<string,string|undefined>;
 const KEEP_DAYS=120;
 
@@ -51,7 +52,7 @@ export default function InstitutionalChecklist({tenant,revision,nodeId,title,ite
     <button type="button" className="institutional-answer-actions__button institutional-checklist__toggle" aria-expanded={open} aria-controls={`${id}-list`}
       onClick={()=>setOpen(value=>!value)}><ListChecks size={17} aria-hidden="true"/><span id={`${id}-title`}>{open?(labels.checklist_close??'Cerrar la lista'):(labels.checklist_open??'Armar mi lista para llevar')}</span></button>
     <div id={`${id}-list`} hidden={!open} className="institutional-checklist__panel">
-      <h4>{labels.checklist_title??'Mi lista para llevar'}</h4>
+      <H4>{labels.checklist_title??'Mi lista para llevar'}</H4>
       <p className="institutional-checklist__help">{labels.checklist_help??'Marcá lo que ya tenés. Queda guardado solo en este dispositivo.'}</p>
       <ul>{items.map((item,index)=><li key={index}>
         <label><input type="checkbox" checked={done[index]??false} onChange={event=>change(done.map((value,position)=>position===index?event.target.checked:value))}/><span>{item}</span></label>

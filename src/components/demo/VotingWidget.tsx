@@ -93,7 +93,7 @@ export const VotingWidget: React.FC<VotingWidgetProps> = ({
                 <span className="font-medium text-green-700">{yesLabel}</span>
                 <span className="font-bold">{yesPercent}%</span>
               </div>
-              <Progress value={yesPercent} className="h-2 bg-green-100 [&>div]:bg-green-600" />
+              <Progress aria-label={yesLabel} value={yesPercent} className="h-2 bg-green-100 [&>div]:bg-green-600" />
             </div>
 
             <div className="space-y-1">
@@ -101,7 +101,7 @@ export const VotingWidget: React.FC<VotingWidgetProps> = ({
                 <span className="font-medium text-red-700">{noLabel}</span>
                 <span className="font-bold">{noPercent}%</span>
               </div>
-              <Progress value={noPercent} className="h-2 bg-red-100 [&>div]:bg-red-600" />
+              <Progress aria-label={noLabel} value={noPercent} className="h-2 bg-red-100 [&>div]:bg-red-600" />
             </div>
 
             <p className="text-center text-sm text-muted-foreground pt-2">

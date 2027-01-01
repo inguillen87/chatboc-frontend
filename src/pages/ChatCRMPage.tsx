@@ -5,18 +5,19 @@ import { ViewState } from '@/components/app-shell/ViewState';
 import { useTenant } from '@/context/TenantContext';
 import { buildTenantPath } from '@/utils/tenantPaths';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 const ChatCRMPage: React.FC = () => {
   const { currentSlug, isLoadingTenant } = useTenant();
 
   if (isLoadingTenant) {
     return (
-      <main className="p-6">
+      <ContenidoPrincipal className="p-6">
         <ViewState
           status="loading"
           title="Abriendo ChatCRM"
           description="Estamos resolviendo el inbox operativo de tu organización."
         />
-      </main>
+      </ContenidoPrincipal>
     );
   }
 

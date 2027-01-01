@@ -56,7 +56,7 @@ export const TenantSwitcher = ({ className }: TenantSwitcherProps) => {
           <Skeleton className="h-10 w-full rounded-md" />
         ) : (
           <Select value={selectValue} onValueChange={handleChange}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger aria-label="Espacios guardados" className="w-full">
               <SelectValue placeholder="Elegí un espacio seguido" />
             </SelectTrigger>
             <SelectContent>

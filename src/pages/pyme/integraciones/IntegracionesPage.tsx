@@ -1806,14 +1806,14 @@ const IntegracionesPage = () => {
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
                         <Label>Título</Label>
-                        <Input
+                        <Input aria-label="Título"
                           value={catalogMetadata.title ?? ''}
                           onChange={(event) => updateCatalogMetadata('title', event.target.value)}
                         />
                       </div>
                       <div className="space-y-2">
                         <Label>Descripción</Label>
-                        <Input
+                        <Input aria-label="Descripción"
                           value={catalogMetadata.description ?? ''}
                           onChange={(event) => updateCatalogMetadata('description', event.target.value)}
                         />
@@ -1821,14 +1821,14 @@ const IntegracionesPage = () => {
                     </div>
                     <div className="space-y-2">
                       <Label>Banner</Label>
-                      <Input
+                      <Input aria-label="Banner"
                         value={catalogMetadata.banner_url ?? ''}
                         onChange={(event) => updateCatalogMetadata('banner_url', event.target.value)}
                       />
                     </div>
                     <div className="space-y-2">
                       <Label>Mensaje por defecto</Label>
-                      <Input
+                      <Input aria-label="Mensaje por defecto"
                         value={catalogMetadata.default_message ?? ''}
                         onChange={(event) => updateCatalogMetadata('default_message', event.target.value)}
                       />
@@ -2214,7 +2214,7 @@ const IntegracionesPage = () => {
                                                     {selectedChannel === 'whatsapp' && (
                                                         <div className="space-y-2">
                                                             <Label>Número de Teléfono</Label>
-                                                            <Input placeholder="+549..." />
+                                                            <Input aria-label="Número de Teléfono" placeholder="+549..." />
                                                         </div>
                                                     )}
                                                     <Button onClick={() => handleConnect(selectedChannel)} className="w-full">

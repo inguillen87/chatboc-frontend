@@ -93,12 +93,12 @@ export const MobileTicketForm: React.FC<MobileTicketFormProps> = ({ onClose, onS
 
              <div className="space-y-2">
                 <label className="text-sm font-medium">Asunto del reclamo</label>
-                <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Ej. Luminaria rota en calle principal" />
+                <Input aria-label="Asunto del reclamo" value={title} onChange={e => setTitle(e.target.value)} placeholder="Ej. Luminaria rota en calle principal" />
              </div>
 
              <div className="space-y-2">
                 <label className="text-sm font-medium">Descripción detallada</label>
-                <Textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Brinda más información..." className="min-h-[100px]" />
+                <Textarea aria-label="Descripción detallada" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Brinda más información..." className="min-h-[100px]" />
              </div>
 
              <div className="space-y-2">

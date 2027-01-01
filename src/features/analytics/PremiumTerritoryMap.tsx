@@ -3042,7 +3042,7 @@ export function PremiumTerritoryHeatmap({
                   <span className="truncate">{card.label}</span>
                 </div>
                 <p className="mt-2 line-clamp-2 text-lg font-semibold leading-snug">{card.value}</p>
-                <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{card.detail}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
               </div>
             );
           })}
@@ -3099,7 +3099,7 @@ export function PremiumTerritoryHeatmap({
                   <span className="truncate">{card.label}</span>
                 </div>
                 <p className="mt-2 line-clamp-2 text-base font-semibold leading-snug">{card.value}</p>
-                <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{card.detail}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
               </div>
             );
           })}

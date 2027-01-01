@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { plano } from '@/utils/buscar';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 const normalizeColumns = (catalog: TenantCatalog | null): CatalogColumn[] => {
   return catalog?.columns ?? [];
@@ -156,7 +157,7 @@ const PublicCatalogPage: React.FC = () => {
                 </div>
               </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto rounded-lg border">
+            <ZonaDesplazable className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
@@ -191,7 +192,7 @@ const PublicCatalogPage: React.FC = () => {
                   )}
                 </tbody>
               </table>
-            </div>
+            </ZonaDesplazable>
           </CardContent>
         </Card>
       )}

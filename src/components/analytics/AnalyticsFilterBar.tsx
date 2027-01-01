@@ -114,7 +114,7 @@ export function AnalyticsFilterBar({ filters, loading, tenantOptions }: Analytic
         onValueChange={(value) => setFilters({ tenantId: value })}
         disabled={!tenantValues.length || loading}
       >
-        <SelectTrigger className="w-[200px]">
+        <SelectTrigger aria-label="Entidad" className="w-[200px]">
           <SelectValue placeholder="Entidad" />
         </SelectTrigger>
         <SelectContent>

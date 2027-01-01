@@ -302,7 +302,7 @@ export const AbandonedCartRecoveryPanel: React.FC = () => {
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   Mensaje generado por Inteligencia Artificial:
                 </label>
-                <textarea
+                <textarea aria-label="Mensaje generado por Inteligencia Artificial"
                   rows={4}
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
