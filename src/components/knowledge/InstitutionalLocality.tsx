@@ -1,6 +1,7 @@
 import React,{useId,useState} from 'react';
 import {LocateFixed,MapPin} from 'lucide-react';
 
+import {H3} from './niveles';
 export interface KnowledgeLocality {label:string;target:string;lat?:number;lng?:number}
 
 const storageKey=(tenantSlug:string)=>`chatboc.institutional.locality:${tenantSlug}`;
@@ -65,7 +66,7 @@ export function InstitutionalLocality({localities,value,disabled=false,onChange}
     <button type="button" disabled={disabled} aria-label={`Cambiar ciudad (ahora ${value})`} onClick={()=>onChange(null)}>Cambiar</button>
   </p>;
   return <section className="institutional-locality" aria-labelledby={headingId}>
-    <h3 id={headingId}>¿Desde qué ciudad consultás?</h3>
+    <H3 id={headingId}>¿Desde qué ciudad consultás?</H3>
     <p>Elegila una vez y te mostramos primero lo de tu ciudad. Queda guardada solo en este dispositivo.</p>
     <div className="institutional-locality__options">
       {localities.map(place=><button type="button" key={place.label} disabled={disabled} onClick={()=>onChange(place.label)}>

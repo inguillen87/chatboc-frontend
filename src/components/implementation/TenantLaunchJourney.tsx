@@ -147,16 +147,16 @@ const StageDetail: React.FC<{
       <div className="space-y-3 border-t border-border/60 px-3 py-3 text-xs text-muted-foreground">
         <div>
           <p className="font-semibold text-foreground">Fuentes del contrato</p>
-          <p className="mt-1 break-words font-mono">{stage.source_ids.join(' · ')}</p>
+          <p className="mt-1 font-mono [overflow-wrap:anywhere]">{stage.source_ids.join(' · ')}</p>
         </div>
         <div>
           <p className="font-semibold text-foreground">Evidencia publicada</p>
-          <p className="mt-1">{stage.evidence.length ? stage.evidence.join(' · ') : 'Sin evidencia adicional publicada.'}</p>
+          <p className="mt-1 [overflow-wrap:anywhere]">{stage.evidence.length ? stage.evidence.join(' · ') : 'Sin evidencia adicional publicada.'}</p>
         </div>
         {stage.reason_codes.length ? (
           <div>
             <p className="font-semibold text-foreground">Códigos de estado</p>
-            <p className="mt-1 break-words font-mono">{stage.reason_codes.join(' · ')}</p>
+            <p className="mt-1 font-mono [overflow-wrap:anywhere]">{stage.reason_codes.join(' · ')}</p>
           </div>
         ) : null}
       </div>

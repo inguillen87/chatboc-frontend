@@ -21,6 +21,7 @@ import { buildTenantPath, readCanonicalTenantSlugFromPath } from "@/utils/tenant
 import { useUser } from "@/hooks/useUser";
 import { hasDirectSignupLabels, useDirectWhatsappSignup, type DirectSignupLabels } from "./useDirectWhatsappSignup";
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type FacebookAuthResponse = {
   code?: string;
 };
@@ -516,7 +517,7 @@ function SignupForm({ tenant, appId, configId, actorId, popupOwner, setPopupOwne
       : "Iniciar registro con Meta";
 
   return (
-    <main aria-labelledby="whatsapp-signup-title" className="min-h-screen bg-background px-4 py-6 text-foreground sm:py-8">
+    <ContenidoPrincipal aria-labelledby="whatsapp-signup-title" className="min-h-screen bg-background px-4 py-6 text-foreground sm:py-8">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
         <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
@@ -674,6 +675,6 @@ function SignupForm({ tenant, appId, configId, actorId, popupOwner, setPopupOwne
           </CardContent>
         </Card>
       </div>
-    </main>
+    </ContenidoPrincipal>
   );
 }

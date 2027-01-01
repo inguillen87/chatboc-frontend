@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PencilLine, Plus, Trash2 } from 'lucide-react';
 import { reviseWorkspace, type KnowledgeNode, type KnowledgeNodeChange, type KnowledgeNoteSource, type KnowledgeWorkspace } from './institutionalAssistantContract';
 
+import {H3} from './niveles';
 type Option = { code: string; label: string; target: string };
 const nextVersion = (version: string) => {
   const match = /^(.*?)(\d+)$/.exec(version);
@@ -73,7 +74,7 @@ export default function KnowledgeAnswerEditor({ workspace, node, onSaved }: { wo
   return <section className="mt-4 rounded-xl border border-border bg-card p-4" aria-labelledby="knowledge-answer-editor">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 id="knowledge-answer-editor" className="text-base font-semibold">Corregir esta respuesta</h3>
+        <H3 id="knowledge-answer-editor" className="text-base font-semibold">Corregir esta respuesta</H3>
         <p className="text-sm text-muted-foreground">«{node.title}» · tema <code>{node.id}</code>. Cambiá el texto y las opciones, quitá un enlace o una fuente que ya no corresponde y dejá anotado de dónde sale el cambio.</p>
       </div>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold hover:bg-muted" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

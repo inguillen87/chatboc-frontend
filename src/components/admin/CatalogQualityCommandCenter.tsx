@@ -309,7 +309,7 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
           </div>
         ) : null}
 
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Metric label="Listos" value={formatPercent(first(summary, ["ready_rate"]))} icon={CheckCircle2} />
           <Metric label="Productos" value={formatNumber(first(summary, ["products", "total"]))} icon={Package} />
           <Metric label="Sin imagen" value={formatNumber(first(summary, ["missing_images", "products_without_image"]))} icon={ImageOff} />
@@ -342,7 +342,7 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
           ) : null}
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="rounded-2xl border border-border/60">
             <div className="grid grid-cols-[76px_minmax(0,1fr)_110px_90px] gap-3 border-b px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               <span>Imagen</span>
@@ -454,7 +454,7 @@ function ScopedCatalogQualityCommandCenter({ tenantSlug, marketplace, revision, 
           </div>
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="rounded-2xl border border-border/60 p-4">
             <div className="font-semibold">Importador de catálogo</div>
             <p className="mt-1 text-xs text-muted-foreground">

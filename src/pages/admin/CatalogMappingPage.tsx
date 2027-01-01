@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { requestDocumentPreview } from '@/services/documentIntelligenceService';
 import { useUser } from '@/hooks/useUser';
 import SectionErrorBoundary from '@/components/errors/SectionErrorBoundary';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 // Define the structure for a saved mapping configuration
 interface SavedMappingConfig {
@@ -655,7 +656,7 @@ const CatalogMappingPage: React.FC = () => {
             )}
 
             {previewRecords.length > 0 && userColumns.length > 0 && (
-              <div className="mt-4 overflow-auto max-h-64 rounded-md border border-border/60 bg-background/60">
+              <ZonaDesplazable className="mt-4 overflow-auto max-h-64 rounded-md border border-border/60 bg-background/60">
                 <table className="min-w-full text-xs">
                   <thead className="bg-muted/60">
                     <tr>
@@ -687,7 +688,7 @@ const CatalogMappingPage: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ZonaDesplazable>
             )}
 
             {previewRecords.length === 0 && !analysisSummary && analysisWarnings.length === 0 && (

@@ -3332,3 +3332,11 @@ html.a11y-large-text .tenant-accessibility-fab { zoom: 1.12; }
 .recharts-polar-angle-axis-tick-value {
   fill: hsl(var(--muted-foreground));
 }
+
+/* Brand-coloured text on a tint of that same colour (chips, selected cards, badges: 139 places) read at
+   4.2–4.5:1. There the text takes a deeper shade of the same brand colour — whatever the organization's
+   colour is — which gives 5:1 or more. Dark mode keeps the light brand colour, which already reads well.
+   Outside every layer on purpose: inside one it would lose to the utility it corrects. */
+:root:not(.dark) .text-primary:is(.bg-primary\/5, .bg-primary\/10, .bg-primary\/15, .bg-primary\/20) {
+  color: color-mix(in srgb, hsl(var(--primary)) 80%, #000);
+}

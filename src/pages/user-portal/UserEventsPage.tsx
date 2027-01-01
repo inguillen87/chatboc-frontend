@@ -135,7 +135,7 @@ const UserEventsPage = () => {
                         <span>Cupos</span>
                         <span>{event.registered}/{event.spots}</span>
                       </div>
-                      <Progress value={(event.registered / event.spots) * 100} />
+                      <Progress aria-label="Cupos ocupados" value={(event.registered / event.spots) * 100} />
                     </div>
                   ) : null}
                 </div>

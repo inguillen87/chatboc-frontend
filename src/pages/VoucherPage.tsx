@@ -4,6 +4,7 @@ import { CheckCircle2, Clock3, TicketX } from 'lucide-react';
 
 import { ApiError, apiFetch } from '@/utils/api';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 type Voucher = {
   code: string;
   status: 'valid' | 'used';
@@ -94,11 +95,11 @@ export default function VoucherPage() {
   }, [code, isValid]);
 
   if (state === 'loading') {
-    return <main className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando tu código…</main>;
+    return <ContenidoPrincipal className="mx-auto max-w-sm px-6 py-24 text-center text-muted-foreground">Cargando tu código…</ContenidoPrincipal>;
   }
   if (state !== 'ready' || !voucher) {
     return (
-      <main className="mx-auto max-w-sm px-6 py-24 text-center">
+      <ContenidoPrincipal className="mx-auto max-w-sm px-6 py-24 text-center">
         <TicketX className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-semibold">
           {state === 'missing' ? 'No encontramos este código' : 'No pudimos cargar el código'}
@@ -117,7 +118,7 @@ export default function VoucherPage() {
             Cargar de nuevo
           </button>
         ) : null}
-      </main>
+      </ContenidoPrincipal>
     );
   }
 
@@ -127,7 +128,7 @@ export default function VoucherPage() {
   const liveSeconds = voucher.live_seconds ?? 30;
 
   return (
-    <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col items-center px-6 py-12 text-center">
+    <ContenidoPrincipal className="mx-auto flex min-h-[80vh] max-w-sm flex-col items-center px-6 py-12 text-center">
       {voucher.store.name ? <p className="text-sm font-medium text-muted-foreground">{voucher.store.name}</p> : null}
       <h1 className="mt-2 text-2xl font-semibold leading-tight">
         {voucher.quantity > 1 ? `${voucher.quantity} x ` : ''}
@@ -170,6 +171,6 @@ export default function VoucherPage() {
           </p>
         </>
       )}
-    </main>
+    </ContenidoPrincipal>
   );
 }

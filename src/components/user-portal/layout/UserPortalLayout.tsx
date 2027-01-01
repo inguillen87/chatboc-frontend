@@ -27,6 +27,7 @@ import { isSafeAvatarUrl, resolveConsentedAvatar } from '@/utils/avatarConsent';
 import { logoutChatbocSession } from '@/utils/sessionLogout';
 
 
+import { DentroDelPrincipal } from '@/components/layout/ContenidoPrincipal';
 const UserPortalLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -224,8 +225,8 @@ const UserPortalLayout: React.FC = () => {
 
         {/* Contenido Principal */}
         {/* El ml-64 para desktop debe ser condicional si el sidebar es colapsable */}
-        <main className="flex-1 overflow-y-auto p-4 pb-36 md:p-6 lg:p-8 bg-gradient-to-b from-background via-background to-muted/30 dark:from-background dark:via-background dark:to-muted/10 md:ml-64 transition-colors">
-          <Outlet />
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto p-4 pb-36 md:p-6 lg:p-8 bg-gradient-to-b from-background via-background to-muted/30 dark:from-background dark:via-background dark:to-muted/10 md:ml-64 transition-colors">
+          <DentroDelPrincipal><Outlet /></DentroDelPrincipal>
         </main>
       </div>
 

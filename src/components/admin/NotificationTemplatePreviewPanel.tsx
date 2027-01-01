@@ -226,7 +226,7 @@ export default function NotificationTemplatePreviewPanel({
               />
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="notification-preview-key">Template key</Label>
                 <Input
@@ -260,7 +260,7 @@ export default function NotificationTemplatePreviewPanel({
             </div>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="notification-preview-context">Context JSON</Label>
               <Textarea
@@ -350,7 +350,7 @@ export default function NotificationTemplatePreviewPanel({
               </Badge>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <article className="rounded-xl border bg-muted/15 p-4">
                 <h3 className="text-sm font-semibold">Asunto</h3>
                 <p className="mt-2 whitespace-pre-wrap text-sm">
@@ -401,10 +401,10 @@ export default function NotificationTemplatePreviewPanel({
               )}
             </article>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <article className="rounded-xl border p-4">
                 <h3 className="text-sm font-semibold">Readiness informado</h3>
-                <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-muted-foreground">{'Preview v\u00e1lido'}</dt>
                     <dd>{readinessLabel(preview.readiness.preview_valid)}</dd>

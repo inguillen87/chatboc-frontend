@@ -117,7 +117,7 @@ const PedidoDetail: FC<{ pedido: Order; onClose: () => void; onStatusChange: (ne
           defaultValue={pedido.status}
           onValueChange={(value) => onStatusChange(value)}
         >
-          <SelectTrigger>
+          <SelectTrigger aria-label="Cambiar estado del pedido">
             <SelectValue placeholder="Cambiar estado" />
           </SelectTrigger>
           <SelectContent>
@@ -263,7 +263,7 @@ const PageHeader: FC<{ onLogout: () => void; title: string }> = ({ onLogout, tit
             if (opt) updateSettings(opt.timezone, opt.locale);
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger aria-label="Idioma">
             <SelectValue placeholder="Idioma" />
           </SelectTrigger>
           <SelectContent>
@@ -457,7 +457,7 @@ export default function PedidosPage({ tenantSlug: scopedTenant, embedded = false
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4">
         <AlertCircle className="w-16 h-16 text-destructive mb-4" />
         <h2 className="text-2xl font-semibold mb-2">No pudimos cargar los pedidos</h2>
-        <p className="text-red-500 mb-6 text-center">{error}</p>
+        <p role="alert" className="text-red-700 dark:text-red-400 mb-6 text-center">{error}</p>
         <Button onClick={() => navigate('/login')} className="bg-primary hover:bg-primary/90">
           <ChevronLeft className="w-4 h-4 mr-2" /> Volver a iniciar sesión
         </Button>

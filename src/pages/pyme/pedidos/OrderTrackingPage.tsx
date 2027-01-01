@@ -11,6 +11,7 @@ import { assessPublicOrderAmounts, assessPublicOrderItemAmounts } from '@/featur
 import { toast } from 'sonner';
 import { hexToHsl, getContrastColorHsl } from '@/utils/color';
 import { parsePublicOrder, publicOrderPoint, publicOrderBranding, publicOrderPrivacy, publicOrderText as text } from '@/features/orders/publicOrderView';
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 const TrackingMap = React.lazy(() => import('@/components/ui/TrackingMap'));
 
 export default function OrderTrackingPage() {
@@ -66,7 +67,7 @@ function PublicOrderSession({ code }: { code: string }) {
       <div className="flex min-w-0 items-center gap-3">{branding.logo && !logoFailed ? <img src={branding.logo} alt={`Logo de ${businessName}`} className="h-10 max-w-28 object-contain" onError={() => setLogoFailed(true)} /> : <Package aria-hidden="true" className="h-8 w-8 text-primary" />}<span className="font-semibold">{businessName}</span></div>
       <Button variant="outline" onClick={() => setRevision((v) => v + 1)}><RefreshCw aria-hidden="true" className="mr-2 h-4 w-4" />Actualizar estado</Button>
     </div></header>
-    <main className="mx-auto max-w-4xl space-y-6 p-4 py-6">
+    <ContenidoPrincipal className="mx-auto max-w-4xl space-y-6 p-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm text-muted-foreground">Seguimiento de compra</p><h1 className="text-2xl font-bold">Pedido #{code}</h1></div><Button variant="outline" onClick={() => void copy()}><Copy aria-hidden="true" className="mr-2 h-4 w-4" />Copiar referencia</Button></div>
       <OrderLifecycleSummary order={order} />
       <p className="text-xs text-muted-foreground">La vista muestra la última respuesta recibida. Usá Actualizar estado para consultar cambios; no es una señal de GPS en vivo.</p>
@@ -89,6 +90,6 @@ function PublicOrderSession({ code }: { code: string }) {
           {order.tenant_slug ? <Button className="w-full" onClick={openSupport}><MessageCircle aria-hidden="true" className="mr-2 h-4 w-4" />Abrir chat de soporte</Button> : <p className="text-sm">Canal de soporte no informado.</p>}
         </CardContent></Card>
       </div></div>
-    </main>
+    </ContenidoPrincipal>
   </div>;
 }

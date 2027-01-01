@@ -3,6 +3,7 @@ import { CheckCircle2, FileUp, Landmark, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { mensaje, panel } from './comunidadesApi';
 import { dinero } from './ComunidadExpensas';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 interface Movimiento { huella: string; fecha: string; descripcion: string; importe: string; unidad: string | null; motivo: string | null; confianza: 'alta' | 'media' | null; ya_registrado: boolean }
 interface Resultado { movimientos: Movimiento[]; resumen: { creditos: number; reconocidos: number; sin_reconocer: number; ya_registrados: number; total_reconocido: string } }
@@ -71,7 +72,7 @@ export default function ConciliacionBancaria({ comunidadId, moneda, unidades, on
           {[['Créditos', resultado.resumen.creditos], ['Reconocidos', resultado.resumen.reconocidos], ['Sin reconocer', resultado.resumen.sin_reconocer], ['Ya registrados', resultado.resumen.ya_registrados]].map(([t, n]) =>
             <div key={t as string} className="rounded-lg border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-lg font-semibold tabular-nums">{n}</p></div>)}
         </div>
-        <div className="relative mt-3 overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm">
+        <ZonaDesplazable className="relative mt-3 overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm">
           <caption className="sr-only">Movimientos del extracto con la unidad que los pagó</caption>
           <thead className="bg-muted/50"><tr><th scope="col" className="p-2"><span className="sr-only">Incluir</span></th><th scope="col" className="p-2">Fecha</th>
             <th scope="col" className="p-2">Concepto</th><th scope="col" className="p-2 text-right">Importe</th><th scope="col" className="p-2">Unidad</th></tr></thead>
@@ -85,7 +86,7 @@ export default function ConciliacionBancaria({ comunidadId, moneda, unidades, on
               <td className="p-2">{m.ya_registrado ? <span className="text-xs">Ya registrado</span>
                 : <select aria-label={`Unidad que pagó ${m.descripcion}`} className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={unidad}
                     onChange={(e) => setElegidos({ ...elegidos, [m.huella]: e.target.value })}><option value="">Sin asignar</option>{unidades.map((u) => <option key={u}>{u}</option>)}</select>}</td>
-            </tr>; })}</tbody></table></div>
+            </tr>; })}</tbody></table></ZonaDesplazable>
         <Button type="button" className="mt-3" disabled={ocupado || !pagos.length} onClick={() => void confirmar()}>
           Registrar {pagos.length} {pagos.length === 1 ? 'pago' : 'pagos'} por {dinero(String(pagos.reduce((s, p) => s + Number(p.importe), 0)), moneda)}</Button>
       </>}

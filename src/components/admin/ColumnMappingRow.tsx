@@ -31,7 +31,7 @@ const ColumnMappingRow: React.FC<ColumnMappingRowProps> = ({
           value={selectedValue || ''}
           onValueChange={(value) => onMappingChange(systemField.key, value === '' ? null : value)}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger aria-label={`Columna del archivo para ${systemField.label}`} className="w-full">
             <SelectValue placeholder="Seleccionar columna..." />
           </SelectTrigger>
           <SelectContent>

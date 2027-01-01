@@ -146,7 +146,7 @@ export default function ProductImageManager({
           <div className="space-y-4">
             <div>
               <label className="mb-1 block text-sm font-medium">Imagen principal</label>
-              <Input
+              <Input aria-label="Imagen principal"
                 value={imageUrl}
                 onChange={(event) => setImageUrl(event.target.value)}
                 placeholder="https://..."
@@ -155,13 +155,13 @@ export default function ProductImageManager({
 
             <div>
               <label className="mb-1 block text-sm font-medium">Subir imagen</label>
-              <Input type="file" accept="image/*" onChange={handleFileChange} />
+              <Input aria-label="Subir imagen" type="file" accept="image/*" onChange={handleFileChange} />
               {file ? <p className="mt-1 text-xs text-muted-foreground">{file.name}</p> : null}
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">Galeria</label>
-              <textarea
+              <label className="mb-1 block text-sm font-medium">Galería</label>
+              <textarea aria-label="Galería"
                 value={galleryText}
                 onChange={(event) => setGalleryText(event.target.value)}
                 className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
@@ -171,7 +171,7 @@ export default function ProductImageManager({
 
             <div>
               <label className="mb-1 block text-sm font-medium">Texto alternativo</label>
-              <Input
+              <Input aria-label="Texto alternativo"
                 value={imageAlt}
                 onChange={(event) => setImageAlt(event.target.value)}
                 placeholder={String(productName)}

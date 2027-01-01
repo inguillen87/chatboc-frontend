@@ -492,7 +492,7 @@ export function SurveyComments({ slug, tenantSlug, realtimeComments, copy, comme
                         });
                       }}
                     >
-                      <SelectTrigger className="rounded-xl">
+                      <SelectTrigger aria-label={copyText(copy?.providerLabel, DEFAULT_COMMENTS_COPY.providerLabel)} className="rounded-xl">
                         <SelectValue placeholder={copyText(copy?.providerLabel, DEFAULT_COMMENTS_COPY.providerLabel)} />
                       </SelectTrigger>
                       <SelectContent>
@@ -568,7 +568,7 @@ export function SurveyComments({ slug, tenantSlug, realtimeComments, copy, comme
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">{copyText(copy?.orderLabel, DEFAULT_COMMENTS_COPY.orderLabel)}</p>
           <Select value={orderBy} onValueChange={(value) => setOrderBy(value as 'recent' | 'top')}>
-            <SelectTrigger className="w-full sm:w-[220px]">
+            <SelectTrigger aria-label={copyText(copy?.orderLabel, DEFAULT_COMMENTS_COPY.orderLabel)} className="w-full sm:w-[220px]">
               <SelectValue placeholder={copyText(copy?.orderPlaceholder, DEFAULT_COMMENTS_COPY.orderPlaceholder)} />
             </SelectTrigger>
             <SelectContent>

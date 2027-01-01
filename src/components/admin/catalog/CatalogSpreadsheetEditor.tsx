@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, Plus, Palette } from "lucide-react";
 import type { CatalogColumn, CatalogRow } from "@/types/catalog";
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 interface CatalogSpreadsheetEditorProps {
   columns: CatalogColumn[];
@@ -51,7 +52,7 @@ const CatalogSpreadsheetEditor: React.FC<CatalogSpreadsheetEditorProps> = ({
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <ZonaDesplazable className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
           <thead className="bg-muted/60">
             <tr>
@@ -141,7 +142,7 @@ const CatalogSpreadsheetEditor: React.FC<CatalogSpreadsheetEditorProps> = ({
             )}
           </tbody>
         </table>
-      </div>
+      </ZonaDesplazable>
     </div>
   );
 };

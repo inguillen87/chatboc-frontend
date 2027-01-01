@@ -3,6 +3,7 @@ import {Bell,BellOff,BellRing} from 'lucide-react';
 import {apiFetch} from '@/utils/api';
 import {knowledgeEndpoint} from './institutionalAssistantContract';
 
+import {H4} from './niveles';
 type Copy=Record<string,string>;
 const KEYS=['notify_title','notify_on','notify_description','notify_enable','notify_enabling','notify_test','notify_disable','notify_enabled',
   'notify_disabled','notify_blocked','notify_not_ready','notify_failed','notify_test_sent','notify_test_failed'] as const;
@@ -66,7 +67,7 @@ export function InstitutionalTeamNotices({slug}:{slug:string}) {
 
   return <section aria-label={ui.notify_title} className="institutional-board__card institutional-board__notices">
     <div>{active?<BellRing size={26} aria-hidden="true" data-on="true"/>:<Bell size={26} aria-hidden="true"/>}
-      <div><h4>{active?ui.notify_on:ui.notify_title}</h4><p>{ui.notify_description}</p></div></div>
+      <div><H4>{active?ui.notify_on:ui.notify_title}</H4><p>{ui.notify_description}</p></div></div>
     <div>{active?<>
       <button type="button" disabled={busy} onClick={()=>void test()}>{ui.notify_test}</button>
       <button type="button" disabled={busy} onClick={()=>void disable()}><BellOff size={17} aria-hidden="true"/>{ui.notify_disable}</button></>

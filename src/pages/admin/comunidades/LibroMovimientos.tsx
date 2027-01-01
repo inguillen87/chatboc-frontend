@@ -5,6 +5,7 @@ import { mensaje, panel } from './comunidadesApi';
 import { dinero } from './ComunidadExpensas';
 import FondoReserva, { type FondoVista } from './FondoReserva';
 import { csv, descargar, nombreArchivo, numeroPlanilla } from './planilla';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 
 export interface Movimiento { clave: string; fecha: string; periodo: string; tipo: 'ingreso' | 'egreso'; concepto: string; detalle: string | null;
   rubro: string | null; comprobante: string | null; comprobante_url: string | null; archivo?: boolean; estado: string; cuenta: boolean; importe: string }
@@ -99,7 +100,7 @@ export default function LibroMovimientos({ comunidadId, comunidad }: { comunidad
             <Button key={clave} type="button" variant={ver === clave ? 'default' : 'outline'} className="h-11" aria-pressed={ver === clave} onClick={() => setVer(clave)}>{texto}</Button>)}
         </div>
         {filas.length === 0 ? <p className="text-sm text-muted-foreground">No hay movimientos para mostrar.</p>
-          : <div className="relative overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[720px] text-left text-sm">
+          : <ZonaDesplazable className="relative overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[720px] text-left text-sm">
               <caption className="sr-only">Movimientos de {comunidad}</caption>
               <thead className="bg-muted/50 text-xs"><tr><th scope="col" className="p-3">Fecha</th><th scope="col" className="p-3">Concepto</th>
                 <th scope="col" className="p-3">Comprobante</th><th scope="col" className="p-3">Estado</th><th scope="col" className="p-3 text-right">Importe</th></tr></thead>
@@ -113,7 +114,7 @@ export default function LibroMovimientos({ comunidadId, comunidad }: { comunidad
                 <td className="p-3">{m.estado}</td>
                 <td className={`whitespace-nowrap p-3 text-right font-semibold ${!m.cuenta ? 'line-through' : m.tipo === 'ingreso' ? 'text-emerald-700 dark:text-emerald-300' : ''}`}>
                   <span className="sr-only">{m.tipo === 'ingreso' ? 'Ingreso de ' : 'Gasto de '}</span>{m.tipo === 'egreso' ? '−' : '+'}{dinero(m.importe, vista.moneda)}</td></tr>)}</tbody>
-            </table></div>}
+            </table></ZonaDesplazable>}
       </>}
     </div>
   </details>;

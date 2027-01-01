@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
 import type {
   AssistedCatalogCandidate,
   AssistedOrderRequest,
@@ -1236,7 +1237,7 @@ export function AssistedRequestPanel({
             />
 
             {lines.length ? (
-              <div className="mt-3 max-h-[30rem] overflow-auto border">
+              <ZonaDesplazable className="mt-3 max-h-[30rem] overflow-auto border">
                 <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
                   <caption className="sr-only">Líneas detectadas y coincidencias de catálogo</caption>
                   <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
@@ -1282,7 +1283,7 @@ export function AssistedRequestPanel({
                     })}
                   </tbody>
                 </table>
-              </div>
+              </ZonaDesplazable>
             ) : (
               <div className="mt-3 flex items-start gap-3 border border-dashed p-4 text-sm text-muted-foreground" role="status">
                 <FileQuestion className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />

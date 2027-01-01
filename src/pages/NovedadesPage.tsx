@@ -9,6 +9,7 @@ import { CHATBOC_AGENT_AVATAR } from '@/utils/brandAssets';
 import { dinero, explicar, periodoTexto, RUBROS, type Comparacion } from '@/pages/admin/comunidades/ComunidadExpensas';
 import { COLOR_ESTADO } from '@/pages/admin/comunidades/ObrasComunidad';
 
+import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
 interface Novedades {
   comunidad: string; tipo: string; moneda: string; hoy: string;
   gastos: { periodo: string; total: string; comparacion: Comparacion | null; rubros: { rubro: string; importe: string }[]; gastos: number;
@@ -54,14 +55,14 @@ export default function NovedadesPage() {
   }, [token]);
 
   useTituloDeComunidad(datos?.comunidad, 'Novedades');
-  if (fallo) return <main className="mx-auto max-w-md px-6 py-16 text-center"><img src={CHATBOC_AGENT_AVATAR} alt="" className="mx-auto h-28 w-28" />
-    <h1 className="mt-4 text-xl font-bold">No encontramos estas novedades</h1><p className="mt-2 text-muted-foreground">Pedile el enlace a tu administración.</p></main>;
-  if (!datos) return <main className="mx-auto max-w-md px-6 py-16 text-center text-muted-foreground">Cargando las novedades…</main>;
+  if (fallo) return <ContenidoPrincipal className="mx-auto max-w-md px-6 py-16 text-center"><img src={CHATBOC_AGENT_AVATAR} alt="" className="mx-auto h-28 w-28" />
+    <h1 className="mt-4 text-xl font-bold">No encontramos estas novedades</h1><p className="mt-2 text-muted-foreground">Pedile el enlace a tu administración.</p></ContenidoPrincipal>;
+  if (!datos) return <ContenidoPrincipal className="mx-auto max-w-md px-6 py-16 text-center text-muted-foreground">Cargando las novedades…</ContenidoPrincipal>;
 
   const g = datos.gastos;
   const pct = Number(datos.cobranza.cobranza_pct ?? 0);
   let i = 0;
-  return <main className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
+  return <ContenidoPrincipal className="min-h-screen bg-gradient-to-b from-slate-100 to-background pb-16 dark:from-slate-900">
     <header className="bg-gradient-to-br from-indigo-700 via-sky-700 to-emerald-700 px-5 pb-20 pt-10 text-white">
       <div className="mx-auto flex max-w-2xl items-center gap-3 sm:gap-4">
         <motion.img src={CHATBOC_AGENT_AVATAR} alt="" className="h-14 w-14 shrink-0 drop-shadow-xl sm:h-20 sm:w-20"
@@ -136,5 +137,5 @@ export default function NovedadesPage() {
         ¿Querés votar, ver tu cuenta o usar el mercado vecinal? Escribí «mi portal» al WhatsApp de tu administración.</p>
       <PieVecino />
     </div>
-  </main>;
+  </ContenidoPrincipal>;
 }

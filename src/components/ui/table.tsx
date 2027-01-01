@@ -1,18 +1,20 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ZonaDesplazable } from "@/components/ui/zona-desplazable"
 
 const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
+  // On a narrow screen the table scrolls sideways: the wrapper is then reachable with the keyboard.
+  <ZonaDesplazable className="relative w-full overflow-auto">
     <table
       ref={ref}
       className={cn("w-full caption-bottom text-sm", className)}
       {...props}
     />
-  </div>
+  </ZonaDesplazable>
 ))
 Table.displayName = "Table"
 

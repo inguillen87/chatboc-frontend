@@ -1783,7 +1783,7 @@ export default function MunicipalStats() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-4">
               {rubros.length > 0 && (
                 <Select value={filtroRubro} onValueChange={setFiltroRubro}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtrar por rubro">
                     <SelectValue placeholder="Rubro" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1798,7 +1798,7 @@ export default function MunicipalStats() {
               )}
               {barrios.length > 0 && (
                 <Select value={filtroBarrio} onValueChange={setFiltroBarrio}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtrar por barrio">
                     <SelectValue placeholder="Barrio" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1813,7 +1813,7 @@ export default function MunicipalStats() {
               )}
               {tipos.length > 0 && (
                 <Select value={filtroTipo} onValueChange={setFiltroTipo}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtrar por tipo">
                     <SelectValue placeholder="Tipo" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1828,7 +1828,7 @@ export default function MunicipalStats() {
               )}
               {rangos.length > 0 && (
                 <Select value={filtroRango} onValueChange={setFiltroRango}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtrar por período">
                     <SelectValue placeholder="Período" />
                   </SelectTrigger>
                   <SelectContent>

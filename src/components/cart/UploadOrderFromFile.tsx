@@ -2176,7 +2176,7 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
               </Badge>
             ) : null}
           </div>
-          {uploading ? <Progress value={progress} className="mt-3 h-2" /> : null}
+          {uploading ? <Progress aria-label="Subida del archivo" value={progress} className="mt-3 h-2" /> : null}
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {requestJourneySteps.map((step, index) => {
               const isActive = uploading && progress >= index * 35;

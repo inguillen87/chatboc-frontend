@@ -275,7 +275,7 @@ export const TransparencyTab = ({
                   onValueChange={(value) => setSnapshotId(value ? Number(value) : null)}
                   disabled={isVerifying}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Snapshot">
                     <SelectValue placeholder="Elegí un snapshot" />
                   </SelectTrigger>
                   <SelectContent>

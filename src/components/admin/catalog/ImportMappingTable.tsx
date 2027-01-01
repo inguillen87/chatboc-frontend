@@ -98,7 +98,7 @@ export const ImportMappingTable: React.FC<ImportMappingTableProps> = ({
                   value={mappedField || 'ignore'}
                   onValueChange={(val) => onMappingChange(col.key, val as CatalogField)}
                 >
-                  <SelectTrigger className={cn(
+                  <SelectTrigger aria-label={`Campo del catálogo para la columna ${col.label}`} className={cn(
                     "h-7 text-xs",
                     isMapped ? "border-green-500 text-green-700 bg-green-50 dark:bg-green-950/30 dark:text-green-400" : ""
                   )}>

@@ -16,8 +16,14 @@ export function DentroDelPrincipal({ children }: { children: React.ReactNode }) 
   return <YaHayPrincipal.Provider value>{children}</YaHayPrincipal.Provider>;
 }
 
-export default function ContenidoPrincipal({ className, children }: { className?: string; children: React.ReactNode }) {
+type Props = Omit<React.HTMLAttributes<HTMLElement>, 'id' | 'role'> & { [dato: `data-${string}`]: string | boolean | undefined };
+
+export default function ContenidoPrincipal({ className, children, ...resto }: Props) {
   const yaHay = useContext(YaHayPrincipal);
-  if (yaHay) return <div className={className}>{children}</div>;
-  return <main id="main-content" tabIndex={-1} className={className}>{children}</main>;
+  if (yaHay) {
+    // Un bloque sin rol no puede llevar nombre: si la página le puso uno, pasa a ser una región con ese nombre.
+    const conNombre = Boolean(resto['aria-label'] || resto['aria-labelledby']);
+    return <div role={conNombre ? 'region' : undefined} className={className} {...resto}>{children}</div>;
+  }
+  return <main id="main-content" tabIndex={-1} className={className} {...resto}>{children}</main>;
 }

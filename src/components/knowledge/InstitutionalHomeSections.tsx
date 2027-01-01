@@ -2,6 +2,7 @@ import React,{useId,useRef,useState} from 'react';
 import {ArrowRight,MapPin,MessageSquareText,MousePointerClick,Navigation,ShieldCheck} from 'lucide-react';
 import type {KnowledgeLocality} from './InstitutionalLocality';
 
+import {H4} from './niveles';
 /** Argentine side of Isla Grande de Tierra del Fuego, as [lng,lat]: a schematic outline, not a survey. */
 const TDF_OUTLINE:Array<[number,number]>=[
   [-68.61,-52.65],[-68.25,-53.0],[-68.5,-53.15],[-68.2,-53.32],[-67.95,-53.6],[-67.7,-53.8],[-67.3,-54.0],
@@ -49,7 +50,7 @@ export function InstitutionalPlacesMap({localities,value,disabled,onOpen}:{
   const open=(place:KnowledgeLocality)=>{const origin=buttons.current.get(place.label);if(origin&&!disabled)onOpen(place,origin);};
   return <section className="institutional-places" aria-labelledby={headingId} data-a11y-secondary="">
     <div className="institutional-places__copy">
-      <h4 id={headingId}>Oficinas por ciudad</h4>
+      <H4 id={headingId}>Oficinas por ciudad</H4>
       <p>Elegí tu ciudad para ver direcciones, teléfonos y horarios de atención.</p>
       <ul>
         {localities.map(place=><li key={place.label} data-lit={lit===place.label||undefined}
@@ -100,7 +101,7 @@ const STEPS=[
 export function InstitutionalHowItWorks() {
   const headingId=useId();
   return <section className="institutional-steps" aria-labelledby={headingId} data-a11y-secondary="">
-    <h4 id={headingId}>Cómo funciona</h4>
+    <H4 id={headingId}>Cómo funciona</H4>
     <ol>
       {STEPS.map(({icon:Icon,title,text},index)=><li key={title}>
         <span className="institutional-steps__number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>

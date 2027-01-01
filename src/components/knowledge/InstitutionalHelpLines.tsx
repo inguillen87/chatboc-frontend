@@ -4,6 +4,7 @@ import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint } from './institutionalAssistantContract';
 import { parseHelpLines, type HelpLine } from './KnowledgeHelpLines';
 
+import {H3} from './niveles';
 const ASKS = new Set(['ayuda', 'emergencia', 'emergencias', 'urgencia', 'urgencias', 'necesito ayuda', 'telefonos utiles', 'telefonos de ayuda',
   'telefonos de emergencia', 'numeros de emergencia', 'numeros utiles', 'lineas de ayuda', 'linea de ayuda']);
 
@@ -26,7 +27,7 @@ export default function InstitutionalHelpLines({ lines, onClose }: { lines: Help
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, [lines]);
   return <section aria-labelledby="telefonos-de-ayuda" className="institutional-assistant__notice institutional-assistant__local" data-testid="help-lines-answer">
-    <h3 id="telefonos-de-ayuda" ref={title} tabIndex={-1} style={{ display: 'flex', alignItems: 'center', gap: '.5em', margin: 0 }}><PhoneCall size={18} aria-hidden="true" />Teléfonos de ayuda</h3>
+    <H3 id="telefonos-de-ayuda" ref={title} tabIndex={-1} style={{ display: 'flex', alignItems: 'center', gap: '.5em', margin: 0 }}><PhoneCall size={18} aria-hidden="true" />Teléfonos de ayuda</H3>
     <ul style={{ listStyle: 'none', padding: 0, margin: '.75em 0', display: 'grid', gap: '.5em' }}>{lines.map((line) => <li key={line.phone}>
       <a href={`tel:${line.phone.replace(/[^0-9+]/g, '')}`} style={{ display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>{line.phone}</a>
       <span>: {line.name}{line.note ? ` (${line.note})` : ''}.</span></li>)}</ul>

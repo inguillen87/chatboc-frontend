@@ -3581,7 +3581,7 @@ function OperationsHeatmapPanel({
                     <span className="truncate">{card.label}</span>
                   </div>
                   <p className="mt-2 line-clamp-2 text-base font-semibold leading-snug">{card.value}</p>
-                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{card.detail}</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
                 </div>
               );
             })}
@@ -3925,7 +3925,7 @@ function OperationsHeatmapPanel({
                       return next;
                     });
                   }}
-                  className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary"
+                  className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm transition focus:border-primary"
                 >
                   <option value="historical">{uiLabels.period_historical || 'Histórico completo'}</option>
                   <option value="365">{uiLabels.period_365 || 'Últimos 365 días'}</option>
@@ -3962,7 +3962,7 @@ function OperationsHeatmapPanel({
                             return next;
                           });
                         }}
-                        className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary"
+                        className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm transition focus:border-primary"
                       >
                         <option value="">{allLabel}</option>
                         {config.options.map((option) => (

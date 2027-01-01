@@ -42,6 +42,7 @@ import {Button} from '@/components/ui/button';
 import {safeInstitutionLogo,type PublishedTenantIdentity} from '@/utils/publishedTenantIdentity';
 import {TENANT_READ_ALOUD_TARGET_ID,useTenantAccessibility} from '@/components/tenant/TenantAccessibilityBar';
 import './institutionalAssistant.css';
+import {H3,H4,SubidaDeTitulos} from './niveles';
 export interface PublicKnowledgeAvailability {tenantSlug:string;tenantId:number;revision:string}
 export type PublicKnowledgeLoadState='loading'|'published'|'unavailable'|'error';
 interface Props {tenantSlug:string;sessionKey?:string;/** 1 when the host page has no first-level title of its own, so the assistant's title becomes the page's. Default 2. */headingLevel?:1|2;mode?:'admin'|'public';publicIdentity?:PublishedTenantIdentity|null;publicLayout?:'reader'|'services';adminLogo?:string|null;/** The institution's own page opens with the board of consultations. */showBoard?:boolean;onPublicKnowledgeAvailability?:(value:PublicKnowledgeAvailability|null)=>void;onPublicKnowledgeState?:(value:PublicKnowledgeLoadState)=>void}
@@ -94,7 +95,8 @@ function showAnswer(target:HTMLElement,onPage:boolean) {
 
 export default function InstitutionalAssistant(props:Props) {
   if(!props.tenantSlug||(props.mode!=='public'&&!props.sessionKey))return null;
-  return <AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/>;
+  // When the assistant's title is the page's first-level title, its sections announce one level up (see niveles.tsx).
+  return <SubidaDeTitulos value={props.headingLevel===1?1:0}><AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/></SubidaDeTitulos>;
 }
 function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='reader',adminLogo,showBoard=false,headingLevel=2,onPublicKnowledgeAvailability,onPublicKnowledgeState}:Props){
   const PageHeading = (headingLevel === 1 ? 'h1' : 'h2') as 'h2';
@@ -595,7 +597,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           {asked?<div className="institutional-assistant__question"><MessageSquare size={16} aria-hidden="true"/><p>{asked}</p></div>:null}
           {busy?<div className="institutional-assistant__loading" role="status"><Loader2 size={22} className="animate-spin" aria-hidden="true"/><p>{ui.loading}</p></div>:null}
           {error?<div ref={element=>{heading.current=element;}} tabIndex={-1} role="alert" className="institutional-assistant__notice"><p>{ui.error}</p><button type="button" disabled={busy} onClick={retryAnswer}>{ui.retry}</button></div>:null}
-          {!busy&&!error&&!pending&&!knowledge?<div className="institutional-assistant__empty"><BookOpen size={32} aria-hidden="true"/><h3>{ui.empty}</h3><p>{ui.import_help}</p></div>:null}
+          {!busy&&!error&&!pending&&!knowledge?<div className="institutional-assistant__empty"><BookOpen size={32} aria-hidden="true"/><H3>{ui.empty}</H3><p>{ui.import_help}</p></div>:null}
           {helpLines?<InstitutionalHelpLines lines={helpLines} onClose={()=>{setHelpLines(null);composerInput.current?.focus();}}/>:null}
           {zoneView?<InstitutionalZoneCalendar zones={zoneView.zones} topic={zoneView.topic} zone={zoneView.zone} onClose={()=>{setZoneView(null);composerInput.current?.focus();}}/>:null}
           {turnosView?<InstitutionalAppointments tenantSlug={tenantSlug} agendas={turnosView.agendas} ui={turnosView.ui} onClose={()=>{setTurnosView(null);composerInput.current?.focus();}}/>:null}
@@ -611,7 +613,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
             showChevron
           />:null}
           {sourceNavigation&&!busy&&!error?<section aria-label={ui.sources} className="institutional-assistant__answer">
-            <h3 ref={element=>{heading.current=element;}} tabIndex={-1}>{ui.sources}</h3>
+            <H3 ref={element=>{heading.current=element;}} tabIndex={-1}>{ui.sources}</H3>
             <p role="status">{sourceNavigation.text}</p>
             <button type="button" className="institutional-assistant__primary" disabled={Boolean(pending)} aria-haspopup="dialog" aria-expanded={showSources}
               onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(null);changeSources(true);}}><BookOpen size={17} aria-hidden="true"/>{ui.sources}</button>
@@ -628,10 +630,10 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
               portalUrl:buildInstitutionalPortalUrl(workspace.tenant.slug,node.id),
             }):'';
             return <article key={node.id} data-node-id={node.id} className="institutional-assistant__answer">
-            <h3 ref={index===0&&!error?element=>{heading.current=element;}:undefined} tabIndex={-1}>{node.title}</h3>
+            <H3 ref={index===0&&!error?element=>{heading.current=element;}:undefined} tabIndex={-1}>{node.title}</H3>
             {/* How fresh the answer is, right under its title: the day of its last correction or of its version. */}
             {knowledgeUpdatedDay(node.updated_at)?<p className="institutional-assistant__updated"><time dateTime={node.updated_at}>{(typeof ui.updated==='string'&&ui.updated.includes('{date}')?ui.updated:'Actualizado el {date}').replace('{date}',knowledgeUpdatedDay(node.updated_at))}</time></p>:null}
-            {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><h4 id={`knowledge-topics-${questionId}`}>{ui.topics}</h4>{choices}</section>:null}
+            {initialMenu&&index===0?<section className="institutional-assistant__topics" aria-labelledby={`knowledge-topics-${questionId}`}><H4 id={`knowledge-topics-${questionId}`}>{ui.topics}</H4>{choices}</section>:null}
             <div className="institutional-assistant__prose"><InstitutionalTextBlocks text={node.text} summary={mode==='public'&&Boolean(knowledge)&&node.id!==knowledge?.start}/></div>
             <InstitutionalAcronyms items={nodeAcronyms} label={ui.acronyms}/>
             {mode==='public'&&initialMenu&&index===0?<InstitutionalSavedAnswers tenant={workspace.tenant.slug} labels={ui as Record<string,string|undefined>} currentRevision={workspace.revision}/>:null}
@@ -678,7 +680,7 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
           </article>;})}
           {/* A name and a heading for what comes next: with a screen reader, one key reaches the options. */}
           {!initialMenu&&choices&&actions.length>0?<section className="institutional-assistant__next" aria-labelledby={`knowledge-next-${questionId}`}>
-            <h4 id={`knowledge-next-${questionId}`}>{typeof ui.next_options==='string'&&ui.next_options.trim()?ui.next_options:'Opciones para seguir'}</h4>{choices}</section>:(!initialMenu?choices:null)}
+            <H4 id={`knowledge-next-${questionId}`}>{typeof ui.next_options==='string'&&ui.next_options.trim()?ui.next_options:'Opciones para seguir'}</H4>{choices}</section>:(!initialMenu?choices:null)}
           {mode==='public'&&!initialMenu&&!busy&&nodes.length>0?<button type="button" className="institutional-assistant__ask-again" onClick={focusComposer}>
             <Search size={17} aria-hidden="true"/><span>{typeof ui.ask_again==='string'&&ui.ask_again.trim()?ui.ask_again:'Hacer otra consulta'}</span></button>:null}
           {nodes.length>0?<footer className="institutional-assistant__print-footer" aria-hidden="true">
@@ -696,8 +698,8 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     {mode==='admin'&&workspace.can_edit?<KnowledgeMonthlyReport workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<section aria-labelledby={`knowledge-extras-${questionId}`} className="mt-6 rounded-xl border border-border p-4" data-testid="knowledge-extras">
       {/* Three tools that answer with what the team loads. Grouped and named so a team finds them without being told. */}
-      <h3 id={`knowledge-extras-${questionId}`} className="flex flex-wrap items-center gap-2 text-base font-semibold">Respuestas listas para tus vecinos
-        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-100">Nuevo</span></h3>
+      <H3 id={`knowledge-extras-${questionId}`} className="flex flex-wrap items-center gap-2 text-base font-semibold">Respuestas listas para tus vecinos
+        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-100">Nuevo</span></H3>
       <p className="mt-1 text-sm text-muted-foreground">Teléfonos de ayuda, qué pasa en cada zona y turnos para trámites. Responden en la web y por WhatsApp con los datos que cargue tu equipo. Mientras no cargues nada, ninguna respuesta cambia.</p>
       <KnowledgeHelpLines workspace={workspace}/>
       <KnowledgeZoneCalendar workspace={workspace}/>

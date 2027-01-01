@@ -263,7 +263,7 @@ const DemoShowcaseSection = () => {
       setTab(detail.sector);
       setOpenError(null);
       setPendingSector(detail.sector);
-      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      sectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
     };
     window.addEventListener("chatboc:probar-demo", onRequest);
     // A link from another page (for example /comunidades) can ask for a sector with ?probar=<sector>.
