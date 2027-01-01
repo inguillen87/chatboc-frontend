@@ -26,6 +26,7 @@ import {
   MessageCircle,
   Moon,
   ScrollText,
+  Sparkles,
   ShoppingCart,
   Settings,
   ShieldCheck,
@@ -41,6 +42,7 @@ import ChatbocBrandLockup from "@/components/brand/ChatbocBrandLockup";
 import { useClerkRuntime } from "@/components/auth/ClerkRuntimeContext";
 import { setMobileNavigationOpen } from "@/components/app-shell/mobileNavigationOverlay";
 import IdentityAvatar from "@/components/identity/IdentityAvatar";
+import { BuscadorPanel, type DestinoPanel } from "@/components/layout/BuscadorPanel";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -84,6 +86,16 @@ const landingNavItems = [
   { id: "demos", label: "Casos" },
   { id: "precios", label: "Planes" },
 ];
+
+/** Other words people type when they look for each place. */
+const OTRAS_PALABRAS: Record<string, string> = {
+  Reclamos: "casos tickets pedidos de vecinos bandeja atender responder", Casos: "reclamos tickets consultas bandeja atender responder",
+  Pedidos: "ventas compras ordenes envios", Turnos: "agenda citas reservas calendario", Usuarios: "clientes contactos vecinos personas",
+  Empleados: "equipo personal permisos roles accesos contraseña", "Fuentes de conocimiento": "respuestas asistente informacion tramites cargar documentos",
+  "Categorías": "rubros tipos de reclamo", "Estadísticas": "metricas reportes graficos numeros analytics mapa", Analytics: "metricas reportes graficos numeros estadisticas",
+  Comunidades: "consorcios expensas barrios clubes cobranza", "Ver sitio público": "pagina web portal publico", Organizaciones: "clientes altas tenants",
+  "CRM comercial": "contactos ventas interesados leads", "Canales y WhatsApp": "numero conexion meta", "Diagnóstico operativo": "estado errores salud sistema",
+};
 
 const MOBILE_MENU_ID = "chatboc-mobile-navigation";
 const DESKTOP_NAVIGATION_QUERY = "(min-width: 768px)";
@@ -479,6 +491,25 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
   const mobileItemClass =
     "flex min-h-11 w-full items-center rounded-[8px] px-3 py-2 text-left text-sm font-medium text-foreground/80 transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
+  // Only what this person can already open from their menu: the search never offers a place they cannot enter.
+  const esDeLaOrganizacion = !isPlatformAdmin && !isSelectedPlatformTenant;
+  const conBuscador = showAccountMenu && adminLinks.length > 0 && !isLanding && !isPublicTenantPage && !location.pathname.startsWith('/admin/comunidades');
+  const destinosDelPanel: DestinoPanel[] = !conBuscador ? [] : [
+    ...adminLinks.map(({ to, label, icon }) => ({ id: label, to, label, icon, palabras: OTRAS_PALABRAS[label] })),
+    ...(!isPlatformAdmin ? [
+      { id: 'chat', to: liveChatPath, label: 'Chat en vivo', icon: MessageCircle, palabras: 'conversaciones mensajes responder inbox' },
+      { id: 'organizacion', to: organizationProfileHref, label: 'Perfil y organización', icon: Settings, palabras: 'logo nombre colores datos configuracion horario direccion' },
+    ] : []),
+    ...(FEATURE_ENCUESTAS && !isPlatformAdmin && surveysHref ? [{ id: 'encuestas', to: surveysHref, label: 'Panel de encuestas', icon: BarChart3, palabras: 'votaciones participacion opinion preguntas' }] : []),
+    ...(esDeLaOrganizacion ? [
+      { id: 'wa-estado', to: '/perfil/plantillas-respuesta?vista=mapa', label: 'Estado de WhatsApp', icon: MessageCircle, detalle: 'Mapa del canal y qué falta configurar', palabras: 'numero conexion activo' },
+      { id: 'wa-respuestas', to: '/perfil/plantillas-respuesta?vista=respuestas', label: 'Respuestas rápidas', icon: Sparkles, detalle: 'Textos listos para el equipo', palabras: 'plantillas mensajes guardados' },
+      { id: 'wa-plantillas', to: '/perfil/plantillas-respuesta?vista=oficiales', label: 'Plantillas de WhatsApp', icon: MessageCircle, detalle: 'Mensajes oficiales por rubro', palabras: 'meta aprobadas avisos' },
+      ...(isTenantOwnerLike ? [{ id: 'plan', to: '/perfil?tab=perfil&section=plan', label: 'Plan y facturación', icon: CreditCard, palabras: 'precio pagar uso limites factura' }] : []),
+    ] : []),
+    { id: 'tema', accion: toggleDarkMode, label: isDark ? 'Pasar a modo claro' : 'Pasar a modo oscuro', icon: isDark ? Sun : Moon, palabras: 'tema colores noche dia' },
+  ];
+
   return (
     <header ref={headerRef} data-private-workspace={privateShell.active ? "active" : undefined} onBlurCapture={(event)=>{if(event.relatedTarget instanceof Node&&!event.currentTarget.contains(event.relatedTarget))setMenuOpen(false);}} className={`${hostBinding || isPublicTenantPage ? 'bg-background/[.94] px-4 py-2' : 'chatboc-brand-navbar'} ${inFlow ? 'relative shrink-0' : 'fixed left-0 right-0 top-0'} z-50 border-b border-border/70 shadow-[0_10px_30px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all`}>
       {privateShell.active&&privateBandColors.length>=2?<span aria-hidden="true" className="private-workspace-band" data-testid="private-workspace-band"
@@ -512,6 +543,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
         ) : null}
 
         <div className="hidden items-center gap-3 md:flex">
+          {conBuscador ? <BuscadorPanel destinos={destinosDelPanel} /> : null}
           {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink ? (
             <RouterLink
               to={cartPath}
@@ -651,7 +683,9 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
           </button>
         </div>
 
-        <div className={`flex shrink-0 items-center md:hidden ${isInstitutionalPublicChrome ? 'pl-2' : 'pl-14'}`}>
+        <div className={`flex shrink-0 items-center md:hidden ${isInstitutionalPublicChrome || conBuscador ? 'pl-2' : 'pl-14'}`}>
+          {/* The accessibility button floats in the gap between the two. */}
+          {conBuscador ? <span className={isInstitutionalPublicChrome ? 'mr-2' : 'mr-14'}><BuscadorPanel destinos={destinosDelPanel} compacto /></span> : null}
           <button
             ref={mobileMenuButtonRef}
             type="button"

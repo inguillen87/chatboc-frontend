@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
+  Activity,
   AlertTriangle,
   Bot,
   CheckCircle2,
   Edit,
+  FileText,
   Loader2,
   Lock,
   MessageCircle,
@@ -13,9 +15,10 @@ import {
   Sparkles,
   Trash2,
   Wand2,
+  Workflow,
 } from "lucide-react";
 
-import WhatsappOperationsHub from "@/components/admin/WhatsappOperationsHub";
+import WhatsappOperationsHub, { type WhatsappHubVista } from "@/components/admin/WhatsappOperationsHub";
 import WhatsappTemplatePacksPanel from "@/components/admin/WhatsappTemplatePacksPanel";
 import NotificationTemplatePreviewPanel from "@/components/admin/NotificationTemplatePreviewPanel";
 import {
@@ -44,6 +47,18 @@ import { hasRequiredRole } from "@/utils/roles";
 import { buildTenantPath } from "@/utils/tenantPaths";
 
 import ContenidoPrincipal from '@/components/layout/ContenidoPrincipal';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
+
+/** Every part of the screen, one at a time. `vista` in the address opens it directly. */
+const SECCIONES = [
+  { id: 'estado', label: 'Estado', icon: Activity, vistas: [{ id: 'mapa', label: 'Mapa' }, { id: 'conexion', label: 'Conexión' }, { id: 'salud', label: 'Salud' }, { id: 'limites', label: 'Límites y horarios' }] },
+  { id: 'respuestas', label: 'Respuestas rápidas', icon: Sparkles, vistas: [{ id: 'respuestas', label: 'Respuestas rápidas' }] },
+  { id: 'plantillas', label: 'Plantillas', icon: FileText, vistas: [{ id: 'oficiales', label: 'Por rubro' }, { id: 'crear', label: 'Crear y aprobar' }, { id: 'previa', label: 'Vista previa' }] },
+  { id: 'formularios', label: 'Formularios', icon: Workflow, vistas: [{ id: 'estudio', label: 'Estudio' }, { id: 'meta', label: 'Meta' }, { id: 'ejecucion', label: 'En marcha' }] },
+  { id: 'contenido', label: 'Conversación', icon: MessageCircle, vistas: [{ id: 'conversacion', label: 'Qué entiende' }, { id: 'contenidos', label: 'Contenidos' }, { id: 'seguimiento', label: 'Seguimiento' }] },
+];
+const VISTAS_DE_LA_PAGINA = ['respuestas', 'oficiales', 'previa'];
+const esVistaDelHub = (vista: string): vista is WhatsappHubVista => !VISTAS_DE_LA_PAGINA.includes(vista);
 type TemplateDraft = Partial<GestionResponseTemplate> & {
   keywords?: string[] | string;
 };
@@ -80,7 +95,17 @@ const EmptyLegacyTemplates = ({ onCreate }: { onCreate: () => void }) => (
 );
 
 const GestionPlantillasPage: React.FC = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pedida = searchParams.get("vista") || "mapa";
+  const seccion = SECCIONES.find((s) => s.vistas.some((v) => v.id === pedida)) ?? SECCIONES[0];
+  const vista = seccion.vistas.some((v) => v.id === pedida) ? pedida : "mapa";
+  const [ultimaDelHub, setUltimaDelHub] = useState<WhatsappHubVista>("mapa");
+  useEffect(() => { if (esVistaDelHub(vista)) setUltimaDelHub(vista); }, [vista]);
+  const irA = useCallback((destino: string) => {
+    setSearchParams((actual) => { const p = new URLSearchParams(actual); p.set("vista", destino); return p; }, { replace: true, preventScrollReset: true });
+    // From halfway down a long part, the next one starts at its beginning.
+    if (window.scrollY > 200) window.scrollTo?.({ top: 0 });
+  }, [setSearchParams]);
   const { user } = useUser();
   const storeTenantSlug = useTenantStore((state) => state.slug);
   const tenantSlug = searchParams.get("tenant_slug") || searchParams.get("tenant") || storeTenantSlug || null;
@@ -116,11 +141,6 @@ const GestionPlantillasPage: React.FC = () => {
   useEffect(() => {
     fetchPlantillas();
   }, [fetchPlantillas]);
-
-  const activeCount = useMemo(
-    () => plantillas.filter((template) => template.is_active !== false).length,
-    [plantillas],
-  );
 
   const abrirFormularioNueva = () => {
     setCurrentPlantilla({ name: "", text: "", keywords: [], is_active: true });
@@ -283,73 +303,51 @@ const GestionPlantillasPage: React.FC = () => {
     <AlertDialog>
       <ContenidoPrincipal className="min-h-screen bg-background px-4 py-6 text-foreground md:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl space-y-6">
-          <section className="overflow-hidden rounded-[28px] border border-border/70 bg-card shadow-sm">
-            <div className="grid grid-cols-1 gap-0 lg:grid-cols-[1.15fr_0.85fr]">
-              <div className="p-6 md:p-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
-                    <Bot className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full border border-border/70 px-3 py-1 text-xs font-semibold text-muted-foreground">
-                    Twilio Content API + Meta approval + QA
-                  </span>
-                  {tenantSlug ? (
-                    <span className="rounded-full border border-border/70 px-3 py-1 text-xs font-semibold text-muted-foreground">
-                      tenant: {tenantSlug}
-                    </span>
-                  ) : null}
-                </div>
-                <h1 className="mt-5 text-3xl font-black tracking-tight md:text-5xl">
-                  Plantillas y operación de WhatsApp
-                </h1>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground md:text-base">
-                  Controlá las plantillas oficiales, vistas web, pruebas de reclamos, pedidos y encuestas, y respuestas
-                  rápidas desde la misma pantalla.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button type="button" className="rounded-[8px]" onClick={abrirFormularioNueva}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Crear respuesta rápida
-                  </Button>
-                  <Button type="button" variant="outline" className="rounded-[8px]" onClick={fetchPlantillas}>
-                    <RefreshCw className="mr-2 h-4 w-4" />
-                    Actualizar
-                  </Button>
-                  {canManageWhatsappFlows ? (
-                    <Button asChild type="button" variant="ghost" className="rounded-[8px]">
-                      <Link to={whatsappOnboardingHref}>Onboarding WhatsApp</Link>
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-              <div className="border-t border-border/70 bg-muted/20 p-6 lg:border-l lg:border-t-0">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
-                  <div className="rounded-2xl border border-border/70 bg-background p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Rápidas</p>
-                    <p className="mt-2 text-3xl font-black">{plantillas.length}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Respuestas internas y respaldo de agentes.</p>
-                  </div>
-                  <div className="rounded-2xl border border-border/70 bg-background p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Activas</p>
-                    <p className="mt-2 text-3xl font-black">{activeCount}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Disponibles para el equipo.</p>
-                  </div>
-                  <div className="rounded-2xl border border-border/70 bg-background p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Oficiales</p>
-                    <p className="mt-2 text-3xl font-black">Meta</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Aprobación y estado en el panel.</p>
-                  </div>
-                </div>
+          <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Bot className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-2xl font-black tracking-tight md:text-3xl">Plantillas y operación de WhatsApp</h1>
+                <p className="text-sm text-muted-foreground">Tocá una parte del mapa o elegí una sección.</p>
               </div>
             </div>
-          </section>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" className="min-h-11" onClick={abrirFormularioNueva}>
+                <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+                Crear respuesta rápida
+              </Button>
+              {canManageWhatsappFlows ? (
+                <Button asChild type="button" variant="outline" className="min-h-11">
+                  <Link to={whatsappOnboardingHref}>Onboarding WhatsApp</Link>
+                </Button>
+              ) : null}
+            </div>
+          </header>
 
-          <WhatsappOperationsHub tenantSlug={tenantSlug} canManageFlows={canManageWhatsappFlows} />
+          {/* Under the fixed header of the platform, always within reach. */}
+          <div className="sticky top-[4.5rem] z-30 !mt-4 space-y-2">
+            <SolapasPanel nombre="Secciones de WhatsApp" panelId="whatsapp-seccion" activa={seccion.id} onCambiar={(id) => irA(SECCIONES.find((s) => s.id === id)!.vistas[0].id)}
+              solapas={SECCIONES.map((s) => ({ id: s.id, label: s.label, icon: s.icon, aviso: s.id === "respuestas" && plantillas.length ? String(plantillas.length) : null }))} />
+          </div>
+          {seccion.vistas.length > 1 ? (
+            <SolapasPanel nombre={`Partes de ${seccion.label}`} variante="secundaria" panelId="whatsapp-seccion" activa={vista} onCambiar={irA} solapas={seccion.vistas} className="!mt-3" />
+          ) : null}
 
-          <WhatsappTemplatePacksPanel tenantSlug={tenantSlug} canManage={canManageWhatsappFlows} />
-
-          <NotificationTemplatePreviewPanel tenantSlug={tenantSlug} />
-
+          {/* Everything stays mounted: switching tabs never loses what was typed. */}
+          <div id="whatsapp-seccion" role="tabpanel" aria-labelledby={idSolapa("whatsapp-seccion", seccion.id)} className="!mt-3">
+            <h2 className="sr-only">{seccion.vistas.length > 1 ? `${seccion.label}: ${seccion.vistas.find((v) => v.id === vista)?.label}` : seccion.label}</h2>
+            <div hidden={!esVistaDelHub(vista)}>
+              <WhatsappOperationsHub tenantSlug={tenantSlug} canManageFlows={canManageWhatsappFlows} vista={ultimaDelHub} onIr={irA} />
+            </div>
+            <div hidden={vista !== "oficiales"}>
+              <WhatsappTemplatePacksPanel tenantSlug={tenantSlug} canManage={canManageWhatsappFlows} deAUno />
+            </div>
+            <div hidden={vista !== "previa"}>
+              <NotificationTemplatePreviewPanel tenantSlug={tenantSlug} />
+            </div>
+            <div hidden={vista !== "respuestas"}>
           <Card className="border-border/70">
             <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
@@ -455,6 +453,8 @@ const GestionPlantillasPage: React.FC = () => {
               )}
             </CardContent>
           </Card>
+            </div>
+          </div>
         </div>
 
         {plantillaAEliminar ? (
