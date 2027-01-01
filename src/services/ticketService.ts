@@ -1090,9 +1090,9 @@ export const getTicketByNumber = async (
                 throw new ApiError('El PIN es obligatorio', 400, apiErr.body);
             }
             if (apiErr?.status !== 404) {
-                // The last address is for the team and answers «falta el token» to everyone else. When the public
+                // The last address is for the team and answers «falta el token» or «prohibido» to everyone else. When the public
                 // ones already said there is no such claim, that is the answer the neighbour needs.
-                if (lastError && apiErr?.status === 401) break;
+                if (lastError && (apiErr?.status === 401 || apiErr?.status === 403)) break;
                 throw err;
             }
             lastError = err;
