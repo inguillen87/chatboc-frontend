@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Input } from "@/components/ui/input";
+import EstadoReclamo from "@/components/tickets/publico/EstadoReclamo";
+import { SolapasPanel, idSolapa } from "@/components/ui/solapas-panel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -26,29 +28,21 @@ import {
   Clock,
   MapPin,
   XCircle,
-  Copy,
   MessageCircle,
   Search,
   FileText,
   AlertCircle,
   Camera,
-  Calendar,
   User,
-  ExternalLink,
   Loader2,
   ShieldCheck,
-  RefreshCw,
-  Hash,
   MessagesSquare,
-  Sparkles,
   CheckCheck,
+  HelpCircle,
 } from "lucide-react";
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { motion } from "framer-motion";
@@ -268,28 +262,6 @@ const getPublicHistoryNotice = (value: unknown): string | null => {
   return scope.notice;
 };
 
-const InfoMetric = ({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-}) => (
-  <div className="rounded-2xl border border-border bg-card p-4 shadow-sm backdrop-blur">
-    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground">
-      <Icon className="h-4 w-4" />
-    </div>
-    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/75">
-      {label}
-    </p>
-    <p className="mt-1 text-sm font-semibold text-foreground break-words">
-      {value}
-    </p>
-  </div>
-);
-
 const normalizeOperationalKey = (value: string) =>
   value
     .normalize("NFD")
@@ -297,6 +269,9 @@ const normalizeOperationalKey = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
+
+/** «unknown», «sla_unknown»: the system has no data. Nothing to tell, so nothing is shown. */
+const esDesconocido = (value: string) => /(^|_)(unknown|desconocido|none|null)$/.test(normalizeOperationalKey(value));
 
 const PUBLIC_OPERATIONAL_LABELS: Record<string, string> = {
   age_hours: "Antigüedad",
@@ -447,115 +422,21 @@ const getUnifiedStreamAppearance = (item: UnifiedConversationStreamItem) => {
   };
 };
 
-const getSlaBadgeClassName = (status?: string | null) => {
-  switch ((status || "").toLowerCase()) {
-    case "breached":
-    case "vencido":
-      return "bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800";
-    case "nearing_sla":
-    case "warning":
-    case "riesgo":
-      return "bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800";
-    case "on_track":
-    case "ok":
-      return "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800";
-    default:
-      return "bg-muted text-foreground border-border";
-  }
-};
+type ParteReclamo = "conversacion" | "datos" | "actividad" | "ayuda";
+/** The latest messages are the ones people come for; the earlier ones are one tap away. */
+const MENSAJES_A_LA_VISTA = 6;
 
-const TicketQuickActionCard = ({
-  icon: Icon,
-  title,
-  description,
-  onClick,
-  href,
-  disabled = false,
-}: {
-  icon: React.ElementType;
-  title: string;
-  description: string;
-  onClick?: () => void;
-  href?: string;
-  disabled?: boolean;
-}) => {
-  const content = (
-    <div
-      className={`group rounded-[24px] border p-4 shadow-sm transition-all duration-300 ${
-        disabled
-          ? "cursor-not-allowed border-border bg-muted opacity-70"
-          : "border-border bg-card hover:-translate-y-0.5 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-xl hover:shadow-blue-100/70"
-      }`}
-    >
-      <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 ring-1 ring-blue-100 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-600 dark:group-hover:text-white group-hover:ring-blue-600">
-        <Icon className="h-5 w-5" />
-      </div>
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 text-sm leading-6 text-foreground/75">{description}</p>
-    </div>
-  );
-
-  if (href) {
-    return (
-      <a href={href} target="_blank" rel="noreferrer" className="block">
-        {content}
-      </a>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="block w-full text-left"
-      disabled={disabled}
-      aria-disabled={disabled}
-    >
-      {content}
-    </button>
-  );
-};
-
-const LookupSidebarMetric = ({
-  icon: Icon,
-  label,
-  value,
-  tone = "slate",
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  tone?: "slate" | "blue" | "emerald";
-}) => {
-  const toneMap = {
-    slate: "bg-muted text-foreground ring-border",
-    blue: "bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 ring-blue-200",
-    emerald: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 ring-emerald-200",
-  } as const;
-
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-      <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl ring-1 ${toneMap[tone]}`}>
-        <Icon className="h-4 w-4" />
-      </div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/75">{label}</p>
-      <p className="mt-1 text-sm font-semibold text-foreground break-words">{value}</p>
-    </div>
-  );
-};
+const Dato = ({ nombre, valor }: { nombre: string; valor: string }) => (
+  <div className="min-w-0">
+    <dt className="text-xs text-foreground/75">{nombre}</dt>
+    <dd className="mt-0.5 break-words text-sm font-semibold text-foreground">{valor}</dd>
+  </div>
+);
 
 const EmptyConversationState = () => (
-  <div className="rounded-3xl border border-dashed border-border bg-muted px-6 py-10 text-center">
-    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-card shadow-sm ring-1 ring-border">
-      <MessagesSquare className="h-6 w-6 text-foreground/75" />
-    </div>
-    <p className="text-sm font-semibold text-foreground">
-      Todavía no hay mensajes públicos
-    </p>
-    <p className="mt-2 text-sm text-foreground/75">
-      Cuando exista una respuesta o comentario sobre este reclamo, lo vas a ver
-      en esta conversación.
-    </p>
+  <div className="rounded-2xl border border-dashed border-border bg-muted px-6 py-6 text-center">
+    <p className="text-sm font-semibold text-foreground">Todavía no hay mensajes públicos</p>
+    <p className="mt-1 text-sm text-foreground/80">Cuando el equipo te responda, lo vas a leer acá.</p>
   </div>
 );
 
@@ -595,6 +476,10 @@ export default function TicketLookup() {
   const messageBoxRef = useRef<HTMLTextAreaElement | null>(null);
   const [message, setMessage] = useState("");
   const [primaryImageUrl, setPrimaryImageUrl] = useState<string | null>(null);
+  const [parte, setParte] = useState<ParteReclamo>("conversacion");
+  const [todosLosMensajes, setTodosLosMensajes] = useState(false);
+  const datosAbiertosRef = useRef(false);
+  const panelId = `${React.useId()}-reclamo`;
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const [publicAccessSource, setPublicAccessSource] = useState<
     "manual" | "url" | "restored"
@@ -838,15 +723,18 @@ export default function TicketLookup() {
           request_id: resolvedRequestId,
         });
         if (apiErr?.status === 404) {
-          setError("No se encontró el reclamo. Verificá el número.");
+          setError("No encontramos un reclamo con ese número y ese PIN. Revisá los dos datos.");
         } else if (apiErr?.status === 403) {
           trackFrontendEvent("tracking_403_detected", {
             ticket_lookup: id,
             access_source: publicAccessSource,
           });
           setError("PIN incorrecto.");
+        } else if (apiErr?.status === 429) {
+          setError("Probaste varias veces seguidas. Esperá unos minutos y volvé a intentar.");
         } else {
-          setError(getErrorMessage(err, "Error al consultar el reclamo"));
+          // The code for support has its own line below: it does not belong in the sentence.
+          setError(getErrorMessage(err, "No pudimos consultar el reclamo. Probá de nuevo en un rato.").replace(/\s*\(Req ID:[^)]*\)\s*$/, ""));
         }
       } finally {
         publicLookupsInFlightRef.current -= 1;
@@ -968,7 +856,7 @@ export default function TicketLookup() {
         request_id: requestId,
         ticket_lookup: inputTicketId || ticketId || null,
       });
-      toast.success("request_id copiado");
+      toast.success("Código copiado");
     } catch {
       toast.error("No se pudo copiar el request_id.");
     }
@@ -1107,7 +995,9 @@ export default function TicketLookup() {
       }
     : undefined;
 
-  const publicMessagesCountLabel = `${publicMessages.length} ${publicMessages.length === 1 ? "mensaje" : "mensajes"}`;
+  if (parte === "datos") datosAbiertosRef.current = true;
+  const datosAbiertos = datosAbiertosRef.current;
+  const mensajesVisibles = todosLosMensajes ? publicMessages : publicMessages.slice(-MENSAJES_A_LA_VISTA);
   const supportModeTitle = supportMode === "live"
     ? liveChatAvailable
       ? "Chat del reclamo"
@@ -1115,9 +1005,9 @@ export default function TicketLookup() {
     : "Comentario del reclamo";
   const supportModeDescription = supportMode === "live"
     ? liveChatAvailable
-      ? "La mesa está en horario. Tu mensaje entra directo al canal público de este ticket."
-      : `Fuera del horario configurado (${liveChatScheduleLabel}). El mensaje queda guardado en este reclamo para respuesta administrativa.`
-    : "Agregá una observación pública sin salir del seguimiento.";
+      ? "La mesa está en horario y lee tu mensaje ahora."
+      : `Atendemos ${liveChatScheduleLabel}. El mensaje queda guardado en tu reclamo y lo leen al volver.`
+    : "El equipo lo lee junto con tu reclamo.";
   const supportStatusTitle = liveChatAvailable
     ? "Atención en vivo disponible"
     : liveChatEnabled
@@ -1126,39 +1016,27 @@ export default function TicketLookup() {
   const supportStatusBadge = liveChatAvailable
     ? "En horario"
     : liveChatEnabled
-      ? "Offline"
+      ? "Fuera de horario"
       : "Sin horario";
   const supportStatusDescription = liveChatAvailable
-    ? "El equipo puede responder desde el CRM y la conversación queda registrada en este ticket."
+    ? "El equipo te puede responder ahora. Todo queda guardado en tu reclamo."
     : liveChatEnabled
-      ? `Horario configurado: ${liveChatScheduleLabel}. Si enviás ahora, queda como mensaje offline del mismo reclamo.`
-      : "El municipio todavía no publicó un horario de chat; el mensaje se guarda como comentario público del reclamo.";
+      ? `Atendemos ${liveChatScheduleLabel}. Si escribís ahora, queda guardado en tu reclamo.`
+      : "No hay un horario de chat publicado. Tu mensaje se guarda en el reclamo y te responden ahí.";
   const supportRoutingSummary = [
-    {
-      label: "Canal",
-      value: "Este reclamo",
-      icon: Hash,
-    },
-    {
-      label: "Registro",
-      value: liveChatAvailable ? "Chat en CRM" : "Mensaje offline en CRM",
-      icon: MessagesSquare,
-    },
-    {
-      label: "Horario",
-      value: liveChatEnabled ? liveChatScheduleLabel : "Comentario público",
-      icon: Clock,
-    },
+    { label: "Dónde te responden", value: "Este reclamo" },
+    { label: "Cómo queda", value: liveChatAvailable ? "Chat en vivo" : "Mensaje guardado" },
+    { label: "Horario", value: liveChatEnabled ? liveChatScheduleLabel : "Sin horario publicado" },
   ];
   const supportPlaceholder = supportMode === "live"
     ? liveChatAvailable
       ? "Escribí tu mensaje para la mesa de atención de este reclamo..."
-      : "Dejá tu mensaje offline para este reclamo..."
+      : "Dejá tu mensaje para este reclamo..."
     : "Escribí una observación pública sobre este reclamo...";
   const supportSubmitLabel = supportMode === "live"
     ? liveChatAvailable
       ? "Enviar al chat"
-      : "Guardar offline"
+      : "Guardar mensaje"
     : "Guardar comentario";
   const activityStream =
     unifiedConversationStream.length > 0
@@ -1172,7 +1050,6 @@ export default function TicketLookup() {
           stream_type: "timeline_event",
           badge: event.status,
         }));
-  const timelineCountLabel = `${activityStream.length} ${activityStream.length === 1 ? "evento" : "eventos"}`;
   const ticketCreatedAt = ticket
     ? (
         ticket.fecha_creacion ||
@@ -1207,11 +1084,11 @@ export default function TicketLookup() {
           : "Mensajes asociados al reclamo";
   const attentionStatusDetail =
     activeViewers.length > 0 || activeViewersCount > 0
-      ? "Hay personal administrativo trabajando sobre esta gestión en el CRM municipal."
+      ? "Hay personal trabajando en tu reclamo en este momento."
       : latestReadState?.read_at
         ? `Última lectura registrada: ${formatMessageDate(latestReadState.read_at)}.`
         : unreadMessagesCount > 0 || unreadViewersCount > 0
-          ? "La mesa de ayuda recibió novedades y el área correspondiente puede responder desde el panel."
+          ? "El equipo recibió tus novedades y te responde por acá."
           : "Cada comentario que envíes queda unido al ticket para que lo responda el área correspondiente.";
   const operationalBadges = normalizeOperationalBadges(
     ticket?.operational_badges,
@@ -1219,7 +1096,7 @@ export default function TicketLookup() {
   const operationalMetrics = normalizeOperationalMetrics(
     ticket?.operational_metrics,
   );
-  const slaPublicLabel = ticket?.sla_status
+  const slaPublicLabel = ticket?.sla_status && !esDesconocido(ticket.sla_status)
     ? formatOperationalLabel(ticket.sla_status)
     : "";
   const visibleOperationalBadges = Array.from(
@@ -1227,7 +1104,7 @@ export default function TicketLookup() {
       operationalBadges
         .filter((badge) => {
           const key = normalizeOperationalKey(badge);
-          return key && !INTERNAL_OPERATIONAL_BADGE_KEYS.has(key);
+          return key && !INTERNAL_OPERATIONAL_BADGE_KEYS.has(key) && !esDesconocido(key);
         })
         .map((badge) => formatOperationalLabel(badge)),
     ),
@@ -1419,7 +1296,7 @@ export default function TicketLookup() {
   }, [ticket, currentPin, publicMessages]);
 
   return (
-    <div className="relative min-h-screen bg-background bg-[radial-gradient(circle_at_top,hsl(var(--primary)/0.10),transparent_35%)] pb-20 font-sans selection:bg-primary/10">
+    <div className="relative min-h-screen bg-background bg-[radial-gradient(circle_at_top,hsl(var(--primary)/0.10),transparent_35%)] pb-10 font-sans selection:bg-primary/10">
       {isResolved && <Confetti />}
 
       <div className="sticky top-0 z-40 border-b border-border bg-card shadow-sm backdrop-blur-xl">
@@ -1430,7 +1307,7 @@ export default function TicketLookup() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground">
-                Atención Ciudadana
+                {ticket?.municipio_nombre || "Atención ciudadana"}
               </p>
               <p className="truncate text-xs text-foreground/75">
                 Seguimiento seguro de reclamos
@@ -1441,11 +1318,11 @@ export default function TicketLookup() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setIsSupportOpen(true)}
-              className="gap-2 rounded-xl text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-800 dark:hover:text-blue-200"
+              onClick={() => setParte("ayuda")}
+              className="hidden min-h-11 gap-2 rounded-xl sm:inline-flex text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-800 dark:hover:text-blue-200"
             >
               <MessageCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">Mesa de ayuda</span>
+              Mesa de ayuda
             </Button>
           )}
         </div>
@@ -1455,21 +1332,16 @@ export default function TicketLookup() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="mx-auto max-w-5xl space-y-8 px-4 py-8"
+        className="mx-auto max-w-5xl space-y-6 px-4 py-4 sm:py-6"
       >
         {!ticket && (
-          <div className="mx-auto max-w-lg space-y-6 py-10">
-            <div className="space-y-3 text-center">
-              <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-blue-100 dark:border-blue-800 bg-card px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5" />
-                Seguimiento público en tiempo real del reclamo
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Estado de Reclamo
+          <div className="mx-auto max-w-lg space-y-4 py-2 sm:py-8">
+            <div className="text-center">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
+                ¿En qué está tu reclamo?
               </h1>
-              <p className="mx-auto max-w-md text-sm leading-6 text-foreground/75 sm:text-base">
-                Ingresá el número de gestión y tu PIN de seguridad para ver el
-                estado, la conversación y la ubicación reportada.
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-foreground/80 sm:text-base">
+                Poné el número y el PIN que te dimos al hacerlo.
               </p>
             </div>
 
@@ -1486,7 +1358,8 @@ export default function TicketLookup() {
                         <Search className="absolute left-3 top-2.5 h-4 w-4 text-foreground/75" />
                         <Input
                           id={`${lookupFormId}-ticket`}
-                          placeholder="Ej: REC-12345"
+                          placeholder="Ej.: M-12345"
+                          autoComplete="off"
                           className="h-11 rounded-xl border-foreground/50 bg-input pl-9 shadow-sm transition placeholder:text-foreground/70 focus-visible:ring-2 focus-visible:ring-ring"
                           value={inputTicketId}
                           onChange={(e) => setInputTicketId(e.target.value)}
@@ -1499,8 +1372,10 @@ export default function TicketLookup() {
                       </label>
                       <Input
                         id={`${lookupFormId}-pin`}
-                        placeholder="••••"
+                        placeholder="6 números"
                         type="password"
+                        inputMode="numeric"
+                        autoComplete="off"
                         className="h-11 rounded-xl border-foreground/50 bg-input text-center tracking-[0.35em] shadow-sm transition placeholder:text-foreground/70 focus-visible:ring-2 focus-visible:ring-ring"
                         value={inputPin}
                         onChange={(e) => setInputPin(e.target.value)}
@@ -1520,23 +1395,10 @@ export default function TicketLookup() {
                   </Button>
                 </form>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <InfoMetric
-                    icon={ShieldCheck}
-                    label="Acceso"
-                    value="Protegido con PIN"
-                  />
-                  <InfoMetric
-                    icon={MessagesSquare}
-                    label="Canales"
-                    value="Estado y conversación"
-                  />
-                  <InfoMetric
-                    icon={MapPin}
-                    label="Ubicación"
-                    value="Mapa y dirección"
-                  />
-                </div>
+                <p className="flex items-start gap-2 text-sm leading-6 text-foreground/80">
+                  <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  Vas a ver el estado, los mensajes y el lugar. El PIN hace que solo vos puedas verlo.
+                </p>
                 {publicAccessSource === "restored" && currentPin ? (
                   <div className="rounded-2xl border border-blue-100 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/50 px-4 py-3 text-sm text-blue-700 dark:text-blue-300">
                     Recuperamos tu acceso seguro para este ticket desde tu
@@ -1547,24 +1409,24 @@ export default function TicketLookup() {
             </Card>
 
             {error && (
-              <div className="rounded-2xl border border-red-100 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300 shadow-sm">
+              <div role="alert" className="rounded-2xl border border-red-100 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300 shadow-sm">
                 <div className="flex items-center justify-center gap-2">
                   <XCircle className="h-4 w-4" />
                   {error}
                 </div>
                 {supportRequestId ? (
                   <div className="mt-2 flex items-center justify-center gap-2 text-xs font-normal text-red-700 dark:text-red-300">
-                    <span className="font-mono">request_id: {supportRequestId}</span>
+                    <span className="break-all">Código de ayuda: {supportRequestId}</span>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-7 rounded-lg border-red-200 dark:border-red-800 bg-red-100 dark:bg-red-950/50 px-2 text-[11px] text-red-700 dark:text-red-300 hover:bg-red-200"
+                      className="min-h-11 shrink-0 rounded-lg border-red-200 dark:border-red-800 bg-red-100 dark:bg-red-950/50 px-3 text-xs sm:min-h-9 text-red-700 dark:text-red-300 hover:bg-red-200"
                       onClick={() => {
                         void copySupportRequestId();
                       }}
                     >
-                      Copiar request_id
+                      Copiar código
                     </Button>
                   </div>
                 ) : null}
@@ -1574,287 +1436,162 @@ export default function TicketLookup() {
         )}
 
         {ticket && (
-          <>
-            <Card className="overflow-hidden border-0 bg-card shadow-2xl shadow-black/5 dark:shadow-black/30 ring-1 ring-border backdrop-blur">
-              <div
-                className={`h-1.5 w-full ${statusInfo.color.replace("text-", "bg-").split(" ")[0]}`}
-              />
-              <CardContent
-                className={`relative overflow-hidden bg-gradient-to-br ${statusInfo.accent} px-6 pb-8 pt-6 text-center`}
-              >
-                <div className="absolute inset-x-0 top-0 h-32 bg-[radial-gradient(circle_at_top,_hsl(var(--card)/0.95),_transparent_70%)]" />
-                <div className="relative">
-                  <div
-                    className={`mb-6 inline-flex rounded-3xl border px-4 py-3 shadow-sm ${statusInfo.color}`}
-                  >
-                    <statusInfo.icon className="h-8 w-8" />
-                  </div>
-                  <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground shadow-sm ring-1 ring-border">
-                      <Hash className="h-3.5 w-3.5" />
-                      {publicTicketNumber}
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground shadow-sm ring-1 ring-border">
-                      <RefreshCw
-                        className={`h-3.5 w-3.5 ${refreshingConversation ? "animate-spin" : ""}`}
-                      />
-                      {formatLastSync(lastSyncedAt)}
-                    </div>
-                  </div>
-                  <h1 className="text-3xl font-bold text-foreground">
-                    {statusInfo.label}
-                  </h1>
-                  <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-foreground sm:text-base">
-                    {statusInfo.description}
-                  </p>
+          <div className="mx-auto max-w-3xl space-y-4">
+            <EstadoReclamo
+              numero={publicTicketNumber}
+              asunto={ticket.asunto || ticket.categoria}
+              estado={statusInfo.label}
+              descripcion={statusInfo.description}
+              color={statusInfo.color}
+              icono={statusInfo.icon}
+              paso={currentStep}
+              pasos={TICKET_STEPS}
+              actualizado={formatLastSync(lastSyncedAt)}
+              actualizando={refreshingConversation}
+              mapa={mapLink}
+              onEscribir={() => {
+                setSupportMode("comment");
+                setIsSupportOpen(true);
+              }}
+              onCopiar={copyToClipboard}
+              onActualizar={() => {
+                if (ticketId && currentPin) {
+                  performSearch(ticketId, currentPin);
+                }
+              }}
+              onMapa={() =>
+                trackFrontendEvent("tracking_public_maps_opened", {
+                  ticket_id: ticket.id,
+                  ticket_number: publicTicketNumber,
+                  has_coordinates: hasCoordinates,
+                })
+              }
+            />
 
-                  <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <InfoMetric
-                      icon={Calendar}
-                      label="Creado"
-                      value={formatShortDate(ticketCreatedAt)}
-                    />
-                    <InfoMetric
-                      icon={MessagesSquare}
-                      label="Conversación"
-                      value={publicMessagesCountLabel}
-                    />
-                    <InfoMetric
-                      icon={Sparkles}
-                      label="Actividad"
-                      value={timelineCountLabel}
-                    />
-                    <InfoMetric
-                      icon={ShieldCheck}
-                      label="Acceso"
-                      value={
-                        publicAccessSource === "restored"
-                          ? "Sesión restaurada"
-                          : publicAccessSource === "url"
-                            ? "Link seguro"
-                            : "PIN validado"
-                      }
-                    />
-                  </div>
+            <SolapasPanel
+              nombre="Información del reclamo"
+              panelId={panelId}
+              activa={parte}
+              onCambiar={(id) => setParte(id as ParteReclamo)}
+              className="sticky top-[4.5rem] z-30"
+              solapas={[
+                { id: "conversacion", label: "Mensajes", icon: MessagesSquare, aviso: publicMessages.length ? String(publicMessages.length) : null },
+                { id: "datos", label: "Datos y lugar", icon: FileText },
+                { id: "actividad", label: "Actividad", icon: Clock, aviso: activityStream.length ? String(activityStream.length) : null },
+                { id: "ayuda", label: "Ayuda", icon: HelpCircle },
+              ]}
+            />
 
-                  <div className="mx-auto mt-6 grid max-w-4xl gap-3 md:grid-cols-3">
-                    <TicketQuickActionCard
-                      icon={Copy}
-                      title="Copiar número"
-                      description="Guardá el identificador del ticket para futuras consultas o seguimiento."
-                      onClick={copyToClipboard}
-                    />
-                    <TicketQuickActionCard
-                      icon={MessageCircle}
-                      title="Agregar comentario"
-                      description="Dejá una observación pública asociada directamente a este reclamo."
-                      onClick={() => setIsSupportOpen(true)}
-                    />
-                    <TicketQuickActionCard
-                      icon={MapPin}
-                      title={mapLink ? "Abrir ubicación" : "Ubicación del caso"}
-                      description={mapLink ? "Abrí la ubicación del ticket en tu app de mapas para revisar el contexto." : "La ubicación aparecerá aquí cuando el backend tenga dirección o coordenadas disponibles."}
-                      disabled={!mapLink}
-                      {...(mapLink ? { href: mapLink } : {})}
-                    />
-                  </div>
-
-                  {ticket?.sla_status ||
-                  priorityLabel ||
-                  visibleOperationalBadges.length > 0 ||
-                  operationalMetrics.length > 0 ? (
-                    <div className="mx-auto mt-6 max-w-4xl rounded-3xl border border-border bg-card p-4 shadow-sm backdrop-blur">
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        {ticket?.sla_status ? (
-                          <Badge
-                            variant="outline"
-                            className={getSlaBadgeClassName(ticket.sla_status)}
-                          >
-                            Plazo de respuesta: {slaPublicLabel}
-                          </Badge>
-                        ) : null}
-                        {priorityLabel ? (
-                          <Badge
-                            variant="outline"
-                            className="border-violet-200 dark:border-violet-800 bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300"
-                          >
-                            Nivel de atención: {formatOperationalLabel(priorityLabel)}
-                          </Badge>
-                        ) : null}
-                        {visibleOperationalBadges.map((badge) => (
-                          <Badge
-                            key={badge}
-                            variant="outline"
-                            className="border-border bg-muted text-foreground"
-                          >
-                            {badge}
-                          </Badge>
-                        ))}
-                      </div>
-                      {operationalMetrics.length ? (
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                          {operationalMetrics.map((metric) => (
-                            <InfoMetric
-                              key={`${metric.key}-${metric.value}`}
-                              icon={Sparkles}
-                              label={metric.label}
-                              value={metric.value}
-                            />
-                          ))}
+            <div id={panelId} role="tabpanel" aria-labelledby={idSolapa(panelId, parte)} className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+              <div hidden={parte !== "conversacion"}>
+                <div className="space-y-3">
+                    {publicHistoryNotice ? (
+                      <p role="note" className="rounded-2xl border border-border bg-muted px-4 py-3 text-sm text-foreground">
+                        {publicHistoryNotice}
+                      </p>
+                    ) : null}
+                    {hasTeamAttentionSignal ? (
+                      <div className="rounded-3xl border border-blue-100 dark:border-blue-800 bg-gradient-to-br from-blue-50 via-card to-cyan-50 dark:from-blue-950/40 dark:to-cyan-950/30 px-5 py-4 shadow-sm">
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-200">
+                            <CheckCheck className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">
+                              {attentionStatusTitle}
+                            </p>
+                            <p className="mt-1 text-sm leading-6 text-foreground">
+                              {attentionStatusDetail}
+                            </p>
+                          </div>
                         </div>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {currentStatusKey !== "cancelado" &&
-                    currentStatusKey !== "rechazado" && (
-                      <div className="relative mx-auto mt-10 max-w-xl px-2">
-                        <div className="absolute left-6 right-6 top-[15px] h-1 rounded-full bg-card" />
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{
-                            width: `${Math.max(0, ((currentStep - 1) / (TICKET_STEPS.length - 1)) * 100)}%`,
-                          }}
-                          className="absolute left-6 top-[15px] h-1 rounded-full bg-blue-600 transition-all duration-1000 ease-out"
-                          style={{ maxWidth: "calc(100% - 3rem)" }}
-                        />
-                        <div className="flex justify-between">
-                          {TICKET_STEPS.map((step, index) => {
-                            const isCompleted = index + 1 <= currentStep;
-                            const isCurrent = index + 1 === currentStep;
-
-                            return (
-                              <div
-                                key={step.id}
-                                className="flex flex-col items-center gap-3"
-                              >
+                      </div>
+                    ) : null}
+                    {publicMessages.length === 0 ? (
+                      <EmptyConversationState />
+                    ) : null}
+                    {publicMessages.length > mensajesVisibles.length ? (
+                      <Button type="button" variant="outline" className="min-h-11 w-full rounded-xl" onClick={() => setTodosLosMensajes(true)}>
+                        Ver {publicMessages.length - mensajesVisibles.length} mensajes anteriores
+                      </Button>
+                    ) : null}
+                    {mensajesVisibles.map((publicMessage) => {
+                        const isAgent = publicMessage.author === "agent";
+                        return (
+                          <div
+                            key={publicMessage.id}
+                            className={`flex ${isAgent ? "justify-start" : "justify-end"}`}
+                          >
+                            <div
+                              className={`max-w-[90%] rounded-[24px] px-4 py-3 shadow-sm sm:max-w-[80%] ${isAgent ? "border border-border bg-card text-foreground" : "bg-gradient-to-br from-blue-600 to-indigo-600 text-white"}`}
+                            >
+                              <div className="mb-1 flex items-center gap-2">
                                 <div
-                                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 bg-card transition-all duration-500 ${isCompleted ? "border-primary text-primary shadow-sm" : "border-border text-foreground"} ${isCurrent ? "scale-110 ring-4 ring-blue-100" : ""}`}
-                                >
-                                  {isCompleted ? (
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  ) : (
-                                    <div className="h-2 w-2 rounded-full bg-current" />
-                                  )}
-                                </div>
+                                  className={`h-2.5 w-2.5 rounded-full ${isAgent ? "bg-emerald-500" : "bg-blue-100"}`}
+                                />
                                 <span
-                                  className={`max-w-[70px] text-center text-[10px] font-semibold uppercase tracking-wide sm:text-xs ${isCompleted ? "text-foreground" : "text-foreground/75"}`}
+                                  className={`text-xs font-semibold ${isAgent ? "text-foreground/75" : "text-white"}`}
                                 >
-                                  {step.label}
+                                  {isAgent ? "Atención" : "Tu mensaje"}
                                 </span>
                               </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
+                              <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                                {publicMessage.content}
+                              </p>
+                              <p
+                                className={`mt-1.5 text-xs ${isAgent ? "text-foreground/75" : "text-white"}`}
+                              >
+                                {formatMessageDate(publicMessage.timestamp)}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                    })}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.9fr)]">
-              <div className="space-y-6">
-                <Card className="overflow-hidden border-0 bg-card shadow-lg shadow-black/5 dark:shadow-black/30 ring-1 ring-border backdrop-blur">
-                  <div className="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-violet-500" />
-                  <CardHeader className="border-b border-border pb-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                          <FileText className="h-5 w-5 text-foreground/75" />
-                          Detalle del Reclamo
-                        </CardTitle>
-                        <CardDescription>
-                          Información principal asociada a esta gestión.
-                        </CardDescription>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={copyToClipboard}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-semibold text-foreground transition hover:-translate-y-0.5 hover:bg-muted"
-                      >
-                        #{publicTicketNumber}
-                        <Copy className="h-3 w-3" />
-                      </button>
+              <div hidden={parte !== "datos"}>
+                <div className="space-y-5">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                    <Dato nombre="Categoría" valor={ticket.categoria || "General"} />
+                    <Dato nombre="Creado" valor={formatShortDate(ticketCreatedAt)} />
+                    {ticketAddress ? <Dato nombre="Dirección" valor={ticketAddress} /> : null}
+                    {slaPublicLabel ? <Dato nombre="Plazo" valor={`Plazo de respuesta: ${slaPublicLabel}`} /> : null}
+                    {priorityLabel ? <Dato nombre="Nivel de atención" valor={formatOperationalLabel(priorityLabel)} /> : null}
+                    {operationalMetrics.map((metric) => (
+                      <Dato key={`${metric.key}-${metric.value}`} nombre={metric.label} valor={metric.value} />
+                    ))}
+                  </dl>
+                  {visibleOperationalBadges.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {visibleOperationalBadges.map((badge) => (
+                        <Badge key={badge} variant="outline" className="border-border bg-muted text-foreground">
+                          {badge}
+                        </Badge>
+                      ))}
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-6 pt-6">
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="h-11 rounded-xl"
-                        onClick={copyToClipboard}
-                      >
-                        <Copy className="mr-2 h-4 w-4" />
-                        Copiar ticket
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="h-11 rounded-xl"
-                        onClick={() => setIsSupportOpen(true)}
-                      >
-                        <MessageCircle className="mr-2 h-4 w-4" />
-                        Escribir
-                      </Button>
-                      {mapLink ? (
-                        <Button
-                          asChild
-                          variant="outline"
-                          className="h-11 rounded-xl"
-                        >
-                          <a href={mapLink} target="_blank" rel="noreferrer">
-                            <MapPin className="mr-2 h-4 w-4" />
-                            Ver mapa
-                          </a>
-                        </Button>
-                      ) : (
-                        <div className="hidden sm:block" />
-                      )}
+                  ) : null}
+                  {ticket.description ? (
+                    <div>
+                      <h2 className="mb-1 text-sm font-semibold text-foreground">Lo que contaste</h2>
+                      <p className="text-sm leading-6 text-foreground">{ticket.description}</p>
                     </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      <InfoMetric
-                        icon={FileText}
-                        label="Categoría"
-                        value={ticket.categoria || "General"}
-                      />
-                      <InfoMetric
-                        icon={ShieldCheck}
-                        label="Estado"
-                        value={statusInfo.label}
-                      />
-                      <InfoMetric
-                        icon={Calendar}
-                        label="Alta"
-                        value={formatShortDate(ticketCreatedAt)}
-                      />
-                    </div>
-
-                    {ticket.description && (
-                      <div>
-                        <h3 className="mb-2 text-sm font-medium text-foreground/75">
-                          Descripción
-                        </h3>
-                        <div className="rounded-2xl border border-border bg-muted p-4 text-sm leading-relaxed text-foreground">
-                          {ticket.description}
-                        </div>
-                      </div>
-                    )}
-
+                  ) : null}
                     {primaryImageUrl && (
                       <div>
                         <h3 className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground/75">
                           <Camera className="h-4 w-4" />
-                          Evidencia Adjunta
+                          Foto que enviaste
                         </h3>
-                        <div
-                          className="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-muted"
-                          onClick={() => window.open(primaryImageUrl, "_blank")}
+                        <a
+                          href={primaryImageUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="group relative block aspect-video w-full max-w-md overflow-hidden rounded-2xl border border-border bg-muted"
                         >
                           <img
                             src={primaryImageUrl}
-                            alt="Evidencia"
+                            alt="Foto del reclamo, abrir en grande"
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
@@ -1862,36 +1599,55 @@ export default function TicketLookup() {
                               Ver imagen completa
                             </span>
                           </div>
+                        </a>
+                      </div>
+                    )}
+                  <div>
+                    <h2 className="mb-2 text-sm font-semibold text-foreground">Dónde es</h2>
+                    <div className="relative h-56 w-full overflow-hidden rounded-2xl border border-border bg-muted">
+                      {/* The map is only loaded when someone opens this part. */}
+                      {!datosAbiertos ? null : hasAnyCoordinates ? (
+                      <React.Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-foreground/75">Cargando mapa...</div>}>
+                        <TrackingMap
+                          status={currentStatusKey}
+                          storeLocation={mapStoreLocation}
+                          customerLocation={mapCustomerLocation}
+                        />
+                      </React.Suspense>
+                    ) : mapEmbedUrl ? (
+                      <iframe
+                        title="Mapa de dirección reportada"
+                        src={mapEmbedUrl}
+                        className="h-full w-full border-0"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-muted px-6 text-center text-foreground/75">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-card shadow-sm ring-1 ring-border">
+                          <MapPin className="h-6 w-6 opacity-60" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">
+                            {hasLocationData
+                              ? "Ubicación pendiente de geocodificación"
+                              : "Sin ubicación reportada"}
+                          </p>
+                          <p className="mt-1 text-xs text-foreground/75">
+                            La dirección y las coordenadas se mostrarán acá
+                            cuando estén disponibles.
+                          </p>
                         </div>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-
-                <Card className="border-0 bg-card shadow-lg shadow-black/5 dark:shadow-black/30 ring-1 ring-border backdrop-blur">
-                  <CardHeader className="border-b border-border pb-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <CardTitle className="text-lg text-foreground">
-                          Historial de Actividad
-                        </CardTitle>
-                        <CardDescription>
-                          Movimientos y mensajes asociados al reclamo.
-                        </CardDescription>
-                      </div>
-                      <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground/75">
-                        {refreshingConversation ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-3.5 w-3.5" />
-                        )}
-                        {formatLastSync(lastSyncedAt)}
-                      </div>
                     </div>
-                  </CardHeader>
-                  <CardContent className="pt-6">
-                    <div className="relative space-y-6 pl-2">
-                      <div className="absolute bottom-2 left-[11px] top-2 w-[2px] bg-muted" />
+                  </div>
+                </div>
+              </div>
+
+              <div hidden={parte !== "actividad"}>
+                <div className="relative space-y-4 pl-2">
+                  <div className="absolute bottom-2 left-[11px] top-2 w-[2px] bg-muted" />
                       {activityStream.map((event, i) => {
                         const appearance = getUnifiedStreamAppearance(event);
                         return (
@@ -1927,320 +1683,56 @@ export default function TicketLookup() {
                         );
                       })}
                       {activityStream.length === 0 && (
-                        <div className="rounded-3xl border border-dashed border-border bg-muted px-6 py-10 text-center text-sm text-foreground/75">
-                          No hay actividad reciente registrada.
-                        </div>
+                        <p className="rounded-2xl border border-dashed border-border bg-muted px-6 py-8 text-center text-sm text-foreground/80">
+                          Todavía no hay movimientos. Cuando el reclamo cambie de estado, lo vas a ver acá.
+                        </p>
                       )}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="border-0 bg-card shadow-lg shadow-black/5 dark:shadow-black/30 ring-1 ring-border backdrop-blur">
-                  <CardHeader className="border-b border-border pb-4">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <div>
-                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                          <MessageCircle className="h-5 w-5 text-foreground/75" />
-                          Conversación del reclamo
-                        </CardTitle>
-                        <CardDescription>
-                          Mensajes públicos asociados a este ticket.
-                        </CardDescription>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground/75">
-                          {publicMessagesCountLabel}
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="rounded-full"
-                          onClick={() => setIsSupportOpen(true)}
-                        >
-                          Escribir
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4 pt-6">
-                    {publicHistoryNotice ? (
-                      <p role="note" className="rounded-2xl border border-border bg-muted px-4 py-3 text-sm text-foreground">
-                        {publicHistoryNotice}
-                      </p>
-                    ) : null}
-                    {hasTeamAttentionSignal ? (
-                      <div className="rounded-3xl border border-blue-100 dark:border-blue-800 bg-gradient-to-br from-blue-50 via-card to-cyan-50 dark:from-blue-950/40 dark:to-cyan-950/30 px-5 py-4 shadow-sm">
-                        <div className="flex items-start gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-200">
-                            <CheckCheck className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">
-                              {attentionStatusTitle}
-                            </p>
-                            <p className="mt-1 text-sm leading-6 text-foreground">
-                              {attentionStatusDetail}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ) : null}
-                    {publicMessages.length === 0 ? (
-                      <EmptyConversationState />
-                    ) : (
-                      publicMessages.map((publicMessage) => {
-                        const isAgent = publicMessage.author === "agent";
-                        return (
-                          <div
-                            key={publicMessage.id}
-                            className={`flex ${isAgent ? "justify-start" : "justify-end"}`}
-                          >
-                            <div
-                              className={`max-w-[90%] rounded-[24px] px-4 py-3 shadow-sm sm:max-w-[80%] ${isAgent ? "border border-border bg-card text-foreground" : "bg-gradient-to-br from-blue-600 to-indigo-600 text-white"}`}
-                            >
-                              <div className="mb-2 flex items-center gap-2">
-                                <div
-                                  className={`h-2.5 w-2.5 rounded-full ${isAgent ? "bg-emerald-500" : "bg-blue-100"}`}
-                                />
-                                <span
-                                  className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${isAgent ? "text-foreground/75" : "text-white"}`}
-                                >
-                                  {isAgent ? "Atención" : "Tu mensaje"}
-                                </span>
-                              </div>
-                              <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                                {publicMessage.content}
-                              </p>
-                              <p
-                                className={`mt-2 text-[11px] ${isAgent ? "text-foreground/75" : "text-white"}`}
-                              >
-                                {formatMessageDate(publicMessage.timestamp)}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </CardContent>
-                </Card>
+                </div>
               </div>
 
-              <div className="space-y-6">
-                <Card className="overflow-hidden border-0 bg-card shadow-lg shadow-black/5 dark:shadow-black/30 ring-1 ring-border backdrop-blur">
-                  <div className="border-b border-border bg-gradient-to-r from-primary/5 via-sky-500/5 to-violet-500/5 px-6 py-4 dark:from-blue-900/30 dark:via-card dark:to-violet-900/30">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card text-foreground shadow-sm ring-1 ring-border">
-                        <MapPin className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-foreground">Contexto geográfico</h3>
-                        <p className="text-sm text-foreground/75">Mapa, dirección y punto de referencia reportado en el ticket.</p>
-                      </div>
-                    </div>
+              <div hidden={parte !== "ayuda"}>
+                <div className="space-y-4">
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">{liveChatAvailable ? "Hay alguien para responderte ahora" : "Dejanos tu mensaje"}</h2>
+                    <p className="mt-1 text-sm leading-6 text-foreground">
+                      {liveChatAvailable
+                        ? "Abrí el chat sin salir de este seguimiento."
+                        : liveChatEnabled
+                          ? `Atendemos ${liveChatScheduleLabel}. Si escribís ahora, el mensaje queda guardado en tu reclamo y lo leen al volver.`
+                          : "Tu mensaje queda guardado en el reclamo y el equipo lo responde desde su panel."}
+                    </p>
                   </div>
-                  <div className="relative h-56 w-full bg-muted">
-                    {hasAnyCoordinates ? (
-                      <React.Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-foreground/75">Cargando mapa...</div>}>
-                        <TrackingMap
-                          status={currentStatusKey}
-                          storeLocation={mapStoreLocation}
-                          customerLocation={mapCustomerLocation}
-                        />
-                      </React.Suspense>
-                    ) : mapEmbedUrl ? (
-                      <iframe
-                        title="Mapa de dirección reportada"
-                        src={mapEmbedUrl}
-                        className="h-full w-full border-0"
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-muted px-6 text-center text-foreground/75">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-card shadow-sm ring-1 ring-border">
-                          <MapPin className="h-6 w-6 opacity-60" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-foreground">
-                            {hasLocationData
-                              ? "Ubicación pendiente de geocodificación"
-                              : "Sin ubicación reportada"}
-                          </p>
-                          <p className="mt-1 text-xs text-foreground/75">
-                            La dirección y las coordenadas se mostrarán acá
-                            cuando estén disponibles.
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <CardHeader className="border-b border-border pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                      <MapPin className="h-5 w-5 text-foreground/75" />
-                      Ubicación
-                    </CardTitle>
-                    <CardDescription className="dark:text-foreground/75">
-                      Fuente de verdad del ticket para el seguimiento público.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4 pt-6">
-                    <InfoMetric
-                      icon={MapPin}
-                      label="Dirección"
-                      value={ticketAddress || "No especificada"}
-                    />
-                    {hasCoordinates ? (
-                      <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-                        Coordenadas confirmadas: {ticketLat}, {ticketLng}
-                      </div>
-                    ) : hasLocationData ? (
-                      <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-                        Ubicación pendiente de geocodificación.
-                      </div>
-                    ) : null}
-                    {mapLink && (
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="h-11 w-full rounded-xl"
-                      >
-                        <a
-                          href={mapLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() =>
-                            trackFrontendEvent("tracking_public_maps_opened", {
-                              ticket_id: ticket.id,
-                              ticket_number: publicTicketNumber,
-                              has_coordinates: hasCoordinates,
-                            })
-                          }
-                        >
-                          <ExternalLink className="mr-2 h-4 w-4" />
-                          Abrir en Maps
-                        </a>
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-
-                <Card className="overflow-hidden border-0 bg-slate-950 text-white shadow-xl shadow-slate-900/20 ring-1 ring-white/10 dark:bg-slate-900 dark:shadow-black/30">
-                  <CardContent className="relative p-6">
-                    <div className="relative space-y-4">
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm">
-                        <MessageCircle className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <Badge className="mb-3 border-white/20 bg-white/10 text-white hover:bg-white/10">
-                          {supportStatusBadge}
-                        </Badge>
-                        <h3 className="text-xl font-bold">Canal del reclamo</h3>
-                        <p className="mt-2 text-sm leading-6 text-slate-200">
-                          {liveChatAvailable
-                            ? "La mesa de atención está disponible ahora. Abrí el chat sin salir de este seguimiento."
-                            : liveChatEnabled
-                              ? `Horario: ${liveChatScheduleLabel}. Fuera de horario, dejá el mensaje guardado en este ticket.`
-                              : "Dejá una observación en este reclamo para que el equipo municipal la responda desde el panel."}
-                        </p>
-                      </div>
-                      <div className="space-y-2">
-                        <Button
-                          className="h-11 w-full rounded-xl bg-white text-blue-700 shadow-sm hover:bg-blue-50"
-                          onClick={() => {
-                            setSupportMode("comment");
-                            setIsSupportOpen(true);
-                          }}
-                        >
-                          Escribir sobre este reclamo
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="h-11 w-full rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/15 hover:text-white"
-                          onClick={handleOpenChat}
-                        >
-                          {liveChatAvailable ? "Abrir chat del reclamo" : "Dejar mensaje en el reclamo"}
-                        </Button>
-                      </div>
-                      <div
-                        data-testid="ticket-support-routing"
-                        className="grid gap-2 rounded-2xl border border-white/15 bg-white/10 p-3 text-sm text-white/90"
-                      >
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">
-                          Atención asociada al ticket
-                        </p>
-                        <p className="text-xs leading-5 text-slate-200">
-                          Todo queda asociado al ticket #{publicTicketNumber}; el equipo responde desde el CRM municipal.
-                        </p>
-                        <div className="grid gap-1.5">
-                          {supportRoutingSummary.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                              <div key={item.label} className="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-slate-950/35 px-3 py-2 ring-1 ring-white/10">
-                                <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75">
-                                  <Icon className="h-3.5 w-3.5" />
-                                  {item.label}
-                                </div>
-                                <p className="min-w-0 text-right text-xs font-semibold leading-5 text-white">{item.value}</p>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="overflow-hidden border-0 bg-card shadow-lg shadow-black/5 dark:shadow-black/30 ring-1 ring-border backdrop-blur">
-                  <CardHeader className="border-b border-border bg-gradient-to-r from-muted via-card to-muted dark:from-card dark:via-card dark:to-muted">
-                    <CardTitle className="text-base text-foreground">Centro de seguimiento</CardTitle>
-                    <CardDescription className="text-foreground/75">Estado operativo y datos de acceso de esta consulta pública.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4 p-6">
-                    <div className="grid gap-3">
-                      <LookupSidebarMetric
-                        icon={ShieldCheck}
-                        label="Acceso"
-                        tone="blue"
-                        value={
-                          publicAccessSource === "restored"
-                            ? "Restaurado desde tu sesión"
-                            : publicAccessSource === "url"
-                              ? "Validado desde link seguro"
-                              : "Validado con PIN"
-                        }
-                      />
-                      <LookupSidebarMetric
-                        icon={RefreshCw}
-                        label="Sincronización"
-                        tone="emerald"
-                        value={formatLastSync(lastSyncedAt)}
-                      />
-                      <LookupSidebarMetric
-                        icon={Hash}
-                        label="Número"
-                        value={publicTicketNumber}
-                      />
-                    </div>
-                    <Button
-                      variant="link"
-                      className="h-auto justify-start px-0 text-xs text-foreground/75"
-                      onClick={() => {
-                        setTicket(null);
-                        setTimelineHistory([]);
-                        setPublicMessages([]);
-                        setInputTicketId("");
-                        setInputPin("");
-                        setLastSyncedAt(null);
-                        navigate("/ticket");
-                      }}
-                    >
-                      Consultar otro reclamo
-                    </Button>
-                  </CardContent>
-                </Card>
+                  <Button className="min-h-12 w-full rounded-xl text-base sm:w-auto sm:px-6" onClick={handleOpenChat}>
+                    <MessageCircle className="mr-2 h-5 w-5" aria-hidden="true" />
+                    {liveChatAvailable ? "Abrir chat del reclamo" : "Dejar mensaje en el reclamo"}
+                  </Button>
+                  <dl data-testid="ticket-support-routing" className="grid grid-cols-1 gap-3 rounded-2xl bg-muted p-4 sm:grid-cols-3">
+                    {supportRoutingSummary.map((item) => (
+                      <Dato key={item.label} nombre={item.label} valor={item.value} />
+                    ))}
+                  </dl>
+                  <p className="text-sm text-foreground/80">Guardá el número {publicTicketNumber} y tu PIN: con esos dos datos volvés a entrar cuando quieras.</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 rounded-xl"
+                    onClick={() => {
+                      setTicket(null);
+                      setTimelineHistory([]);
+                      setPublicMessages([]);
+                      setInputTicketId("");
+                      setInputPin("");
+                      setLastSyncedAt(null);
+                      navigate("/ticket");
+                    }}
+                  >
+                    <Search className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Consultar otro reclamo
+                  </Button>
+                </div>
               </div>
             </div>
-          </>
+          </div>
         )}
       </motion.div>
 
@@ -2321,45 +1813,11 @@ export default function TicketLookup() {
         </DialogContent>
       </Dialog>
 
-      {ticket ? (
-        <div className="mx-auto w-full max-w-5xl px-4 pb-8 sm:hidden">
-          <div className="mx-auto grid max-w-md grid-cols-3 gap-2 rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10 dark:shadow-black/30 backdrop-blur">
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 rounded-xl"
-              onClick={copyToClipboard}
-              aria-label="Copiar número de reclamo"
-            >
-              <Copy className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button"
-              className="h-10 rounded-xl bg-blue-600 hover:bg-blue-700"
-              onClick={() => {
-                setSupportMode("comment");
-                setIsSupportOpen(true);
-              }}
-              aria-label="Agregar comentario al reclamo"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 rounded-xl"
-              onClick={() => {
-                if (ticketId && currentPin) {
-                  performSearch(ticketId, currentPin);
-                }
-              }}
-              aria-label="Actualizar estado del reclamo"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      ) : null}
+      <footer className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-1 px-4 pb-20 text-xs text-foreground/75">
+        <span>Seguimiento de reclamos con Chatboc</span>
+        <a href="/accesibilidad" className="inline-flex min-h-11 items-center underline underline-offset-4 sm:min-h-9">Accesibilidad</a>
+        <a href="/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-4 sm:min-h-9">Privacidad</a>
+      </footer>
     </div>
   );
 }

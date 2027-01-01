@@ -43,6 +43,9 @@ export function ViewState({ status, title, description, action, className, headi
   const meta = STATUS_META[status];
   const Icon = meta.icon;
   const Titulo = headingLevel === 1 ? 'h1' : 'h2';
+  // The code support asks for is kept, out of the sentence people read.
+  const codigo = description?.match(/\s*\(Req ID:\s*([^)]+)\)\s*$/);
+  const texto = codigo ? description!.slice(0, codigo.index) : description;
 
   return (
     <section
@@ -52,7 +55,8 @@ export function ViewState({ status, title, description, action, className, headi
     >
       <Icon aria-hidden="true" className={cn('mb-3 h-7 w-7 text-muted-foreground', status === 'loading' && 'animate-spin motion-reduce:animate-none')} />
       <Titulo className="text-base font-semibold">{title ?? meta.defaultTitle}</Titulo>
-      {description ? <p className="mt-2 max-w-xl text-sm text-muted-foreground">{description}</p> : null}
+      {texto ? <p className="mt-2 max-w-xl text-sm text-muted-foreground">{texto}</p> : null}
+      {codigo ? <p className="mt-1 max-w-full break-all text-xs text-muted-foreground">Código para soporte: {codigo[1]}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </section>
   );

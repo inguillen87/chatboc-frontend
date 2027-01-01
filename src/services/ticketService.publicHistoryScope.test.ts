@@ -37,4 +37,19 @@ describe('public detail history scope passthrough', () => {
     expect(detail.messages?.[0].content).toBe('Mensaje vinculado');
     expect(api).toHaveBeenCalledTimes(1);
   });
+
+  it('reads the state under the name the detail uses, without touching a state that already came', async () => {
+    api.mockResolvedValue({ id: 401, tipo: 'municipio', id_ticket: 'M-401', estado_ticket: 'en_proceso', nombre_completo_solicitante: 'No especificado', mensajes: response.mensajes });
+    const detail = await getTicketByNumber('M-401', '9999');
+    expect(detail.estado).toBe('en_proceso');
+    expect(detail.nro_ticket).toBe('M-401');
+    expect(detail.display_name).toBeUndefined();
+    api.mockResolvedValue({ ...response, estado: 'resuelto', estado_ticket: 'en_proceso' });
+    expect((await getTicketByNumber('M-400', '9999')).estado).toBe('resuelto');
+  });
+  it('answers «not found» when only the team address asks for a token', async () => {
+    const error = (status: number) => Object.assign(new Error(String(status)), { status });
+    api.mockRejectedValueOnce(error(404)).mockRejectedValueOnce(error(404)).mockRejectedValueOnce(error(401));
+    await expect(getTicketByNumber('M-999', '9999')).rejects.toMatchObject({ status: 404 });
+  });
 });

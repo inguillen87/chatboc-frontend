@@ -475,12 +475,19 @@ export interface ChatMessageBaseProps {
   collapseExtraQuickReplies?: boolean;
   institutionalInteractive?: boolean;
   onFocusInput?: () => void;
+  /**
+   * Who is reading. In the chat window it is the person, so what the office writes goes on the left. In the team's
+   * inbox it is the other way round: their own replies go on the right, like in any messaging app. `persona` is the
+   * name of whoever wrote in.
+   */
+  equipo?: { persona: string } | null;
 }
 
 const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( (
   {
     message,
     publicVisitorName,
+    equipo = null,
     isTyping,
     onButtonClick,
     onInternalAction,
@@ -508,6 +515,8 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
   }
 
   const isBot = message.isBot;
+  // The side each message takes: for the team, the office's own messages are the ones on the right.
+  const aLaIzquierda = equipo ? !isBot : isBot;
 
   const safeText = typeof message.text === "string" && message.text !== "NaN" ? message.text : "";
   const { cleanText } = extractSmartHint(safeText);
@@ -579,7 +588,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
     return readAccessibilityPrefs().simplified;
   });
 
-  const renderText = simple ? (
+  const renderText = simple && !equipo ? (
     <pre className="whitespace-pre-wrap text-left font-sans min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-sm mb-2 chat-message">{simplified}</pre>
   ) : (
     <div
@@ -589,7 +598,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
   );
 
   const textBlock = cleanedHtml
-    ? isBot
+    ? isBot && !equipo
       ? (
           <>
             {renderText}
@@ -662,7 +671,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
 
   const nonAudioAttachments = processedAttachments.filter(a => a.type !== 'audio');
 
-  const bubbleBaseClass = isBot ? "chat-bubble-bot" : "chat-bubble-user";
+  const bubbleBaseClass = aLaIzquierda ? "chat-bubble-bot" : "chat-bubble-user";
   let bubbleStyleClass = "";
   if (message.chatBubbleStyle === 'compact') {
     bubbleStyleClass = "py-1.5 px-2.5 text-sm"; // Estilo más compacto
@@ -732,7 +741,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
 
   const normalizedEnter = (messageEnterAnimation || 'fade-up').toLowerCase();
   const enterInitial = normalizedEnter.includes('slide')
-    ? { opacity: 0, x: isBot ? -16 : 16 }
+    ? { opacity: 0, x: aLaIzquierda ? -16 : 16 }
     : normalizedEnter.includes('zoom')
       ? { opacity: 0, scale: 0.95, y: 8 }
       : { opacity: 0, y: 10 };
@@ -756,14 +765,15 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
   return (
     <motion.div
       ref={ref}
-      className={`flex w-full ${isBot ? "justify-start" : "justify-end"} mb-2`}
+      className={`flex w-full ${aLaIzquierda ? "justify-start" : "justify-end"} mb-2`}
       initial={reducedMotion ? false : enterInitial}
       animate={enterAnimate}
       transition={{ duration: reducedMotion ? 0 : 0.28, ease: 'easeOut' }}
       transformTemplate={reducedMotion ? stationaryTransform : undefined}
     >
-      <div className={`flex max-w-full min-w-0 items-end gap-2 ${isBot ? "" : "flex-row-reverse"}`}>
-        {isBot && (
+      <div className={`flex max-w-full min-w-0 items-end gap-2 ${aLaIzquierda || equipo ? "" : "flex-row-reverse"}`}>
+        {equipo && !isBot ? <IdentityAvatar name={equipo.persona} size="md" className="border" fallbackClassName="bg-secondary text-secondary-foreground" /> : null}
+        {isBot && !equipo && (
           <div className={botBadgeClass}>
             {botAvatar ? (
               <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center" data-testid="chat-message-brand-avatar">
@@ -776,6 +786,14 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
         )}
 
         <MessageBubble className={cn(bubbleBaseClass, bubbleStyleClass, bubbleAnimClass, message.isError && "bg-destructive/20 border border-destructive/50", isHandover && "bg-yellow-50 border-yellow-200 dark:bg-yellow-500/10 dark:border-yellow-400/30")}>
+          {equipo ? (
+            <p className="mb-1 text-xs font-semibold" data-testid="quien-escribe">
+              {isBot ? 'Equipo' : equipo.persona}
+              {message.timestamp && !Number.isNaN(new Date(message.timestamp).getTime()) ? (
+                <span className="font-normal"> {new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(message.timestamp))}</span>
+              ) : null}
+            </p>
+          ) : null}
           {/* Icono de error */}
           {message.isError && (
             <div className="flex items-center gap-2 mb-2 text-destructive">
@@ -1002,7 +1020,7 @@ const ChatMessageBase = React.forwardRef<HTMLDivElement, ChatMessageBaseProps>( 
           ) : null}
         </MessageBubble>
 
-        {!isBot && <UserChatAvatar publicVisitorName={publicVisitorName} reducedMotion={reducedMotion} />}
+        {!isBot && !equipo && <UserChatAvatar publicVisitorName={publicVisitorName} reducedMotion={reducedMotion} />}
       </div>
     </motion.div>
   );

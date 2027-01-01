@@ -95,9 +95,9 @@ describe('TicketLookup request_id support surface', () => {
 
     render(<TicketLookup />);
 
-    expect(await screen.findByText(/request_id: req-public-404/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Código de ayuda: req-public-404/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /copiar request_id/i }));
+    fireEvent.click(screen.getByRole('button', { name: /copiar código/i }));
 
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('req-public-404');
@@ -110,7 +110,7 @@ describe('TicketLookup request_id support surface', () => {
         source: 'ticket_lookup_error',
       }),
     );
-    expect(toastSuccessMock).toHaveBeenCalledWith('request_id copiado');
+    expect(toastSuccessMock).toHaveBeenCalledWith('Código copiado');
   });
 
   it('keeps initial public ticket messages when secondary conversation endpoints are empty', async () => {
@@ -236,7 +236,7 @@ describe('TicketLookup request_id support surface', () => {
     expect(screen.getByText('5.6 h')).toBeInTheDocument();
     expect(screen.getByText('Sin novedades')).toBeInTheDocument();
     expect(screen.getByText('2.3 h')).toBeInTheDocument();
-    expect(screen.getByText('Actividad')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Actividad/ })).toBeInTheDocument();
     expect(screen.getByText(/Plazo de respuesta: Por vencer/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Pendiente de asignaci[oó]n/i).length).toBeGreaterThan(0);
     expect(await screen.findByText(/El equipo est[aá] revisando este reclamo/i)).toBeInTheDocument();
@@ -312,11 +312,10 @@ describe('TicketLookup request_id support surface', () => {
 
     render(<TicketLookup />);
 
+    fireEvent.click(await screen.findByRole('tab', { name: /Ayuda/ }));
     const routingSummary = await screen.findByTestId('ticket-support-routing');
-    expect(routingSummary).toHaveTextContent('Atención asociada al ticket');
-    expect(routingSummary).toHaveTextContent('Todo queda asociado al ticket #M-378430');
     expect(routingSummary).toHaveTextContent('Este reclamo');
-    expect(routingSummary).toHaveTextContent('Chat en CRM');
+    expect(routingSummary).toHaveTextContent('Chat en vivo');
 
     const openButton = await screen.findByRole('button', {
       name: /abrir chat del reclamo/i,
@@ -391,21 +390,21 @@ describe('TicketLookup request_id support surface', () => {
 
     render(<TicketLookup />);
 
+    fireEvent.click(await screen.findByRole('tab', { name: /Ayuda/ }));
     const offlineButton = await screen.findByRole('button', {
       name: /dejar mensaje en el reclamo/i,
     });
     const routingSummary = screen.getByTestId('ticket-support-routing');
-    expect(routingSummary).toHaveTextContent('Todo queda asociado al ticket #M-378431');
-    expect(routingSummary).toHaveTextContent('Mensaje offline en CRM');
+    expect(routingSummary).toHaveTextContent('Mensaje guardado');
     expect(routingSummary).toHaveTextContent('Lunes a viernes de 09:00 a 13:00');
     fireEvent.click(offlineButton);
     expect(Boolean(window.localStorage.getItem('pending_widget_action'))).toBe(false);
 
     expect(await screen.findByText(/atención fuera de horario/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText(/mensaje offline para este reclamo/i), {
+    fireEvent.change(screen.getByPlaceholderText(/dejá tu mensaje para este reclamo/i), {
       target: { value: 'Necesito dejar una aclaración para mañana' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /guardar offline/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar mensaje/i }));
 
     await waitFor(() => {
       expect(sendMessageMock).toHaveBeenCalledWith(
@@ -419,5 +418,24 @@ describe('TicketLookup request_id support surface', () => {
     });
     expect(navigateMock).not.toHaveBeenCalledWith(expect.stringContaining('/demo'));
     expect(toastSuccessMock).toHaveBeenCalledWith('Mensaje guardado en el reclamo.');
+  });
+
+  it('answers a wrong number in plain words, without codes in the sentence', async () => {
+    getTicketByNumberMock.mockRejectedValue({ status: 404, message: 'Ticket no encontrado.' });
+    render(<TicketLookup />);
+    expect(await screen.findByText('No encontramos un reclamo con ese número y ese PIN. Revisá los dos datos.')).toBeInTheDocument();
+  });
+
+  it('never shows «unknown» to the neighbour and keeps the map for whoever opens it', async () => {
+    getTicketByNumberMock.mockResolvedValue({
+      id: 9, tipo: 'municipio', nro_ticket: 'M-9', asunto: 'Luminaria apagada', estado: 'nuevo', fecha: '2026-06-01T10:00:00.000Z',
+      sla_status: 'unknown', operational_badges: ['sla_unknown', 'sin_asignar'], direccion: 'Calle Ejemplo 1', messages: [], history: [],
+    });
+    render(<TicketLookup />);
+    expect(await screen.findByRole('heading', { name: 'Recibido' })).toBeInTheDocument();
+    expect(screen.queryByText(/unknown/i)).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Mapa de dirección reportada')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Datos y lugar' }));
+    expect(screen.getByTitle('Mapa de dirección reportada')).toBeInTheDocument();
   });
 });

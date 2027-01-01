@@ -238,6 +238,32 @@ describe('NewTicketsPanel CRM layout', () => {
     expect(resolveTicketTarget).toHaveBeenCalledWith('99');
   });
 
+  it('opens the linked case itself on a phone, even when the phone is recognised after the first render', async () => {
+    const ticket = { id: 99, nro_ticket: 'M-99', asunto: 'Caso del enlace', estado: 'nuevo', fecha: '2026-07-11T09:00:00.000Z', tipo: 'municipio' };
+    let llega: (value: unknown) => void = () => undefined;
+    const resolveTicketTarget = vi.fn().mockReturnValue(new Promise((resolve) => { llega = resolve; }));
+    searchParamsState.value = new URLSearchParams('ticket_id=99');
+    useTicketsMock.mockReturnValue({
+      loading: false, error: null, tickets: [ticket], filteredTickets: [ticket], selectedTicket: ticket, selectTicket: vi.fn(),
+      ticketTargetResolution: { ticketId: '99', status: 'resolved', ticket, message: null },
+      resolveTicketTarget, filters: {}, setFilters: vi.fn(), refreshTickets: vi.fn(),
+      realtimeActivity: { pending: 0, lastLabel: null }, clearRealtimeActivity: vi.fn(),
+    });
+    const antes = mobileState.value;
+    try {
+      mobileState.value = false;
+      const view = render(<NewTicketsPanel />);
+      mobileState.value = true;
+      view.rerender(<NewTicketsPanel />);
+      expect(screen.getByRole('tab', { name: /Casos/ })).toHaveAttribute('aria-selected', 'true');
+      await act(async () => { llega(ticket); });
+      await waitFor(() => expect(screen.getByRole('tab', { name: /Conversación/ })).toHaveAttribute('aria-selected', 'true'));
+      view.unmount();
+    } finally {
+      mobileState.value = antes;
+    }
+  });
+
   it('propaga source_model al resolver un deep link con ID potencialmente colisionado', () => {
     const resolveTicketTarget = vi.fn().mockReturnValue(new Promise(() => {}));
     searchParamsState.value = new URLSearchParams(
@@ -635,12 +661,12 @@ describe('NewTicketsPanel CRM layout', () => {
       const commonDesktop = render(<NewTicketsPanel embedded />);
       await waitFor(() => {
         expect(screen.getByTestId('tickets-desktop-grid')).toHaveStyle({
-          gridTemplateColumns: 'minmax(560px, 1fr) 420px',
+          gridTemplateColumns: 'minmax(300px, 320px) minmax(0, 1fr)',
         });
       });
-      expect(screen.queryByTestId('tickets-list-region')).not.toBeInTheDocument();
-      expect(screen.getByRole('heading', { name: 'Cómo resolverlo' })).toBeInTheDocument();
-      expect(screen.getByTestId('tickets-details')).toHaveAttribute('data-operational-workspace', 'true');
+      // On a laptop the waiting list stays in view; the inspector opens on request.
+      expect(screen.getByTestId('tickets-list-region')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Cómo resolverlo' })).not.toBeInTheDocument();
       commonDesktop.unmount();
       window.localStorage.clear();
 
@@ -648,11 +674,10 @@ describe('NewTicketsPanel CRM layout', () => {
       const mediumDesktop = render(<NewTicketsPanel embedded />);
       await waitFor(() => {
         expect(screen.getByTestId('tickets-desktop-grid')).toHaveStyle({
-          gridTemplateColumns: 'minmax(560px, 1fr) 420px',
+          gridTemplateColumns: 'minmax(300px, 320px) minmax(0, 1fr)',
         });
       });
-      expect(screen.queryByTestId('tickets-list-region')).not.toBeInTheDocument();
-      expect(screen.getByTestId('tickets-detail-region')).toHaveClass('min-h-0', 'overflow-hidden');
+      expect(screen.getByTestId('tickets-list-region')).toBeInTheDocument();
       mediumDesktop.unmount();
       window.localStorage.clear();
 
@@ -706,7 +731,7 @@ describe('NewTicketsPanel CRM layout', () => {
     try {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1745 });
       window.localStorage.setItem(
-        'chatboc:tickets:inspector-layout:junin:77',
+        'chatboc:tickets:inspector-layout-v2:junin:77',
         JSON.stringify({ open: false, width: 420 }),
       );
       render(<NewTicketsPanel embedded />);
@@ -907,7 +932,7 @@ describe('NewTicketsPanel CRM layout', () => {
     try {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
       window.localStorage.setItem(
-        'chatboc:tickets:inspector-layout:junin:77',
+        'chatboc:tickets:inspector-layout-v2:junin:77',
         JSON.stringify({ open: true, width: 520 }),
       );
       render(<NewTicketsPanel embedded />);
@@ -920,7 +945,7 @@ describe('NewTicketsPanel CRM layout', () => {
       expect(separator).toHaveAttribute('aria-valuenow', '464');
 
       await new Promise((resolve) => window.setTimeout(resolve, 220));
-      expect(JSON.parse(window.localStorage.getItem('chatboc:tickets:inspector-layout:junin:77') || '{}')).toEqual({
+      expect(JSON.parse(window.localStorage.getItem('chatboc:tickets:inspector-layout-v2:junin:77') || '{}')).toEqual({
         open: true,
         width: 520,
       });
@@ -956,6 +981,8 @@ describe('NewTicketsPanel CRM layout', () => {
     try {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 });
       render(<NewTicketsPanel embedded />);
+      expect(await screen.findByTestId('tickets-list-region')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Ver detalles del caso' }));
       await waitFor(() => expect(screen.getByTestId('tickets-detail-region')).toBeInTheDocument());
       expect(screen.queryByTestId('tickets-list-region')).not.toBeInTheDocument();
 
@@ -1010,7 +1037,7 @@ describe('NewTicketsPanel CRM layout', () => {
       expect(separator).toHaveAttribute('aria-valuenow', '520');
 
       await waitFor(() => {
-        expect(JSON.parse(window.localStorage.getItem('chatboc:tickets:inspector-layout:junin:77') || '{}')).toEqual({
+        expect(JSON.parse(window.localStorage.getItem('chatboc:tickets:inspector-layout-v2:junin:77') || '{}')).toEqual({
           open: true,
           width: 520,
         });

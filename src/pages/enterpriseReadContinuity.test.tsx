@@ -60,13 +60,13 @@ describe('enterprise read continuity',()=>{
  });
  it('preserves the contact search after a same-scope error and explicitly retries the read once',async()=>{
   runtime.contacts.mockResolvedValueOnce({contacts:[contact]});render(tree('contacts'));await screen.findByText(contact.name);
-  fireEvent.change(screen.getByPlaceholderText('Buscar por nombre o teléfono...'),{target:{value:'Contacto'}});
+  fireEvent.change(screen.getByPlaceholderText('Buscar por nombre o teléfono…'),{target:{value:'Contacto'}});
   runtime.contacts.mockRejectedValueOnce(new Error('Read failed'));fireEvent.click(screen.getByRole('button',{name:'Recargar'}));
-  await screen.findByRole('alert');expect(screen.getByPlaceholderText('Buscar por nombre o teléfono...')).toHaveValue('Contacto');
+  await screen.findByRole('alert');expect(screen.getByPlaceholderText('Buscar por nombre o teléfono…')).toHaveValue('Contacto');
   const retry=defer();runtime.contacts.mockReturnValueOnce(retry.promise);const button=screen.getByRole('button',{name:'Reintentar'});
   fireEvent.click(button);fireEvent.click(button);expect(runtime.contacts).toHaveBeenCalledTimes(3);
   await act(async()=>{retry.resolve({contacts:[contact]});await retry.promise;});
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.getByPlaceholderText('Buscar por nombre o teléfono...')).toHaveValue('Contacto');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.getByPlaceholderText('Buscar por nombre o teléfono…')).toHaveValue('Contacto');
  });
  it.each(['aba','unmount'] as const)('retires a delayed contact result after %s',async kind=>{
   const a=defer();runtime.contacts.mockReturnValueOnce(a.promise);const view=render(tree('contacts'));await waitFor(()=>expect(runtime.contacts).toHaveBeenCalledOnce());

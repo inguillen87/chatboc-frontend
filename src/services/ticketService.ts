@@ -297,12 +297,35 @@ const normalizeTicketAssignment = <T extends Ticket>(ticket: T): Partial<Ticket>
     };
 };
 
+/**
+ * The detail of a case names several fields its own way («estado_ticket», «id_ticket»…) and the list another. The
+ * screens read the list's names: without this, a case opened by its link had no state, so the neighbour read
+ * «Recibido» for something already under way and the team read «Sin estado». Only what is missing is filled.
+ */
+const fillFromDetailNames = (ticket: any): Partial<Ticket> => {
+    const filled: Record<string, unknown> = {};
+    const fill = (target: string, ...sources: string[]) => {
+        if (ticket?.[target] !== undefined && ticket[target] !== null && ticket[target] !== '') return;
+        const value = sources
+            .map((source) => ticket?.[source])
+            .find((candidate) => typeof candidate === 'string' && candidate.trim() && candidate.trim() !== 'No especificado');
+        if (value !== undefined) filled[target] = value;
+    };
+    fill('estado', 'estado_ticket');
+    fill('nro_ticket', 'id_ticket');
+    fill('fecha', 'fecha_hora_creacion');
+    fill('display_name', 'nombre_completo_solicitante');
+    fill('description', 'detalles_adicionales', 'descripcion_completa_reclamo');
+    return filled as Partial<Ticket>;
+};
+
 const normalizeTicketPayload = <T extends Ticket>(ticket: T): T => {
     const location = normalizeTicketLocation(ticket);
     const assignment = normalizeTicketAssignment(ticket);
     const slaSource = resolveTicketSlaSource(ticket);
     return {
         ...ticket,
+        ...fillFromDetailNames(ticket),
         ...location,
         ...assignment,
         ...(slaSource ? { sla: normalizeTicketSla(slaSource) } : {}),
@@ -1067,6 +1090,9 @@ export const getTicketByNumber = async (
                 throw new ApiError('El PIN es obligatorio', 400, apiErr.body);
             }
             if (apiErr?.status !== 404) {
+                // The last address is for the team and answers «falta el token» to everyone else. When the public
+                // ones already said there is no such claim, that is the answer the neighbour needs.
+                if (lastError && apiErr?.status === 401) break;
                 throw err;
             }
             lastError = err;

@@ -211,7 +211,7 @@ describe('manual public ticket context ownership', () => {
     state.lookup.mockImplementation((number: string) => number === 'M-400' ? old.promise : Promise.resolve(ticket(501)));
     const view = render(<TicketLookup />); await flush(); await switchTicket(view);
     await act(async () => { old.reject({ status, requestId: 'request-from-old-ticket' }); });
-    expect(screen.queryByText(/request_id: request-from-old-ticket/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/request-from-old-ticket/)).not.toBeInTheDocument();
     expect(screen.getByText('Mensaje del reclamo 501')).toBeInTheDocument();
     expect(state.telemetry).not.toHaveBeenCalledWith('tracking_public_lookup_failed', expect.objectContaining({ request_id: 'request-from-old-ticket' }));
   });
@@ -385,6 +385,7 @@ describe('manual public ticket context ownership', () => {
     const old = deferred<{ enabled: boolean; available: boolean }>();
     state.schedule.mockImplementation((tenant: string) => tenant === 'tenant-400' ? old.promise : Promise.resolve({ enabled: true, available: true, socket_enabled: false }));
     const view = render(<TicketLookup />); await flush();
+    fireEvent.click(screen.getByRole('tab', { name: /Ayuda/ }));
     fireEvent.click(screen.getAllByRole('button', { name: /Dejar mensaje en el reclamo/i })[0]);
     await switchTicket(view);
     await act(async () => { old.resolve({ enabled: true, available: false }); });
@@ -397,8 +398,8 @@ describe('manual public ticket context ownership', () => {
   it.each([403, 404])('keeps current %s access failures and their request IDs visible', async (status) => {
     state.lookup.mockRejectedValue({ status, requestId: `current-${status}` });
     render(<TicketLookup />); await flush();
-    expect(screen.getByText(status === 403 ? 'PIN incorrecto.' : 'No se encontró el reclamo. Verificá el número.')).toBeInTheDocument();
-    expect(screen.getByText(`request_id: current-${status}`)).toBeInTheDocument();
+    expect(screen.getByText(status === 403 ? 'PIN incorrecto.' : 'No encontramos un reclamo con ese número y ese PIN. Revisá los dos datos.')).toBeInTheDocument();
+    expect(screen.getByText(`Código de ayuda: current-${status}`)).toBeInTheDocument();
     expect(state.telemetry).toHaveBeenCalledWith('tracking_public_lookup_failed', expect.objectContaining({ status, request_id: `current-${status}` }));
     expect(state.send).not.toHaveBeenCalled(); expect(state.timeline).not.toHaveBeenCalled();
   });
@@ -414,8 +415,8 @@ describe('manual public ticket context ownership', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(state.lookup).toHaveBeenCalledTimes(afterDenied);
     expect(screen.queryByText('Mensaje del reclamo 400')).not.toBeInTheDocument();
-    expect(screen.getByText(`request_id: denied-new-${status}`)).toBeInTheDocument();
-    expect(screen.getByText(status === 403 ? 'PIN incorrecto.' : 'No se encontró el reclamo. Verificá el número.')).toBeInTheDocument();
+    expect(screen.getByText(`Código de ayuda: denied-new-${status}`)).toBeInTheDocument();
+    expect(screen.getByText(status === 403 ? 'PIN incorrecto.' : 'No encontramos un reclamo con ese número y ese PIN. Revisá los dos datos.')).toBeInTheDocument();
     expect(state.send).not.toHaveBeenCalled();
   });
 });
