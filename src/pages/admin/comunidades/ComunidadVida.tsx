@@ -16,6 +16,8 @@ import PropuestasPanel from './PropuestasPanel';
 import BeneficiosPanel from './BeneficiosPanel';
 import ActividadesPanel from './ActividadesPanel';
 import Campo from './Campo';
+import { CalendarDays, DoorOpen, HardHat, Lightbulb, Store, Vote } from 'lucide-react';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
 
 interface Espacio { id: number; nombre: string }
 interface Reserva { id: number; espacio: string | null; unidad: string | null; fecha: string; turno_texto: string }
@@ -36,6 +38,7 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
   const voc = useVocabulario();
   const base = `/api/v1/comunidades/${comunidadId}`;
   const [vida, setVida] = useState<Vida | null>(null);
+  const [parte, setParte] = useState('entrada');
   const [fallo, setFallo] = useState(false);
   const [estado, setEstado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -62,17 +65,25 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
     No se pudieron leer las reservas y votaciones. <button type="button" className="underline" onClick={() => void cargar()}>Reintentar</button></p>;
   if (!vida) return <p className="text-sm text-muted-foreground">Cargando…</p>;
 
+  const abiertas = vida.votaciones.filter((v) => v.estado === 'abierta').length;
   return <div className="grid gap-4 lg:grid-cols-2">
     {estado && <p role="status" className="rounded-md border border-border bg-card p-3 text-sm lg:col-span-2">{estado}</p>}
 
-    <PropuestasPanel comunidadId={comunidadId} />
-    <ActividadesPanel comunidadId={comunidadId} />
-    <BeneficiosPanel comunidadId={comunidadId} />
-    <AgendaDocumentos comunidadId={comunidadId} />
-    <ObrasComunidad comunidadId={comunidadId} moneda={moneda} votaciones={vida.votaciones.map((v) => ({ id: v.id, pregunta: v.pregunta }))} />
-    <MercadoModeracion comunidadId={comunidadId} moneda={moneda} />
-    <OficiosModeracion />
-
+    <div className="min-w-0 lg:col-span-2">
+      <SolapasPanel nombre="Partes de la vida en común" variante="secundaria" panelId={`${id}-partes`} activa={parte} onCambiar={setParte} solapas={[
+        { id: 'entrada', label: 'Entrada', icon: DoorOpen },
+        { id: 'reservas', label: 'Reservas', icon: CalendarDays, aviso: vida.reservas.length ? String(vida.reservas.length) : null },
+        { id: 'votaciones', label: 'Votaciones', icon: Vote, aviso: abiertas ? `${abiertas} ${abiertas === 1 ? 'abierta' : 'abiertas'}` : null },
+        { id: 'ideas', label: 'Ideas y actividades', icon: Lightbulb },
+        { id: 'agenda', label: 'Agenda y obras', icon: HardHat },
+        { id: 'mercado', label: 'Mercado y oficios', icon: Store },
+      ]} />
+      <div id={`${id}-partes`} role="tabpanel" aria-labelledby={idSolapa(`${id}-partes`, parte, 'secundaria')} className="mt-4">
+      <div hidden={parte !== 'entrada'} className={parte === 'entrada' ? 'grid gap-4 lg:grid-cols-2' : undefined}>
+    <VisitasDelDia comunidadId={comunidadId} unidades={unidades} />
+    <PaquetesEntrada comunidadId={comunidadId} unidades={unidades} />
+      </div>
+      <div hidden={parte !== 'reservas'} className={parte === 'reservas' ? 'grid gap-4 lg:grid-cols-2' : undefined}>
     <section aria-labelledby={`${id}-reservas`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-reservas`} className="font-semibold">Reservas de espacios</h3>
       <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void operar(`${base}/espacios`, { nombre: espacio }, 'Espacio agregado.', () => setEspacio('')); }}>
@@ -102,7 +113,8 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
           <button type="button" className="min-h-9 sm:min-h-7 text-xs underline" disabled={ocupado} aria-label={`Cancelar la reserva de ${item.espacio} del ${dia(item.fecha)}`}
             onClick={() => void operar(`${base}/reservas/${item.id}/cancelar`, {}, 'Reserva cancelada.')}>Cancelar</button></li>)}</ul>}
     </section>
-
+      </div>
+      <div hidden={parte !== 'votaciones'} className={parte === 'votaciones' ? 'grid gap-4 lg:grid-cols-2' : undefined}>
     <section aria-labelledby={`${id}-votaciones`} className="rounded-xl border border-border bg-card p-5">
       <h3 id={`${id}-votaciones`} className="font-semibold">Votaciones</h3>
       <form className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
@@ -159,9 +171,22 @@ export default function ComunidadVida({ comunidadId, unidades, moneda }: { comun
           </div>
         </li>)}</ul>}
     </section>
-
-    <VisitasDelDia comunidadId={comunidadId} unidades={unidades} />
-    <PaquetesEntrada comunidadId={comunidadId} unidades={unidades} />
+      </div>
+      <div hidden={parte !== 'ideas'} className={parte === 'ideas' ? 'grid gap-4 lg:grid-cols-2' : undefined}>
+    <PropuestasPanel comunidadId={comunidadId} />
+    <ActividadesPanel comunidadId={comunidadId} />
+    <BeneficiosPanel comunidadId={comunidadId} />
+      </div>
+      <div hidden={parte !== 'agenda'} className={parte === 'agenda' ? 'grid gap-4 lg:grid-cols-2' : undefined}>
+    <AgendaDocumentos comunidadId={comunidadId} />
+    <ObrasComunidad comunidadId={comunidadId} moneda={moneda} votaciones={vida.votaciones.map((v) => ({ id: v.id, pregunta: v.pregunta }))} />
+      </div>
+      <div hidden={parte !== 'mercado'} className={parte === 'mercado' ? 'grid gap-4 lg:grid-cols-2' : undefined}>
+    <MercadoModeracion comunidadId={comunidadId} moneda={moneda} />
+    <OficiosModeracion />
+      </div>
+      </div>
+    </div>
     <ActaVotacion comunidadId={comunidadId} votacionId={acta} onCerrar={() => setActa(null)} />
   </div>;
 }

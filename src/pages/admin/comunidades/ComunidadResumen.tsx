@@ -75,7 +75,7 @@ export default function ComunidadResumen({ comunidadId, estado, onIr }: { comuni
       {cobranza === null ? <p className="mt-2 text-sm">Todavía no se emitieron {voc.expensas} en esta comunidad.</p> : <>
         <div className="relative mx-auto mt-1 h-40 w-40">
           <ResponsiveContainer width="100%" height="100%">
-            <RadialBarChart innerRadius="74%" outerRadius="100%" data={[{ valor: Math.min(100, cobranza) }]} startAngle={90} endAngle={-270}>
+            <RadialBarChart accessibilityLayer={false} innerRadius="74%" outerRadius="100%" data={[{ valor: Math.min(100, cobranza) }]} startAngle={90} endAngle={-270}>
               <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
               <RadialBar dataKey="valor" cornerRadius={20} fill="#10b981" background={{ fill: 'hsl(var(--muted))' }}
                 isAnimationActive={!quieto} animationDuration={900} />
@@ -97,8 +97,8 @@ export default function ComunidadResumen({ comunidadId, estado, onIr }: { comuni
       <h3 className="text-sm text-muted-foreground">{mes ? `En qué se gastó en ${periodoTexto(mes.periodo).toLowerCase()}` : 'En qué se gasta'}</h3>
       {!mes ? <p className="mt-2 text-sm">Cuando emitas el primer mes, acá vas a ver el reparto de los gastos.</p>
         : <div className="mt-2 grid items-center gap-4 sm:grid-cols-[150px_1fr]">
-          <div className="h-[150px]" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart>
-            <Pie data={rubros} dataKey="valor" nameKey="nombre" innerRadius={45} outerRadius={70} paddingAngle={2} strokeWidth={0}>
+          <div className="h-[150px]" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart accessibilityLayer={false}>
+            <Pie rootTabIndex={-1} data={rubros} dataKey="valor" nameKey="nombre" innerRadius={45} outerRadius={70} paddingAngle={2} strokeWidth={0}>
               {rubros.map((rubro) => <Cell key={rubro.nombre} fill={rubro.color} />)}</Pie>
             <Tooltip formatter={(value: number) => dinero(String(value), moneda)} />
           </PieChart></ResponsiveContainer></div>

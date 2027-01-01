@@ -160,7 +160,7 @@ export default function PrimerosPasos({ existente, onCancelar, onCambio, onTermi
           <input type="file" className="sr-only" accept=".xlsx,.xls,.ods,.csv" onChange={(e) => { elegirArchivo(e.target.files?.[0]); e.target.value = ''; }} /></label>
         {filas && !lectura && <p role="alert" className="rounded-xl bg-amber-500/15 p-3">No encontramos los títulos de las columnas. La planilla necesita una fila con «Unidad» y, por ejemplo, «Propietario» o «Coeficiente».</p>}
         {lectura && <p role="status" className="text-base font-semibold">Encontramos {cantidad(lectura.unidades.length, 'unidad', 'unidades')} y {cantidad(lectura.personas.length, 'persona', 'personas')}.</p>}
-        {lectura && (lectura.sinCodigoDePais > 0 || prefijar) && <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-3"><input type="checkbox" className="h-5 w-5 shrink-0" checked={prefijar} onChange={(e) => setPrefijar(e.target.checked)} />
+        {lectura && (lectura.sinCodigoDePais > 0 || prefijar) && <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-3"><input type="checkbox" className="h-6 w-6 shrink-0" checked={prefijar} onChange={(e) => setPrefijar(e.target.checked)} />
           Los teléfonos de 10 números son celulares de Argentina: agregarles 54 9</label>}
         {!!lectura?.avisos.length && <details className="rounded-xl bg-amber-500/15 p-3"><summary className="cursor-pointer py-2.5 font-semibold">{cantidad(lectura.avisos.length, 'fila para revisar', 'filas para revisar')}</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{lectura.avisos.slice(0, 50).map((aviso, i) => <li key={i}>{aviso}</li>)}</ul></details>}
