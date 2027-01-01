@@ -54,7 +54,7 @@ export default function TramitesCatalog() {
   return (
     <div className="p-4 max-w-2xl mx-auto space-y-4">
       <div className="flex gap-2 items-center">
-        <Input
+        <Input aria-label="Buscar trámite"
           placeholder="Buscar"
           value={search}
           onChange={(e) => setSearch(e.target.value)}

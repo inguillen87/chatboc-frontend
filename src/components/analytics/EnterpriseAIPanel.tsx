@@ -264,14 +264,14 @@ const EnterpriseAIPanel = ({ tenantId, tenantSlug, scope }: Props) => {
                         {draftItems.map((row, idx) => (
                           <tr key={idx} className="border-t align-top">
                             <td className="p-2">
-                              <Input
+                              <Input aria-label={`Producto del renglón ${idx + 1}`}
                                 value={row.name}
                                 onChange={(event) => handleDraftItemChange(idx, 'name', event.target.value)}
                                 className="h-8 text-xs"
                               />
                             </td>
                             <td className="p-2">
-                              <Input
+                              <Input aria-label={`Cantidad del renglón ${idx + 1}`}
                                 type="number"
                                 min={0}
                                 value={row.quantity}
@@ -280,7 +280,7 @@ const EnterpriseAIPanel = ({ tenantId, tenantSlug, scope }: Props) => {
                               />
                             </td>
                             <td className="p-2">
-                              <Input
+                              <Input aria-label={`Estado del renglón ${idx + 1}`}
                                 value={row.match_status}
                                 onChange={(event) => handleDraftItemChange(idx, 'match_status', event.target.value)}
                                 className="h-8 text-xs"

@@ -282,23 +282,23 @@ export default function CustomerHistory() {
             <TabsTrigger value="Archivo">Archivos</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Input
+        <Input aria-label="Buscar"
           placeholder="Buscar"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="sm:ml-auto"
         />
-        <Input
+        <Input aria-label="Etiqueta o rubro"
           placeholder="Tag o rubro"
           value={tag}
           onChange={(e) => setTag(e.target.value)}
         />
-        <Input
+        <Input aria-label="Estado"
           placeholder="Estado"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         />
-        <Input
+        <Input aria-label="Fecha"
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}

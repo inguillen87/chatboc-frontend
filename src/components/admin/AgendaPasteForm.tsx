@@ -124,7 +124,7 @@ export const AgendaPasteForm: React.FC<AgendaPasteFormProps> = ({ onCancel }) =>
       {fileName && (
         <p className="text-sm text-muted-foreground">Archivo: {fileName}</p>
       )}
-      <Textarea
+      <Textarea aria-label="Texto de la agenda"
         placeholder="Pega aquí el texto completo de la agenda..."
         className="min-h-[300px] resize-y"
         value={text}

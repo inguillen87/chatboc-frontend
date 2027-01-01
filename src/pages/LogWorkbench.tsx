@@ -218,7 +218,7 @@ const LogWorkbench: React.FC = () => {
               Vaciar
             </Button>
           </div>
-          <Textarea
+          <Textarea aria-label="Registros para analizar"
             value={rawLogs}
             onChange={(e) => setRawLogs(e.target.value)}
             rows={8}
@@ -239,7 +239,7 @@ const LogWorkbench: React.FC = () => {
               <label className="text-sm font-medium text-foreground">Buscar texto</label>
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4 text-muted-foreground" />
-                <Input
+                <Input aria-label="Buscar texto"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="IP, endpoint, error, etc."
@@ -250,7 +250,7 @@ const LogWorkbench: React.FC = () => {
               <label className="text-sm font-medium text-foreground">Filtrar por UUID o token</label>
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-muted-foreground" />
-                <Input
+                <Input aria-label="Filtrar por UUID o token"
                   value={tokenFilter || ""}
                   onChange={(e) => setTokenFilter(e.target.value || null)}
                   placeholder="Ej: id de sesión o request"

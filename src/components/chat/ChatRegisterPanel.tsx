@@ -83,7 +83,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({ onSuccess, onShowLogin }) => {
         autoComplete="off"
         spellCheck={false}
       >
-        <Input
+        <Input aria-label="Nombre y apellido"
           ref={nameRef}
           type="text"
           placeholder="Nombre y apellido"
@@ -93,7 +93,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({ onSuccess, onShowLogin }) => {
           required
           disabled={loading}
         />
-        <Input
+        <Input aria-label="Correo electrónico"
           type="email"
           placeholder="Correo electrónico"
           value={email}
@@ -102,7 +102,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({ onSuccess, onShowLogin }) => {
           required
           disabled={loading}
         />
-        <Input
+        <Input aria-label="Contraseña"
           type="password"
           placeholder="Contraseña"
           value={password}
@@ -111,7 +111,7 @@ const ChatUserRegisterPanel: React.FC<Props> = ({ onSuccess, onShowLogin }) => {
           required
           disabled={loading}
         />
-        <Input
+        <Input aria-label="Teléfono (opcional)"
           type="tel"
           placeholder="Teléfono (opcional)"
           value={phone}

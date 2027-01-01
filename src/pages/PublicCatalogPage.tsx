@@ -147,7 +147,7 @@ const PublicCatalogPage: React.FC = () => {
                     <CardTitle className="text-lg">{metadata.default_message}</CardTitle>
                   )}
                   {links?.search_placeholder && (
-                    <Input
+                    <Input aria-label={links.search_placeholder}
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       className="sm:max-w-xs"

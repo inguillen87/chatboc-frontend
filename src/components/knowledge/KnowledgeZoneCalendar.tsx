@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { CalendarDays, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, CalendarDays, Plus, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/utils/api';
 import { knowledgeEndpoint, type KnowledgeWorkspace } from './institutionalAssistantContract';
 import { parseZoneCalendar, plain, type Zone } from './InstitutionalZoneCalendar';
@@ -48,7 +48,8 @@ export default function KnowledgeZoneCalendar({ workspace }: { workspace: Knowle
   const quiet = 'inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold disabled:opacity-60';
   const shown = (zones ?? []).find((zone, index) => !problems[index]);
   return <details className="mt-4 rounded-xl border border-border bg-card p-4" onToggle={(event) => { if ((event.target as HTMLDetailsElement).open && zones === null && state !== 'loading') void load(); }} data-testid="zone-calendar">
-    <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold"><CalendarDays className="h-4 w-4" aria-hidden="true" />Qué pasa en cada zona</summary>
+    <summary className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg text-base font-semibold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><CalendarDays className="h-5 w-5" /></span>
+      <span className="min-w-0"><span className="block">Qué pasa en cada zona</span>{' '}<span className="knowledge-tool-hint block text-sm font-normal text-muted-foreground">Recolección, poda, cortes programados.</span></span><ChevronDown className="knowledge-tool-arrow ml-auto h-5 w-5 shrink-0" aria-hidden="true" /></summary>
     <p className="mt-2 text-sm text-muted-foreground">Cargá por zona qué se hace y cuándo: recolección, poda, cortes programados. Cuando alguien escribe, por ejemplo, «recolección Centro», en la web o por WhatsApp, el asistente responde las líneas de esa zona. No viene nada cargado.</p>
     {state === 'loading' ? <p role="status" className="mt-3 text-sm">Leyendo las zonas…</p> : null}
     {state === 'failed' ? <div role="alert" className="mt-3 text-sm"><p>No se pudo leer o guardar. Lo que escribiste sigue acá.</p>

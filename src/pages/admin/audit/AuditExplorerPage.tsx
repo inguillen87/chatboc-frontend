@@ -17,7 +17,7 @@ export const AuditExplorerPage: React.FC = () => {
       <div className="flex items-center gap-2 mb-2">
          <div className="relative flex-1 max-w-md">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Buscar por Correlation ID, User ID o Tipo..." className="pl-9" />
+            <Input aria-label="Buscar en la auditoría" placeholder="Buscar por Correlation ID, User ID o Tipo..." className="pl-9" />
          </div>
          <Button variant="outline">Filtrar por fecha</Button>
       </div>

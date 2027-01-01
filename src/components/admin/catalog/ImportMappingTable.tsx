@@ -163,7 +163,7 @@ export const ImportMappingTable: React.FC<ImportMappingTableProps> = ({
                        >
                          {/* Simple inline edit or display */}
                          {onCellValueChange && !isIgnored ? (
-                           <input
+                           <input aria-label={String(col.key)}
                              className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-primary rounded px-1"
                              value={cellValue ?? ''}
                              onChange={(e) => onCellValueChange(row.row_id, col.key, e.target.value)}

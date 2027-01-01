@@ -1089,7 +1089,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
 
             <div className="relative flex-1 md:w-64">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
+                <Input aria-label="Buscar pedido"
                     placeholder="Buscar por cliente, WhatsApp, item, seguimiento o texto IA..."
                     className="pl-8"
                     value={searchTerm}

@@ -43,21 +43,21 @@ export default function NotificationSettings() {
       <h1 className="text-2xl font-bold">Notificaciones</h1>
       <div className="flex items-center justify-between">
         <span>Correo electrónico</span>
-        <Switch
+        <Switch aria-label="Correo electrónico"
           checked={settings.email}
           onCheckedChange={(v) => setSettings({ ...settings, email: v })}
         />
       </div>
       <div className="flex items-center justify-between">
         <span>SMS</span>
-        <Switch
+        <Switch aria-label="SMS"
           checked={settings.sms}
           onCheckedChange={(v) => setSettings({ ...settings, sms: v })}
         />
       </div>
       <div className="flex items-center justify-between">
         <span>Cambios en tickets</span>
-        <Switch
+        <Switch aria-label="Cambios en tickets"
           checked={settings.ticket}
           onCheckedChange={(v) => setSettings({ ...settings, ticket: v })}
         />

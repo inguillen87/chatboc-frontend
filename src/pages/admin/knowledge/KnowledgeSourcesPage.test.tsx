@@ -1,6 +1,6 @@
 import React from 'react';
 import {MemoryRouter,Route,Routes} from 'react-router-dom';
-import {cleanup,render,screen,within} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {workspace} from '../../../../tests/fixtures/institutional-assistant.synthetic';
 const mocks=vi.hoisted(()=>({fetch:vi.fn(),verified:true,profileVerified:true,currentSlug:'qa-knowledge',role:'tenant_admin',sessionSlug:'qa-knowledge'}));
@@ -22,7 +22,8 @@ describe('knowledge source console uses real state',()=>{
   expect(screen.getByText(workspace().tenant.name)).toBeVisible();
  });
  it('groups the tools that answer with the team\'s own data under one named section and asks for none of them until opened',async()=>{
-  show();const group=await screen.findByRole('region',{name:/Respuestas listas para tus vecinos/});
+  show();fireEvent.click(await screen.findByRole('tab',{name:'Datos para vecinos'}));
+  const group=screen.getByRole('region',{name:/Respuestas listas para tus vecinos/});
   expect(within(group).getByText('Nuevo')).toBeInTheDocument();
   expect(within(group).getByText(/Mientras no cargues nada, ninguna respuesta cambia\./)).toBeInTheDocument();
   for(const id of ['help-lines','zone-calendar','appointments'])expect(within(group).getByTestId(id)).toBeInTheDocument();

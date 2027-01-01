@@ -387,7 +387,7 @@ export function TenantAddressesSettings({ tenant, scopeKey }: { tenant: AddressT
   return (
     <Card className="mt-4" aria-busy={busy}>
       <CardHeader>
-        <CardTitle>Direcciones</CardTitle>
+        <CardTitle level={2} className="text-lg">Direcciones</CardTitle>
         <CardDescription>Desde dónde entran las personas a tu espacio.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">

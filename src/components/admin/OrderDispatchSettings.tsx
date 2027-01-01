@@ -77,7 +77,7 @@ const OrderDispatchSettings = () => {
   return (
     <Card>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5"/> Despacho de Pedidos</CardTitle>
+            <CardTitle level={2} className="flex items-center gap-2 text-lg"><Truck className="h-5 w-5"/> Despacho de Pedidos</CardTitle>
             <CardDescription>
                 Configura a quién notificar cuando se confirma una compra para preparar el envío.
             </CardDescription>
@@ -89,7 +89,7 @@ const OrderDispatchSettings = () => {
                         <Label className="text-base">Notificar al Comprador</Label>
                         <p className="text-xs text-muted-foreground">Enviar email de confirmación automático al cliente.</p>
                     </div>
-                    <Switch checked={sendBuyerEmail} onCheckedChange={setSendBuyerEmail} />
+                    <Switch aria-label="Notificar al comprador por correo" checked={sendBuyerEmail} onCheckedChange={setSendBuyerEmail} />
                 </div>
             </div>
 
@@ -97,9 +97,9 @@ const OrderDispatchSettings = () => {
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <Label className="flex items-center gap-2"><Mail className="h-4 w-4"/> Email de Depósito</Label>
-                        <Switch checked={sendDispatchEmail} onCheckedChange={setSendDispatchEmail} />
+                        <Switch aria-label="Avisar por correo al depósito" checked={sendDispatchEmail} onCheckedChange={setSendDispatchEmail} />
                     </div>
-                    <Input
+                    <Input aria-label="Correo del depósito"
                         placeholder="deposito@ejemplo.com"
                         value={dispatchEmail}
                         onChange={e => setDispatchEmail(e.target.value)}
@@ -111,9 +111,9 @@ const OrderDispatchSettings = () => {
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <Label className="flex items-center gap-2"><MessageSquare className="h-4 w-4"/> WhatsApp Logística</Label>
-                        <Switch checked={sendDispatchWhatsapp} onCheckedChange={setSendDispatchWhatsapp} />
+                        <Switch aria-label="Avisar por WhatsApp a logística" checked={sendDispatchWhatsapp} onCheckedChange={setSendDispatchWhatsapp} />
                     </div>
-                    <Input
+                    <Input aria-label="WhatsApp de logística"
                         placeholder="54911..."
                         value={dispatchPhone}
                         onChange={e => setDispatchPhone(e.target.value)}

@@ -534,17 +534,17 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
         <div className={cn(!editorReady && 'pointer-events-none select-none opacity-60')} aria-disabled={!editorReady}>
         <Tabs defaultValue="branding" className="space-y-6">
             <TabsList className="w-full justify-start border border-border/60 rounded-2xl h-auto p-1 bg-card/60 backdrop-blur gap-1 overflow-x-auto">
-                <TabsTrigger value="branding" className="rounded-xl px-3 py-2 text-sm font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"><Palette className="w-4 h-4 mr-2"/> Marca</TabsTrigger>
-                <TabsTrigger value="behavior" className="rounded-xl px-3 py-2 text-sm font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"><Zap className="w-4 h-4 mr-2"/> Comportamiento</TabsTrigger>
-                <TabsTrigger value="content" className="rounded-xl px-3 py-2 text-sm font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"><MessageSquare className="w-4 h-4 mr-2"/> Contenido</TabsTrigger>
-                <TabsTrigger value="security" className="rounded-xl px-3 py-2 text-sm font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"><Shield className="w-4 h-4 mr-2"/> Seguridad</TabsTrigger>
-                <TabsTrigger value="advanced" className="rounded-xl px-3 py-2 text-sm font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"><Settings className="w-4 h-4 mr-2"/> Avanzado</TabsTrigger>
+                <TabsTrigger value="branding" className="rounded-xl px-3 py-2 text-sm font-semibold text-foreground/80 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"><Palette className="w-4 h-4 mr-2"/> Marca</TabsTrigger>
+                <TabsTrigger value="behavior" className="rounded-xl px-3 py-2 text-sm font-semibold text-foreground/80 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"><Zap className="w-4 h-4 mr-2"/> Comportamiento</TabsTrigger>
+                <TabsTrigger value="content" className="rounded-xl px-3 py-2 text-sm font-semibold text-foreground/80 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"><MessageSquare className="w-4 h-4 mr-2"/> Contenido</TabsTrigger>
+                <TabsTrigger value="security" className="rounded-xl px-3 py-2 text-sm font-semibold text-foreground/80 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"><Shield className="w-4 h-4 mr-2"/> Seguridad</TabsTrigger>
+                <TabsTrigger value="advanced" className="rounded-xl px-3 py-2 text-sm font-semibold text-foreground/80 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"><Settings className="w-4 h-4 mr-2"/> Avanzado</TabsTrigger>
             </TabsList>
 
             <TabsContent value="branding" className="space-y-6">
                 <Card className="border border-border/60 shadow-sm rounded-2xl overflow-hidden">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Palette className="h-5 w-5 text-primary"/> Estilo y marca</CardTitle>
+                        <CardTitle level={2} className="flex items-center gap-2 text-lg"><Palette className="h-5 w-5 text-primary"/> Estilo y marca</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-3">
@@ -628,7 +628,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
             <TabsContent value="behavior" className="space-y-6">
                 <Card className="border border-border/60 shadow-sm rounded-2xl overflow-hidden">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Zap className="h-5 w-5 text-primary"/> Comportamiento</CardTitle>
+                        <CardTitle level={2} className="flex items-center gap-2 text-lg"><Zap className="h-5 w-5 text-primary"/> Comportamiento</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                          <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
@@ -675,7 +675,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
             <TabsContent value="content" className="space-y-6">
                 <Card className="border border-border/60 shadow-sm rounded-2xl overflow-hidden">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><MessageSquare className="h-5 w-5 text-primary"/> Identidad del bot</CardTitle>
+                        <CardTitle level={2} className="flex items-center gap-2 text-lg"><MessageSquare className="h-5 w-5 text-primary"/> Identidad del bot</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                          <div className="flex gap-4">
@@ -730,7 +730,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
             <TabsContent value="security" className="space-y-6">
                  <Card className="border border-border/60 shadow-sm rounded-2xl overflow-hidden">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 text-primary"/> Seguridad y acceso</CardTitle>
+                        <CardTitle level={2} className="flex items-center gap-2 text-lg"><Shield className="h-5 w-5 text-primary"/> Seguridad y acceso</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="rounded-xl border border-amber-300/50 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-100">
@@ -751,7 +751,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
             <TabsContent value="advanced" className="space-y-6">
                  <Card className="border border-border/60 shadow-sm rounded-2xl overflow-hidden">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Settings className="h-5 w-5 text-primary"/> Avanzado</CardTitle>
+                        <CardTitle level={2} className="flex items-center gap-2 text-lg"><Settings className="h-5 w-5 text-primary"/> Avanzado</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-4 text-sm text-muted-foreground">
@@ -900,7 +900,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
         ) : (
             <Card className="border border-border/60 shadow-sm bg-card/80 rounded-2xl">
                 <CardHeader>
-                    <CardTitle className="text-base">Snippet de integración</CardTitle>
+                    <CardTitle level={2} className="text-base">Snippet de integración</CardTitle>
                     <CardDescription>Copiá y pegá este script en el &lt;body&gt; de tu sitio web.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

@@ -479,7 +479,7 @@ export default function PedidosPage({ tenantSlug: scopedTenant, embedded = false
             </div>
             <div className="relative w-full lg:max-w-sm">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
+              <Input aria-label={isMunicipal ? 'Buscar pedido o contacto' : 'Buscar cliente, pedido o producto'}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={isMunicipal ? 'Buscar pedido o contacto' : 'Buscar cliente, pedido o producto'}

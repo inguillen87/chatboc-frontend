@@ -20,7 +20,7 @@ import {
   MessageSquare, Send, Tags, Eye, Palette, Link2, Smartphone, Search,
   ShoppingBag, MessageCircle, Mail, Settings, ArrowRight, FileSpreadsheet,
   Save, Pencil, FileDown, PhoneCall, Clipboard, Sparkles, ShieldCheck,
-  KeyRound, Copy, Bot, QrCode
+  KeyRound, Copy, Bot, QrCode, Globe2, PackageCheck
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
@@ -439,6 +439,10 @@ const IntegracionesPage = () => {
 
   // UI State
   const [activeTab, setActiveTab] = useState("integrations");
+  // A part that was opened stays in place when going to another one: what was typed and not saved is still there.
+  const abiertas = useRef(new Set<string>());
+  abiertas.current.add(activeTab);
+  const yaAbierta = (parte: string) => (abiertas.current.has(parte) ? true : undefined);
   const [selectedChannelId, setSelectedChannel] = useState("whatsapp");
   // A stale selection or a direct commerce URL must not render a hidden panel.
   const selectedChannel = availableChannels.some(channel => channel.id === selectedChannelId)
@@ -1362,7 +1366,7 @@ const IntegracionesPage = () => {
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
                 <Clipboard className="h-4 w-4 text-primary" /> 3. Mensaje inicial
               </div>
-              <Textarea
+              <Textarea aria-label="Mensaje inicial"
                 value={whatsappSandbox.testMessage}
                 onChange={(event) => updateWhatsappSandbox("testMessage", event.target.value)}
                 placeholder="Mensaje que querés mandar para iniciar la demo."
@@ -1634,47 +1638,24 @@ const IntegracionesPage = () => {
       : "Pendiente de autorización";
 
   return (
-    <div className="container mx-auto max-w-7xl space-y-8 p-4 md:p-6">
-      <header className="border-b pb-5">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="gap-1 rounded-full">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Configuración del espacio
-              </Badge>
-              <Badge variant="secondary" className="gap-1 rounded-full">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Meta Tech Provider
-              </Badge>
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">Integraciones y canales</h1>
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
-                Autoriza WhatsApp Business, prueba recorridos reales y deja cada canal listo para operar desde el espacio de la organización.
-              </p>
-            </div>
+    <div className="container mx-auto max-w-7xl space-y-3 px-1 pb-4 pt-2 md:px-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Integraciones y canales</h1>
+          <p className="text-sm text-muted-foreground">Conectá cada canal, probalo y dejalo listo para atender.</p>
+        </div>
+        <dl className="flex flex-wrap gap-2 text-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5">
+            <dt className="text-muted-foreground">Canales</dt>
+            <dd className="font-semibold text-foreground">{readinessLabel}</dd>
           </div>
-          <dl className="grid gap-3 sm:grid-cols-3 lg:min-w-[460px]">
-            <div className="border-l-2 border-border pl-3">
-              <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Estado</dt>
-              <dd className="mt-2 text-sm font-semibold text-foreground">{readinessLabel}</dd>
-            </div>
-            <div className="border-l-2 border-border pl-3">
-              <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">WhatsApp</dt>
-              <dd className="mt-2 text-sm font-semibold text-foreground">
-                {whatsappConnection?.environment === 'sandbox' ? 'Prueba · sin certificación productiva' : whatsappStatus.connected ? "Operativo" : "Requiere autorización"}
-              </dd>
-            </div>
-            <div className="border-l-2 border-border pl-3">
-              <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Canal seleccionado</dt>
-              <dd className="mt-2 text-sm font-semibold text-foreground">{selectedChannelConfig.label}</dd>
-            </div>
-          </dl>
-        </div>
-        {/* Below the title row, at full width: inside the row it was squeezed
-            into the left column and pushed the status summary to the bottom. */}
-        <div className="mt-5 max-w-3xl">
-          <InstitutionalProfileAccess includeDomainSettings />
-        </div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5">
+            <dt className="text-muted-foreground">WhatsApp</dt>
+            <dd className="font-semibold text-foreground">
+              {whatsappConnection?.environment === 'sandbox' ? 'Prueba · sin certificación productiva' : whatsappStatus.connected ? "Operativo" : "Requiere autorización"}
+            </dd>
+          </div>
+        </dl>
       </header>
 
       {!currentSlug ? (
@@ -1695,24 +1676,26 @@ const IntegracionesPage = () => {
           </AlertDescription>
         </Alert>
       ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-            <TabsList className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent gap-6 overflow-x-auto">
-                <TabsTrigger value="integrations" className="data-[state=active]:border-primary border-b-2 border-transparent rounded-none px-0 py-3 font-semibold text-muted-foreground data-[state=active]:text-foreground">
-                    Integraciones
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-3">
+            <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl border border-border/70 bg-card p-1.5 shadow-sm [scrollbar-width:none]">
+              {([['integrations', 'Integraciones', Link2], ['customization', 'Apariencia del Chat', Palette], ['catalog', 'Gestión de Catálogo', FileSpreadsheet], ...(showCommerceIntegrations ? [['dispatch', 'Avisos de pedidos', PackageCheck] as const] : []), ['profile', 'Perfil y direcciones', Globe2]] as const).map(([id, nombre, Icono]) => (
+                <TabsTrigger key={id} value={id} className="group min-h-11 shrink-0 gap-2 rounded-xl px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:text-primary-foreground md:flex-1">
+                  <Icono className="h-4 w-4 transition-transform group-hover:scale-110 motion-reduce:transform-none" aria-hidden="true" />{nombre}
                 </TabsTrigger>
-                <TabsTrigger value="customization" className="data-[state=active]:border-primary border-b-2 border-transparent rounded-none px-0 py-3 font-semibold text-muted-foreground data-[state=active]:text-foreground">
-                    Apariencia del Chat
-                </TabsTrigger>
-                <TabsTrigger value="catalog" className="data-[state=active]:border-primary border-b-2 border-transparent rounded-none px-0 py-3 font-semibold text-muted-foreground data-[state=active]:text-foreground">
-                    Gestión de Catálogo
-                </TabsTrigger>
+              ))}
             </TabsList>
 
-            <TabsContent value="customization">
+            {showCommerceIntegrations ? <TabsContent value="dispatch" forceMount className="data-[state=inactive]:hidden"><div className="max-w-3xl"><OrderDispatchSettings /></div></TabsContent> : null}
+
+            <TabsContent value="profile" forceMount className="data-[state=inactive]:hidden">
+              <div className="max-w-3xl rounded-2xl border border-border bg-card px-4 pb-4 shadow-sm"><InstitutionalProfileAccess includeDomainSettings /></div>
+            </TabsContent>
+
+            <TabsContent value="customization" forceMount={yaAbierta("customization")} className="data-[state=inactive]:hidden">
                 <ChatCustomizer />
             </TabsContent>
 
-             <TabsContent value="catalog" className="space-y-6">
+             <TabsContent value="catalog" forceMount={yaAbierta("catalog")} className="space-y-4 data-[state=inactive]:hidden">
                 {catalogLoading && statusLabel && (
                   <Card>
                     <CardContent className="p-6 flex items-center gap-3 text-muted-foreground">
@@ -1732,7 +1715,7 @@ const IntegracionesPage = () => {
                   <CardHeader>
                     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                       <div className="space-y-1">
-                        <CardTitle className="text-lg">Estado del catálogo</CardTitle>
+                        <CardTitle level={2} className="text-lg">Estado del catálogo</CardTitle>
                         {catalogData?.status && (
                           <div className="flex items-center gap-2">
                             <Badge variant={catalogData?.has_pdf ? "default" : "secondary"}>{catalogData.status}</Badge>
@@ -1783,7 +1766,7 @@ const IntegracionesPage = () => {
                       <div className="flex flex-col gap-2">
                         <Label>Enlace público</Label>
                         <div className="flex flex-col gap-2 sm:flex-row">
-                          <Input value={catalogViewUrl} readOnly />
+                          <Input aria-label="Enlace público" value={catalogViewUrl} readOnly />
                           {catalogShareCopyLabel && (
                             <Button
                               type="button"
@@ -1838,7 +1821,7 @@ const IntegracionesPage = () => {
                         <div>
                           <Label>Catálogo habilitado</Label>
                         </div>
-                        <Switch
+                        <Switch aria-label="Catálogo habilitado"
                           checked={Boolean(catalogMetadata.enabled)}
                           onCheckedChange={(value) => updateCatalogMetadata('enabled', value)}
                         />
@@ -1847,7 +1830,7 @@ const IntegracionesPage = () => {
                         <div>
                           <Label>Público</Label>
                         </div>
-                        <Switch
+                        <Switch aria-label="Público"
                           checked={Boolean(catalogMetadata.is_public)}
                           onCheckedChange={(value) => updateCatalogMetadata('is_public', value)}
                         />
@@ -1856,7 +1839,7 @@ const IntegracionesPage = () => {
                         <div>
                           <Label>Compartir en intención</Label>
                         </div>
-                        <Switch
+                        <Switch aria-label="Compartir en intención"
                           checked={Boolean(catalogMetadata.share_on_intent)}
                           onCheckedChange={(value) => updateCatalogMetadata('share_on_intent', value)}
                         />
@@ -1865,7 +1848,7 @@ const IntegracionesPage = () => {
                         <div>
                           <Label>Preferir PDF en WhatsApp</Label>
                         </div>
-                        <Switch
+                        <Switch aria-label="Preferir PDF en WhatsApp"
                           checked={Boolean(catalogMetadata.prefer_pdf_on_whatsapp)}
                           onCheckedChange={(value) => updateCatalogMetadata('prefer_pdf_on_whatsapp', value)}
                         />
@@ -1888,7 +1871,7 @@ const IntegracionesPage = () => {
                 {catalogViewUrl && catalogShareLabel && (
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg">{catalogShareLabel}</CardTitle>
+                      <CardTitle level={2} className="text-lg">{catalogShareLabel}</CardTitle>
                       {catalogData?.links?.share_hint && (
                         <CardDescription>{catalogData.links.share_hint}</CardDescription>
                       )}
@@ -2000,27 +1983,24 @@ const IntegracionesPage = () => {
                 </Dialog>
             </TabsContent>
 
-            <TabsContent value="integrations" className="space-y-8">
+            <TabsContent value="integrations" className="space-y-3">
                 {visiblePagePlanLock && !lockMatchesChannel(visiblePagePlanLock, selectedChannel)
                   ? renderIntegrationPlanLockPanel(visiblePagePlanLock, "page")
                   : null}
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8 items-start">
+                <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[15rem_minmax(0,1fr)_19rem]">
 
                     {/* Left: Settings Panel */}
-                    <div className="space-y-6">
-                        <Card className="overflow-hidden">
-                            <CardHeader className="pb-3">
+                    <div className="contents">
+                        <Card className="overflow-hidden lg:sticky lg:top-20">
+                            <CardHeader className="p-3 pb-2">
                                 <div className="flex items-center justify-between gap-3">
-                                    <div className="space-y-1">
-                                        <CardTitle className="text-lg">Canales disponibles</CardTitle>
-                                        <CardDescription>Autoriza, prueba y publica cada canal desde el perfil del tenant.</CardDescription>
-                                    </div>
+                                    <h2 className="text-base font-semibold tracking-tight">Canales disponibles</h2>
                                     <Badge variant="outline" className="shrink-0">
                                         {connectedChannels}/{availableChannels.length}
                                     </Badge>
                                 </div>
                             </CardHeader>
-                            <CardContent className="flex flex-col gap-2">
+                            <CardContent className="grid gap-1 p-2 pt-0 max-lg:grid-cols-2 max-sm:flex max-sm:overflow-x-auto max-sm:[scrollbar-width:none] lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto">
                                 {availableChannels.map((channel) => {
                                     const status = getIntegrationStatus(channel.id);
                                     const Icon = channel.icon;
@@ -2033,37 +2013,34 @@ const IntegracionesPage = () => {
                                             aria-pressed={selectedChannel === channel.id}
                                             aria-label={`${channel.label}: ${status.connected ? "operativo" : "pendiente"}`}
                                             className={cn(
-                                                "flex w-full items-start justify-between gap-3 rounded-xl border px-3 py-3 text-sm transition-all",
+                                                "group flex min-h-12 w-full max-sm:w-auto max-sm:shrink-0 items-center justify-between gap-2 rounded-xl border px-2 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
                                                 selectedChannel === channel.id
                                                     ? "border-primary/40 bg-primary/10 text-foreground shadow-sm"
-                                                    : "border-transparent text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground"
+                                                    : "border-transparent text-foreground hover:border-border hover:bg-muted/60"
                                             )}
                                         >
-                                            <div className="flex min-w-0 items-start gap-3">
+                                            <div className="flex min-w-0 items-center gap-2.5" title={guidance.outcome}>
                                                 <span className={cn(
-                                                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background",
+                                                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background",
                                                     selectedChannel === channel.id && "border-primary/40 bg-primary/10 text-primary"
                                                 )}>
                                                     <Icon className="h-4 w-4" aria-hidden="true" />
                                                 </span>
                                                 <div className="min-w-0 text-left">
-                                                    <div className="flex flex-wrap items-center gap-2 font-semibold">
-                                                        <span>{channel.label}</span>
+                                                    <div className="font-semibold leading-tight">
+                                                        <span className="block">{channel.label}</span>
                                                         <span className={cn(
-                                                            "rounded-full px-2 py-0.5 text-[11px]",
-                                                            status.connected
-                                                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
-                                                                : "bg-muted text-muted-foreground"
+                                                            "text-xs font-medium",
+                                                            status.connected ? "text-emerald-800 dark:text-emerald-300" : "text-muted-foreground"
                                                         )}>
                                                             {status.connected ? "Operativo" : "Pendiente"}
                                                         </span>
                                                     </div>
-                                                    <p className="mt-1 text-xs leading-5 text-muted-foreground">{guidance.outcome}</p>
                                                 </div>
                                             </div>
                                             <ArrowRight aria-hidden="true" className={cn(
-                                                "mt-2 h-4 w-4 shrink-0 transition-transform",
-                                                selectedChannel === channel.id && "translate-x-0.5 text-primary"
+                                                "h-4 w-4 shrink-0 text-primary max-sm:hidden transition-[transform,opacity] group-hover:translate-x-0.5 group-hover:opacity-100 motion-reduce:transform-none",
+                                                selectedChannel === channel.id ? "opacity-100" : "opacity-0"
                                             )} />
                                         </button>
                                     )
@@ -2071,21 +2048,8 @@ const IntegracionesPage = () => {
                             </CardContent>
                         </Card>
 
-                        {showCommerceIntegrations && <Card className="bg-muted/40">
-                            <CardHeader>
-                                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                                    <Settings className="h-4 w-4"/> Configuración Global
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <p className="text-xs text-muted-foreground">
-                                    Ajustes de notificaciones y despacho aplicables a todos los canales.
-                                </p>
-                                <OrderDispatchSettings />
-                            </CardContent>
-                        </Card>}
-
-                        <Card className="min-h-[520px] overflow-hidden">
+                        <div className="grid min-w-0 gap-3">
+                        <Card className="overflow-hidden">
                             <CardHeader>
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="flex min-w-0 items-center gap-4">
@@ -2135,7 +2099,8 @@ const IntegracionesPage = () => {
                                          </div> : whatsappConnection.provider === 'twilio' ? <>
                                            <WhatsappTechProviderOnboarding tenantSlug={currentSlug} focusAction={requestedAction} />
                                            <Separator />{renderWhatsappSandboxPanel()}
-                                         </> : <p role="status">WhatsApp no tiene un proveedor verificado para esta organización.</p>}
+                                         </> : <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3"><p role="status" className="min-w-0 flex-1 basis-52 text-sm"><strong className="block font-semibold">WhatsApp todavía no está conectado.</strong>La conexión con Meta la hace el equipo de Chatboc. Pedila y te avisamos cuando puedas probarla.</p>
+                                           <Button asChild className="group min-h-11"><a href={`mailto:info@chatboc.ar?subject=${encodeURIComponent(`Conectar WhatsApp de ${currentSlug || 'mi organización'}`)}`}><Mail className="mr-2 h-4 w-4 transition-transform group-hover:-rotate-6 motion-reduce:transform-none" aria-hidden="true" />Pedir la conexión</a></Button></div>}
                                          {isGovernmentOrganization && currentSlug ? <WhatsappMetaClaimsSwitch tenantSlug={currentSlug} /> : null}
                                          {channelContract ? <Button variant="outline" className="min-h-11" onClick={() => setChannelAttempt(value => value + 1)}>Actualizar estado de WhatsApp</Button> : null}
                                      </div>
@@ -2196,14 +2161,6 @@ const IntegracionesPage = () => {
                                                     </div>
                                                 )}
 
-                                                <Separator />
-
-                                                <div className="space-y-2">
-                                                    <Label>Acciones de Zona de Peligro</Label>
-                                                    <Button variant="outline" className="w-full justify-start text-destructive hover:bg-destructive/10">
-                                                        Desconectar Cuenta
-                                                    </Button>
-                                                </div>
                                             </div>
                                         ) : (
                                             <div className="space-y-6">
@@ -2220,9 +2177,6 @@ const IntegracionesPage = () => {
                                                     <Button onClick={() => handleConnect(selectedChannel)} className="w-full">
                                                         <Link2 className="mr-2 h-4 w-4" /> Conectar Ahora
                                                     </Button>
-                                                    <Button variant="ghost" className="w-full">
-                                                        Leer documentación
-                                                    </Button>
                                                 </div>
                                             </div>
                                         )}
@@ -2237,8 +2191,8 @@ const IntegracionesPage = () => {
                                 <CardHeader>
                                     <CardTitle className="text-base">Alertas y Notificaciones</CardTitle>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="flex items-center justify-between">
+                                <CardContent className="space-y-3 p-4 pt-0">
+                                    <div className="flex items-center justify-between gap-3">
                                         <Label htmlFor={notificationActivityId}>Notificar nueva actividad del canal</Label>
                                         <Switch
                                             id={notificationActivityId}
@@ -2255,16 +2209,14 @@ const IntegracionesPage = () => {
                             </Card>
                         )}
                     </div>
+                    </div>
 
                     {/* Right: Persistent Preview */}
                     <div className="lg:col-span-1">
-                        <div className="sticky top-6 space-y-4">
-                            <h3 className="font-semibold text-lg flex items-center gap-2">
-                                <Eye className="h-5 w-5 text-muted-foreground" />
-                                Vista Previa
-                            </h3>
-                            <InstitutionalChannelPreview />
-                            <details className="min-w-0 rounded-xl border bg-card text-card-foreground">
+                        <div className="space-y-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
+                            <h3 className="sr-only">Vista previa</h3>
+                            {showCommerceIntegrations ? null : <InstitutionalChannelPreview />}
+                            <details open={showCommerceIntegrations || undefined} className="min-w-0 rounded-xl border bg-card text-card-foreground">
                               <summary className="flex min-h-11 cursor-pointer items-center p-3 text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
                                 Simulación de {CHANNELS.find(c => c.id === selectedChannel)?.label}
                               </summary>

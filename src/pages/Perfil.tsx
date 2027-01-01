@@ -3824,7 +3824,7 @@ export default function Perfil() {
                               </div>
                               {!perfil.horarios_ui[idx].cerrado && (
                                 <div className="flex items-center gap-1 col-span-3 sm:col-span-1 sm:justify-self-start">
-                                  <Input
+                                  <Input aria-label={`Abre, ${DIAS[idx]}`}
                                     type="time"
                                     value={perfil.horarios_ui[idx].abre}
                                     className="w-full sm:w-28 bg-input border-input text-foreground h-9 text-xs rounded-md shadow-sm"
@@ -3837,7 +3837,7 @@ export default function Perfil() {
                                     }
                                   />
                                   <span className="text-muted-foreground mx-1">-</span>
-                                  <Input
+                                  <Input aria-label={`Cierra, ${DIAS[idx]}`}
                                     type="time"
                                     value={perfil.horarios_ui[idx].cierra}
                                     className="w-full sm:w-28 bg-input border-input text-foreground h-9 text-xs rounded-md shadow-sm"

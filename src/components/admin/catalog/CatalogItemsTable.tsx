@@ -55,7 +55,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                   {readOnly ? (
                     <span className="font-mono text-xs">{item.sku || '-'}</span>
                   ) : (
-                    <Input
+                    <Input aria-label={`Código de ${item.name || 'producto sin nombre'}`}
                       value={item.sku}
                       onChange={(event) => onUpdate(item.id, 'sku', event.target.value)}
                       className="h-8 font-mono text-xs"
@@ -79,7 +79,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                         ) : null}
                       </div>
                     ) : (
-                      <Input
+                      <Input aria-label="Nombre del producto"
                         value={item.name}
                         onChange={(event) => onUpdate(item.id, 'name', event.target.value)}
                         className={cn('h-8', !item.name && 'border-red-300')}
@@ -112,7 +112,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                   {readOnly ? (
                     <span>${item.price}</span>
                   ) : (
-                    <Input
+                    <Input aria-label={`Precio de ${item.name || 'producto sin nombre'}`}
                       type="number"
                       value={item.price}
                       onChange={(event) => onUpdate(item.id, 'price', parseFloat(event.target.value))}
@@ -125,7 +125,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                   {readOnly ? (
                     <span>{item.stock}</span>
                   ) : (
-                    <Input
+                    <Input aria-label={`Stock de ${item.name || 'producto sin nombre'}`}
                       type="number"
                       value={item.stock}
                       onChange={(event) => onUpdate(item.id, 'stock', parseFloat(event.target.value))}
@@ -138,7 +138,7 @@ const CatalogItemsTable: React.FC<CatalogItemsTableProps> = ({ items, onUpdate, 
                   {readOnly ? (
                     <Badge variant="outline">{item.category || 'General'}</Badge>
                   ) : (
-                    <Input
+                    <Input aria-label={`Categoría de ${item.name || 'producto sin nombre'}`}
                       value={item.category}
                       onChange={(event) => onUpdate(item.id, 'category', event.target.value)}
                       className="h-8"

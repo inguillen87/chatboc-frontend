@@ -5,7 +5,8 @@ import {voiceCommand,type VoiceAction} from './voiceCommands';
 
 import {HighlightedReading} from './HighlightedReading';
 import React,{useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,ArrowUp,BookOpen,ChevronRight,FileText,Loader2,MessageSquare,Plus,Printer,Search,Share2,Type} from 'lucide-react';
+import {ArrowLeft,ArrowUp,BarChart3,BookOpen,ChevronRight,ClipboardCheck,FileText,Loader2,MapPin,MessageCircle,MessageSquare,Plus,Printer,Search,Share2,Type} from 'lucide-react';
+import {SolapasPanel,idSolapa} from '@/components/ui/solapas-panel';
 import {askWorkspace,changeWorkspace,loadWorkspace,knowledgeSourceExternalUrl,knowledgeUpdatedDay,knowledgeChecklist,isKnowledgeSourceNavigation,readKnowledgeAcronyms,type KnowledgeWorkspace,type KnowledgeNode,type KnowledgeSourceNavigationAnswer} from './institutionalAssistantContract';
 import {KnowledgeSourceDialog,KnowledgeReviewDialog,type KnowledgeReview} from './InstitutionalAssistantDialogs';
 import KnowledgeAnswerEditor from './KnowledgeAnswerEditor';
@@ -52,6 +53,7 @@ function InstitutionalIdentityMark({logo,name}:{logo:string|null;name:string}) {
     {logo&&!failed?<img src={logo} alt="" onError={()=>setFailed(true)}/>:name.slice(0,1)}
   </div>;
 }
+type ParteDelPanel='tablero'|'respuestas'|'datos'|'control'|'whatsapp';
 const BATTERY_UI_KEYS=['test_battery','test_battery_description','test_battery_input','test_battery_limit','test_battery_run','test_battery_stop',
   'test_battery_summary','test_battery_question','test_battery_result','test_battery_topic','test_battery_answered','test_battery_uncovered',
   'test_battery_sources','test_battery_failed','test_battery_pending'] as const;
@@ -99,6 +101,8 @@ export default function InstitutionalAssistant(props:Props) {
   return <SubidaDeTitulos value={props.headingLevel===1?1:0}><AssistantSession key={`${props.mode??'admin'}:${props.tenantSlug}:${props.sessionKey??'public'}:${captureChatbocSessionRevision()}`} {...props}/></SubidaDeTitulos>;
 }
 function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='reader',adminLogo,showBoard=false,headingLevel=2,onPublicKnowledgeAvailability,onPublicKnowledgeState}:Props){
+  const enSolapas=mode==='admin'&&showBoard;
+  const [parteElegida,setParteElegida]=useState<ParteDelPanel|null>(null);
   const PageHeading = (headingLevel === 1 ? 'h1' : 'h2') as 'h2';
   const tenantAccessibility=useTenantAccessibility();
   const servicesLayout=mode==='public'&&publicLayout==='services';
@@ -555,14 +559,28 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
   const utilities=<div className="institutional-assistant__utilities">{!servicesLayout?<button type="button" aria-label={ui.large_text} aria-pressed={large} onClick={()=>{rememberInstitutionalLargeText(!large);setLocalLarge(!large);}}><Type size={19} aria-hidden="true"/><span>{ui.large_text}</span></button>:null}
         <button ref={sourcesTrigger} type="button" disabled={busy||!knowledge||Boolean(pending)} onClick={event=>{sourcesReturnFocus.current=event.currentTarget;setHighlightedSourceId(null);changeSources(true);}} aria-label={ui.sources} aria-haspopup="dialog" aria-expanded={showSources}><BookOpen size={17} aria-hidden="true"/><span>{ui.sources}</span></button></div>;
   const metricsPanel=mode==='admin'&&typeof ui.question_metrics==='string'&&ui.question_metrics.trim()?<KnowledgeQuestionMetricsPanel workspace={workspace}
-    label={ui.question_metrics} startOpen={showBoard} onOpenNode={(id,origin)=>void navigate(id,undefined,origin)}/>:null;
-  return <section ref={assistantRoot} className={`institutional-assistant${mode==='public'?' institutional-assistant--public':''}${servicesLayout?' institutional-assistant--services':''}${large?' institutional-assistant--large':''}${initialMenu?' institutional-assistant--initial-menu':''}`} data-testid="institutional-assistant" data-institutional-presentation={presentation} aria-label={ui.heading}>
+    label={ui.question_metrics} startOpen={showBoard} hideToggle={enSolapas} onOpenNode={(id,origin)=>{setParteElegida('respuestas');void navigate(id,undefined,origin);}}/>:null;
+  // The team's page shows one job at a time. Every part stays in place, so nothing typed is lost by looking at another.
+  const partes:{id:ParteDelPanel;label:string;icon:typeof Type}[]=enSolapas?[
+    ...(metricsPanel?[{id:'tablero' as const,label:ui.tab_board??'Tablero',icon:BarChart3}]:[]),
+    {id:'respuestas',label:ui.tab_answers??'Respuestas',icon:MessageSquare},
+    ...(workspace.can_edit?[{id:'datos' as const,label:ui.tab_data??'Datos para vecinos',icon:MapPin},{id:'control' as const,label:ui.tab_control??'Revisión e informes',icon:ClipboardCheck},
+      {id:'whatsapp' as const,label:ui.tab_whatsapp??'WhatsApp',icon:MessageCircle}]:[]),
+  ]:[];
+  const parte=partes.some(item=>item.id===parteElegida)?parteElegida!:partes[0]?.id??'respuestas';
+  const panelId=`knowledge-parts-${questionId}`;
+  const enParte=(id:ParteDelPanel,content:React.ReactNode)=>enSolapas?<div hidden={parte!==id} className={id==='respuestas'||id==='tablero'?undefined:'institutional-assistant__part'}>{content}</div>:content;
+  const battery=mode==='admin'&&BATTERY_UI_KEYS.every(key=>typeof ui[key]==='string'&&ui[key].trim())?<KnowledgeTestBatteryPanel workspace={workspace} tarjeta={enSolapas}/>:null;
+  return <section ref={assistantRoot} className={`institutional-assistant${mode==='public'?' institutional-assistant--public':''}${servicesLayout?' institutional-assistant--services':''}${large?' institutional-assistant--large':''}${initialMenu?' institutional-assistant--initial-menu':''}${partes.length>1?' institutional-assistant--parts':''}`} data-testid="institutional-assistant" data-institutional-presentation={presentation} aria-label={ui.heading}>
     <header className="institutional-assistant__header">
       <div className="institutional-assistant__identity"><InstitutionalIdentityMark key={`${workspace.tenant.id}:${headerLogo??''}`} logo={headerLogo} name={workspace.tenant.name}/>
         <div><p>{workspace.tenant.name}</p><PageHeading ref={pageHeading} tabIndex={-1}>{ui.heading}</PageHeading></div></div>
       {mode!=='public'?utilities:null}
     </header>
-    {showBoard?metricsPanel:null}
+    {partes.length>1?<div className="institutional-assistant__parts"><SolapasPanel nombre={ui.heading} solapas={partes} activa={parte} onCambiar={id=>setParteElegida(id as ParteDelPanel)} panelId={panelId}/></div>:null}
+    <div {...(partes.length>1?{id:panelId,role:'tabpanel','aria-labelledby':idSolapa(panelId,parte)}:{})}>
+    {showBoard?enParte('tablero',metricsPanel):null}
+    {enParte('respuestas',<>
     <div className="institutional-assistant__body">
       {mode==='admin'?<aside className="institutional-assistant__sidebar"><p className="institutional-assistant__eyebrow">{ui.topics}</p>
         {topicNavigation}
@@ -693,10 +711,15 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
     </div>
     {mode==='admin'&&workspace.can_edit&&nodes.length===1&&!busy&&!pending?<KnowledgeAnswerEditor key={`${workspace.revision}:${nodes[0].id}`} workspace={workspace} node={nodes[0]}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeContentReview key={`review:${workspace.revision}`} workspace={workspace} onOpenTopic={(id,origin)=>{void navigate(id,undefined,origin);}}
+    </>)}
+    {enParte('control',<>
+    {mode==='admin'&&workspace.can_edit?<KnowledgeContentReview key={`review:${workspace.revision}`} workspace={workspace} onOpenTopic={(id,origin)=>{setParteElegida('respuestas');void navigate(id,undefined,origin);}}
       onSaved={fresh=>{setWorkspace(fresh);setLastUi(fresh.ui);setNodes(fresh.knowledge?[fresh.knowledge.initial]:[]);setTopic([]);setAsked('');setUncovered(false);}}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeMonthlyReport workspace={workspace}/>:null}
-    {mode==='admin'&&workspace.can_edit?<section aria-labelledby={`knowledge-extras-${questionId}`} className="mt-6 rounded-xl border border-border p-4" data-testid="knowledge-extras">
+    {enSolapas&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
+    {enSolapas?battery:null}
+    </>)}
+    {enParte('datos',mode==='admin'&&workspace.can_edit?<section aria-labelledby={`knowledge-extras-${questionId}`} className="mt-6 rounded-xl border border-border p-4" data-testid="knowledge-extras">
       {/* Three tools that answer with what the team loads. Grouped and named so a team finds them without being told. */}
       <H3 id={`knowledge-extras-${questionId}`} className="flex flex-wrap items-center gap-2 text-base font-semibold">Respuestas listas para tus vecinos
         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-100">Nuevo</span></H3>
@@ -704,11 +727,14 @@ function AssistantSession({tenantSlug,mode='admin',publicIdentity,publicLayout='
       <KnowledgeHelpLines workspace={workspace}/>
       <KnowledgeZoneCalendar workspace={workspace}/>
       <KnowledgeAppointments workspace={workspace}/>
-    </section>:null}
-    {mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
+    </section>:null)}
+    {!enSolapas&&mode==='admin'&&workspace.can_edit?<KnowledgeHistory key={workspace.revision} workspace={workspace}/>:null}
+    {enParte('whatsapp',<>
     {mode==='admin'&&workspace.can_edit?<KnowledgeWhatsAppForm key={`form:${workspace.revision}`} workspace={workspace}/>:null}
     {mode==='admin'&&workspace.can_edit?<KnowledgeAnnouncements workspace={workspace}/>:null}
-    {mode==='admin'&&BATTERY_UI_KEYS.every(key=>typeof ui[key]==='string'&&ui[key].trim())?<KnowledgeTestBatteryPanel workspace={workspace}/>:null}
+    </>)}
+    </div>
+    {enSolapas?null:battery}
     {showBoard?null:metricsPanel}
     <KnowledgeSourceDialog key={`${workspace.tenant.id}:${workspace.revision}`} workspace={workspace} open={showSources} onOpenChange={changeSources} mode={mode} highlightedSourceId={highlightedSourceId} largeText={large}
       restoreFocus={()=>{const target=sourcesReturnFocus.current?.isConnected?sourcesReturnFocus.current:sourcesTrigger.current;if(active.current&&target?.isConnected)target.focus({preventScroll:true});}}/>

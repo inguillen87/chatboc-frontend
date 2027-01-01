@@ -95,7 +95,7 @@ const WidgetEmbed = ({ token }: { token?: string }) => {
         <CardDescription>Copiá este fragmento y pegalo donde quieras que aparezca el chat.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Textarea
+        <Textarea aria-label="Código para copiar en tu sitio"
           readOnly
           className="mb-2 font-mono"
           rows={4}
