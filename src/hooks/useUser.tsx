@@ -3,7 +3,7 @@ import React, { useContext, useState, useCallback, useEffect, useRef } from 'rea
 import { apiFetch, ApiError } from '@/utils/api';
 import { panelReadOptions } from '@/utils/panelReadOptions';
 import { safeLocalStorage } from '@/utils/safeLocalStorage';
-import { enforceTipoChatForRubro, parseRubro } from '@/utils/tipoChat';
+import { tipoDeLaSesion, parseRubro } from '@/utils/tipoChat';
 import { getIframeToken } from '@/utils/config';
 import { getStoredEntityToken, normalizeEntityToken, persistEntityToken } from '@/utils/entityToken';
 import { getValidStoredToken } from '@/utils/authTokens';
@@ -217,9 +217,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!resolvedRole) {
         console.warn('rol faltante en respuesta de /me');
       }
-      const finalTipo = data.tipo_chat
-        ? enforceTipoChatForRubro(data.tipo_chat as 'pyme' | 'municipio', rubroNorm)
-        : undefined;
+      const finalTipo = tipoDeLaSesion(data, rubroNorm);
       const normalizeCategoryIds = (value: any): number[] | undefined => {
         const values = Array.isArray(value) ? value : value === undefined ? [] : [value];
         const normalized = values

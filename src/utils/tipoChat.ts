@@ -93,3 +93,19 @@ export function enforceTipoChatForRubro(
   }
   return tipoChat;
 }
+
+/**
+ * Kind of organization of a signed-in session. When the service says «municipio» twice — in the account and in the
+ * verified organization — a category such as «General» or «Discapacidad» does not turn a government into a shop: its
+ * team was seeing orders and sales that are not theirs.
+ */
+export function tipoDeLaSesion(
+  datos: { tipo_chat?: unknown; organization_workspace?: unknown },
+  rubro?: string | null,
+): 'pyme' | 'municipio' | undefined {
+  if (!datos.tipo_chat) return undefined;
+  const tipo = datos.tipo_chat as 'pyme' | 'municipio';
+  const organizacion = datos.organization_workspace as { organization_type?: unknown } | null | undefined;
+  if (tipo === 'municipio' && organizacion?.organization_type === 'municipio') return 'municipio';
+  return enforceTipoChatForRubro(tipo, rubro);
+}

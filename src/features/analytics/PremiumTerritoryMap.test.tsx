@@ -369,7 +369,8 @@ describe('PremiumTerritoryHeatmap', () => {
     expect(filterDisclosure.tagName).toBe('DETAILS');
     expect(filterDisclosure).not.toHaveAttribute('open');
     expect(layout).toHaveClass('order-4');
-    expect(executiveStrip).toHaveClass('order-5');
+    // The readings that repeat the same figures wait inside the analysis instead of following the map.
+    for (const block of [executiveStrip, screen.getByTestId('territory-command-loop'), screen.getByTestId('territory-decision-radar')]) expect(intelligenceWorkspace).toContainElement(block);
     expect(mapShell).toHaveClass('self-start');
     expect(intelligenceWorkspace).toHaveClass('lg:grid-cols-2');
     expect(intelligenceWorkspace).not.toHaveClass('2xl:grid-cols-3');

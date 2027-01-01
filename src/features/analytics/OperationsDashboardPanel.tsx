@@ -10,6 +10,10 @@ import {
   Brain,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
+  Minus,
+  TrendingDown,
+  TrendingUp,
   DatabaseZap,
   ExternalLink,
   Gauge,
@@ -43,8 +47,12 @@ import { captureChatbocSessionRevision, isChatbocSessionRevisionCurrent } from '
 import { operationsEventMatchesTenant, assertOperationsResponseScope, visibleOperationsQuery } from './operationsReadState';
 import { isTerritorialTenantScopeCompatible } from '@/utils/territorialTicketIdentity';
 import { useOperationsRefresh } from './useOperationsRefresh';
-import { OPERATIONS_PANEL_ID, OPERATIONS_PARTS, OperationsMapScope, OperationsWorkspaceStatus } from './OperationsWorkspaceStatus';
-import { idSolapa } from '@/components/ui/solapas-panel';
+import { OPERATIONS_PANEL_ID, OPERATIONS_PARTS, OPERATIONS_MAP_SCOPE, OperationsWorkspaceStatus } from './OperationsWorkspaceStatus';
+import { formatTicketStatusLabel } from '@/utils/ticketStatus';
+import { AntiguedadDeCasos } from './AntiguedadDeCasos';
+import { IaParaElEquipo } from './IaParaElEquipo';
+import { hrefDePendiente, juntarPendientes, PendientesDeHoy } from './PendientesDeHoy';
+import { idSolapa, SolapasPanel } from '@/components/ui/solapas-panel';
 import { TicketBreakdownCard } from './TicketBreakdownCard';
 
 import {
@@ -67,7 +75,6 @@ import type {
   OperationsAIProviderStatusV1,
   OperationsOpenAICapabilityKey,
   OperationsOpenAISuiteReadiness,
-  OperationsAlert,
   OperationsBucketItem,
   OperationsDashboardV1,
   OperationsFreshnessSource,
@@ -155,6 +162,21 @@ const itemValue = (item: OperationsBucketItem) =>
 const itemLabel = (item: OperationsBucketItem) =>
   asString(item.label) ?? asString(item.title) ?? asString(item.key) ?? asString(item.id) ?? '--';
 
+/** «filtraciones_y_humedad» or «web» as somebody would write it. */
+const sentence = (value: string) => {
+  const text = value.replace(/[_]+/g, ' ').trim();
+  return /^(whatsapp|web)$/i.test(text) ? ({ whatsapp: 'WhatsApp', web: 'Web' } as Record<string, string>)[text.toLowerCase()] : text.charAt(0).toLocaleUpperCase('es') + text.slice(1);
+};
+
+const TREND_LABELS: Record<string, string> = {
+  survey_responses: 'Respuestas a encuestas', chat_messages: 'Mensajes en el chat', whatsapp_messages: 'Mensajes de WhatsApp', orders: 'Pedidos',
+  assisted_orders: 'Pedidos asistidos', orders_needing_review: 'Pedidos para revisar', heatmap_points: 'Casos en el mapa',
+};
+const trendLabel = (item: OperationsBucketItem) => {
+  const label = itemLabel(item);
+  return TREND_LABELS[label] ?? sentence(label);
+};
+
 const bucketItemKey = (item: OperationsBucketItem, index: number) =>
   [
     asString(item.id),
@@ -204,6 +226,8 @@ const statusLabel = (status?: string) => {
   if (normalized === 'degraded' || normalized === 'stale') return 'requiere revisión';
   if (normalized === 'empty') return 'sin actividad';
   if (normalized === 'error') return 'con error';
+  if (normalized === 'pending') return 'pendiente';
+  if (normalized === 'partial') return 'parcial';
   return status || 'sin estado';
 };
 
@@ -662,14 +686,14 @@ interface OperationsDashboardPanelProps {
   className?: string;
 }
 
-function OperationsDisclosure({ id, label, children }: { id?: string; label: string; children: React.ReactNode }) {
+function OperationsDisclosure({ id, label, abierta = false, children }: { id?: string; label: string; /** When it is the only thing in its part, there is nothing to gain by hiding it. */ abierta?: boolean; children: React.ReactNode }) {
   return (
-    <details id={id} className="operations-secondary-details rounded-xl border border-border/70 bg-card p-4 shadow-sm">
+    <details id={id} open={abierta || undefined} className="operations-secondary-details rounded-xl border border-border/70 bg-card px-4 py-1.5 shadow-sm">
       <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-foreground">
         <span>{label}</span>
         <ChevronDown className="operations-secondary-chevron h-4 w-4 shrink-0" aria-hidden="true" />
       </summary>
-      <div className="mt-4 space-y-4">{children}</div>
+      <div className="mb-3 mt-2 space-y-4">{children}</div>
     </details>
   );
 }
@@ -708,9 +732,9 @@ export function OperationsDashboardPanel({ className }: OperationsDashboardPanel
   const { scope, pending, sessionRevision, key } = usePrivateAnalyticsScope();
   if (pending) return <ViewState status="loading" title="Validando acceso" className={className} />;
   if (!scope) return <ViewState status="empty" title="Seleccioná una organización" description="El centro de decisiones necesita un perfil y una organización verificados." className={className} />;
-  return <ScopedOperationsDashboard key={key} tenantSlug={scope.tenantSlug} organizationKind={scope.kind} sessionScopeKey={scope.scopeKey} sessionRevision={sessionRevision} className={className} />;
+  return <ScopedOperationsDashboard key={key} tenantSlug={scope.tenantSlug} organizationKind={scope.kind} sessionScopeKey={scope.scopeKey} sessionRevision={sessionRevision} tecnico={scope.platformAdmin} className={className} />;
 }
-function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeKey, sessionRevision, className }: OperationsDashboardPanelProps & { tenantSlug: string; organizationKind: PrivateAnalyticsScope['kind']; sessionScopeKey: string; sessionRevision: number }) {
+function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeKey, sessionRevision, tecnico, className }: OperationsDashboardPanelProps & { /** Whoever runs the platform also sees how the providers are set up. */ tecnico: boolean; tenantSlug: string; organizationKind: PrivateAnalyticsScope['kind']; sessionScopeKey: string; sessionRevision: number }) {
   const { socket, isConnected: socketConnected } = useSocket();
   const [heatmapFilters, setHeatmapFilters] = useState<HeatmapFilterState>(DEFAULT_HEATMAP_FILTERS);
   const [parte, setParte] = useState(parteInicial);
@@ -893,6 +917,7 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
     () => mergeByIdentity([...(data?.next_best_actions ?? []), ...(actionCenter?.items ?? [])]),
     [actionCenter?.items, data?.next_best_actions],
   );
+  const pendientes = useMemo(() => juntarPendientes(actions, alerts, tenantSlug), [actions, alerts, tenantSlug]);
   const heatmapContractCanRender = heatmapQuery.data?.render_contract?.can_render_heatmap;
   const heatmapQualityCanRender = heatmapQuery.data?.quality?.can_render_heatmap;
   const canRenderHeatmap =
@@ -968,23 +993,13 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
       const anchor = (event.target as Element).closest('a[href^="#operations-"]');
       if (anchor) revelar(anchor.getAttribute('href')!.slice(1));
     }}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tablero operativo</p>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight">Actividad y decisiones</h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Reclamos, encuestas, canales, equipo, mapa y acciones recomendadas para resolver primero.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {refreshSeconds ? <Badge variant="outline">Actualización cada {refreshSeconds}s</Badge> : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-xl font-semibold tracking-tight">Actividad y decisiones</h2>
+        <div className="flex flex-wrap items-center gap-2">
           {dashboardFallbackActive ? <Badge variant="secondary">Continuidad operativa</Badge> : null}
-          {dashboardQuery.isFetching || heatmapQuery.isFetching || actionCenterQuery.isFetching || aiBriefQuery.isFetching || aiOpsQueueQuery.isFetching || aiProviderStatusQuery.isFetching || freshnessQuery.isFetching ? (
-            <Badge variant="secondary">Actualizando</Badge>
-          ) : null}
-          {freshness?.status ? <Badge variant={statusVariant(freshness.status)}>{statusLabel(freshness.status)}</Badge> : null}
+          {freshness?.status ? <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" title={refreshSeconds ? `Se actualiza solo cada ${refreshSeconds} segundos` : undefined}>
+            <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', anyFetching ? 'animate-pulse bg-sky-500 motion-reduce:animate-none' : statusVariant(freshness.status) === 'default' ? 'bg-emerald-500' : 'bg-amber-500')} />
+            <span className="first-letter:uppercase">{anyFetching ? 'actualizando' : statusLabel(freshness.status)}</span></span> : null}
           <Button
             type="button"
             variant="outline"
@@ -993,8 +1008,8 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
             disabled={anyFetching || liveRefresh.busy}
             onClick={liveRefresh.refreshNow}
           >
-            <RefreshCw className="h-4 w-4" />
-            Actualizar
+            <RefreshCw className={cn('h-4 w-4', anyFetching && 'animate-spin motion-reduce:animate-none')} aria-hidden="true" />
+            <span className="max-sm:sr-only">Actualizar</span>
           </Button>
         </div>
       </div>
@@ -1024,17 +1039,15 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
 
       <div id={OPERATIONS_PANEL_ID} role="tabpanel" aria-labelledby={idSolapa(OPERATIONS_PANEL_ID, parte)} data-testid="operations-primary-workspace">
         <div id="operations-overview" {...deParte('operations-overview')}>
-      {aiBrief ? <AIBriefBanner brief={aiBrief} /> : null}
+      <PendientesDeHoy pendientes={pendientes} cargando={dashboardQuery.isLoading || actionCenterQuery.isLoading} onVerTodos={() => abrirParte('operations-actions')} />
       <OperationsCommandCockpit
         tenantSlug={tenantSlug}
         organizationKind={organizationKind}
         data={data}
         heatmap={heatmapQuery.data}
-        freshness={freshness}
         aiOpsQueue={aiOpsQueue}
         canRenderHeatmap={canRenderHeatmap}
-        actionsCount={actions.length}
-        alertsCount={alerts.length}
+        tecnico={tecnico}
       />
       {canRenderDashboard === false ? (
         <ViewState
@@ -1044,9 +1057,10 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
           className="min-h-[140px]"
         />
       ) : null}
-      {alerts.length ? <AlertsStrip alerts={alerts} /> : null}
+      <div className="grid items-start gap-3 lg:grid-cols-2 [&>details[open]]:lg:col-span-2">
       <KpiGrid data={data} heatmap={heatmapQuery.data} alertsCount={alerts.length} />
       <OperationsDisclosure label={resolveLabel(data, 'priority_details', 'Estado y prioridades')}>
+        {aiBrief ? <AIBriefBanner brief={aiBrief} /> : null}
         {freshness ? <FreshnessBanner freshness={freshness} /> : null}
         <div className="grid gap-3 lg:grid-cols-3">
           {focusCards.map((card) => {
@@ -1067,35 +1081,35 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
           })}
         </div>
       </OperationsDisclosure>
+      </div>
         </div>
         <div id="operations-actions" {...deParte('operations-actions')}>
           <ActionCenterPanel
             items={actions}
-            summary={actionCenter?.summary}
+            tenantSlug={tenantSlug}
             loading={actionCenterQuery.isLoading}
             error={actionCenterQuery.error}
             refetch={() => void refetchActionCenter()}
           />
           <div className="grid gap-5 xl:grid-cols-2">
-          <AIOpsQueuePanel
+          {tecnico || aiOpsQueue?.enabled !== false ? <AIOpsQueuePanel
             queue={aiOpsQueue}
             loading={aiOpsQueueQuery.isLoading}
             error={aiOpsQueueQuery.error}
             refetch={() => void refetchAIOpsQueue()}
-          />
+          /> : null}
           {organizationKind === 'pyme' ? <CommerceOpsPanel data={data} /> : null}
           <HotspotsPanel data={data} heatmap={heatmapQuery.data} mapFiltered={mapFilterCount > 0} />
           </div>
         </div>
         <div id="operations-tickets" {...deParte('operations-tickets')}>
-          <QueueTruthPanel data={data} />
+          <QueueTruthPanel data={data} tenantSlug={tenantSlug} tecnico={tecnico} />
           <TrendsPanel data={data} />
           <TicketBreakdowns data={data} />
         </div>
         {/* The map measures its space when it is created: it waits until someone opens it. */}
         <div {...deParte('operations-heatmap')}>
           {mapaAbierto ? <>
-          <OperationsMapScope mapFilterCount={mapFilterCount} />
           <OperationsHeatmapPanel
             tenantSlug={tenantSlug}
             heatmap={heatmapQuery.data}
@@ -1106,26 +1120,27 @@ function ScopedOperationsDashboard({ tenantSlug, organizationKind, sessionScopeK
             filters={activeHeatmapFilters}
             onFiltersChange={setHeatmapFilters}
             mapConfig={mapConfigQuery.data}
+            tecnico={tecnico}
             refetch={() => void refetchHeatmap()}
           />
           </> : null}
         </div>
         <div {...deParte('operations-engagement')}><EngagementPanel data={data} tenantSlug={tenantSlug} /></div>
-        <div id="operations-team" {...deParte('operations-team')}><EmployeePanel data={data} /></div>
+        <div id="operations-team" {...deParte('operations-team')}><EmployeePanel data={data} tenantSlug={tenantSlug} /></div>
         <div {...deParte('operations-ai-provider-status')}>
-          <AIProviderStatusPanel
+          {tecnico ? <AIProviderStatusPanel
             status={aiProviderStatus}
             loading={aiProviderStatusQuery.isLoading}
             error={aiProviderStatusQuery.error}
             refetch={() => void refetchAIProviderStatus()}
-          />
+          /> : <IaParaElEquipo status={aiProviderStatus} loading={aiProviderStatusQuery.isLoading} error={aiProviderStatusQuery.error} refetch={() => void refetchAIProviderStatus()} />}
         </div>
       </div>
     </section>
   );
 }
 
-function QueueTruthPanel({ data }: { data: OperationsDashboardV1 }) {
+function QueueTruthPanel({ data, tenantSlug, tecnico }: { data: OperationsDashboardV1; tenantSlug: string; tecnico: boolean }) {
   const truth = data.queue_truth;
   const snapshot = truth?.queue_snapshot;
   if (!truth || !snapshot) return null;
@@ -1147,7 +1162,6 @@ function QueueTruthPanel({ data }: { data: OperationsDashboardV1 }) {
   const openTotal = readNumber(summary.open_total) ?? 0;
   const breached = readNumber(sla.breached, summary.sla_breached) ?? 0;
   const atRisk = readNumber(sla.at_risk, summary.sla_at_risk) ?? 0;
-  const eligible = readNumber(sla.eligible, truth.coverage?.sla?.eligible) ?? 0;
   const known = readNumber(sla.known, truth.coverage?.sla?.known) ?? 0;
   const unknown = readNumber(sla.unknown, truth.coverage?.sla?.unknown) ?? 0;
   const unassigned = readNumber(ownership.unassigned, summary.unassigned) ?? 0;
@@ -1158,162 +1172,62 @@ function QueueTruthPanel({ data }: { data: OperationsDashboardV1 }) {
   const parsedAsOf = asOf ? new Date(asOf) : null;
   const asOfLabel = parsedAsOf && !Number.isNaN(parsedAsOf.getTime())
     ? parsedAsOf.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })
-    : 'corte no informado';
+    : 'Sin hora de lectura';
   const ageBuckets = snapshot.age_buckets ?? [];
 
-  const cards: Array<{
-    key: string;
-    linkKey: OperationsQueueLinkKey;
-    label: string;
-    value: number;
-    detail: string;
-    href?: string;
-  }> = [
-    {
-      key: 'open',
-      linkKey: 'open',
-      label: 'Backlog abierto',
-      value: openTotal,
-      detail: 'Casos abiertos elegibles al corte; fechas futuras quedan en cuarentena.',
-      href: links.open,
-    },
-    {
-      key: 'breached',
-      linkKey: 'sla_breached',
-      label: 'SLA vencido',
-      value: breached,
-      detail: `${breached}/${known} casos con SLA conocido`,
-      href: links.sla_breached,
-    },
-    {
-      key: 'risk',
-      linkKey: 'sla_at_risk',
-      label: 'SLA en riesgo',
-      value: atRisk,
-      detail: atRiskWindowHours === undefined
-        ? 'Ventana preventiva no informada'
-        : `Ventana preventiva de ${formatNumber(atRiskWindowHours)} h`,
-      href: links.sla_at_risk,
-    },
-    {
-      key: 'ownership',
-      linkKey: 'unassigned',
-      label: 'Sin responsable',
-      value: unassigned,
-      detail: assignmentRate === undefined ? 'Cobertura de asignación no disponible' : `${formatNumber(assignmentRate, '%')} asignado`,
-      href: links.unassigned,
-    },
+  // The tray opens with the same filter when the service says which one it is.
+  const filtro = (href: unknown) => {
+    const destino = hrefDePendiente(href, tenantSlug);
+    return destino && /[?&](sla|agent)=/.test(destino) ? destino : undefined;
+  };
+  const enlace = (key: OperationsQueueLinkKey, href: unknown) => (isExactQueueLink(key) ? hrefDePendiente(href, tenantSlug) : filtro(href));
+  const cards: Array<{ key: string; label: string; value: number; detail: string; href?: string; tono: string }> = [
+    { key: 'open', label: 'Abiertos', value: openTotal, detail: `${formatNumber(periodFlow.created_total)} entraron en el período`, href: ticketQueueHref(links.open, tenantSlug), tono: 'border-l-primary' },
+    { key: 'breached', label: 'Fuera de plazo', value: breached, detail: known ? `de ${formatNumber(known)} con plazo cargado` : 'Ninguno tiene plazo cargado', href: enlace('sla_breached', links.sla_breached), tono: 'border-l-red-500' },
+    { key: 'risk', label: 'Por vencer', value: atRisk, detail: atRiskWindowHours === undefined ? 'Vencen pronto' : `en las próximas ${formatNumber(atRiskWindowHours)} h`, href: enlace('sla_at_risk', links.sla_at_risk), tono: 'border-l-amber-500' },
+    { key: 'ownership', label: 'Sin responsable', value: unassigned, detail: assignmentRate === undefined ? 'Nadie los tiene a cargo' : `${formatNumber(assignmentRate, '%')} con alguien a cargo`, href: enlace('unassigned', links.unassigned), tono: 'border-l-violet-500' },
   ];
+  const ages = ageBuckets.map((bucket, index) => ({
+    id: bucketItemKey(bucket, index), label: itemLabel(bucket), count: itemValue(bucket) ?? 0,
+    href: bucket.exact_filter === true && bucket.link_semantics === 'exact_filter' ? hrefDePendiente(bucket.href, tenantSlug) : undefined,
+  }));
+  const notes = [
+    unknown > 0 ? `${formatNumber(unknown)} ${unknown === 1 ? 'caso no tiene' : 'casos no tienen'} plazo de respuesta cargado: no sabemos si ${unknown === 1 ? 'está atrasado' : 'están atrasados'}.` : null,
+    futureCreatedAtExcluded > 0 ? `${formatNumber(futureCreatedAtExcluded)} ${futureCreatedAtExcluded === 1 ? 'caso con fecha futura no se cuenta' : 'casos con fecha futura no se cuentan'}: conviene corregir la fecha.` : null,
+    nullCreatedAtIncluded > 0 ? `${formatNumber(nullCreatedAtIncluded)} ${nullCreatedAtIncluded === 1 ? 'caso se cuenta aunque no tiene' : 'casos se cuentan aunque no tienen'} fecha de creación.` : null,
+  ].filter((note): note is string => Boolean(note));
 
   return (
-    <Card data-testid="operations-queue-truth" className="overflow-hidden border-primary/15 shadow-sm">
-      <CardHeader className="gap-3 border-b bg-muted/20 pb-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="text-lg">Cola operativa actual</CardTitle>
-              <Badge variant="outline">corte operativo</Badge>
-              <Badge variant="secondary">{asOfLabel}</Badge>
-            </div>
-            <CardDescription className="mt-1">
-              Stock vigente separado del flujo creado durante el período seleccionado.
-            </CardDescription>
-          </div>
-          <Badge variant={unknown > 0 ? 'secondary' : 'outline'}>
-            SLA conocido {known}/{eligible}
-          </Badge>
-        </div>
-        {unknown > 0 ? (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-950 dark:text-amber-100">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>
-              {formatNumber(unknown)} casos no tienen evidencia SLA verificable. Se muestran como desconocidos y no como saludables.
-            </p>
-          </div>
-        ) : null}
-        {futureCreatedAtExcluded > 0 || nullCreatedAtIncluded > 0 ? (
-          <div
-            role="note"
-            className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-950 dark:text-amber-100"
-          >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div className="space-y-1">
-              {futureCreatedAtExcluded > 0 ? (
-                <p>
-                  {formatNumber(futureCreatedAtExcluded)} {futureCreatedAtExcluded === 1 ? 'caso' : 'casos'} con fecha futura
-                  {futureCreatedAtExcluded === 1 ? ' fue excluido' : ' fueron excluidos'} de la cola y
-                  {futureCreatedAtExcluded === 1 ? ' quedo' : ' quedaron'} en cuarentena de calidad.
-                </p>
-              ) : null}
-              {nullCreatedAtIncluded > 0 ? (
-                <p>
-                  {formatNumber(nullCreatedAtIncluded)} {nullCreatedAtIncluded === 1 ? 'caso' : 'casos'} sin fecha de creacion
-                  {nullCreatedAtIncluded === 1 ? ' sigue visible' : ' siguen visibles'} con antiguedad desconocida.
-                </p>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-        {linkNotice ? (
-          <div
-            role="note"
-            className="flex items-start gap-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2 text-sm text-muted-foreground"
-          >
-            <Route className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>{linkNotice}</p>
-          </div>
-        ) : null}
-      </CardHeader>
-      <CardContent className="space-y-4 pt-5">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section data-testid="operations-queue-truth" aria-labelledby="operations-queue-title" className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="operations-queue-title" className="text-lg font-semibold">Casos abiertos ahora</h3>
+        <p className="text-sm text-muted-foreground">{asOfLabel}</p>
+      </div>
+      <div className="mt-3 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4 xl:grid-cols-2">
           {cards.map((card) => {
-            const exactHref = card.href && isExactQueueLink(card.linkKey) ? card.href : undefined;
-            const body = (
-              <div className={cn(
-                'rounded-lg border bg-background p-3',
-                exactHref && 'transition-colors hover:border-primary/30',
-              )}>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{card.label}</p>
-                <p className="mt-1 text-2xl font-semibold">{formatNumber(card.value)}</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">{card.detail}</p>
-              </div>
+            const caja = cn('group flex h-full flex-col rounded-xl border border-l-4 border-border/70 bg-background p-3', card.tono);
+            const cuerpo = (
+              <>
+                <span className="flex items-center justify-between gap-2 text-sm font-semibold text-foreground">{card.label}
+                  {card.href && card.value > 0 ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 motion-reduce:transform-none" aria-hidden="true" /> : null}</span>
+                <span className="mt-1 block text-2xl font-bold tabular-nums">{formatNumber(card.value)}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{card.detail}</span>
+              </>
             );
-            return exactHref ? <Link key={card.key} to={exactHref}>{body}</Link> : <div key={card.key}>{body}</div>;
+            return <li key={card.key}>{card.href && card.value > 0
+              ? <Link to={card.href} className={cn(caja, 'transition-colors hover:bg-muted/60')}>{cuerpo}</Link> : <div className={caja}>{cuerpo}</div>}</li>;
           })}
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.35fr)]">
-          <div>
-            <p className="text-sm font-semibold">Antigüedad del backlog</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {ageBuckets.map((bucket, index) => {
-                const href = asString(bucket.href);
-                const exactHref = href
-                  && bucket.exact_filter === true
-                  && bucket.link_semantics === 'exact_filter'
-                  ? href
-                  : undefined;
-                const label = `${itemLabel(bucket)} · ${formatNumber(itemValue(bucket))}`;
-                return exactHref ? (
-                  <Link key={bucketItemKey(bucket, index)} to={exactHref}>
-                    <Badge variant="outline" className="cursor-pointer">{label}</Badge>
-                  </Link>
-                ) : (
-                  <Badge key={bucketItemKey(bucket, index)} variant="outline">{label}</Badge>
-                );
-              })}
-            </div>
-          </div>
-          <div className="rounded-lg border bg-muted/20 px-3 py-2 text-sm">
-            <p className="font-semibold">Flujo del período</p>
-            <p className="mt-1 text-muted-foreground">
-              {formatNumber(periodFlow.created_total)} creados · {formatNumber(periodFlow.currently_open)} siguen abiertos.
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">No se mezcla con el backlog actual.</p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        </ul>
+        {ages.length ? <AntiguedadDeCasos filas={ages} /> : null}
+      </div>
+      {notes.length ? (
+        <ul className="mt-3 grid gap-1 rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-950 dark:text-amber-100">
+          {notes.map((note) => <li key={note} className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{note}</li>)}
+        </ul>
+      ) : null}
+      {tecnico && linkNotice ? <p role="note" className="mt-2 text-xs text-muted-foreground">{linkNotice}</p> : null}
+    </section>
   );
 }
 
@@ -1322,21 +1236,17 @@ function OperationsCommandCockpit({
   organizationKind,
   data,
   heatmap,
-  freshness,
   aiOpsQueue,
   canRenderHeatmap,
-  actionsCount,
-  alertsCount,
+  tecnico,
 }: {
   tenantSlug: string;
   organizationKind: PrivateAnalyticsScope['kind'];
   data: OperationsDashboardV1;
   heatmap?: OperationsHeatmapV1;
-  freshness?: OperationsFreshnessV1;
   aiOpsQueue?: OperationsAIOpsQueueV1;
   canRenderHeatmap?: boolean;
-  actionsCount: number;
-  alertsCount: number;
+  tecnico: boolean;
 }) {
   const { user, organizationProfileVerified } = useUser();
   const { hasCapability } = useCapabilities();
@@ -1390,22 +1300,16 @@ function OperationsCommandCockpit({
   const aiSummary = aiOpsQueue?.summary ?? {};
   const aiTotal = readNumber(aiSummary.total) ?? aiOpsQueue?.items?.length ?? 0;
   const aiHigh = readNumber(aiSummary.high) ?? 0;
-  const dataStatus = freshness?.status ? statusLabel(freshness.status) : 'datos operativos';
   const canMapRender = canRenderHeatmap !== false;
   const ticketDetail = queueSnapshot
-    ? slaUnknown
-      ? `${formatNumber(overdueTickets ?? 0)} vencidos confirmados · ${formatNumber(slaUnknown)} sin SLA verificable`
-      : slaKnown !== undefined
-        ? `${formatNumber(overdueTickets ?? 0)}/${formatNumber(slaKnown)} vencidos con SLA conocido`
-        : 'Cobertura SLA no informada'
+    ? [`${formatNumber(overdueTickets ?? 0)} fuera de plazo`, slaUnknown ? `${formatNumber(slaUnknown)} sin plazo cargado` : null].filter(Boolean).join(' · ')
     : overdueTickets
-      ? `${formatNumber(overdueTickets)} vencidos o en riesgo`
-      : 'Cobertura SLA de backlog no publicada';
+      ? `${formatNumber(overdueTickets)} fuera de plazo o por vencer`
+      : 'Todavía sin datos de plazos';
 
   const cards = [
     {
       key: 'tickets',
-      eyebrow: 'Resolución',
       title: resolveLabel(data, 'open_tickets', 'Reclamos abiertos'),
       value: formatNumber(openTickets),
       detail: ticketDetail,
@@ -1416,12 +1320,11 @@ function OperationsCommandCockpit({
     },
     {
       key: 'commerce',
-      eyebrow: 'Marketplace',
       title: resolveLabel(data, 'assisted_orders', 'Pedidos asistidos'),
       value: formatNumber(assistedOrders),
       detail: ordersNeedingReview
-        ? `${formatNumber(ordersNeedingReview)} a revisar · ${formatNumber(unmatchedItems)} items sin resolver`
-        : resolveLabel(data, 'orders_review_empty', 'Sin pedidos publicados para revisar'),
+        ? `${formatNumber(ordersNeedingReview)} a revisar · ${formatNumber(unmatchedItems)} productos sin identificar`
+        : resolveLabel(data, 'orders_review_empty', 'Ninguno espera revisión'),
       icon: ShoppingCart,
       tone: ordersNeedingReview ? 'warning' : 'success',
       href: ordersHref,
@@ -1429,12 +1332,10 @@ function OperationsCommandCockpit({
     },
     {
       key: 'heatmap',
-      eyebrow: 'Territorio',
-      title: 'Mapa de calor',
-      value: coveragePercent !== undefined ? `${formatNumber(coveragePercent, '%')}` : formatNumber(mapPoints),
-      detail: canMapRender
-        ? `${formatNumber(mapPoints)} puntos visibles · ${formatNumber(pendingGeocode)} por geocodificar`
-        : 'Backend marcó el mapa como no renderizable',
+      title: 'Casos en el mapa',
+      value: formatNumber(mapPoints),
+      detail: [pendingGeocode ? `${formatNumber(pendingGeocode)} ${pendingGeocode === 1 ? 'dirección' : 'direcciones'} por ubicar` : null, coveragePercent !== undefined && canMapRender ? `${formatNumber(coveragePercent, '%')} con ubicación` : null].filter(Boolean).join(' · ')
+        || (canMapRender ? 'Dónde se concentran los casos' : 'Sin ubicaciones todavía'),
       icon: MapPin,
       tone: canMapRender ? 'default' : 'warning',
       href: '#operations-heatmap',
@@ -1442,10 +1343,9 @@ function OperationsCommandCockpit({
     },
     {
       key: 'ai',
-      eyebrow: 'IA operativa',
-      title: aiOpsQueue?.agent_display_name || 'Cola IA',
+      title: 'Sugeridos para mirar',
       value: formatNumber(aiTotal),
-      detail: aiHigh ? `${formatNumber(aiHigh)} prioridad alta · solo lectura` : 'Priorizacion sin mutar estados',
+      detail: aiHigh ? `${formatNumber(aiHigh)} con prioridad alta` : `Ordenados por urgencia${aiOpsQueue?.agent_display_name ? ` por ${aiOpsQueue.agent_display_name}` : ''}`,
       icon: Sparkles,
       tone: aiHigh ? 'warning' : 'success',
       href: '#operations-ai-queue',
@@ -1453,78 +1353,61 @@ function OperationsCommandCockpit({
     },
     {
       key: 'surveys',
-      eyebrow: 'Participación',
       title: 'Encuestas y votos',
       value: formatNumber(surveyResponses),
       detail: acceptingSurveys === undefined
-        ? 'Recepción de respuestas no informada'
-        : `${formatNumber(acceptingSurveys)} habilitadas para participar`,
+        ? 'Respuestas recibidas'
+        : acceptingSurveys === 1 ? '1 encuesta abierta' : `${formatNumber(acceptingSurveys)} encuestas abiertas`,
       icon: Activity,
       tone: acceptingSurveys ? 'default' : 'neutral',
       href: surveysHref,
       action: 'Ver encuestas',
     },
   ] as const;
-  const primaryCards = cards.filter((card) => card.key !== 'commerce' || organizationKind === 'pyme');
+  const primaryCards = cards.filter((card) => (card.key !== 'commerce' || organizationKind === 'pyme') && (card.key !== 'ai' || tecnico || aiOpsQueue?.enabled !== false));
 
   return (
     <div
       data-testid="operations-command-cockpit"
-      className="overflow-hidden rounded-2xl border border-primary/15 bg-[linear-gradient(135deg,hsl(var(--card)),hsl(var(--card)),hsl(var(--primary)/0.08))] shadow-sm"
+      className="space-y-3"
     >
-      <div className="flex flex-col gap-3 border-b border-border/60 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{resolveLabel(data, 'cockpit_title', 'Cabina de mando')}</p>
-          <h3 className="mt-1 text-xl font-semibold tracking-tight">{resolveLabel(data, 'cockpit_headline', 'Vista ejecutiva para operar ahora')}</h3>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Reclamos, mapa, IA y participación unidos en una sola lectura. Cada bloque abre el módulo donde se resuelve.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Badge variant={freshness?.status ? statusVariant(freshness.status) : 'outline'}>{dataStatus}</Badge>
-          {actionsCount ? <Badge variant="secondary">{formatNumber(actionsCount)} acciones</Badge> : null}
-          {alertsCount ? <Badge variant="destructive">{formatNumber(alertsCount)} alertas</Badge> : null}
-        </div>
-      </div>
-      <div data-testid="operations-cockpit-metrics" className={cn('grid grid-cols-1 gap-0 min-[360px]:grid-cols-2', organizationKind === 'pyme' ? 'xl:grid-cols-5' : 'xl:grid-cols-4')}>
-        {primaryCards.map((card) => {
+      <h3 className="sr-only">{resolveLabel(data, 'cockpit_headline', 'Cómo viene el período')}</h3>
+      <ul data-testid="operations-cockpit-metrics" className={cn('grid grid-cols-2 gap-3', ({ 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' } as Record<number, string>)[primaryCards.length])}>
+        {primaryCards.map((card, index) => {
           const Icon = card.icon;
           const toneClass =
             card.tone === 'warning'
-              ? 'text-amber-600 bg-amber-500/10 border-amber-500/25 dark:text-amber-300'
+              ? 'text-amber-700 bg-amber-500/15 dark:text-amber-300'
               : card.tone === 'success'
-                ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/25 dark:text-emerald-300'
+                ? 'text-emerald-700 bg-emerald-500/15 dark:text-emerald-300'
                 : card.tone === 'neutral'
-                  ? 'text-muted-foreground bg-muted/50 border-border'
-                  : 'text-primary bg-primary/10 border-primary/20';
+                  ? 'text-foreground bg-muted'
+                  : 'text-primary bg-primary/10';
+          const caja = 'group flex h-full flex-col rounded-2xl border border-border/70 bg-card p-3 shadow-sm sm:p-4';
+          const viva = 'transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md motion-reduce:transform-none';
+          const cuerpo = (
+            <>
+              <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none', toneClass)} aria-hidden="true"><Icon className="h-4 w-4" /></span>
+                <span className="min-w-0">{card.title}</span>
+              </span>
+              <span className="mt-2 block text-3xl font-bold tabular-nums tracking-tight text-foreground">{card.value}</span>
+              <span className="mt-0.5 block text-sm leading-5 text-muted-foreground">{card.detail}</span>
+              {card.href ? <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-primary">{card.action}<ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" aria-hidden="true" /></span>
+                : <span className="mt-auto pt-2 text-xs text-muted-foreground">Acceso no habilitado</span>}
+            </>
+          );
           return (
-            <div key={card.key} className="border-t border-border/60 p-4 transition-colors hover:bg-muted/20 md:[&:nth-child(2n)]:border-l xl:border-l xl:first:border-l-0 xl:border-t-0">
-              <div className="flex items-start justify-between gap-3">
-                <span className={cn('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm', toneClass)}>
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                {!card.href ? (
-                  <span className="text-xs text-muted-foreground">Acceso no habilitado</span>
-                ) : card.href.startsWith('#') ? (
-                  <a href={card.href} className="inline-flex min-h-[32px] items-center rounded-sm py-1 text-xs font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                    {card.action}
-                  </a>
-                ) : (
-                  <Link to={card.href} className="inline-flex min-h-[32px] items-center rounded-sm py-1 text-xs font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                    {card.action}
-                  </Link>
-                )}
-              </div>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{card.eyebrow}</p>
-              <p className="mt-1 text-sm font-semibold text-foreground">{card.title}</p>
-              <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-foreground">{card.value}</p>
-              <p className="mt-1 min-h-[2.25rem] text-sm leading-5 text-muted-foreground">{card.detail}</p>
-            </div>
+            <li key={card.key} className={primaryCards.length % 2 && index === primaryCards.length - 1 ? 'max-lg:col-span-2' : undefined}>
+              {!card.href ? <div className={caja}>{cuerpo}</div>
+                : card.href.startsWith('#') ? <a href={card.href} className={cn(caja, viva)}>{cuerpo}</a>
+                  : <Link to={card.href} className={cn(caja, viva)}>{cuerpo}</Link>}
+            </li>
           );
         })}
-      </div>
+      </ul>
       {organizationKind !== 'pyme' && hasCommerceActivity(data) ? (
-        <div className="border-t border-border/60 p-3">
+        <div>
           <OperationsDisclosure label={resolveLabel(data, 'commerce_secondary_title', 'Actividad adicional')}>
             {ordersHref ? (
               <Button asChild variant="outline" size="sm">
@@ -2092,13 +1975,10 @@ function AIOpsQueuePanel({
 }) {
   const items = queue?.items ?? [];
   const summary = queue?.summary ?? {};
-  const policy = queue?.advisory_policy ?? {};
   const enabled = queue?.enabled !== false;
   const total = readNumber(summary.total) ?? items.length;
   const high = readNumber(summary.high) ?? 0;
   const agentName = queue?.agent_display_name || 'Valeria IA-Analytics';
-  const advisoryOnly = policy.advisory_only !== false && policy.mutates_operational_state !== true;
-
   return (
     <Card id="operations-ai-queue" data-testid="operations-ai-queue" className="overflow-hidden border-primary/15 bg-gradient-to-br from-card via-card to-primary/5">
       <CardHeader className="space-y-3">
@@ -2106,10 +1986,10 @@ function AIOpsQueuePanel({
           <div className="min-w-0">
             <CardTitle className="flex items-center gap-2 text-base">
               <Sparkles className="h-4 w-4 text-primary" />
-              Cola IA operativa
+              Para mirar primero
             </CardTitle>
             <CardDescription>
-              Priorización de reclamos, pedidos y encuestas para operar primero.
+              Reclamos, pedidos y encuestas ordenados por urgencia. Ver esta lista no cambia ningún caso.
             </CardDescription>
           </div>
           <Button
@@ -2127,10 +2007,9 @@ function AIOpsQueuePanel({
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge variant={enabled ? 'default' : 'outline'}>
-            {enabled ? `${formatNumber(total)} items` : 'feature apagado'}
+            {enabled ? `${formatNumber(total)} ${total === 1 ? 'caso' : 'casos'}` : 'apagada'}
           </Badge>
-          {high ? <Badge variant="destructive">{formatNumber(high)} alta</Badge> : null}
-          {advisoryOnly ? <Badge variant="secondary">solo lectura</Badge> : null}
+          {high ? <Badge variant="destructive">{formatNumber(high)} {high === 1 ? 'urgente' : 'urgentes'}</Badge> : null}
           <Badge variant="outline">{agentName}</Badge>
         </div>
       </CardHeader>
@@ -2429,112 +2308,75 @@ function KpiGrid({
   ];
 
   return (
-    <details className="rounded-xl border border-border/70 bg-card p-4 shadow-sm">
-      <summary className="flex min-h-[36px] cursor-pointer items-center py-1 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm">
-        Ver indicadores detallados
-      </summary>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Métricas completas para revisión. El resumen superior indica las prioridades principales.
-      </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <OperationsDisclosure label="Ver indicadores detallados">
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-5">
       {metrics.map((metric) => {
         const Icon = metric.icon;
         return (
-          <Card key={metric.key} className="border-border/75 bg-card/95 shadow-sm transition-colors hover:border-primary/35">
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                {metric.label}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">{formatNumber(metric.value)}</p>
-            </CardContent>
-          </Card>
-        );
-      })}
-      </div>
-    </details>
-  );
-}
-
-function AlertsStrip({ alerts }: { alerts: OperationsAlert[] }) {
-  return (
-    <div className="grid gap-2">
-      {alerts.slice(0, 4).map((alert, index) => {
-        const title = asString(alert.title) ?? `Alerta ${index + 1}`;
-        const message = asString(alert.message) ?? asString(alert.description);
-        return (
-          <div
-            key={alert.id || alert.reason_code || title}
-            className="flex flex-col gap-2 rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex min-w-0 items-start gap-2">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-              <div className="min-w-0">
-                <p className="font-medium text-foreground">{title}</p>
-                {message ? <p className="text-foreground/85">{message}</p> : null}
-              </div>
-            </div>
-            {alert.severity ? (
-              <div className="flex shrink-0 flex-wrap gap-1">
-                {alert.severity ? <Badge variant={priorityVariant(alert.severity)}>{priorityLabel(alert.severity)}</Badge> : null}
-              </div>
-            ) : null}
+          <div key={metric.key} className="rounded-xl border border-border/70 bg-background p-3">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{metric.label}</span></p>
+            <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-foreground">{formatNumber(metric.value)}</p>
           </div>
         );
       })}
-    </div>
+      </div>
+    </OperationsDisclosure>
   );
 }
 
 function TrendsPanel({ data }: { data: OperationsDashboardV1 }) {
   const trends = data.trends?.items ?? [];
-  if (!trends.length) return null;
+  // Two zeros say nothing: only what moved, now or before, is compared.
+  const moved = trends.filter((trend) => (readNumber(trend.current) ?? 0) !== 0 || (readNumber(trend.previous) ?? 0) !== 0).slice(0, 8);
+  if (!moved.length) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">{resolveLabel(data, 'trends', 'Tendencias')}</CardTitle>
-        <CardDescription>Comparación contra el periodo anterior.</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-3 sm:grid-cols-2">
-        {trends.slice(0, 8).map((trend, index) => {
-          const direction = asString(trend.direction);
+    <section aria-labelledby="operations-trends-title" className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <h3 id="operations-trends-title" className="text-lg font-semibold">{resolveLabel(data, 'trends', 'Comparado con el período anterior')}</h3>
+      <ul className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {moved.map((trend, index) => {
+          const now = readNumber(trend.current) ?? 0;
+          const before = readNumber(trend.previous) ?? 0;
+          const Flecha = now > before ? TrendingUp : now < before ? TrendingDown : Minus;
+          const top = Math.max(now, before, 1);
           return (
-            <div key={trend.id || trend.key || index} className="rounded-lg border px-3 py-2">
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-sm font-medium">{itemLabel(trend)}</p>
-                {direction ? <Badge variant="outline">{direction}</Badge> : null}
-              </div>
-              <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                <MetricMini label="Actual" value={formatNumber(trend.current)} />
-                <MetricMini label="Anterior" value={formatNumber(trend.previous)} />
-                <MetricMini label="Cambio" value={formatNumber(trend.percent_change, '%')} />
-              </div>
-            </div>
+            <li key={trend.id || trend.key || index} className="rounded-xl border border-border/70 bg-background p-3">
+              <p className="text-sm font-semibold">{trendLabel(trend)}</p>
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="text-2xl font-bold tabular-nums">{formatNumber(now)}</span>
+                <span className="inline-flex items-center gap-1 text-sm text-muted-foreground"><Flecha className="h-4 w-4" aria-hidden="true" />antes {formatNumber(before)}</span></p>
+              <span aria-hidden="true" className="mt-2 grid gap-1">
+                <span className="h-1.5 rounded-full bg-primary" style={{ width: `${(now / top) * 100}%` }} />
+                <span className="h-1.5 rounded-full bg-muted-foreground/40" style={{ width: `${(before / top) * 100}%` }} />
+              </span>
+            </li>
           );
         })}
-      </CardContent>
-    </Card>
+      </ul>
+    </section>
   );
 }
 
 function TicketBreakdowns({ data }: { data: OperationsDashboardV1 }) {
+  const panelId = useId();
+  const [elegido, setElegido] = useState<string | null>(null);
   const groups = [
-    { key: 'by_status', title: resolveLabel(data, 'tickets_by_status', 'Reclamos por estado'), items: data.tickets?.by_status },
-    { key: 'by_channel', title: resolveLabel(data, 'tickets_by_channel', 'Reclamos por canal'), items: data.tickets?.by_channel },
-    { key: 'by_category', title: resolveLabel(data, 'tickets_by_category', 'Reclamos por categoría'), items: data.tickets?.by_category },
-    { key: 'by_priority', title: resolveLabel(data, 'tickets_by_priority', 'Reclamos por prioridad'), items: data.tickets?.by_priority },
+    { key: 'by_category', solapa: 'Tema', title: resolveLabel(data, 'tickets_by_category', 'Reclamos por categoría'), items: data.tickets?.by_category },
+    { key: 'by_channel', solapa: 'Canal', title: resolveLabel(data, 'tickets_by_channel', 'Reclamos por canal'), items: data.tickets?.by_channel },
+    { key: 'by_status', solapa: 'Estado', title: resolveLabel(data, 'tickets_by_status', 'Reclamos por estado'), items: data.tickets?.by_status },
+    { key: 'by_priority', solapa: 'Prioridad', title: resolveLabel(data, 'tickets_by_priority', 'Reclamos por prioridad'), items: data.tickets?.by_priority },
   ].filter((group) => hasItems(group.items));
 
   if (!groups.length) return null;
+  const group = groups.find((item) => item.key === elegido) ?? groups[0];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {groups.map((group) => (
+    <section aria-label="Cómo se reparten los casos" className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-semibold">Cómo se reparten</h3>
+        {groups.length > 1 ? <SolapasPanel nombre="Repartir los casos por" variante="secundaria" panelId={panelId} activa={group.key} onCambiar={setElegido}
+          solapas={groups.map((item) => ({ id: item.key, label: item.solapa }))} /> : null}
+      </div>
+      <div {...(groups.length > 1 ? { id: panelId, role: 'tabpanel', 'aria-labelledby': idSolapa(panelId, group.key, 'secundaria') } : {})} className="mt-2">
         <TicketBreakdownCard
           key={group.key}
           title={group.title}
@@ -2542,13 +2384,13 @@ function TicketBreakdowns({ data }: { data: OperationsDashboardV1 }) {
             const count = readNumber(item.count, item.value, item.total, item.current);
             return {
               id: bucketItemKey(item, index),
-              label: itemLabel(item),
+              label: group.key === 'by_status' ? formatTicketStatusLabel(itemLabel(item)) : sentence(itemLabel(item)),
               count: count !== undefined && Number.isSafeInteger(count) && count >= 0 ? count : undefined,
             };
           })}
         />
-      ))}
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -2731,8 +2573,10 @@ function EngagementPanel({ data, tenantSlug }: { data: OperationsDashboardV1; te
   const liveChatItems = data.live_chat?.items ?? [];
   const surveyRows = [...liveItems, ...surveyItems].slice(0, 8);
   const channelRows = [...channelItems, ...liveChatItems].slice(0, 8);
-  const hasDetails = Boolean(surveyRows.length || channelRows.length || data.live_chat?.active_viewers !== undefined);
-  const hasSignal = surveyItems.length || liveItems.length || channelItems.length || liveChatItems.length || data.live_chat?.active_viewers !== undefined || Boolean(data.surveys?.live_control_room?.enabled);
+  // «0 personas activas» is not activity: with nothing else, the part says plainly that there was none.
+  const someoneThere = (readNumber(data.live_chat?.active_viewers) ?? 0) > 0;
+  const hasDetails = Boolean(surveyRows.length || channelRows.length || someoneThere);
+  const hasSignal = surveyItems.length || liveItems.length || channelItems.length || liveChatItems.length || someoneThere || Boolean(data.surveys?.live_control_room?.enabled);
 
   if (!hasSignal) return <div id="operations-engagement"><ViewState status="empty" title="Sin encuestas ni conversaciones en este período" description="Cuando haya respuestas o mensajes, los vas a ver acá." /></div>;
 
@@ -2740,7 +2584,7 @@ function EngagementPanel({ data, tenantSlug }: { data: OperationsDashboardV1; te
     <div id={hasDetails ? undefined : 'operations-engagement'} className="space-y-4">
       <SurveyLiveControlRoom data={data} tenantSlug={tenantSlug} />
       {hasDetails ? (
-      <OperationsDisclosure id="operations-engagement" label={resolveLabel(data, 'engagement_details', 'Detalle de participación y canales')}>
+      <OperationsDisclosure id="operations-engagement" label={resolveLabel(data, 'engagement_details', 'Detalle de participación y canales')} abierta={!data.surveys?.live_control_room?.enabled && !liveItems.length}>
       <div className="grid gap-4 lg:grid-cols-2">
         {surveyRows.length ? (
           <BreakdownCard title={resolveLabel(data, 'surveys', 'Encuestas y votaciones')} items={surveyRows} />
@@ -2773,36 +2617,45 @@ function EngagementPanel({ data, tenantSlug }: { data: OperationsDashboardV1; te
   );
 }
 
-function EmployeePanel({ data }: { data: OperationsDashboardV1 }) {
+function EmployeePanel({ data, tenantSlug }: { data: OperationsDashboardV1; tenantSlug: string }) {
   const employees = data.employees?.items ?? [];
   const uncoveredCategories = data.employees?.coverage?.uncovered_categories ?? [];
   const uncoveredChannels = data.employees?.coverage?.uncovered_channels ?? [];
   const coverageRate = readNumber(data.employees?.summary?.coverage_rate);
+  const teamHref = hrefDePendiente('/perfil?tab=empleados', tenantSlug);
 
   if (!employees.length && !uncoveredCategories.length && !uncoveredChannels.length && coverageRate === undefined) {
-    return null;
+    return <ViewState status="empty" title="Todavía no hay datos del equipo" description="Cuando cargues a las personas que atienden, vas a ver quién cubre cada tema." />;
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">{resolveLabel(data, 'employees', 'Cobertura del equipo')}</CardTitle>
-        <CardDescription>
-          {coverageRate !== undefined ? `${formatNumber(coverageRate, '%')} de cobertura` : 'Categorías y canales cubiertos por el equipo'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-2 lg:col-span-2">
-          {employees.slice(0, 6).map((item, index) => (
-            <BreakdownRow key={item.id || item.key || index} item={item} />
-          ))}
+    <section aria-labelledby="operations-team-title" className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <h3 id="operations-team-title" className="text-lg font-semibold">{resolveLabel(data, 'employees', 'Quién atiende cada tema')}</h3>
+          {coverageRate !== undefined ? (
+            <div className="mt-2 flex max-w-md items-center gap-3">
+              <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><span className={cn('block h-full rounded-full', coverageRate >= 80 ? 'bg-emerald-500' : coverageRate >= 40 ? 'bg-amber-500' : 'bg-red-500')} style={{ width: `${Math.max(0, Math.min(100, coverageRate))}%` }} /></span>
+              <span className="text-sm"><strong className="tabular-nums">{formatNumber(coverageRate, '%')}</strong> de los temas con alguien a cargo</span>
+            </div>
+          ) : null}
         </div>
-        <div className="space-y-3">
-          <MiniList title={resolveLabel(data, 'uncovered_categories', 'Categorías sin cubrir')} items={uncoveredCategories} />
-          <MiniList title={resolveLabel(data, 'uncovered_channels', 'Canales sin cubrir')} items={uncoveredChannels} />
+        {teamHref ? <Button asChild className="min-h-11 shrink-0"><Link to={teamHref}>{employees.length ? 'Ver el equipo' : 'Cargar el equipo'}<ChevronRight className="h-4 w-4" aria-hidden="true" /></Link></Button> : null}
+      </div>
+      <div className={cn('mt-4 grid gap-4', employees.length && 'lg:grid-cols-2')}>
+        {employees.length ? (
+          <div className="space-y-2">
+            {employees.slice(0, 6).map((item, index) => (
+              <BreakdownRow key={item.id || item.key || index} item={item} />
+            ))}
+          </div>
+        ) : null}
+        <div className={cn('grid content-start gap-3', !employees.length && 'sm:grid-cols-2')}>
+          <SinCubrir title={resolveLabel(data, 'uncovered_categories', 'Temas sin nadie a cargo')} items={uncoveredCategories} />
+          <SinCubrir title={resolveLabel(data, 'uncovered_channels', 'Canales sin nadie a cargo')} items={uncoveredChannels} />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -2816,6 +2669,7 @@ function OperationsHeatmapPanel({
   filters,
   onFiltersChange,
   mapConfig,
+  tecnico,
   refetch,
 }: {
   tenantSlug: string;
@@ -2827,6 +2681,7 @@ function OperationsHeatmapPanel({
   filters: HeatmapFilterState;
   onFiltersChange: React.Dispatch<React.SetStateAction<HeatmapFilterState>>;
   mapConfig?: PublicMapConfigV1;
+  tecnico: boolean;
   refetch: () => void;
 }) {
   const periodFilterId = useId();
@@ -3038,16 +2893,6 @@ function OperationsHeatmapPanel({
         ),
     [filterControls, filters],
   );
-
-  const backendAppliedFilters = useMemo(() => {
-    if (!heatmap?.filters_applied) return [] as Array<{ key: string; value: string }>;
-    return Object.entries(heatmap.filters_applied)
-      .map(([key, value]) => {
-        const parsed = typeof value === 'number' && Number.isFinite(value) ? String(value) : asString(value);
-        return parsed ? { key, value: parsed } : null;
-      })
-      .filter((item): item is { key: string; value: string } => item !== null);
-  }, [heatmap?.filters_applied]);
 
   const demographicItems = useMemo(() => {
     const summary = heatmap?.summary ?? {};
@@ -3343,8 +3188,6 @@ function OperationsHeatmapPanel({
   const openGeocodingLabel = asString(openGeocodingAction?.title) ?? asString(openGeocodingAction?.label);
   const candidateCountLabel =
     geocodingCandidateCount === 1 ? '1 pendiente' : `${formatNumber(geocodingCandidateCount)} pendientes`;
-  const visiblePointsLabel = uiLabels.visible_points || 'Puntos visibles';
-  const backendFiltersLabel = uiLabels.backend_filters || 'Filtros aplicados por backend';
   const hasLayerSignals = Boolean(
     layers.length ||
       layerGroups.length ||
@@ -3363,11 +3206,18 @@ function OperationsHeatmapPanel({
   const allowDemoFallback = import.meta.env.DEV && !isFreshnessBlocked && renderState !== 'empty';
   const usesDemoFallback = allowDemoFallback && !filteredPoints.length;
   const isEmpty = isFreshnessBlocked || renderState === 'empty' || (!filteredPoints.length && !allowDemoFallback);
-  const emptyDescription = isFreshnessBlocked
-    ? 'El backend marcó el heatmap como no renderizable para este periodo.'
-    : pendingGeocode
-      ? `${formatNumber(pendingGeocode)} direcciones pendientes de geocodificación antes de mejorar la cobertura.`
-      : 'Todavía no hay coordenadas para las capas y filtros activos.';
+  // Cases that have a place but cannot be drawn yet: saying «there are none» would be false.
+  const waitingForBoundary = asString(heatmap?.jurisdiction?.map_eligibility_state) === 'blocked'
+    ? readNumber(heatmap?.jurisdiction?.unverified_coordinate_records, heatmap?.jurisdiction?.excluded_coordinate_records) ?? 0
+    : 0;
+  const addressesToConfirm = pendingGeocode
+    ? pendingGeocode === 1 ? '1 dirección espera que alguien confirme dónde queda.' : `${formatNumber(pendingGeocode)} direcciones esperan que alguien confirme dónde quedan.`
+    : null;
+  const emptyTitle = waitingForBoundary ? 'El mapa todavía no está habilitado' : 'Todavía no hay casos con ubicación en este período';
+  const emptyDescription = [
+    waitingForBoundary ? `Hay ${waitingForBoundary === 1 ? '1 caso' : `${formatNumber(waitingForBoundary)} casos`} con ubicación. Para mostrarlos falta cargar el límite oficial de la localidad: lo hace el equipo de la plataforma.` : null,
+    addressesToConfirm,
+  ].filter(Boolean).join(' ') || (isFreshnessBlocked ? 'Cuando entren casos con una ubicación, los vas a ver acá.' : 'Probá con otro período o quitá algún filtro.');
   const tenantVertical = asString(heatmap?.tenant?.vertical ?? heatmap?.tenant?.tipo ?? heatmap?.tenant?.sector);
   const demoProfile =
     tenantVertical === 'educacion' || tenantVertical === 'colegio'
@@ -3455,7 +3305,7 @@ function OperationsHeatmapPanel({
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <MapPin className="h-5 w-5" />
-                  Centro territorial
+                  Mapa de casos
                 </CardTitle>
                 <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-200">
                   mapa en recuperación
@@ -3529,72 +3379,139 @@ function OperationsHeatmapPanel({
 
   return (
     <Card id="operations-heatmap" data-testid="operations-heatmap" className="overflow-hidden">
-      <CardHeader className="border-b bg-muted/20">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <MapPin className="h-5 w-5" />
-                Centro territorial
-              </CardTitle>
-              {renderState ? <Badge variant={statusVariant(renderState)}>{statusLabel(renderState)}</Badge> : null}
-              {usesDemoFallback ? <Badge variant="outline">demo local</Badge> : null}
-            </div>
-            <CardDescription className="mt-1">
-              Mapa operativo con calor territorial, capas IA, cobertura GPS y calidad de geocodificación.
-            </CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="gap-1">
-              <Layers className="h-3.5 w-3.5" />
-              {layerStatusLabel}
-            </Badge>
-            <Badge variant="outline">
-              {formatNumber(visiblePoints)} publicados / {formatNumber(filteredPoints.length)} visibles
-            </Badge>
-            <Button type="button" size="sm" variant="outline" onClick={refetch}>
-              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-              Actualizar mapa
-            </Button>
-          </div>
+      <div className="flex items-start justify-between gap-2 px-4 pt-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 className="flex items-center gap-2 text-lg font-semibold"><MapPin className="h-5 w-5 text-primary" aria-hidden="true" />Mapa de casos</h3>
+          <p className="text-sm text-muted-foreground"><strong className="tabular-nums text-foreground">{formatNumber(filteredPoints.length)}</strong> {filteredPoints.length === 1 ? 'caso en el mapa' : 'casos en el mapa'}{visiblePoints !== undefined && visiblePoints > filteredPoints.length ? ` de ${formatNumber(visiblePoints)}` : ''}</p>
+          {usesDemoFallback ? <Badge variant="outline">demo local</Badge> : null}
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4 pt-4">
-        <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="min-w-0 space-y-4">
-            <div className="flex flex-col gap-2 rounded-xl border bg-background/70 p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Mapa y hotspots</p>
-                <p className="text-xs text-muted-foreground">
-                  {isEmpty
-                    ? 'Sin puntos renderizables para las capas activas.'
-                    : usesDemoFallback
-                      ? 'Vista demo local: el tenant real todavía no publicó puntos geográficos renderizables.'
-                      : `${formatNumber(filteredPoints.length)} puntos tras filtros y capas activas.`}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">
-                  {visiblePointsLabel}: {formatNumber(filteredPoints.length)}
-                </Badge>
-                {activeFilterSummaries.length ? (
-                  <Badge variant="outline">{formatNumber(activeFilterSummaries.length)} filtros</Badge>
-                ) : null}
-              </div>
-            </div>
+        <Button type="button" size="sm" variant="outline" className="min-h-11 sm:min-h-9" onClick={refetch}>
+          <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} aria-hidden="true" />
+          <span className="max-sm:sr-only">Actualizar mapa</span>
+        </Button>
+      </div>
+      <CardContent className="space-y-4 p-4">
+        <section data-testid="operations-map-filters" aria-label={uiLabels.segment_filters || 'Filtros del mapa'} className="rounded-xl bg-muted/30 p-3">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+              <label htmlFor={periodFilterId} className="block space-y-1 text-sm font-medium text-muted-foreground">
+                <span>{periodLabel}</span>
+                <select
+                  id={periodFilterId}
+                  value={selectedPeriod}
+                  onChange={(event) => {
+                    const nextValue = event.target.value;
+                    onFiltersChange((current) => {
+                      const next = { ...current };
+                      delete next.range;
+                      delete next.scope;
+                      delete next.days;
+                      if (nextValue === 'historical') {
+                        next.range = 'all';
+                        next.scope = 'historical';
+                      } else {
+                        next.days = nextValue;
+                      }
+                      return next;
+                    });
+                  }}
+                  className="h-11 w-full rounded-lg border border-input bg-background sm:h-10 px-2 text-sm text-foreground shadow-sm transition focus:border-primary"
+                >
+                  <option value="historical">{uiLabels.period_historical || 'Histórico completo'}</option>
+                  <option value="365">{uiLabels.period_365 || 'Últimos 365 días'}</option>
+                  <option value="90">{uiLabels.period_90 || 'Últimos 90 días'}</option>
+                  <option value="30">{uiLabels.period_30 || 'Últimos 30 días'}</option>
+                  <option value="7">{uiLabels.period_7 || 'Últimos 7 días'}</option>
+                </select>
+              </label>
 
+              {filterControls.length ? (
+                <>
+                  {filterControls.map((config) => (
+                    <label
+                      key={config.key}
+                      htmlFor={`heatmap-filter-${config.key}`}
+                      className="block space-y-1 text-sm font-medium text-muted-foreground"
+                    >
+                      <span>{config.label}</span>
+                      <select
+                        aria-label={config.label}
+                        aria-describedby={config.unavailableReason ? `heatmap-filter-${config.key}-status` : undefined}
+                        disabled={Boolean(config.unavailableReason)}
+                        id={`heatmap-filter-${config.key}`}
+                        value={filters[config.queryParam] ?? ''}
+                        onChange={(event) => {
+                          const nextValue = event.target.value.trim();
+                          onFiltersChange((current) => {
+                            const next = { ...current };
+                            if (nextValue) {
+                              next[config.queryParam] = nextValue;
+                            } else {
+                              delete next[config.queryParam];
+                            }
+                            return next;
+                          });
+                        }}
+                        className="h-11 w-full rounded-lg border border-input bg-background sm:h-10 px-2 text-sm text-foreground shadow-sm transition focus:border-primary"
+                      >
+                        <option value="">{allLabel}</option>
+                        {config.options.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.count !== undefined ? `${option.label} (${formatNumber(option.count)})` : option.label}
+                          </option>
+                        ))}
+                      </select>
+                      {config.unavailableReason ? (
+                        <span id={`heatmap-filter-${config.key}-status`} className="block text-xs leading-4 text-muted-foreground">
+                          {config.unavailableReason === 'privacy'
+                            ? 'Segmentación territorial protegida por privacidad.'
+                            : 'Sin zonas verificadas. Las ubicaciones pendientes no se ofrecen como zonas.'}
+                        </span>
+                      ) : null}
+                    </label>
+                  ))}
+                </>
+              ) : null}
+
+          </div>
+          {activeFilterSummaries.length || hasActiveSegmentFilters ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+                {activeFilterSummaries.map((filter) => (
+                  <Button
+                    key={`${filter.queryParam}-${filter.value}`}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="min-h-11 gap-1 rounded-full px-3 text-sm sm:min-h-9"
+                    aria-label={`Quitar filtro ${filter.label} ${filter.optionLabel}`}
+                    onClick={() =>
+                      onFiltersChange((current) => {
+                        const next = { ...current };
+                        delete next[filter.queryParam];
+                        return next;
+                      })
+                    }
+                  >
+                    <span className="font-medium">{filter.label}</span>
+                    <span>{filter.optionLabel}</span>
+                    <X className="h-3 w-3" />
+                  </Button>
+                ))}
+              {hasActiveSegmentFilters ? <Button type="button" size="sm" variant="ghost" className="min-h-11 sm:min-h-9" onClick={() => onFiltersChange((current) => keepHeatmapPeriodFilters(current))}><X className="h-4 w-4" aria-hidden="true" />{clearFiltersLabel}</Button> : null}
+            </div>
+          ) : null}
+          <p className="mt-2 text-sm text-muted-foreground">{OPERATIONS_MAP_SCOPE}</p>
+        </section>
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-4">
             {isEmpty ? (
               <ViewState
                 status="empty"
-                title="Mapa sin puntos operativos"
+                title={emptyTitle}
                 description={emptyDescription}
-                action={
-                  <Button type="button" variant="outline" onClick={refetch}>
-                    <RefreshCw className="h-4 w-4" />
-                    Reintentar mapa
-                  </Button>
-                }
-                className="min-h-[360px] rounded-xl border bg-background"
+                action={openGeocodingHref ? (
+                  <Button asChild><Link to={openGeocodingHref}><MapPin className="h-4 w-4" aria-hidden="true" />Ubicar las direcciones</Link></Button>
+                ) : undefined}
+                className="min-h-[300px] rounded-xl border bg-background"
               />
             ) : (
               <>
@@ -3626,164 +3543,87 @@ function OperationsHeatmapPanel({
             )}
 
             {segmentBreakdowns.length ? (
-              <div className="rounded-xl border bg-background p-3 shadow-sm">
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-semibold">{uiLabels.segment_reading || 'Lectura de segmentos'}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Distribución visible después de aplicar filtros y capas activas.
-                  </p>
-                </div>
-                <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+              <OperationsDisclosure label={uiLabels.segment_reading || 'Cómo se reparten los casos del mapa'}>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {segmentBreakdowns.slice(0, 6).map((group) => (
                     <MiniList key={group.key} title={group.label} items={group.items} />
                   ))}
                 </div>
-              </div>
+              </OperationsDisclosure>
             ) : null}
           </div>
 
           <aside className="space-y-3">
             <div className="rounded-xl border bg-background p-3 shadow-sm">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between 2xl:flex-col">
+              <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-2">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                    <SlidersHorizontal className="h-4 w-4" />
+                    <DatabaseZap className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">{uiLabels.segment_filters || 'Filtros operativos'}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {uiLabels.segment_filters_description ||
-                        'Cruza categoria, canal, estado y territorio sin perder el periodo activo.'}
-                    </p>
+                    <p className="text-sm font-semibold">{uiLabels.geocoding_queue || 'Cola de geocodificación'}</p>
+                    <p className="text-lg font-semibold">{candidateCountLabel}</p>
                   </div>
                 </div>
-                {hasActiveSegmentFilters ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0"
-                    onClick={() => onFiltersChange((current) => keepHeatmapPeriodFilters(current))}
-                  >
-                    <X className="h-4 w-4" />
-                    {clearFiltersLabel}
-                  </Button>
-                ) : null}
+                {geocodingStatus && geocodingStatus !== 'pending' ? <Badge variant={statusVariant(geocodingStatus)}>{statusLabel(geocodingStatus)}</Badge> : null}
               </div>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {geocodingCandidates.length
+                  ? uiLabels.geocoding_queue_description
+                  : geocoding
+                    ? uiLabels.geocoding_queue_empty
+                    : uiLabels.geocoding_queue_unavailable}
+              </p>
 
-              <label htmlFor={periodFilterId} className="mt-3 block space-y-1 text-xs font-medium text-muted-foreground">
-                <span>{periodLabel}</span>
-                <select
-                  id={periodFilterId}
-                  value={selectedPeriod}
-                  onChange={(event) => {
-                    const nextValue = event.target.value;
-                    onFiltersChange((current) => {
-                      const next = { ...current };
-                      delete next.range;
-                      delete next.scope;
-                      delete next.days;
-                      if (nextValue === 'historical') {
-                        next.range = 'all';
-                        next.scope = 'historical';
-                      } else {
-                        next.days = nextValue;
-                      }
-                      return next;
-                    });
-                  }}
-                  className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm transition focus:border-primary"
-                >
-                  <option value="historical">{uiLabels.period_historical || 'Histórico completo'}</option>
-                  <option value="365">{uiLabels.period_365 || 'Últimos 365 días'}</option>
-                  <option value="90">{uiLabels.period_90 || 'Últimos 90 días'}</option>
-                  <option value="30">{uiLabels.period_30 || 'Últimos 30 días'}</option>
-                  <option value="7">{uiLabels.period_7 || 'Últimos 7 días'}</option>
-                </select>
-              </label>
+              {geocodingCandidates.length ? (
+                <div className="mt-3 space-y-2">
+                  {geocodingCandidates.slice(0, 3).map((candidate, index) => {
+                    const key = String(candidate.record_id ?? candidate.ticket_id ?? candidate.address ?? index);
+                    return (
+                      <div key={key} className="rounded-lg bg-muted/40 px-3 py-2">
+                        <p className="line-clamp-1 text-sm font-medium">
+                          {candidate.address || candidate.label || 'Dirección pendiente'}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          {candidate.category ? <Badge variant="outline">{candidate.category}</Badge> : null}
+                          {candidate.source ? <Badge variant="outline">{candidate.source}</Badge> : null}
+                          {candidate.reason_code && uiLabels[`reason_${candidate.reason_code}`]
+                            ? <span>{uiLabels[`reason_${candidate.reason_code}`]}</span> : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
 
-              {filterControls.length ? (
-                <div className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
-                  {filterControls.map((config) => (
-                    <label
-                      key={config.key}
-                      htmlFor={`heatmap-filter-${config.key}`}
-                      className="space-y-1 text-xs font-medium text-muted-foreground"
-                    >
-                      <span>{config.label}</span>
-                      <select
-                        aria-label={config.label}
-                        aria-describedby={config.unavailableReason ? `heatmap-filter-${config.key}-status` : undefined}
-                        disabled={Boolean(config.unavailableReason)}
-                        id={`heatmap-filter-${config.key}`}
-                        value={filters[config.queryParam] ?? ''}
-                        onChange={(event) => {
-                          const nextValue = event.target.value.trim();
-                          onFiltersChange((current) => {
-                            const next = { ...current };
-                            if (nextValue) {
-                              next[config.queryParam] = nextValue;
-                            } else {
-                              delete next[config.queryParam];
-                            }
-                            return next;
-                          });
-                        }}
-                        className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground shadow-sm transition focus:border-primary"
-                      >
-                        <option value="">{allLabel}</option>
-                        {config.options.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.count !== undefined ? `${option.label} (${formatNumber(option.count)})` : option.label}
-                          </option>
-                        ))}
-                      </select>
-                      {config.unavailableReason ? (
-                        <span id={`heatmap-filter-${config.key}-status`} className="block text-[11px] leading-4 text-muted-foreground">
-                          {config.unavailableReason === 'privacy'
-                            ? 'Segmentación territorial protegida por privacidad.'
-                            : 'Sin zonas verificadas. Las ubicaciones pendientes no se ofrecen como zonas.'}
-                        </span>
+              {tecnico && (geocodingActionTitle || geocodingActionEndpoint) ? (
+                <div className="mt-3 rounded-lg border border-dashed bg-muted/20 p-3">
+                  <div className="flex items-start gap-2">
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {geocodingActionTitle || 'Acción de geocodificación disponible'}
+                      </p>
+                      {geocodingActionEndpoint && uiLabels.geocoding_technical_details ? (
+                        <details className="mt-1 text-xs text-muted-foreground">
+                          <summary className="cursor-pointer">{uiLabels.geocoding_technical_details}</summary>
+                          <p className="mt-1 break-all font-mono text-[11px]">
+                            {geocodingActionMethod ?? 'PATCH'} {geocodingActionEndpoint}
+                          </p>
+                        </details>
                       ) : null}
-                    </label>
-                  ))}
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <div className="mt-3 rounded-lg border border-dashed bg-muted/20 p-3 text-sm text-muted-foreground">
-                  Los filtros aparecen cuando el backend publica facets, segmentos o puntos con metadatos.
-                </div>
-              )}
+              ) : null}
 
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant="secondary">
-                  {visiblePointsLabel}: {formatNumber(filteredPoints.length)}
-                </Badge>
-                {activeFilterSummaries.map((filter) => (
-                  <Button
-                    key={`${filter.queryParam}-${filter.value}`}
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-7 gap-1 px-2 text-xs"
-                    aria-label={`Quitar filtro ${filter.label} ${filter.optionLabel}`}
-                    onClick={() =>
-                      onFiltersChange((current) => {
-                        const next = { ...current };
-                        delete next[filter.queryParam];
-                        return next;
-                      })
-                    }
-                  >
-                    <span className="font-medium">{filter.label}</span>
-                    <span>{filter.optionLabel}</span>
-                    <X className="h-3 w-3" />
-                  </Button>
-                ))}
-              </div>
-              {backendAppliedFilters.length ? (
-                <p className="mt-2 break-words text-[11px] text-muted-foreground">
-                  {backendFiltersLabel}: {backendAppliedFilters.map((filter) => `${filter.key}=${filter.value}`).join(', ')}
-                </p>
+              {openGeocodingHref && openGeocodingLabel ? (
+                <Button asChild size="sm" variant="outline" className="mt-3 w-full justify-start">
+                  <Link to={openGeocodingHref}>
+                    <Route className="h-4 w-4" />
+                    {openGeocodingLabel}
+                  </Link>
+                </Button>
               ) : null}
             </div>
 
@@ -3911,81 +3751,9 @@ function OperationsHeatmapPanel({
             </div>
             </OperationsDisclosure>
 
-            <div className="rounded-xl border bg-background p-3 shadow-sm">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-2">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                    <DatabaseZap className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">{uiLabels.geocoding_queue || 'Cola de geocodificación'}</p>
-                    <p className="text-lg font-semibold">{candidateCountLabel}</p>
-                  </div>
-                </div>
-                {geocodingStatus ? <Badge variant={statusVariant(geocodingStatus)}>{statusLabel(geocodingStatus)}</Badge> : null}
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {geocodingCandidates.length
-                  ? uiLabels.geocoding_queue_description
-                  : geocoding
-                    ? uiLabels.geocoding_queue_empty
-                    : uiLabels.geocoding_queue_unavailable}
-              </p>
-
-              {geocodingCandidates.length ? (
-                <div className="mt-3 space-y-2">
-                  {geocodingCandidates.map((candidate, index) => {
-                    const key = String(candidate.record_id ?? candidate.ticket_id ?? candidate.address ?? index);
-                    return (
-                      <div key={key} className="rounded-lg border bg-muted/20 p-3">
-                        <p className="line-clamp-1 text-sm font-medium">
-                          {candidate.address || candidate.label || 'Dirección pendiente'}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-1 text-xs text-muted-foreground">
-                          {candidate.category ? <Badge variant="outline">{candidate.category}</Badge> : null}
-                          {candidate.source ? <Badge variant="outline">{candidate.source}</Badge> : null}
-                          {candidate.reason_code && uiLabels[`reason_${candidate.reason_code}`]
-                            ? <span>{uiLabels[`reason_${candidate.reason_code}`]}</span> : null}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              {geocodingActionTitle || geocodingActionEndpoint ? (
-                <div className="mt-3 rounded-lg border border-dashed bg-muted/20 p-3">
-                  <div className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">
-                        {geocodingActionTitle || 'Acción de geocodificación disponible'}
-                      </p>
-                      {geocodingActionEndpoint && uiLabels.geocoding_technical_details ? (
-                        <details className="mt-1 text-xs text-muted-foreground">
-                          <summary className="cursor-pointer">{uiLabels.geocoding_technical_details}</summary>
-                          <p className="mt-1 break-all font-mono text-[11px]">
-                            {geocodingActionMethod ?? 'PATCH'} {geocodingActionEndpoint}
-                          </p>
-                        </details>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              {openGeocodingHref && openGeocodingLabel ? (
-                <Button asChild size="sm" variant="outline" className="mt-3 w-full justify-start">
-                  <Link to={openGeocodingHref}>
-                    <Route className="h-4 w-4" />
-                    {openGeocodingLabel}
-                  </Link>
-                </Button>
-              ) : null}
-            </div>
-
-            {demographicItems.length || demographicBreakdowns.length ? (
-              <div className="rounded-xl border bg-background p-3 shadow-sm">
+            {demographicItems.some((item) => (readNumber(item.value) ?? 0) > 0) || demographicBreakdowns.length ? (
+              <OperationsDisclosure label="Edad y género">
+              <div>
                 <div className="flex min-w-0 items-start gap-2">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <Users className="h-4 w-4" />
@@ -4016,6 +3784,7 @@ function OperationsHeatmapPanel({
                   </div>
                 ) : null}
               </div>
+              </OperationsDisclosure>
             ) : null}
           </aside>
         </div>
@@ -4164,13 +3933,13 @@ function OperationsHeatmapPanel({
 
 function ActionCenterPanel({
   items,
-  summary,
+  tenantSlug,
   loading,
   error,
   refetch,
 }: {
   items: OperationsActionItem[];
-  summary?: Record<string, unknown>;
+  tenantSlug: string;
   loading: boolean;
   error: unknown;
   refetch: () => void;
@@ -4192,14 +3961,6 @@ function ActionCenterPanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {summary ? (
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            {Object.entries(summary).slice(0, 4).map(([key, value]) => (
-              <MetricMini key={key} label={key} value={formatNumber(value)} />
-            ))}
-          </div>
-        ) : null}
-
         {error && !items.length ? (
           <ViewState status="partial" description={getErrorMessage(error, 'No se pudieron cargar las recomendaciones.')} className="min-h-[180px]" />
         ) : null}
@@ -4209,7 +3970,7 @@ function ActionCenterPanel({
         ) : null}
 
         {items.slice(0, 8).map((item, index) => (
-          <ActionItemRow key={item.id || item.reason_code || item.title || index} item={item} />
+          <ActionItemRow key={item.id || item.reason_code || item.title || index} item={item} tenantSlug={tenantSlug} />
         ))}
       </CardContent>
     </Card>
@@ -4258,7 +4019,9 @@ function BreakdownRow({ item }: { item: OperationsBucketItem }) {
   );
 }
 
-function ActionItemRow({ item }: { item: OperationsActionItem }) {
+/** Without an organization to check the destination against, the action is only described. */
+function ActionItemRow({ item, tenantSlug }: { item: OperationsActionItem; tenantSlug?: string }) {
+  const href = tenantSlug ? hrefDePendiente(actionHref(item), tenantSlug) : undefined;
   const title = asString(item.title) ?? asString(item.label) ?? 'Acción recomendada';
   const description = asString(item.description);
   const impact = asString(item.impact);
@@ -4272,9 +4035,10 @@ function ActionItemRow({ item }: { item: OperationsActionItem }) {
         </div>
         {item.priority ? <Badge variant={priorityVariant(item.priority)}>{priorityLabel(item.priority)}</Badge> : null}
       </div>
-      <div className="mt-3 flex flex-wrap gap-1 text-xs">
+      {impact || href ? <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        {href ? <Button asChild size="sm" variant="outline" className="min-h-11 sm:min-h-9"><Link to={href}>{asString(item.action_label) ?? 'Abrir'}<ChevronRight className="h-4 w-4" aria-hidden="true" /></Link></Button> : null}
         {impact ? <Badge variant="secondary">{impact}</Badge> : null}
-      </div>
+      </div> : null}
     </div>
   );
 }
@@ -4286,12 +4050,27 @@ function MiniList({ title, items }: { title: string; items: OperationsBucketItem
       <p className="text-sm font-medium">{title}</p>
       <div className="mt-2 space-y-1">
         {items.slice(0, 4).map((item, index) => (
-          <div key={item.id || item.key || index} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="truncate">{itemLabel(item)}</span>
-            <span className="font-medium">{formatNumber(itemValue(item))}</span>
+          <div key={item.id || item.key || index} className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span className="truncate">{sentence(itemLabel(item))}</span>
+            <span className="font-semibold tabular-nums text-foreground">{formatNumber(itemValue(item))}</span>
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function SinCubrir({ title, items }: { title: string; items: OperationsBucketItem[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="rounded-xl border border-border/70 bg-background p-3">
+      <p className="text-sm font-semibold">{title}</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {items.slice(0, 12).map((item, index) => {
+          const cases = readNumber(item.count, item.value, item.total);
+          return <li key={item.id || item.key || index} className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-2.5 py-1 text-sm">{sentence(itemLabel(item))}{cases !== undefined ? <strong className="tabular-nums">{formatNumber(cases)}</strong> : null}</li>;
+        })}
+      </ul>
     </div>
   );
 }

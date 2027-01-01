@@ -606,6 +606,12 @@ const renderMapa = (...args: Parameters<typeof renderPanel>) => {
   window.history.replaceState(null, '', '#operations-heatmap');
   return renderPanel(...args);
 };
+/** The same board as whoever runs the platform sees it: with the providers and the server's settings. */
+const renderComoPlataforma = () => {
+  panelAuthority.role = 'superadmin';
+  panelAuthority.privateSlug = 'actor-home';
+  return renderPanel(false, '/perfil?tenant_slug=junin');
+};
 const renderPanel = (observeLocation = false, initialEntry = '/') => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -816,7 +822,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(within(category).getAllByRole('option')).toHaveLength(8);
     expect(within(category).getByRole('option', { name: 'Árbol / Poda (9)' })).toHaveAttribute('value', 'arbol');
     expect(screen.queryByTestId('premium-territory-heatmap')).toBeNull();
-    expect(screen.getByText('Mapa sin puntos operativos')).toBeInTheDocument();
+    expect(screen.getByText('Todavía no hay casos con ubicación en este período')).toBeInTheDocument();
     expect(screen.queryByText(/Los filtros aparecen cuando/)).toBeNull();
     expect(screen.queryByLabelText('Barrio')).toBeNull();
     fireEvent.change(category, { target: { value: 'luminarias' } });
@@ -825,7 +831,7 @@ describe('OperationsDashboardPanel territory UX', () => {
       contract_version: 'operations.category_provenance.v1', methods: [{ key: 'identity', count: 35 }], fuzzy_matching: false, writes_performed: false,
     });
     expect(screen.queryByTestId('premium-territory-heatmap')).toBeNull();
-    expect(screen.getByText('Mapa sin puntos operativos')).toBeInTheDocument();
+    expect(screen.getByText('Todavía no hay casos con ubicación en este período')).toBeInTheDocument();
   });
 
   it.each(['wrong contract', 'wrong facet tenant', 'privacy suppressed'])('does not promote territorial category metadata with %s', async (reason) => {
@@ -835,10 +841,10 @@ describe('OperationsDashboardPanel territory UX', () => {
     if (reason === 'privacy suppressed') fixture.privacy!.suppressed = { categories: true };
     mocks.getOperationsHeatmapV2.mockResolvedValue(fixture);
     renderMapa();
-    await screen.findByText('Centro territorial');
+    await screen.findByText('Mapa de casos');
     expect(screen.queryByLabelText('Categoría')).toBeNull();
     expect(screen.queryByTestId('premium-territory-heatmap')).toBeNull();
-    expect(screen.getByText('Mapa sin puntos operativos')).toBeInTheDocument();
+    expect(screen.getByText('Todavía no hay casos con ubicación en este período')).toBeInTheDocument();
   });
 
   it('waits through ten seconds of startup before dispatching and accepting the eight private reads', async () => {
@@ -907,9 +913,27 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByText('Actualización por consulta')).toBeVisible();
     expect(screen.getByText('Consulta periódica')).toBeVisible();
     expect(screen.queryByText(/^activo$/i)).not.toBeInTheDocument();
-    const details = screen.getByText('Detalles de la actualización de ubicación').closest('details');
+    // The address of the service is for whoever runs the platform, not for the team that answers the cases.
+    expect(screen.queryByText('Detalles de la actualización de ubicación')).toBeNull();
+  });
+
+  it('keeps the technical detail of the location update for the platform, folded', async () => {
+    window.history.replaceState(null, '', '#operations-heatmap');
+    renderComoPlataforma();
+    const details = (await screen.findByText('Detalles de la actualización de ubicación')).closest('details');
     expect(details).not.toHaveAttribute('open');
     expect(details).toHaveTextContent('/api/tickets/{record_id}/ubicacion');
+  });
+
+  it('says why the map is off when the cases do have a place', async () => {
+    mocks.getOperationsHeatmapV2.mockResolvedValue(heatmapFixture({
+      points: [], render_contract: { state: 'empty', layers: [], can_render_heatmap: false },
+      jurisdiction: { map_eligibility_state: 'blocked', unverified_coordinate_records: 42 } as OperationsHeatmapV1['jurisdiction'],
+    }));
+    renderMapa();
+    expect(await screen.findByText('El mapa todavía no está habilitado')).toBeVisible();
+    expect(screen.getByText(/Hay 42 casos con ubicación\. Para mostrarlos falta cargar el límite oficial/)).toBeVisible();
+    expect(screen.queryByText('Todavía no hay casos con ubicación en este período')).toBeNull();
   });
 
   it('preserves the verified SuperAdmin selection when opening the executive claim queue', async () => {
@@ -919,7 +943,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     fixture.queue_truth = { queue_snapshot: { links: { open: '/perfil?tab=tickets&focus=open_queue' } } };
     mocks.getOperationsDashboardV2.mockResolvedValue(fixture);
     renderPanel(true, '/perfil?tenant_slug=junin');
-    const link = await screen.findByRole('link', { name: 'Abrir bandeja de reclamos' });
+    const link = await screen.findByRole('link', { name: /Abrir bandeja de reclamos/ });
     const destination = '/perfil?tab=tickets&focus=open_queue&tenant_slug=junin';
     expect(link).toHaveAttribute('href', destination);
     const reads = mocks.getOperationsDashboardV2.mock.calls.length;
@@ -943,7 +967,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     mocks.getOperationsDashboardV2.mockResolvedValue(fixture);
     renderPanel();
     await screen.findByTestId('operations-command-cockpit');
-    expect(screen.queryByRole('link', { name: 'Abrir bandeja de reclamos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Abrir bandeja de reclamos/ })).not.toBeInTheDocument();
   });
 
   it('keeps the executive queue unavailable without a confirmed response origin', async () => {
@@ -952,7 +976,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     mocks.getOperationsDashboardV2.mockResolvedValue(fixture);
     renderPanel();
     await screen.findByTestId('operations-command-cockpit');
-    expect(screen.queryByRole('link', { name: 'Abrir bandeja de reclamos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Abrir bandeja de reclamos/ })).not.toBeInTheDocument();
   });
 
   it('associates the backend period label with the selector and preserves category filters when changing it', async () => {
@@ -1064,15 +1088,15 @@ describe('OperationsDashboardPanel territory UX', () => {
     abrirParte('Equipo');
     expect(screen.getByText('Equipo publicado')).toBeVisible();
     abrirParte('Encuestas y canales');
-    fireEvent.click(screen.getByText('Detalle de participación y canales'));
+    // With nothing else in that part, the detail is already open.
     expect(screen.getByText('Canal publicado')).toBeVisible();
     expect(screen.getByText('Equipo publicado')).not.toBeVisible();
     abrirParte('Integraciones IA');
     expect(provider).toBeVisible();
-    expect(provider).toHaveTextContent('Estado IA no disponible');
+    expect(provider).toHaveTextContent('No pudimos consultar el estado de la inteligencia artificial');
     for (const [name, calls] of reads) expect(mocks[name as keyof typeof mocks]).toHaveBeenCalledTimes(calls);
     fireEvent.click(within(provider).getByRole('button', { name: 'Actualizar integraciones IA' }));
-    await waitFor(() => expect(provider).toHaveTextContent('Gemini'));
+    await waitFor(() => expect(provider).toHaveTextContent('Responder mensajes'));
     expect(mocks.getOperationsAIProviderStatusV2).toHaveBeenCalledTimes(2);
     abrirParte('Resumen');
     fireEvent.click(screen.getByRole('link', { name: /Revisar cola IA/i }));
@@ -1103,8 +1127,6 @@ describe('OperationsDashboardPanel territory UX', () => {
     renderPanel();
 
     expect(await screen.findByTestId('operations-command-cockpit')).toBeTruthy();
-    expect(screen.getByText('Cabina de mando')).toBeTruthy();
-    expect(screen.getByText('Vista ejecutiva para operar ahora')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Abrir bandeja de reclamos/i }).getAttribute('href')).toBe('/perfil?tab=tickets&tenant_slug=junin');
     fireEvent.click(screen.getByText('Actividad adicional'));
     expect(screen.getByRole('link', { name: /Abrir pedidos asistidos/i }).getAttribute('href')).toBe('/pedidos?focus=assisted&tenant_slug=junin');
@@ -1127,7 +1149,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(commercePanel.querySelector('a')?.getAttribute('href')).toBe(
       '/perfil?tab=pedidos&order_id=conversational%3A2&focus=assisted_order_queue',
     );
-    expect(await screen.findByText('Centro territorial')).toBeTruthy();
+    expect(await screen.findByText('Mapa de casos')).toBeTruthy();
     const decisionBrief = screen.getByTestId('territorial-decision-brief');
     expect(decisionBrief).toHaveTextContent('Mesa territorial inteligente');
     expect(decisionBrief).toHaveTextContent('Donde actuar, por que y con que prioridad');
@@ -1153,7 +1175,6 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByText('Cola de geocodificación')).toBeTruthy();
     expect(screen.getByText('1 pendiente')).toBeTruthy();
     expect(screen.getByText('Av. San Martin 123, Junin')).toBeTruthy();
-    expect(screen.getByText('Geocodificar direcciones pendientes')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Tickets reclamos y casos/i }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: /Ai risk riesgo y prioridad IA/i }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByTestId('premium-territory-heatmap').textContent).toContain('premium map 2 puntos');
@@ -1286,7 +1307,7 @@ describe('OperationsDashboardPanel territory UX', () => {
 
     expect(await screen.findByTestId('operations-command-cockpit')).toBeTruthy();
     expect(screen.queryByTestId('operations-queue-truth')).toBeNull();
-    expect(screen.getByText('Cobertura SLA de backlog no publicada')).toBeTruthy();
+    expect(screen.getByText('Todavía sin datos de plazos')).toBeTruthy();
     expect(screen.queryByText('Bandeja operativa sin vencidos publicados')).toBeNull();
   });
 
@@ -1389,21 +1410,20 @@ describe('OperationsDashboardPanel territory UX', () => {
     renderPanel();
 
     const queuePanel = await screen.findByTestId('operations-queue-truth');
-    expect(queuePanel).toHaveTextContent('Cola operativa actual');
-    expect(queuePanel).toHaveTextContent('corte operativo');
-    expect(queuePanel).not.toHaveTextContent('snapshot');
-    expect(queuePanel).toHaveTextContent('Los drilldowns exactos están pendientes');
-    expect(queuePanel).toHaveTextContent('SLA conocido 8/12');
-    expect(queuePanel).toHaveTextContent('4 casos no tienen evidencia SLA verificable');
-    expect(queuePanel).toHaveTextContent('2 casos con fecha futura fueron excluidos de la cola');
-    expect(queuePanel).toHaveTextContent('1 caso sin fecha de creacion sigue visible');
-    expect(queuePanel).toHaveTextContent('fechas futuras quedan en cuarentena');
-    expect(queuePanel).toHaveTextContent('2/8 casos con SLA conocido');
-    expect(queuePanel).toHaveTextContent('6 creados');
-    expect(queuePanel).toHaveTextContent('No se mezcla con el backlog actual');
-    expect(screen.queryByRole('link', { name: /Backlog abierto/i })).toBeNull();
+    expect(queuePanel).toHaveTextContent('Casos abiertos ahora');
+    expect(queuePanel).not.toHaveTextContent(/snapshot|backlog|SLA|drilldown|cuarentena/i);
+    expect(queuePanel).toHaveTextContent('4 casos no tienen plazo de respuesta cargado: no sabemos si están atrasados.');
+    expect(queuePanel).toHaveTextContent('2 casos con fecha futura no se cuentan');
+    expect(queuePanel).toHaveTextContent('1 caso se cuenta aunque no tiene fecha de creación.');
+    expect(queuePanel).toHaveTextContent('de 8 con plazo cargado');
+    expect(queuePanel).toHaveTextContent('6 entraron en el período');
+    abrirParte('Reclamos');
+    // A figure is a way in only when the address says which filter the tray opens with.
+    expect(within(queuePanel).getByRole('link', { name: /Sin responsable/ })).toHaveAttribute('href', '/perfil?tab=tickets&focus=unassigned_open_queue&agent=unassigned&tenant_slug=junin');
+    expect(within(queuePanel).queryByRole('link', { name: /Fuera de plazo/ })).toBeNull();
+    abrirParte('Resumen');
     expect(screen.queryByRole('link', { name: /Menos de 1 hora/i })).toBeNull();
-    expect(screen.getByText(/2 vencidos confirmados/)).toBeTruthy();
+    expect(screen.getByText(/2 fuera de plazo/)).toBeTruthy();
     expect(screen.queryByText('Bandeja operativa sin vencidos publicados')).toBeNull();
     expect(screen.getByRole('link', { name: /Abrir bandeja de reclamos/i }).getAttribute('href')).toBe(
       '/perfil?tab=tickets&focus=open_queue&tenant_slug=junin',
@@ -1418,7 +1438,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     try {
       renderMapa();
 
-      expect(await screen.findByText('Centro territorial')).toBeTruthy();
+      expect(await screen.findByText('Mapa de casos')).toBeTruthy();
       expect(intervalSpy).toHaveBeenCalledWith(expect.any(Function), 20_000);
     } finally {
       intervalSpy.mockRestore();
@@ -1428,7 +1448,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('refreshes operational analytics after coalescing a scoped realtime event', async () => {
     renderMapa();
 
-    expect(await screen.findByText('Centro territorial')).toBeTruthy();
+    expect(await screen.findByText('Mapa de casos')).toBeTruthy();
     const initialHeatmapCalls = mocks.getOperationsHeatmapV2.mock.calls.length;
     const initialDashboardCalls = mocks.getOperationsDashboardV2.mock.calls.length;
     expect(socketMocks.socket.on).toHaveBeenCalledWith('ticket.updated', expect.any(Function));
@@ -1447,7 +1467,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('ignores realtime operations events scoped to another tenant', async () => {
     renderMapa();
 
-    expect(await screen.findByText('Centro territorial')).toBeTruthy();
+    expect(await screen.findByText('Mapa de casos')).toBeTruthy();
     const initialHeatmapCalls = mocks.getOperationsHeatmapV2.mock.calls.length;
 
     socketMocks.emit('ticket.updated', {
@@ -1486,7 +1506,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByRole('button', { name: /Refrescar resumen/i })).toBeTruthy();
     expect(screen.getByTestId('operations-command-cockpit')).toBeTruthy();
     expect(screen.getByTestId('operations-heatmap')).toBeTruthy();
-    expect(screen.getByText('Centro territorial')).toBeTruthy();
+    expect(screen.getByText('Mapa de casos')).toBeTruthy();
     expect(screen.getByTestId('operations-ai-queue')).toBeTruthy();
     expect(screen.getByText('continuidad activa')).toBeTruthy();
   });
@@ -1494,11 +1514,10 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('renders the AI operations queue for tickets, assisted orders and surveys', async () => {
     renderPanel();
 
-    expect(await screen.findByText('Cola IA operativa')).toBeTruthy();
+    expect(await screen.findByText('Para mirar primero')).toBeTruthy();
     expect(screen.getAllByText('Valeria IA-Analytics').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('3 items')).toBeTruthy();
-    expect(screen.getByText('1 alta')).toBeTruthy();
-    expect(screen.getAllByText('solo lectura').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('3 casos')).toBeTruthy();
+    expect(screen.getByText('1 urgente')).toBeTruthy();
     expect(screen.getByText('Reclamo requiere revision humana')).toBeTruthy();
     expect(screen.getAllByText('Pedido asistido requiere revision').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Encuesta o votacion en monitoreo')).toBeTruthy();
@@ -1518,8 +1537,30 @@ describe('OperationsDashboardPanel territory UX', () => {
     });
   });
 
-  it('renders tenant scoped AI provider status without exposing internals', async () => {
+  it('tells a client what the assistant can do, never how the server is set up', async () => {
     renderPanel();
+
+    const panel = await screen.findByTestId('operations-ai-provider-status');
+    abrirParte('Integraciones IA');
+    await waitFor(() => expect(within(panel).getAllByRole('listitem')).toHaveLength(5));
+    expect(panel).toHaveTextContent('Qué puede hacer el asistente');
+    expect(within(panel).getByText('Leer fotos').closest('li')).toHaveTextContent('Preparado');
+    expect(within(panel).getByText('Atender llamadas').closest('li')).toHaveTextContent('Todavía no');
+    expect(panel).not.toHaveTextContent(/[A-Z]{3,}_[A-Z]{3,}|OpenAI|Gemini|Hugging|credencial|runtime|proveedor|tenant/);
+    expect(screen.queryByTestId('openai-suite-readiness')).toBeNull();
+  });
+
+  it('hides the suggestions from a client while they are switched off', async () => {
+    mocks.getOperationsAIOpsQueueV2.mockResolvedValue({ ...aiOpsQueueFixture(), enabled: false, items: [] });
+    renderPanel();
+
+    await screen.findByTestId('operations-command-cockpit');
+    await waitFor(() => expect(screen.queryByTestId('operations-ai-queue')).toBeNull());
+    expect(screen.queryByRole('link', { name: /Revisar cola IA/ })).toBeNull();
+  });
+
+  it('renders tenant scoped AI provider status without exposing internals', async () => {
+    renderComoPlataforma();
 
     const panel = await screen.findByTestId('operations-ai-provider-status');
     expect(panel.textContent).toContain('IA operacional');
@@ -1571,7 +1612,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     };
     mocks.getOperationsAIProviderStatusV2.mockResolvedValue(providerStatus);
 
-    renderPanel();
+    renderComoPlataforma();
 
     const suite = await screen.findByTestId('openai-suite-readiness');
     expect(suite).toHaveTextContent('verificación parcial');
@@ -1618,7 +1659,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     };
     mocks.getOperationsAIProviderStatusV2.mockResolvedValue(providerStatus);
 
-    renderPanel();
+    renderComoPlataforma();
 
     const suite = await screen.findByTestId('openai-suite-readiness');
     expect(suite).toHaveTextContent('No configurada');
@@ -1629,7 +1670,7 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('keeps provider status as a recoverable card when the endpoint fails', async () => {
     mocks.getOperationsAIProviderStatusV2.mockRejectedValue(new Error('operations_ai_provider_status_timeout'));
 
-    renderPanel();
+    renderComoPlataforma();
 
     const panel = await screen.findByTestId('operations-ai-provider-status');
     expect(panel.textContent).toContain('Estado IA no disponible');
@@ -1664,8 +1705,8 @@ describe('OperationsDashboardPanel territory UX', () => {
 
     renderMapa();
 
-    expect(await screen.findByText('Mapa sin puntos operativos')).toBeTruthy();
-    expect(screen.getByText('4 direcciones pendientes de geocodificación antes de mejorar la cobertura.')).toBeTruthy();
+    expect(await screen.findByText('Todavía no hay casos con ubicación en este período')).toBeTruthy();
+    expect(screen.getByText('4 direcciones esperan que alguien confirme dónde quedan.')).toBeTruthy();
     expect(screen.getByText('4 pendientes')).toBeTruthy();
     expect(screen.queryByTestId('premium-territory-heatmap')).toBeNull();
   });
@@ -1690,8 +1731,8 @@ describe('OperationsDashboardPanel territory UX', () => {
 
     renderMapa();
 
-    expect(await screen.findByText('Mapa sin puntos operativos')).toBeTruthy();
-    expect(screen.getByText('El backend marcó el heatmap como no renderizable para este periodo.')).toBeTruthy();
+    expect(await screen.findByText('Todavía no hay casos con ubicación en este período')).toBeTruthy();
+    expect(screen.getByText(/dónde quedan\.|los vas a ver acá\./)).toBeTruthy();
     expect(screen.queryByTestId('premium-territory-heatmap')).toBeNull();
   });
 
@@ -1700,7 +1741,7 @@ describe('OperationsDashboardPanel territory UX', () => {
 
     renderMapa();
 
-    expect(await screen.findByText('Centro territorial')).toBeTruthy();
+    expect(await screen.findByText('Mapa de casos')).toBeTruthy();
     expect(screen.getByText('mapa en recuperación')).toBeTruthy();
     expect(screen.getByText('Mapa temporalmente no disponible')).toBeTruthy();
     expect(screen.getByText('El servidor no pudo responder correctamente.')).toBeTruthy();
@@ -1726,7 +1767,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByTestId('operations-workspace-status')).toHaveTextContent('con error');
   });
   it('withdraws a previously successful private map after a denied refresh', async () => {
-    renderMapa(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Mapa de casos');
     expect(screen.getByTestId('premium-territory-heatmap')).toHaveTextContent('premium map 2 puntos');
     mocks.getOperationsHeatmapV2.mockRejectedValue({ status: 403 });
     fireEvent.click(screen.getByRole('button', { name: 'Actualizar', exact: true }));
@@ -1735,7 +1776,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     expect(screen.getByTestId('operations-workspace-status')).toHaveTextContent('Se retiró la información anterior.');
   });
   it('batches a burst of tenant events into one refresh without rebuilding the AI brief', async () => {
-    renderMapa(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Mapa de casos');
     const initial = mocks.getOperationsHeatmapV2.mock.calls.length;
     const briefs = mocks.getOperationsAIBriefV2.mock.calls.length;
     for (let i = 0; i < 40; i++) socketMocks.emit('ticket.updated', { tenant_slug: 'junin' });
@@ -1755,7 +1796,7 @@ describe('OperationsDashboardPanel territory UX', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     window.history.replaceState(null, '', '#operations-heatmap');
     const view = render(<MemoryRouter><QueryClientProvider client={client}><OperationsDashboardPanel /></QueryClientProvider></MemoryRouter>);
-    await screen.findByText('Centro territorial');
+    await screen.findByText('Mapa de casos');
     fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'alumbrado' } });
     await waitFor(() => expect(mocks.getOperationsHeatmapV2).toHaveBeenLastCalledWith(expect.objectContaining({ categoria: 'alumbrado' })));
     tenantContext.slug = 'tierra-del-fuego';
@@ -1769,14 +1810,14 @@ describe('OperationsDashboardPanel territory UX', () => {
   it('does not mix global hotspots with a filtered territorial response', async () => {
     const data = dashboardFixture(); data.maps = { heatmap: { hotspots: [{ label: 'GLOBAL OUTSIDE FILTER', value: 9 }] } };
     mocks.getOperationsDashboardV2.mockResolvedValue(data);
-    renderMapa(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Mapa de casos');
     expect(screen.getAllByText('GLOBAL OUTSIDE FILTER').length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'alumbrado' } });
     await waitFor(() => expect(screen.queryByText('GLOBAL OUTSIDE FILTER')).not.toBeInTheDocument());
   });
   it('reads all private operations only from the verified actor after a public visit', async () => {
     tenantContext.slug = 'tierra-del-fuego';
-    renderMapa(); await screen.findByText('Centro territorial');
+    renderMapa(); await screen.findByText('Mapa de casos');
     for (const [name, read] of Object.entries(mocks)) {
       if (name === 'ensureReady') continue;
       expect(read.mock.calls.length).toBeGreaterThan(0);
