@@ -119,6 +119,23 @@ const FilterSelectionConsumer = () => {
   );
 };
 
+const UnreadConsumer = () => {
+  const { selectedTicket, filteredTickets, setFilters, selectTicket, updateTicket, refreshTickets } = useTickets();
+  const marcarLeido = () => selectedTicket && updateTicket(selectedTicket.id, {
+    hasUnreadMessages: false, collaboration_state: { has_unread: false, unread_viewer_count: 0 },
+  } as never);
+  return (
+    <div>
+      <span data-testid="selected-ticket">{selectedTicket?.nro_ticket ?? 'none'}</span>
+      <span data-testid="visible-tickets">{filteredTickets.map((ticket) => ticket.nro_ticket).join(',')}</span>
+      <button type="button" onClick={() => setFilters((current) => ({ ...current, unread: 'unread' }))}>solo sin leer</button>
+      {filteredTickets.map((ticket) => <button key={ticket.id} type="button" onClick={() => selectTicket(ticket.id)}>abrir {ticket.nro_ticket}</button>)}
+      <button type="button" onClick={marcarLeido}>leído</button>
+      <button type="button" onClick={() => void refreshTickets()}>actualizar</button>
+    </div>
+  );
+};
+
 const CachedInboxConsumer = () => {
   const { tickets, selectedTicket, loading, error } = useTickets();
   return (
@@ -879,6 +896,33 @@ describe('TicketContext unread delta reconciliation', () => {
         unread: 'unread',
       });
     });
+  });
+
+  it('opens nothing by itself among the unread, and keeps the one being read until another is opened', async () => {
+    const caso = (id: number, sinLeer: boolean) => ({
+      id, tipo: 'municipio', nro_ticket: `REC-${id}`, asunto: `Caso ${id}`, estado: 'abierto', channel: 'web',
+      fecha: '2026-03-21T10:00:00.000Z', collaboration_state: { has_unread: sinLeer, unread_viewer_count: 0 },
+    });
+    getTicketsMock.mockResolvedValueOnce({ tickets: [caso(1, true), caso(2, true), caso(3, false)] });
+    render(<TicketProvider><UnreadConsumer /></TicketProvider>);
+    await waitFor(() => expect(screen.getByTestId('selected-ticket').textContent).not.toBe('none'));
+
+    getTicketsMock.mockResolvedValue({ tickets: [caso(1, true), caso(2, true)] });
+    fireEvent.click(screen.getByRole('button', { name: 'solo sin leer' }));
+    await waitFor(() => expect(getTicketsMock).toHaveBeenLastCalledWith('demo', { page: 1, unread: 'unread' }));
+    await waitFor(() => expect(screen.getByTestId('visible-tickets').textContent).toBe('REC-1,REC-2'));
+    expect(screen.getByTestId('selected-ticket').textContent).toBe('none');
+
+    fireEvent.click(screen.getByRole('button', { name: 'abrir REC-1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'leído' }));
+    expect(screen.getByTestId('selected-ticket').textContent).toBe('REC-1');
+    expect(screen.getByTestId('visible-tickets').textContent).toBe('REC-1,REC-2');
+
+    // The service no longer lists it: the conversation stays open and the next one does not open by itself.
+    getTicketsMock.mockResolvedValue({ tickets: [caso(2, true)] });
+    fireEvent.click(screen.getByRole('button', { name: 'actualizar' }));
+    await waitFor(() => expect(screen.getByTestId('visible-tickets').textContent).toBe('REC-2'));
+    expect(screen.getByTestId('selected-ticket').textContent).toBe('REC-1');
   });
 
   it('normalizes deep-link category filters before calling the backend and local inbox filter', async () => {

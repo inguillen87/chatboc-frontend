@@ -97,9 +97,15 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
   const nextAction = formatTicketOptionalLabel(ticket.recommended_next_action);
   const priorityTone = (priorityLabel || '').toLowerCase();
   const unreadViewers = Number(ticket.collaboration_state?.unread_viewer_count || 0);
+  // How many messages, when the service says so. How many people have not read it is another number, not this one.
+  const unreadMessages = Number((ticket.collaboration_state as { unread_count?: number } | null | undefined)?.unread_count || 0);
   const activeViewers = Number(ticket.collaboration_state?.active_viewers_count || 0);
-  const hasUnread = ticket.hasUnreadMessages || unreadViewers > 0;
-  const unreadBadgeLabel = unreadViewers > 0 ? unreadViewers : 1;
+  const hasUnread = ticket.hasUnreadMessages || ticket.collaboration_state?.has_unread === true || unreadMessages > 0 || unreadViewers > 0;
+  const unreadMark = hasUnread && !isSelected ? (
+    <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground', unreadMessages > 0 ? 'min-h-5 min-w-5 px-1' : 'h-2.5 w-2.5')}>
+      {unreadMessages > 0 ? unreadMessages : null}<span className="sr-only"> sin leer</span>
+    </span>
+  ) : null;
 
   const { timezone, locale } = useDateSettings();
   const createdDate = shiftDateByHours(ticket.fecha, -3);
@@ -172,14 +178,6 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
         aria-describedby={[ariaDescribedBy, slaSource ? slaDescriptionId : undefined].filter(Boolean).join(' ') || undefined}
         aria-label={`Abrir caso ${ticket.nro_ticket || ticket.id}`}
       >
-        {hasUnread && !isSelected && (
-          <span
-            className="absolute right-2 top-2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground animate-pulse"
-            aria-label={`${unreadBadgeLabel} sin leer`}
-          >
-            {unreadBadgeLabel}
-          </span>
-        )}
         <div className="flex min-w-0 items-start gap-2.5">
           <IdentityAvatar
             name={displayName}
@@ -205,7 +203,7 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <span className="text-[10px] font-medium text-slate-700 dark:text-slate-300">{formattedTime}</span>
+                <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-700 dark:text-slate-300">{unreadMark}{formattedTime}</span>
                 <span className={statusClass}>{statusLabel}</span>
               </div>
             </div>
@@ -265,15 +263,6 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
       aria-describedby={ariaDescribedBy}
       aria-label={`Abrir caso ${ticket.nro_ticket || ticket.id}`}
     >
-      {hasUnread && !isSelected && (
-        <span
-          className="absolute top-3 right-3 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground shadow-sm animate-pulse"
-          aria-label={`${unreadBadgeLabel} sin leer`}
-        >
-          {unreadBadgeLabel}
-        </span>
-      )}
-      
       <div className="mb-2.5 flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <IdentityAvatar name={displayName} avatarUrl={avatarUrl} source={avatarSource} consented={avatar.consented} size="lg" />
@@ -297,6 +286,7 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
 
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+            {unreadMark}
             <Clock className="w-3 h-3 text-muted-foreground/70" />
             {formattedTime}
           </span>

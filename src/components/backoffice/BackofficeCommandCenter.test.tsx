@@ -79,7 +79,7 @@ describe('BackofficeCommandCenter SLA evidence', () => {
       screen.getByText('Todavía no hay datos suficientes para evaluar los plazos.'),
       screen.getByText('Plazo sin verificar'),
       screen.getByText('Casos abiertos sin un plazo de atención que se pueda comprobar.'),
-      screen.getByText('Falta información verificable de responsables para el total de casos y pedidos.'),
+      screen.getByText('Todavía no hay información para saber qué casos no tienen responsable.'),
     ];
     expect(details).not.toHaveAttribute('open');
     for (const explanation of explanations) {
@@ -110,7 +110,7 @@ describe('BackofficeCommandCenter SLA evidence', () => {
     mocks.requestExecutiveSummary.mockResolvedValue({ headline: 'Resumen solicitado por el operador' });
     await renderSummary({ open: 55 });
     const refresh = screen.getByRole('button', { name: 'Actualizar', exact: true });
-    const disclosure = screen.getByText('Detalle de los indicadores');
+    const disclosure = screen.getByText('Detalle de los indicadores').closest('summary')!;
     await user.tab();
     expect(refresh).toHaveFocus();
     await user.keyboard('{Enter}');
@@ -257,10 +257,10 @@ describe('BackofficeCommandCenter SLA evidence', () => {
     }
     const team = screen.getByRole('heading', { name: 'Equipo activo' }).parentElement!.parentElement!;
     expect(within(team).getByText('1', { selector: 'p.text-2xl' })).toBeInTheDocument();
-    const unassigned = screen.getByRole('heading', { name: 'Sin responsable' }).parentElement!.parentElement!;
-    expect(within(unassigned).getByText('—')).toBeInTheDocument();
+    const unassigned = screen.getByRole('heading', { name: 'Casos sin responsable' }).parentElement!.parentElement!;
+    // Cases only: the orders that do not say who has them do not hide how many cases nobody took.
+    expect(within(unassigned).getByText('55', { selector: 'p.text-2xl' })).toBeInTheDocument();
     expect(unassigned.className).not.toContain('emerald');
-    expect(screen.getByText(/Falta información verificable/)).toBeInTheDocument();
   });
 
   it('uses the server order total rather than the truncated active-order list', async () => {
@@ -458,5 +458,67 @@ describe('BackofficeCommandCenter SLA evidence', () => {
     expect(within(unknown).getByText('—')).toBeInTheDocument();
     expect(screen.getByText(/Todavía no hay datos suficientes/)).toBeInTheDocument();
     expect(risk.className).not.toMatch(/emerald|amber/);
+  });
+});
+
+describe('BackofficeCommandCenter as the way into the work', () => {
+  const inbox = {
+    contract_version: 'backoffice.inbox_summary.v1', tenant_slug: 'tenant-a', summary: { open: 48, unassigned: 7, unread: 3 },
+    filters: { statuses: [{ id: 'nuevo', label: 'Nuevo', count: 30 }, { id: 'en_proceso', label: 'En proceso', count: 10 }, { id: 'roto', count: 'x' }] },
+    recommended_views: [
+      { id: 'unassigned', label: 'Sin responsable', description: 'Casos abiertos que nadie tomó.', query: { assigned: 'none' } },
+      { id: 'unread', label: 'Sin leer', query: { unread: true } },
+    ],
+  };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.authority = { user: { id: 1, rol: 'admin', capabilities: ['tickets.read'], permissions: ['tickets.read'], categoria_ids: [4] }, organizationProfileVerified: true };
+    mocks.getInboxSummary.mockResolvedValue(inbox);
+    mocks.getOrdersSummary.mockResolvedValue({ contract_version: 'backoffice.orders_summary.v1', tenant_slug: 'tenant-a', summary: { active: 2 } });
+    mocks.getContactsSummary.mockResolvedValue({ contract_version: 'backoffice.contacts_summary.v1', tenant_slug: 'tenant-a', summary: { total: 5 } });
+    mocks.getTeamCoverageSummary.mockResolvedValue({
+      contract_version: 'backoffice.team_coverage_summary.v1', tenant_slug: 'tenant-a', summary: { active_employees: 1 },
+      assignment_recommendations: [{ id: 'assign_category_bacheo', label: 'Asignar responsable para Bacheo', query: { category: 'Bacheo', assigned: 'none' } }],
+    });
+  });
+  afterEach(cleanup);
+  const mount = (props: Partial<React.ComponentProps<typeof BackofficeCommandCenter>> = {}) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    return render(<QueryClientProvider client={client}><BackofficeCommandCenter tenantSlug="tenant-a" tenantId={11} tenantRevision="rev" scope="municipio" {...props} /></QueryClientProvider>);
+  };
+
+  it('opens from each figure, pending item, subject and state exactly the cases it counts', async () => {
+    const casos = vi.fn(), pedidos = vi.fn(), contactos = vi.fn(), equipo = vi.fn();
+    mount({ abrir: { casos, pedidos, contactos, equipo } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Casos abiertos: 48/ })); expect(casos).toHaveBeenLastCalledWith();
+    fireEvent.click(screen.getByRole('button', { name: /^Casos sin responsable: 7/ })); expect(casos).toHaveBeenLastCalledWith({ agent: 'unassigned' });
+    fireEvent.click(screen.getByRole('button', { name: /^3\s*Sin leer/ })); expect(casos).toHaveBeenLastCalledWith({ unread: 'unread' });
+    fireEvent.click(screen.getByRole('button', { name: 'Ver los casos de Bacheo sin responsable' })); expect(casos).toHaveBeenLastCalledWith({ area: 'Bacheo', agent: 'unassigned' });
+    fireEvent.click(screen.getByRole('button', { name: 'En proceso: 10. Ver esos casos' })); expect(casos).toHaveBeenLastCalledWith({ status: 'en_proceso' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Pedidos activos: 2/ })); expect(pedidos).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: /^Contactos: 5/ })); expect(contactos).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Asignar equipo' })); expect(equipo).toHaveBeenCalledOnce();
+  });
+  it('only shows the figures to who may not open what is behind them', async () => {
+    mount({ abrir: {} });
+    await screen.findByText('Sin leer');
+    expect(screen.queryByRole('button', { name: /Casos abiertos|Sin leer|Bacheo|En proceso|Asignar equipo/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Bacheo')).toBeInTheDocument();
+  });
+  it('says there is nothing waiting only when the answer says so', async () => {
+    mocks.getInboxSummary.mockResolvedValue({ ...inbox, summary: { open: 0, unassigned: 0, unread: 0 }, filters: {}, recommended_views: [] });
+    mocks.getTeamCoverageSummary.mockResolvedValue({ contract_version: 'backoffice.team_coverage_summary.v1', tenant_slug: 'tenant-a', summary: {} });
+    const { unmount } = mount();
+    expect(await screen.findByText(/No hay nada esperando/)).toBeInTheDocument(); unmount();
+    mocks.getInboxSummary.mockRejectedValue(new Error('503'));
+    mount();
+    expect(await screen.findByText('No pudimos traer los pendientes.')).toBeInTheDocument();
+    expect(screen.queryByText(/No hay nada esperando/)).not.toBeInTheDocument();
+  });
+  it('keeps the rest of the home when the figures cannot be asked for', () => {
+    mount({ tenantSlug: null, titulo: 'Trabajo de hoy', accesos: <p>Ir a los módulos</p> });
+    expect(screen.getByRole('heading', { name: 'Trabajo de hoy' })).toBeInTheDocument();
+    expect(screen.getByText('Ir a los módulos')).toBeInTheDocument();
+    expect(mocks.getInboxSummary).not.toHaveBeenCalled();
   });
 });

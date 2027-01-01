@@ -759,12 +759,17 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
   const ticketsRef = React.useRef<Ticket[]>([]);
   const ticketsTenantScopeRef = React.useRef<string | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+  // Opening a case marks it as read. While looking at the unread ones nothing opens by itself: the first would be
+  // read and leave the list, the next would open, and the whole list would end up read with nobody reading it.
+  const soloSinLeerRef = React.useRef(false);
+  const elegirSolo = (lista: Ticket[]) => (soloSinLeerRef.current ? null : getNextOperationalTicket(lista));
   const [loading, setLoading] = useState(true);
   const [loadingMoreTickets, setLoadingMoreTickets] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorDetails, setErrorDetails] = useState<TicketInboxErrorDetails | null>(null);
   const [pagination, setPagination] = useState<TicketInboxPagination | null>(null);
   const [filters, setFilters] = useState<TicketInboxFilters>(DEFAULT_TICKET_FILTERS);
+  soloSinLeerRef.current = filters.unread === 'unread';
   const [serverFacets, setServerFacets] = useState<TicketInboxFacets | null>(null);
   const [workflowStatuses, setWorkflowStatuses] = useState<Array<{ value: string; label: string }>>([]);
   const workflowMetadataTenantRef = React.useRef<string | null>(null);
@@ -1160,7 +1165,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
           const cachedSelected = cachedTickets.find(
             (ticket) => String(ticket.id) === String(cachedInbox.selected_ticket_id),
           );
-          return cachedSelected || getNextOperationalTicket(cachedTickets);
+          return soloSinLeerRef.current ? null : cachedSelected || getNextOperationalTicket(cachedTickets);
         });
       }
     }
@@ -1189,7 +1194,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
       if (Array.isArray(fetchedTickets)) {
         const normalizedTickets = fetchedTickets.map(normalizeTicketForInbox);
         const filteredTickets = filterTicketsForUser(normalizedTickets);
-        const nextOperationalTicket = getNextOperationalTicket(filteredTickets);
+        const nextOperationalTicket = elegirSolo(filteredTickets);
         const nextPagination = (apiResponse as any)?.pagination || null;
         const activeTarget = ticketTargetResolutionRef.current;
         const resolvedTarget = activeTarget.status === 'resolved' ? activeTarget.ticket : null;
@@ -1222,6 +1227,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
           if (prev) {
             const refreshed = nextTickets.find((ticket) => ticket.id === prev.id);
             if (refreshed) return refreshed;
+            if (soloSinLeerRef.current) return prev;
           }
           return nextOperationalTicket;
         });
@@ -1289,7 +1295,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
         setPagination((apiResponse as any)?.pagination || null);
         setSelectedTicket((prev) => {
           if (isTicketTargetSelectionLocked(ticketTargetResolutionRef.current)) return null;
-          return prev || getNextOperationalTicket(filteredTickets);
+          return prev || elegirSolo(filteredTickets);
         });
       }
     } catch (err) {
@@ -1539,6 +1545,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
     };
   }, [serverFacets, tickets, workflowStatuses]);
 
+  const selectedTicketId = selectedTicket?.id ?? null;
   const filteredTickets = React.useMemo(() => {
     return tickets.filter((ticket) => {
       if (filters.channel !== 'all' && normalizeFilterValue(ticket.channel) !== filters.channel) return false;
@@ -1547,8 +1554,8 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
       if (filters.sla !== 'all') {
         const slaValue = resolveSlaFilterValue(ticket);
         if (filters.sla === 'risk') {
-          const isRisk = isTicketSlaOverdue(resolveTicketSlaSource(ticket));
-          if (!isRisk) return false;
+          // Out of time or about to be: the same two the service counts as risk.
+          if (slaValue !== 'overdue' && slaValue !== 'due') return false;
         } else if (slaValue !== filters.sla) {
           return false;
         }
@@ -1562,11 +1569,17 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
           return false;
         }
       }
-      if (filters.unread === 'unread' && !hasUnreadState(ticket)) return false;
+      // The one being read stays until another is opened, instead of vanishing under the reader.
+      if (filters.unread === 'unread' && !hasUnreadState(ticket) && ticket.id !== selectedTicketId) return false;
       if (filters.unread === 'read' && hasUnreadState(ticket)) return false;
       return true;
     });
-  }, [tickets, filters]);
+  }, [tickets, filters, selectedTicketId]);
+
+  useEffect(() => {
+    // Coming to the unread ones, the case that had opened by itself is put away.
+    if (filters.unread === 'unread' && ticketTargetResolutionRef.current.status !== 'resolved') setSelectedTicket(null);
+  }, [filters.unread]);
 
   useEffect(() => {
     setSelectedTicket((current) => {
@@ -1591,6 +1604,7 @@ export const TicketProvider: React.FC<{ children: ReactNode; tenantSlugOverride?
       const visibleTicket = filteredTickets.find((ticket) => ticket.id === current.id);
       if (visibleTicket) return visibleTicket;
       if (loading && filteredTickets.length === 0) return current;
+      if (soloSinLeerRef.current) return current;
       return getNextOperationalTicket(filteredTickets);
     });
   }, [filteredTickets, loading, ticketTargetResolution, tickets]);

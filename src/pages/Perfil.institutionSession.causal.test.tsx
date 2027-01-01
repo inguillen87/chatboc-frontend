@@ -70,7 +70,7 @@ vi.mock('@/components/admin/EventForm', () => ({ EventForm: () => null }));
 vi.mock('@/components/admin/PromotionForm', () => ({ PromotionForm: () => null }));
 vi.mock('@/components/admin/AgendaPasteForm', () => ({ AgendaPasteForm: () => null }));
 vi.mock('@/components/ui/MunicipioIcon', () => ({ default: () => <span /> }));
-vi.mock('@/components/backoffice/BackofficeCommandCenter', () => ({ default: ({scope}: {scope?: string}) => <div data-testid="mock-command-center" data-scope={scope} /> }));
+vi.mock('@/components/backoffice/BackofficeCommandCenter', () => ({ default: ({scope, titulo, accesos}: {scope?: string; titulo?: string; accesos?: React.ReactNode}) => <div data-testid="mock-command-center" data-scope={scope}><h2>{titulo}</h2>{accesos}</div> }));
 vi.mock('@/components/profile/ChannelActivationChecklist', () => ({
   default: ({ tenantSlug, initialData }: { tenantSlug?: string | null; initialData?: any }) => (
     <div
