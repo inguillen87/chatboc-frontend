@@ -39,6 +39,9 @@ import WorkflowStudioReadinessCard from "@/features/whatsappWorkflowStudio/Workf
 import WorkflowStudioControlPlanePanel from "@/features/whatsappWorkflowStudio/WorkflowStudioControlPlanePanel";
 import { ApiError, apiFetch, getErrorMessage } from "@/utils/api";
 import Campo from "@/components/ui/campo";
+import { SolapasPanel } from "@/components/ui/solapas-panel";
+import { ListasCortas, useListaCorta, useListasCortas } from "@/components/ui/lista-corta";
+import { MapaDelCanal } from "@/components/admin/MapaDelCanal";
 
 type AnyRecord = Record<string, any>;
 
@@ -2337,6 +2340,7 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
   const policy = asRecord(runtime.runtime_policy);
   const endpoints = asRecord(runtime.public_endpoints);
   const flows = asArray(runtime.flows).map(asRecord);
+  const [flowsCortos, verFlows] = useListaCorta(flows.slice(0, 6), 2, "formularios");
 
   return (
     <Card className="border-border/60">
@@ -2396,7 +2400,7 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
         ) : null}
 
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-          {flows.slice(0, 6).map((flow, index) => {
+          {flowsCortos.map((flow, index) => {
             const actions = asArray(flow.actions).map(asRecord);
             return (
               <div key={`${flow.id || "flow"}-${index}`} className="rounded-2xl border border-border/60 bg-background/85 p-4">
@@ -2437,6 +2441,7 @@ const FlowRuntimePanel = ({ experience }: { experience: WhatsappExperienceV2 }) 
             );
           })}
         </div>
+        {verFlows}
       </CardContent>
     </Card>
   );
@@ -2479,6 +2484,11 @@ const TemplateBlueprintPanel = ({
   const webviewFlows = asArray(webview.flows).map(asRecord);
   const qaPlaybook = experience.qa_playbook;
   const qaScenarios = asArray(qaPlaybook.scenarios).map(asRecord);
+  const enPartes = useListasCortas();
+  const [parte, setParte] = useState("resumen");
+  const seVe = (id: string) => !enPartes || parte === id;
+  const [webviewFlowsCortas, verVistas] = useListaCorta(webviewFlows.slice(0, 8), 2, "vistas");
+  const [qaScenariosCortas, verPruebas] = useListaCorta(qaScenarios, 3, "pruebas");
   const [syncingTemplateId, setSyncingTemplateId] = useState<string | null>(null);
   const [syncResults, setSyncResults] = useState<Record<string, string>>({});
   const [templateConfirmations, setTemplateConfirmations] = useState<Record<string, string>>({});
@@ -2615,6 +2625,18 @@ const TemplateBlueprintPanel = ({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {enPartes ? (
+          <SolapasPanel nombre="Partes de crear y aprobar" variante="secundaria" panelId="plantillas-crear" activa={parte} onCambiar={setParte}
+            solapas={[
+              { id: "resumen", label: "Resumen" },
+              ...(Object.keys(creationManifest).length ? [{ id: "crear", label: "Para crear" }] : []),
+              { id: "usos", label: "Usos" },
+              { id: "vistas", label: "Vistas web" },
+              ...(qaScenarios.length ? [{ id: "pruebas", label: "Pruebas" }] : []),
+            ]} />
+        ) : null}
+        <div id="plantillas-crear" role={enPartes ? "tabpanel" : undefined} aria-label={enPartes ? "Crear y aprobar" : undefined} className="space-y-4">
+        <div hidden={!seVe("resumen")} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <Metric label="Registradas" value={formatNumber(summary.total_registered)} tone="ready" />
           <Metric label="Aprobadas" value={formatNumber(summary.operational_approved)} tone="ready" />
@@ -2648,7 +2670,9 @@ const TemplateBlueprintPanel = ({
             </div>
           </div>
         ) : null}
+        </div>
 
+        <div hidden={!seVe("crear")} className="space-y-4">
         {Object.keys(creationManifest).length ? (
           <div className="rounded-2xl border border-border/60 bg-background/85 p-4">
             <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -2829,7 +2853,9 @@ const TemplateBlueprintPanel = ({
             ) : null}
           </div>
         ) : null}
+        </div>
 
+        <div hidden={!seVe("usos")} className="space-y-4">
         {groups.length ? (
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {groups.slice(0, 6).map((group) => {
@@ -2876,7 +2902,9 @@ const TemplateBlueprintPanel = ({
             );
           })}
         </div>
+        </div>
 
+        <div hidden={!seVe("vistas")} className="space-y-4">
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
@@ -2903,7 +2931,7 @@ const TemplateBlueprintPanel = ({
                 <StatusPill>{formatNumber(webviewSummary.flows_total)} flows</StatusPill>
               </div>
               <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-                {webviewFlows.slice(0, 8).map((flow) => {
+                {webviewFlowsCortas.map((flow) => {
                   const status = String(flow.status || "review");
                   const templateIds = asArray(flow.template_ids).map(String);
                   const confirmations = asArray(flow.server_confirmation).map(String);
@@ -2995,10 +3023,13 @@ const TemplateBlueprintPanel = ({
                   );
                 })}
               </div>
+              {verVistas}
             </div>
           ) : null}
         </div>
+        </div>
 
+        <div hidden={!seVe("pruebas")} className="space-y-4">
         {qaScenarios.length ? (
           <div className="rounded-2xl border border-border/60 bg-background/85 p-4">
             <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -3019,7 +3050,7 @@ const TemplateBlueprintPanel = ({
               </div>
             </div>
             <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-              {qaScenarios.map((scenario) => {
+              {qaScenariosCortas.map((scenario) => {
                 const templateState = asRecord(scenario.template_state);
                 const webviewState = asRecord(scenario.webview_state);
                 const metaCoverage = asRecord(scenario.meta_flow_coverage);
@@ -3066,6 +3097,7 @@ const TemplateBlueprintPanel = ({
                 );
               })}
             </div>
+            {verPruebas}
             {qaPlaybook.local_command ? (
               <p className="mt-3 rounded-xl border border-border/60 bg-muted/30 px-3 py-2 font-mono text-[11px] text-muted-foreground">
                 {String(qaPlaybook.local_command)}
@@ -3073,6 +3105,8 @@ const TemplateBlueprintPanel = ({
             ) : null}
           </div>
         ) : null}
+        </div>
+        </div>
       </CardContent>
     </Card>
   );
@@ -3392,15 +3426,24 @@ const MilestoneRail = ({ label, items }: { label: string; items: string[] }) => 
   );
 };
 
+export type WhatsappHubVista = "mapa" | "conexion" | "salud" | "limites" | "crear" | "estudio" | "meta" | "ejecucion" | "conversacion" | "contenidos" | "seguimiento";
+
 export default function WhatsappOperationsHub({
   tenantSlug,
   initialExperience,
   canManageFlows = false,
+  vista,
+  onIr,
 }: {
   tenantSlug?: string | null;
   initialExperience?: WhatsappExperienceV2 | AnyRecord | null;
   canManageFlows?: boolean;
+  /** One part at a time, for the screen with tabs. Without it, everything is drawn one below the other. */
+  vista?: WhatsappHubVista | null;
+  /** Opens another part, from the channel map. */
+  onIr?: (vista: string) => void;
 }) {
+  const visitadas = useRef(new Set<WhatsappHubVista>());
   const initial = useMemo(
     () => (initialExperience ? normalizeWhatsappExperienceV2(initialExperience) : null),
     [initialExperience],
@@ -3465,6 +3508,62 @@ export default function WhatsappOperationsHub({
   const channelEnabled = boolish(experience.channel.enabled);
   const refreshSeconds = first(experience.frontend_contract, ["primary_refresh_seconds"]);
 
+  const studio = (
+    <>
+      <WorkflowStudioReadinessCard contract={experience.workflow_studio} />
+      {canManageFlows ? (
+        <WorkflowStudioControlPlanePanel
+          contract={experience.workflow_studio}
+          expectedTenantSlug={tenantSlug || readText(experience.tenant.slug)}
+        />
+      ) : null}
+    </>
+  );
+
+  if (vista) {
+    const { catalog, surveys_votings: surveys } = experience.content_modules;
+    const claims = asRecord(experience.tracking.claims);
+    const orders = asRecord(experience.tracking.orders);
+    const partes: Record<WhatsappHubVista, () => React.ReactNode> = {
+      mapa: () => (
+        <>
+          <MapaDelCanal
+            canalActivo={channelEnabled}
+            canalDetalle={channelEnabled ? "El número está conectado y recibe mensajes." : "El número todavía no está conectado."}
+            entradasActivas={Object.values(asRecord(experience.conversation_intelligence.inputs)).some((value) => boolish(asRecord(value).enabled))}
+            ramas={[
+              { id: "reclamos", label: "Reclamos", activo: Boolean(claims.experience_endpoint) },
+              { id: "pedidos", label: "Pedidos", activo: Boolean(orders.experience_endpoint) },
+              ...(catalog ? [{ id: "catalogo" as const, label: "Catálogo", activo: boolish(asRecord(catalog).enabled) }] : []),
+              ...(surveys ? [{ id: "encuestas" as const, label: "Encuestas", activo: boolish(asRecord(surveys).enabled) }] : []),
+            ]}
+            onIr={(destino) => onIr?.(destino)}
+          />
+          {!channelEnabled ? <SetupChecklist experience={experience} /> : null}
+        </>
+      ),
+      conexion: () => <ChannelConfigurationPanel experience={experience} />,
+      salud: () => <ChannelHealth experience={experience} tenantSlug={tenantSlug} canManageFlows={canManageFlows} />,
+      limites: () => <EnterpriseRules experience={experience} />,
+      crear: () => <TemplateBlueprintPanel experience={experience} tenantSlug={tenantSlug} canManageFlows={canManageFlows} />,
+      estudio: () => studio,
+      meta: () => <MetaPlatformPanel experience={experience} tenantSlug={tenantSlug} canManageFlows={canManageFlows} />,
+      ejecucion: () => <FlowRuntimePanel experience={experience} />,
+      conversacion: () => <ConversationCapabilities experience={experience} />,
+      contenidos: () => <ContentModules experience={experience} />,
+      seguimiento: () => <TrackingContract experience={experience} tenantSlug={tenantSlug} />,
+    };
+    // A part already opened stays mounted, hidden: what was typed there is still there on the way back.
+    visitadas.current.add(vista);
+    return (
+      <ListasCortas value>
+        {[...visitadas.current].map((id) => (
+          <div key={id} hidden={id !== vista} className="space-y-4">{partes[id]()}</div>
+        ))}
+      </ListasCortas>
+    );
+  }
+
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-3 rounded-[28px] border border-border/60 bg-background/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -3486,13 +3585,7 @@ export default function WhatsappOperationsHub({
       {!channelEnabled ? <SetupChecklist experience={experience} /> : null}
       <ChannelHealth experience={experience} tenantSlug={tenantSlug} canManageFlows={canManageFlows} />
       <EnterpriseRules experience={experience} />
-      <WorkflowStudioReadinessCard contract={experience.workflow_studio} />
-      {canManageFlows ? (
-        <WorkflowStudioControlPlanePanel
-          contract={experience.workflow_studio}
-          expectedTenantSlug={tenantSlug || readText(experience.tenant.slug)}
-        />
-      ) : null}
+      {studio}
       <ConversationCapabilities experience={experience} />
       <ContentModules experience={experience} />
       <MetaPlatformPanel experience={experience} tenantSlug={tenantSlug} canManageFlows={canManageFlows} />

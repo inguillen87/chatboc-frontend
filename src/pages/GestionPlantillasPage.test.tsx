@@ -31,9 +31,9 @@ vi.mock("@/components/admin/WhatsappOperationsHub", () => ({
   ),
 }));
 
-const renderPage = () =>
+const renderPage = (ruta = "/perfil/plantillas-respuesta") =>
   render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter initialEntries={[ruta]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <GestionPlantillasPage />
     </MemoryRouter>,
   );
@@ -94,7 +94,7 @@ describe("GestionPlantillasPage WhatsApp permissions", () => {
       ],
     });
 
-    renderPage();
+    renderPage("/perfil/plantillas-respuesta?vista=respuestas");
 
     const globalCard = (await screen.findByText("Base validada")).closest("article");
     const tenantCard = screen.getByText("Respuesta local").closest("article");

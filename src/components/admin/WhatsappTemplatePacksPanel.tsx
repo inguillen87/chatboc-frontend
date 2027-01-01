@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, FileText, Loader2, RefreshCw, ShieldCheck 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch, getErrorMessage } from "@/utils/api";
+import { SolapasPanel } from "@/components/ui/solapas-panel";
 
 type TemplateLifecycle = {
   state?: string;
@@ -76,8 +77,11 @@ const newIdempotencyKey = (vertical: string) => {
 
 export default function WhatsappTemplatePacksPanel({
   tenantSlug,
+  deAUno = false,
 }: {
   tenantSlug?: string | null;
+  /** One pack at a time, chosen with tabs, instead of all of them side by side. */
+  deAUno?: boolean;
   /** Compatibility hint only. The backend capability remains authoritative. */
   canManage?: boolean;
 }) {
@@ -86,6 +90,7 @@ export default function WhatsappTemplatePacksPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingVertical, setSavingVertical] = useState<string | null>(null);
+  const [packElegido, setPackElegido] = useState<string | null>(null);
   const idempotencyKeys = useRef<Record<string, string>>({});
   const loadVersionRef = useRef(0);
   const scopeKey = tenantSlug?.trim().toLowerCase() || "unscoped";
@@ -169,6 +174,9 @@ export default function WhatsappTemplatePacksPanel({
   const lifecycleLabels = scopedCatalog?.frontend_contract?.lifecycle_labels || {};
   const blockerLabels = scopedCatalog?.frontend_contract?.blocker_labels || {};
   const packs = Array.isArray(scopedCatalog?.packs) ? scopedCatalog.packs : [];
+  const idPack = (pack: TemplatePack) => String(pack.pack_id || pack.vertical || "");
+  const elegido = packs.find((pack) => idPack(pack) === packElegido) ?? packs[0];
+  const aLaVista = deAUno && elegido ? [elegido] : packs;
   const canMaterialize = scopedCatalog?.capabilities?.materialize_local_draft === true;
 
   return (
@@ -216,8 +224,13 @@ export default function WhatsappTemplatePacksPanel({
             {copy.empty || "No hay packs disponibles."}
           </div>
         ) : null}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-          {packs.map((pack) => (
+        {deAUno && packs.length > 1 && elegido ? (
+          <SolapasPanel nombre="Rubro" variante="secundaria" panelId="packs-whatsapp" activa={idPack(elegido)} onCambiar={setPackElegido}
+            solapas={packs.map((pack) => ({ id: idPack(pack), label: String(pack.label || pack.vertical), aviso: String(pack.summary?.total || 0) }))} />
+        ) : null}
+        <div id="packs-whatsapp" role={deAUno && packs.length > 1 ? "tabpanel" : undefined} aria-label={deAUno && packs.length > 1 ? String(elegido?.label || elegido?.vertical) : undefined}
+          className={deAUno ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 gap-4 xl:grid-cols-3"}>
+          {aLaVista.map((pack) => (
             <section key={pack.pack_id || pack.vertical} className="rounded-2xl border border-border/70 bg-muted/15 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -231,7 +244,7 @@ export default function WhatsappTemplatePacksPanel({
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3">
+              <div className={deAUno ? "mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" : "mt-4 space-y-3"}>
                 {(pack.templates || []).map((template) => {
                   const state = template.lifecycle?.state || "local_draft";
                   const verifiedApproved =
