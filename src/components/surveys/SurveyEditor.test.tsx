@@ -6,6 +6,8 @@ import { SurveyEditor } from './SurveyEditor';
 import type { SurveyAdmin, SurveyDraftPayload } from '@/types/encuestas';
 
 vi.mock('framer-motion', () => ({
+  useReducedMotion: () => true,
+  motion: { span: ({ layoutId: _l, transition: _t, ...props }: Record<string, unknown>) => <span {...props} /> },
   Reorder: {
     Group: ({
       children,
@@ -207,6 +209,10 @@ const createDeferred = () => {
   return { promise, resolve };
 };
 
+/** Three questions or more open folded: this unfolds them all. */
+const abrirTodas = () => screen.queryAllByRole('button', { expanded: false }).filter((boton) => boton.closest('[data-testid="survey-reorder-item"]')).forEach((boton) => fireEvent.click(boton));
+const abrirParte = (name: string | RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+
 describe('SurveyEditor save and publish flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -252,7 +258,7 @@ describe('SurveyEditor save and publish flow', () => {
       question_ref: 'demographic:city',
       logical_ref: 'demographic:city',
     });
-    expect(screen.getByText(/JUNI no la deduce del enunciado/i)).toBeInTheDocument();
+    expect(screen.getByText(/no se deduce del enunciado/i)).toBeInTheDocument();
   });
 
   it('keeps adaptive references valid when assigning a demographic role', async () => {
@@ -465,8 +471,9 @@ describe('SurveyEditor save and publish flow', () => {
   it('loads a conditional rule and serializes its current orders after reordering', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<SurveyEditor initialDraft={adaptiveDraft} onSave={onSave} />);
+    abrirTodas();
 
-    expect(screen.getByRole('switch', { name: 'Activar ruta adaptativa para pregunta 3' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Mostrar la pregunta 3 solo según otra respuesta' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Reordenar preguntas para prueba' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
@@ -486,8 +493,9 @@ describe('SurveyEditor save and publish flow', () => {
   it('allows an operator to remove an existing adaptive rule explicitly', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<SurveyEditor initialDraft={adaptiveDraft} onSave={onSave} />);
+    abrirTodas();
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Activar ruta adaptativa para pregunta 3' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Mostrar la pregunta 3 solo según otra respuesta' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -498,9 +506,10 @@ describe('SurveyEditor save and publish flow', () => {
   it('upgrades a simple v1 route explicitly and authors a lossless AND group', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<SurveyEditor initialDraft={multiSourceAdaptiveDraft} onSave={onSave} />);
+    abrirTodas();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Combinar con AND/OR' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Agregar condicion' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sumar otra condición' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar condición' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -522,9 +531,10 @@ describe('SurveyEditor save and publish flow', () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<SurveyEditor initialDraft={v2AdaptiveDraft} onSave={onSave} />);
 
-    expect(screen.getByRole('heading', { name: /mapa de l.gica/i })).toBeInTheDocument();
-    expect(screen.getByLabelText('Condicion 1: pregunta')).toBeInTheDocument();
-    expect(screen.getByLabelText('Condicion 2: pregunta')).toBeInTheDocument();
+    abrirParte('Probar');
+    expect(screen.getByRole('heading', { name: /recorrido de las preguntas/i })).toBeInTheDocument();
+    expect(screen.getByLabelText('Condición 1: pregunta')).toBeInTheDocument();
+    expect(screen.getByLabelText('Condición 2: pregunta')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -556,14 +566,14 @@ describe('SurveyEditor save and publish flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
-    expect(await screen.findByText(/hay una ruta adaptativa inválida/i)).toBeInTheDocument();
+    expect(await screen.findByText(/depende de otra que ya no está/i)).toBeInTheDocument();
     expect(onSave).not.toHaveBeenCalled();
   });
 
   it('does not offer rating questions as conditional sources', () => {
     render(<SurveyEditor initialDraft={ratingSourceDraft} onSave={vi.fn()} />);
 
-    expect(screen.getByRole('switch', { name: 'Activar ruta adaptativa para pregunta 2' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Mostrar la pregunta 2 solo según otra respuesta' })).toBeDisabled();
   });
 
   it('does not reorder or rewrite adaptive rules when the structure is locked', async () => {
@@ -595,7 +605,7 @@ describe('SurveyEditor save and publish flow', () => {
     render(<SurveyEditor initialDraft={immediateAdaptiveDraft} onSave={onSave} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Reordenar preguntas para prueba' }));
-    expect(screen.getByRole('alert')).toHaveTextContent(/antes de la pregunta que activa su ruta/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/depende de otra: no puede quedar antes/i);
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -615,12 +625,13 @@ describe('SurveyEditor save and publish flow', () => {
     render(<SurveyEditor initialDraft={multiSourceAdaptiveDraft} onSave={onSave} />);
 
     const settings: Array<[string, string]> = [
-      ['Encuesta anónima', 'No se solicitarán datos personales.'],
-      ['Solicitar datos de contacto', 'Usá DNI o teléfono para validar respuestas.'],
-      ['Activar votación en vivo', 'Habilita el layout estilo YouTube y resultados dinámicos.'],
-      ['Mostrar resultados en vivo', 'Actualiza barras y porcentajes automáticamente.'],
-      ['Permitir comentarios', 'Agregá debate anónimo y login social.'],
+      ['Encuesta anónima', 'No se piden datos personales.'],
+      ['Solicitar datos de contacto', 'Documento o teléfono, para que nadie responda dos veces.'],
+      ['Activar votación en vivo', 'Las respuestas se ven mientras van llegando.'],
+      ['Mostrar resultados en vivo', 'Quien participa ve las barras y los porcentajes.'],
+      ['Permitir comentarios', 'Cada persona puede agregar lo que piensa.'],
     ];
+    abrirParte('Reglas y fechas');
     for (const [name, hint] of settings) {
       expect(screen.getByRole('switch', { name })).toHaveAccessibleDescription(hint);
     }
@@ -634,6 +645,8 @@ describe('SurveyEditor save and publish flow', () => {
     expect(contact).toBeChecked();
 
     // Each required switch says which question it belongs to (its visible statement).
+    abrirParte(/^Preguntas/);
+    abrirTodas();
     const required = screen.getByRole('switch', { name: 'Obligatoria Dispositivo' });
     expect(required).toHaveAccessibleDescription('Requerir respuesta');
     expect(required).toBeChecked();
@@ -653,6 +666,7 @@ describe('SurveyEditor save and publish flow', () => {
   it('names icon-only delete actions with the visible option and question and keeps removing only that item', () => {
     const onSave = vi.fn();
     render(<SurveyEditor initialDraft={multiSourceAdaptiveDraft} onSave={onSave} />);
+    abrirTodas();
 
     expect(screen.getByRole('button', { name: 'Eliminar opción «Web» de la pregunta «Canal»' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Eliminar pregunta «Canal»' })).toBeEnabled();
@@ -701,6 +715,7 @@ describe('SurveyEditor save and publish flow', () => {
     render(<SurveyEditor survey={survey} tenantSlug="org-demo" onSave={vi.fn()} />);
 
     const visibleUrl = screen.getByText(/https:\/\/www\.chatboc\.ar\/e\/votacion-si-no/).textContent;
+    abrirParte('Compartir');
     fireEvent.click(screen.getByRole('button', { name: 'Copiar enlace público' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText).toHaveBeenCalledWith(visibleUrl);
@@ -710,8 +725,10 @@ describe('SurveyEditor save and publish flow', () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<SurveyEditor initialDraft={initialDraft} onSave={onSave} />);
 
+    abrirParte('Reglas y fechas');
     expect(screen.getByRole('combobox', { name: 'Tipo' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Política de unicidad' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Respuestas por persona' })).toBeInTheDocument();
+    abrirParte(/^Preguntas/);
     const questionType = screen.getByRole('combobox', { name: 'Tipo de pregunta' });
     expect(questionType).toHaveTextContent(/opción única/i);
 
@@ -726,7 +743,8 @@ describe('SurveyEditor save and publish flow', () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<SurveyEditor initialDraft={adaptiveDraft} onSave={onSave} />);
 
-    const openButton = screen.getByRole('button', { name: /abrir tester/i });
+    abrirParte('Probar');
+    const openButton = screen.getByRole('button', { name: /probar la encuesta/i });
     expect(openButton).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(openButton);
 
@@ -763,6 +781,7 @@ describe('SurveyEditor save and publish flow', () => {
 
     render(<SurveyEditor survey={survey} tenantSlug="org-demo" onSave={vi.fn()} />);
 
+    abrirParte('Compartir');
     const whatsappLink = screen.getByRole('link', { name: 'Compartir por WhatsApp' });
     const whatsappUrl = new URL(whatsappLink.getAttribute('href') ?? '');
     expect(whatsappUrl.origin).toBe('https://wa.me');
@@ -796,5 +815,36 @@ describe('SurveyEditor save and publish flow', () => {
 
     expect(screen.getByText('Sin fecha de cierre')).toBeInTheDocument();
     expect(screen.queryByText(/Invalid Date/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('una tarea a la vista al escribir una encuesta', () => {
+  const larga = { ...initialDraft, preguntas: Array.from({ length: 5 }, (_, i) => ({ ...initialDraft.preguntas[0], orden: i + 1, texto: `Pregunta número ${i + 1}` })) };
+
+  it('opens a long questionnaire folded, one line per question, and unfolds the one that is pressed', () => {
+    render(<SurveyEditor initialDraft={larga} onSave={vi.fn()} />);
+    expect(screen.getAllByRole('textbox', { name: /^Pregunta \d$/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /Pregunta número 4/, expanded: false }));
+    expect(screen.getByRole('textbox', { name: 'Pregunta 4' })).toHaveValue('Pregunta número 4');
+  });
+
+  it('moves a question without dragging', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(<SurveyEditor initialDraft={larga} onSave={onSave} />);
+    expect(screen.getByRole('button', { name: 'Subir la pregunta 1' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Bajar la pregunta 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0][0].preguntas.slice(0, 2).map((p: { texto: string }) => p.texto)).toEqual(['Pregunta número 2', 'Pregunta número 1']);
+  });
+
+  it('keeps what was typed when another part is opened, and saving is always in reach', () => {
+    render(<SurveyEditor initialDraft={initialDraft} onSave={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Plaza del barrio' } });
+    for (const parte of ['Reglas y fechas', 'Probar', /^Preguntas/]) {
+      abrirParte(parte);
+      expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
+      expect(screen.getByLabelText('Título')).toHaveValue('Plaza del barrio');
+    }
   });
 });

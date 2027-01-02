@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 
 import { SurveyEditor } from '@/components/surveys/SurveyEditor';
 import { SurveyGovernancePanel } from '@/components/surveys/SurveyGovernancePanel';
 import { SurveyEligibilityAdminPanel } from '@/components/surveys/SurveyEligibilityAdminPanel';
 import { SeedButton } from '@/components/surveys/SeedButton';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useSurveyAdmin } from '@/hooks/useSurveyAdmin';
 import type { SurveyDraftPayload } from '@/types/encuestas';
@@ -171,8 +171,7 @@ const SurveyDetailPage = () => {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <div className="space-y-1">
-            <CardTitle>Editar encuesta</CardTitle>
-            <CardDescription>Actualizá contenido, reglas y preguntas antes de compartirla.</CardDescription>
+            <h1 className="text-xl font-semibold tracking-tight">Editar encuesta</h1>
           </div>
           {syntheticSeedQaEnabled ? (
             <SeedButton
@@ -237,8 +236,17 @@ const SurveyDetailPage = () => {
           />
         </CardContent>
       </Card>
-      {!governedSurvey ? governanceWorkspace : null}
-      <SurveyEligibilityAdminPanel surveyId={survey.id} tenantSlug={tenantSlug} />
+      {governedSurvey ? <SurveyEligibilityAdminPanel surveyId={survey.id} tenantSlug={tenantSlug} /> : (
+        // Needed only for a consultation with approved rules: for the rest it was two more screens of terms nobody had asked for.
+        <details className="group rounded-2xl border border-border/70 bg-card shadow-sm" open={window.location.hash === '#survey-governance' || undefined}>
+          <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2">
+            <span><span className="block text-sm font-semibold">Controles para consultas formales</span>
+              <span className="block text-sm text-muted-foreground">Reglas aprobadas, texto de consentimiento y quién puede participar.</span></span>
+            <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+          </summary>
+          <div className="space-y-4 p-3 sm:p-4">{governanceWorkspace}<SurveyEligibilityAdminPanel surveyId={survey.id} tenantSlug={tenantSlug} /></div>
+        </details>
+      )}
       <div className="text-sm text-muted-foreground">
         <button
           type="button"

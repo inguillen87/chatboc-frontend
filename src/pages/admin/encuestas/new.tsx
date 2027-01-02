@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { SurveyEditor } from '@/components/surveys/SurveyEditor';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +33,9 @@ const NewSurveyPage = () => {
   const navigate = useNavigate();
   const { createSurvey, isSaving } = useSurveyAdmin();
   const [selectedTemplate, setSelectedTemplate] = useState('');
+  const [plantillasAbiertas, setPlantillasAbiertas] = useState(true);
+  // The selector only goes back to empty when it is drawn again.
+  const [limpiezas, setLimpiezas] = useState(0);
   const [municipality, setMunicipality] = useState('');
   const [appliedDraft, setAppliedDraft] = useState<SurveyDraftPayload | null>(null);
   const [editorKey, setEditorKey] = useState(() => `survey-editor-${Date.now()}`);
@@ -50,6 +53,7 @@ const NewSurveyPage = () => {
 
     const draft = buildDraftFromTemplate(template, { municipality });
     setAppliedDraft(draft);
+    setPlantillasAbiertas(false);
     setEditorKey(`template-${template.slug}-${Date.now()}`);
     toast({
       title: 'Plantilla aplicada',
@@ -59,6 +63,8 @@ const NewSurveyPage = () => {
 
   const handleResetTemplate = () => {
     setAppliedDraft(null);
+    setSelectedTemplate('');
+    setLimpiezas((veces) => veces + 1);
     setEditorKey(`survey-editor-${Date.now()}`);
   };
 
@@ -73,100 +79,76 @@ const NewSurveyPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Plantillas rápidas</CardTitle>
-          <CardDescription>Arrancá desde ejemplos listos y personalizalos en segundos.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="template-select">Plantilla sugerida</Label>
-              <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                <SelectTrigger id="template-select">
-                  <SelectValue placeholder="Seleccioná un ejemplo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ALL_SURVEY_TEMPLATES.map((item) => (
-                    <SelectItem key={item.slug} value={item.slug}>
-                      {item.titulo.replace('{{municipality}}', 'tu ciudad')}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+    <div className="mx-auto w-full max-w-5xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold tracking-tight">Nueva encuesta</h1>
+        <Button variant="ghost" className="min-h-11" onClick={() => navigate('/admin/encuestas')}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Encuestas</Button>
+      </div>
+
+      {!plantillasAbiertas ? (
+        <p className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-2 text-sm">
+          <span className="flex min-w-0 items-center gap-2"><Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>Plantilla aplicada. Cambiá lo que quieras antes de guardar.</span></span>
+          <Button variant="ghost" size="sm" className="min-h-11 sm:min-h-9" onClick={() => setPlantillasAbiertas(true)}>Elegir otra</Button>
+        </p>
+      ) : (
+      <section aria-labelledby="plantillas-rapidas" className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+        <h2 id="plantillas-rapidas" className="flex items-center gap-2 text-base font-semibold"><Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />Empezá con una plantilla</h2>
+        <div className="mt-2 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
+          <div className="space-y-1.5">
+            <Label htmlFor="template-select">Plantilla</Label>
+            <Select key={limpiezas} value={selectedTemplate || undefined} onValueChange={setSelectedTemplate}>
+              <SelectTrigger id="template-select" className="bg-background">
+                <SelectValue placeholder="Elegí un ejemplo" />
+              </SelectTrigger>
+              <SelectContent>
+                {ALL_SURVEY_TEMPLATES.map((item) => (
+                  <SelectItem key={item.slug} value={item.slug}>
+                    {item.titulo.replace('{{municipality}}', 'tu ciudad')}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="template-municipality">Tu localidad</Label>
+            <Input
+              id="template-municipality"
+              value={municipality}
+              onChange={(event) => setMunicipality(event.target.value)}
+              placeholder="Ej.: Ciudad Ejemplo"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={handleApplyTemplate} disabled={!template} className="min-h-11 flex-1 sm:min-h-10">Usar esta plantilla</Button>
+            {appliedDraft || template ? <Button variant="ghost" onClick={handleResetTemplate} className="min-h-11 sm:min-h-10">Limpiar</Button> : null}
+          </div>
+        </div>
+        {template && !appliedDraft ? (
+          <div className="mt-3 rounded-xl border border-border/70 bg-background p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">{typeLabels[template.tipo] ?? template.tipo}</Badge>
+              <Badge variant="outline">{uniquenessLabels[template.politica_unicidad] ?? 'Revisión manual'}</Badge>
+              <span className="text-sm text-muted-foreground">{template.preguntas.length === 1 ? '1 pregunta' : `${template.preguntas.length} preguntas`}</span>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="template-municipality">Localidad o municipio</Label>
-              <Input
-                id="template-municipality"
-                value={municipality}
-                onChange={(event) => setMunicipality(event.target.value)}
-                placeholder="Ej. Ciudad Demo"
-              />
-              <p className="text-xs text-muted-foreground">
-                Usamos este dato para completar los textos con {'{{municipality}}'} automáticamente.
-              </p>
-            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{template.descripcion}</p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {template.preguntas.slice(0, 3).map((pregunta) => (
+                <li key={pregunta.orden} className="line-clamp-2">
+                  {pregunta.orden}. {pregunta.texto.replace('{{municipality}}', municipality || 'tu ciudad')}
+                </li>
+              ))}
+            </ul>
           </div>
+        ) : null}
+      </section>
+      )}
 
-          <div className="rounded-md border border-dashed p-4">
-            {template ? (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{typeLabels[template.tipo] ?? template.tipo}</Badge>
-                  <Badge variant="outline">{uniquenessLabels[template.politica_unicidad] ?? 'Revisión manual'}</Badge>
-                  {template.tags?.map((tag) => (
-                    <Badge key={tag} variant="outline">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground">{template.descripcion}</p>
-                <div>
-                  <p className="text-xs font-medium uppercase text-muted-foreground">Preguntas destacadas</p>
-                  <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-                    {template.preguntas.slice(0, 3).map((pregunta) => (
-                      <li key={pregunta.orden} className="line-clamp-2">
-                        {pregunta.orden}.{' '}
-                        {pregunta.texto.replace('{{municipality}}', municipality || 'tu ciudad')}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Seleccioná una plantilla para ver las preguntas sugeridas y los controles de participación recomendados.
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={handleApplyTemplate} disabled={!template}>
-              Aplicar plantilla
-            </Button>
-            <Button variant="ghost" onClick={handleResetTemplate} disabled={!appliedDraft && !template}>
-              Limpiar selección
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Nueva encuesta</CardTitle>
-          <CardDescription>Definí el formulario, las preguntas y las reglas de participación.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SurveyEditor
-            key={editorKey}
-            onSave={handleSave}
-            isSaving={isSaving}
-            initialDraft={appliedDraft ?? undefined}
-          />
-        </CardContent>
-      </Card>
+      <SurveyEditor
+        key={editorKey}
+        onSave={handleSave}
+        isSaving={isSaving}
+        initialDraft={appliedDraft ?? undefined}
+      />
     </div>
   );
 };

@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Reorder } from 'framer-motion';
-import { CalendarDays, Copy, GripVertical, MessageCircle, Plus, Trash2, UploadCloud } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, Copy, FlaskConical, GripVertical, ListChecks, MessageCircle, Plus, Settings2, Share2, Trash2, UploadCloud } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
@@ -24,6 +24,7 @@ import type {
   SurveyOptionId,
   SurveyTipo,
 } from '@/types/encuestas';
+import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/utils/api';
 import {
   getPublicSurveyQrUrlFromRecord,
@@ -584,28 +585,41 @@ export const SurveyEditor = ({
 }: SurveyEditorProps) => {
   // Ids that tie each control to the visible title and hint next to it.
   const fieldIds = useId();
+  const panelId = useId();
   const [formValues, setFormValues] = useState<SurveyDraftPayload>(() => buildInitialDraft(survey, initialDraft));
   const [questions, setQuestions] = useState<LocalQuestion[]>(() => buildInitialQuestions(survey, initialDraft));
   const [submissionAction, setSubmissionAction] = useState<'save' | 'publish' | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [parte, setParte] = useState<'preguntas' | 'reglas' | 'probar' | 'compartir'>('preguntas');
+  // A long questionnaire opens folded: each question is a line, and only the one being written takes room.
+  const [plegadas, setPlegadas] = useState<Set<string>>(() => new Set(questions.length > 2 ? questions.slice(1).map((question) => question.localId) : []));
+  const ultimas = useRef({ preguntas: questions, cargadas: false });
+  ultimas.current.preguntas = questions;
+  /** After saving, the questions come back from the service with new ids: what was open stays open. */
+  const cargarPreguntas = (preguntas: Parameters<typeof mapQuestionsToLocal>[0]) => {
+    const recibidas = mapQuestionsToLocal(preguntas);
+    const next = recibidas.length ? recibidas : [createLocalQuestion(1)];
+    const { preguntas: antes, cargadas } = ultimas.current;
+    const mismas = cargadas && antes.length === next.length;
+    setPlegadas((prev) => new Set(next
+      .filter((_, index) => (mismas ? prev.has(antes[index].localId) : next.length > 2 && index > 0))
+      .map((question) => question.localId)));
+    ultimas.current = { preguntas: next, cargadas: true };
+    setQuestions(next);
+  };
+  const [conMasOpciones, setConMasOpciones] = useState<Set<string>>(new Set());
   const submissionLockRef = useRef(false);
 
   useEffect(() => {
     if (survey) {
       setFormValues(buildDraftFromSurvey(survey));
-      setQuestions(() => {
-        const next = mapQuestionsToLocal(survey.preguntas);
-        return next.length ? next : [createLocalQuestion(1)];
-      });
+      cargarPreguntas(survey.preguntas);
       return;
     }
 
     if (initialDraft) {
       setFormValues(cloneDraft(initialDraft));
-      setQuestions(() => {
-        const next = mapQuestionsToLocal(initialDraft.preguntas);
-        return next.length ? next : [createLocalQuestion(1)];
-      });
+      cargarPreguntas(initialDraft.preguntas);
       return;
     }
 
@@ -765,7 +779,7 @@ export const SurveyEditor = ({
       if (nextLeaf) break;
     }
     if (!nextLeaf) {
-      setSubmissionError('No hay otra combinación previa disponible para agregar a esta ruta.');
+      setSubmissionError('No hay otra respuesta anterior para sumar como condición.');
       return;
     }
     setSubmissionError(null);
@@ -800,7 +814,7 @@ export const SurveyEditor = ({
     if (otherLeaves.some(
       (leaf) => leaf.question_ref === replacement.question_ref && leaf.option_ref === replacement.option_ref,
     )) {
-      setSubmissionError('La misma condición no puede repetirse dentro de una ruta.');
+      setSubmissionError('Esa condición ya está. Elegí otra.');
       return;
     }
     const replacementSource = questions.find((question) => question.question_ref === replacement.question_ref);
@@ -809,7 +823,7 @@ export const SurveyEditor = ({
       && replacementSource?.tipo === 'opcion_unica'
       && otherLeaves.some((leaf) => leaf.question_ref === replacement.question_ref)
     ) {
-      setSubmissionError('AND no puede exigir dos respuestas distintas de una pregunta de opción única.');
+      setSubmissionError('Con «Todas» no se pueden pedir dos respuestas distintas de una pregunta de opción única.');
       return;
     }
     setSubmissionError(null);
@@ -845,8 +859,24 @@ export const SurveyEditor = ({
   };
 
   const handleAddQuestion = () => {
-    setQuestions((prev) => [...prev, createLocalQuestion(prev.length + 1)]);
+    const nueva = createLocalQuestion(questions.length + 1);
+    if (questions.length >= 2) setPlegadas(new Set(questions.map((question) => question.localId)));
+    setQuestions((prev) => [...prev, nueva]);
   };
+
+  /** Same as dragging, for whoever cannot drag (keyboard, switch, a shaky hand). */
+  const handleMoveQuestion = (index: number, step: -1 | 1) => {
+    const next = [...questions];
+    const [moved] = next.splice(index, 1);
+    next.splice(index + step, 0, moved);
+    handleQuestionsReorder(next);
+  };
+
+  const alternar = (localId: string) => setPlegadas((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(localId)) next.add(localId);
+    return next;
+  });
 
   const handleRemoveQuestion = (localId: string) => {
     setQuestions((prev) => sanitizeLocalConditionalRules(prev.filter((question) => question.localId !== localId)));
@@ -884,7 +914,7 @@ export const SurveyEditor = ({
     );
     if (wouldDropAdaptiveRule || wouldInvalidateV2Rule) {
       setSubmissionError(
-        'No se puede mover una pregunta adaptativa antes de la pregunta que activa su ruta.',
+        'Esta pregunta depende de otra: no puede quedar antes.',
       );
       return;
     }
@@ -989,8 +1019,8 @@ export const SurveyEditor = ({
       return false;
     }
     if (questions.some((question) => question.conditionalLogicInvalid)) {
-      setSubmissionError('Hay una ruta adaptativa inválida. Corregila o desactivala antes de guardar.');
-      toast({ title: 'Revisá las rutas adaptativas', variant: 'destructive' });
+      setSubmissionError('Hay una pregunta que depende de otra que ya no está. Corregila o desactivá esa condición antes de guardar.');
+      toast({ title: 'Revisá de qué depende cada pregunta', variant: 'destructive' });
       return false;
     }
     const demographicContractError = getDemographicContractError(questions);
@@ -1043,7 +1073,7 @@ export const SurveyEditor = ({
 
   return (
     <fieldset
-      className="min-w-0 space-y-6 border-0 p-0"
+      className="min-w-0 space-y-4 border-0 p-0 [&_:is(input,textarea,button)]:scroll-mb-24"
       disabled={isSubmissionPending}
       aria-busy={isSubmissionPending}
     >
@@ -1053,48 +1083,46 @@ export const SurveyEditor = ({
           preguntas/opciones tenés que crear una nueva versión editable.
         </div>
       )}
-      <Card className={`transition-colors border-l-4 ${formValues.tipo === 'votacion' ? 'border-l-blue-500 bg-blue-50/10 dark:bg-blue-500/10' : 'border-l-primary bg-primary/5'}`}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-             Configuración general
-             {formValues.tipo === 'votacion' && <span className="text-xs font-normal px-2 py-0.5 bg-blue-100 text-blue-800 rounded-md dark:bg-blue-500/10 dark:text-blue-200">Modo Votación Pública</span>}
-          </CardTitle>
-          <CardDescription>Definí los datos principales del instrumento y su política de participación.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {formValues.tipo === 'votacion' && (
-             <div className="col-span-1 md:col-span-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-xs text-blue-800 leading-relaxed mb-2 dark:bg-blue-500/10 dark:border-blue-400/30 dark:text-blue-200">
-               <strong>Nota sobre votaciones:</strong> Las votaciones se distinguen de las encuestas en que suelen requerir verificación de identidad fuerte (DNI/Login), exhiben resultados en tiempo real y prohíben respuestas múltiples por usuario.
-             </div>
-          )}
-          <div className="space-y-2">
-            <Label htmlFor="survey-title">Título</Label>
-            <Input
-              id="survey-title"
-              value={formValues.titulo}
-              onChange={(event) => setFormValues((prev) => ({ ...prev, titulo: event.target.value }))}
-              placeholder="Título visible para las personas participantes"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="survey-slug">Slug público</Label>
-            <Input
-              id="survey-slug"
-              value={formValues.slug ?? ''}
-              onChange={(event) => setFormValues((prev) => ({ ...prev, slug: event.target.value }))}
-              placeholder="Identificador en la URL (ej. plan-ambiental)"
-            />
-          </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="survey-description">Descripción</Label>
-            <Textarea
-              id="survey-description"
-              value={formValues.descripcion ?? ''}
-              onChange={(event) => setFormValues((prev) => ({ ...prev, descripcion: event.target.value }))}
-              placeholder="Contá brevemente el objetivo de la encuesta"
-              className="min-h-[120px]"
-            />
-          </div>
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="space-y-1.5">
+          <Label htmlFor="survey-title">Título</Label>
+          <Input
+            id="survey-title"
+            value={formValues.titulo}
+            onChange={(event) => setFormValues((prev) => ({ ...prev, titulo: event.target.value }))}
+            placeholder="Lo primero que lee quien participa"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="survey-description">Descripción</Label>
+          <Textarea
+            id="survey-description"
+            value={formValues.descripcion ?? ''}
+            onChange={(event) => setFormValues((prev) => ({ ...prev, descripcion: event.target.value }))}
+            placeholder="Para qué es y qué van a hacer con las respuestas"
+            rows={2}
+            className="min-h-[2.75rem]"
+          />
+        </div>
+      </div>
+
+      <SolapasPanel nombre="Partes de la encuesta" panelId={panelId} activa={parte} onCambiar={(id) => setParte(id as typeof parte)}
+        solapas={[
+          { id: 'preguntas', label: 'Preguntas', icon: ListChecks, aviso: String(questions.length) },
+          { id: 'reglas', label: 'Reglas y fechas', icon: Settings2 },
+          { id: 'probar', label: 'Probar', icon: FlaskConical },
+          ...(survey?.estado === 'publicada' ? [{ id: 'compartir', label: 'Compartir', icon: Share2 }] : []),
+        ]} />
+
+      <div id={panelId} role="tabpanel" aria-labelledby={idSolapa(panelId, parte)}>
+      <div hidden={parte !== 'reglas'} className="space-y-4">
+      <section aria-labelledby={`${fieldIds}-reglas`} className="rounded-2xl border border-border/70 bg-card p-4">
+        <h3 id={`${fieldIds}-reglas`} className="flex flex-wrap items-center gap-2 text-base font-semibold">Quién participa y hasta cuándo
+          {formValues.tipo === 'votacion' && <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-900 dark:bg-blue-500/20 dark:text-blue-100">Votación pública</span>}</h3>
+        {formValues.tipo === 'votacion' && (
+          <p className="mt-2 rounded-xl bg-blue-500/10 px-3 py-2 text-sm text-foreground">En una votación conviene pedir documento o teléfono, para que cada persona vote una sola vez.</p>
+        )}
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor={`${fieldIds}-tipo`}>Tipo</Label>
             <Select
@@ -1114,7 +1142,7 @@ export const SurveyEditor = ({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`${fieldIds}-politica-unicidad`}>Política de unicidad</Label>
+            <Label htmlFor={`${fieldIds}-politica-unicidad`}>Respuestas por persona</Label>
             <Select
               value={formValues.politica_unicidad}
               onValueChange={(value: SurveyDraftPayload['politica_unicidad']) =>
@@ -1152,95 +1180,16 @@ export const SurveyEditor = ({
             />
           </div>
           <div className="space-y-2">
-            <Label className="flex items-center justify-between">Anonimato</Label>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-              <div>
-                <p id={`${fieldIds}-anonimato-title`} className="text-sm font-medium">Encuesta anónima</p>
-                <p id={`${fieldIds}-anonimato-hint`} className="text-xs text-muted-foreground">No se solicitarán datos personales.</p>
-              </div>
-              <Switch
-                aria-labelledby={`${fieldIds}-anonimato-title`}
-                aria-describedby={`${fieldIds}-anonimato-hint`}
-                checked={formValues.anonimato}
-                onCheckedChange={(checked) =>
-                  setFormValues((prev) => ({ ...prev, anonimato: checked, requiere_datos_contacto: !checked }))
-                }
-              />
-            </div>
+            <Label htmlFor="survey-slug">Dirección web</Label>
+            <Input
+              id="survey-slug"
+              value={formValues.slug ?? ''}
+              onChange={(event) => setFormValues((prev) => ({ ...prev, slug: event.target.value }))}
+              placeholder="Opcional. Ej.: plan-ambiental"
+            />
           </div>
           <div className="space-y-2">
-            <Label className="flex items-center justify-between">Control de duplicados</Label>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-              <div>
-                <p id={`${fieldIds}-contacto-title`} className="text-sm font-medium">Solicitar datos de contacto</p>
-                <p id={`${fieldIds}-contacto-hint`} className="text-xs text-muted-foreground">Usá DNI o teléfono para validar respuestas.</p>
-              </div>
-              <Switch
-                aria-labelledby={`${fieldIds}-contacto-title`}
-                aria-describedby={`${fieldIds}-contacto-hint`}
-                checked={formValues.requiere_datos_contacto}
-                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, requiere_datos_contacto: checked }))}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Votación en vivo</CardTitle>
-          <CardDescription>Configurá el comportamiento en tiempo real y los comentarios de la plantilla.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label className="flex items-center justify-between">Modo en vivo</Label>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-              <div>
-                <p id={`${fieldIds}-envivo-title`} className="text-sm font-medium">Activar votación en vivo</p>
-                <p id={`${fieldIds}-envivo-hint`} className="text-xs text-muted-foreground">Habilita el layout estilo YouTube y resultados dinámicos.</p>
-              </div>
-              <Switch
-                aria-labelledby={`${fieldIds}-envivo-title`}
-                aria-describedby={`${fieldIds}-envivo-hint`}
-                checked={Boolean(formValues.es_votacion_envivo)}
-                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, es_votacion_envivo: checked }))}
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label className="flex items-center justify-between">Resultados en tiempo real</Label>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-              <div>
-                <p id={`${fieldIds}-resultados-title`} className="text-sm font-medium">Mostrar resultados en vivo</p>
-                <p id={`${fieldIds}-resultados-hint`} className="text-xs text-muted-foreground">Actualiza barras y porcentajes automáticamente.</p>
-              </div>
-              <Switch
-                aria-labelledby={`${fieldIds}-resultados-title`}
-                aria-describedby={`${fieldIds}-resultados-hint`}
-                checked={Boolean(formValues.mostrar_resultados_envivo)}
-                onCheckedChange={(checked) =>
-                  setFormValues((prev) => ({ ...prev, mostrar_resultados_envivo: checked }))
-                }
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label className="flex items-center justify-between">Comentarios</Label>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-              <div>
-                <p id={`${fieldIds}-comentarios-title`} className="text-sm font-medium">Permitir comentarios</p>
-                <p id={`${fieldIds}-comentarios-hint`} className="text-xs text-muted-foreground">Agregá debate anónimo y login social.</p>
-              </div>
-              <Switch
-                aria-labelledby={`${fieldIds}-comentarios-title`}
-                aria-describedby={`${fieldIds}-comentarios-hint`}
-                checked={Boolean(formValues.permitir_comentarios)}
-                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, permitir_comentarios: checked }))}
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="survey-reward-points">Puntos de recompensa</Label>
+            <Label htmlFor="survey-reward-points">Puntos por participar</Label>
             <Input
               id="survey-reward-points"
               type="number"
@@ -1253,19 +1202,80 @@ export const SurveyEditor = ({
                   puntos_recompensa: event.target.value ? Number(event.target.value) : undefined,
                 }))
               }
-              placeholder="Ej: 50"
+              placeholder="Opcional. Ej.: 50"
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
+      <section aria-labelledby={`${fieldIds}-datos`} className="rounded-2xl border border-border/70 bg-card p-4">
+        <h3 id={`${fieldIds}-datos`} className="text-base font-semibold">Datos y resultados</h3>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2.5">
+              <div className="min-w-0">
+                <p id={`${fieldIds}-anonimato-title`} className="text-sm font-semibold">Encuesta anónima</p>
+                <p id={`${fieldIds}-anonimato-hint`} className="text-sm text-muted-foreground">No se piden datos personales.</p>
+              </div>
+              <Switch
+                aria-labelledby={`${fieldIds}-anonimato-title`}
+                aria-describedby={`${fieldIds}-anonimato-hint`}
+                checked={formValues.anonimato}
+                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, anonimato: checked, requiere_datos_contacto: !checked }))}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2.5">
+              <div className="min-w-0">
+                <p id={`${fieldIds}-contacto-title`} className="text-sm font-semibold">Solicitar datos de contacto</p>
+                <p id={`${fieldIds}-contacto-hint`} className="text-sm text-muted-foreground">Documento o teléfono, para que nadie responda dos veces.</p>
+              </div>
+              <Switch
+                aria-labelledby={`${fieldIds}-contacto-title`}
+                aria-describedby={`${fieldIds}-contacto-hint`}
+                checked={formValues.requiere_datos_contacto}
+                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, requiere_datos_contacto: checked }))}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2.5">
+              <div className="min-w-0">
+                <p id={`${fieldIds}-envivo-title`} className="text-sm font-semibold">Activar votación en vivo</p>
+                <p id={`${fieldIds}-envivo-hint`} className="text-sm text-muted-foreground">Las respuestas se ven mientras van llegando.</p>
+              </div>
+              <Switch
+                aria-labelledby={`${fieldIds}-envivo-title`}
+                aria-describedby={`${fieldIds}-envivo-hint`}
+                checked={Boolean(formValues.es_votacion_envivo)}
+                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, es_votacion_envivo: checked }))}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2.5">
+              <div className="min-w-0">
+                <p id={`${fieldIds}-resultados-title`} className="text-sm font-semibold">Mostrar resultados en vivo</p>
+                <p id={`${fieldIds}-resultados-hint`} className="text-sm text-muted-foreground">Quien participa ve las barras y los porcentajes.</p>
+              </div>
+              <Switch
+                aria-labelledby={`${fieldIds}-resultados-title`}
+                aria-describedby={`${fieldIds}-resultados-hint`}
+                checked={Boolean(formValues.mostrar_resultados_envivo)}
+                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, mostrar_resultados_envivo: checked }))}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2.5">
+              <div className="min-w-0">
+                <p id={`${fieldIds}-comentarios-title`} className="text-sm font-semibold">Permitir comentarios</p>
+                <p id={`${fieldIds}-comentarios-hint`} className="text-sm text-muted-foreground">Cada persona puede agregar lo que piensa.</p>
+              </div>
+              <Switch
+                aria-labelledby={`${fieldIds}-comentarios-title`}
+                aria-describedby={`${fieldIds}-comentarios-hint`}
+                checked={Boolean(formValues.permitir_comentarios)}
+                onCheckedChange={(checked) => setFormValues((prev) => ({ ...prev, permitir_comentarios: checked }))}
+              />
+            </div>
+        </div>
+      </section>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Preguntas</CardTitle>
-          <CardDescription>Arrastrá para reordenar, editá las opciones y definí validaciones.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Reorder.Group axis="y" values={questions} onReorder={handleQuestionsReorder} className="space-y-4">
+      <div hidden={parte !== 'preguntas'} className="space-y-3">
+          <Reorder.Group axis="y" values={questions} onReorder={handleQuestionsReorder} className="max-w-none space-y-3">
             {questions.map((question, questionIndex) => {
               const compatibleSources = questions
                 .slice(0, questionIndex)
@@ -1290,24 +1300,57 @@ export const SurveyEditor = ({
                   && candidate.question_ref === DEMOGRAPHIC_QUESTION_REFS.province,
               );
 
+              const plegada = plegadas.has(question.localId);
+              const masOpciones = conMasOpciones.has(question.localId) || demographicRole !== 'general'
+                || Boolean(question.conditionalRule || question.conditionalLogicV2 || question.conditionalLogicInvalid);
+
               return (
               <Reorder.Item
                 key={question.localId}
                 value={question}
                 dragListener={!structureLocked}
-                className="border border-border rounded-lg bg-card/60 p-4 shadow-sm"
+                className="flex w-full flex-col rounded-2xl border border-border/70 bg-card p-3 shadow-sm sm:p-4"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <GripVertical className="h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id={`${fieldIds}-question-${question.localId}-text`}
-                        value={question.texto}
-                        onChange={(event) => handleQuestionChange(question.localId, { texto: event.target.value })}
-                        placeholder="Enunciado de la pregunta"
-                      />
-                    </div>
+                <div className="flex items-center gap-2">
+                  <GripVertical className={cn('h-5 w-5 shrink-0 text-muted-foreground', structureLocked ? 'opacity-40' : 'cursor-grab')} aria-hidden="true" />
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-sm font-bold text-primary" aria-hidden="true">{questionIndex + 1}</span>
+                  {plegada ? (
+                    <button type="button" onClick={() => alternar(question.localId)} aria-expanded={false} className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center rounded-lg px-2 text-left transition-colors hover:bg-muted/60">
+                      <span className="line-clamp-2 text-sm font-semibold text-foreground">{question.texto || 'Pregunta sin título'}</span>
+                      <span className="text-sm text-muted-foreground">{preguntaTipoOptions.find((option) => option.value === question.tipo)?.label}{question.tipo !== 'abierta' ? ` · ${question.opciones?.length ?? 0} opciones` : ''}{question.obligatoria ? '' : ' · opcional'}</span>
+                    </button>
+                  ) : (
+                    <Textarea
+                      id={`${fieldIds}-question-${question.localId}-text`}
+                      aria-label={`Pregunta ${questionIndex + 1}`}
+                      value={question.texto}
+                      rows={question.texto.length > 30 ? 2 : 1}
+                      onChange={(event) => handleQuestionChange(question.localId, { texto: event.target.value.replace(/\n/g, ' ') })}
+                      onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
+                      placeholder="Escribí la pregunta"
+                      className="min-h-11 min-w-0 flex-1 resize-none py-2.5 font-semibold sm:[field-sizing:content]"
+                    />
+                  )}
+                  <div className="flex shrink-0 items-center">
+                    {questions.length > 1 ? <>
+                      <Button type="button" variant="ghost" size="icon" className="max-sm:hidden" disabled={structureLocked || questionIndex === 0} onClick={() => handleMoveQuestion(questionIndex, -1)} aria-label={`Subir la pregunta ${questionIndex + 1}`}><ChevronUp className="h-4 w-4" aria-hidden="true" /></Button>
+                      <Button type="button" variant="ghost" size="icon" className="max-sm:hidden" disabled={structureLocked || questionIndex === questions.length - 1} onClick={() => handleMoveQuestion(questionIndex, 1)} aria-label={`Bajar la pregunta ${questionIndex + 1}`}><ChevronDown className="h-4 w-4" aria-hidden="true" /></Button>
+                    </> : null}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={removeQuestionLabel(question.texto, questionIndex)}
+                      disabled={structureLocked}
+                      onClick={() => handleRemoveQuestion(question.localId)}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="h-5 w-5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+                <div hidden={plegada} className="mt-3">
+                  <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div className="space-y-2">
                         <Label htmlFor={`${fieldIds}-question-${question.localId}-tipo`}>Tipo de pregunta</Label>
@@ -1348,14 +1391,113 @@ export const SurveyEditor = ({
                         <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
                           <span id={`${fieldIds}-question-${question.localId}-required-hint`} className="text-sm text-muted-foreground">Requerir respuesta</span>
                           <Switch
-                            aria-labelledby={`${fieldIds}-question-${question.localId}-required ${fieldIds}-question-${question.localId}-text`}
+                            aria-label={`Obligatoria ${question.texto || `pregunta ${questionIndex + 1}`}`}
                             aria-describedby={`${fieldIds}-question-${question.localId}-required-hint`}
                             checked={question.obligatoria}
                             onCheckedChange={(checked) => handleQuestionChange(question.localId, { obligatoria: checked })}
                           />
                         </div>
                       </div>
-                      <div className="space-y-2 md:col-span-2">
+                      {question.tipo === 'multiple' && (
+                        <>
+                          <div className="space-y-2">
+                            <Label htmlFor={`${fieldIds}-question-${question.localId}-min`}>Mínimo de selecciones</Label>
+                            <Input
+                              id={`${fieldIds}-question-${question.localId}-min`}
+                              type="number"
+                              min={0}
+                              value={question.min_selecciones ?? 0}
+                              onChange={(event) =>
+                                handleQuestionChange(question.localId, {
+                                  min_selecciones: Number(event.target.value),
+                                })
+                              }
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor={`${fieldIds}-question-${question.localId}-max`}>Máximo de selecciones</Label>
+                            <Input
+                              id={`${fieldIds}-question-${question.localId}-max`}
+                              type="number"
+                              min={0}
+                              value={question.max_selecciones ?? 0}
+                              onChange={(event) =>
+                                handleQuestionChange(question.localId, {
+                                  max_selecciones: Number(event.target.value),
+                                })
+                              }
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    {question.tipo !== 'abierta' && (
+                      <div className="space-y-2">
+                        <Label>Opciones</Label>
+                        {demographicRole !== 'general' && (
+                          <p className="text-xs text-muted-foreground">
+                            El valor para informes es obligatorio y debe ser único. Ejemplos: ushuaia, rio-grande.
+                          </p>
+                        )}
+                        <div className="flex flex-col gap-2">
+                          {(Array.isArray(question.opciones) ? question.opciones : []).map((option, optionIndex) => (
+                            <div key={option.localId} className="flex items-center gap-2">
+                              <Input aria-label={`Texto de la opción ${optionIndex + 1}`}
+                                value={option.texto}
+                                onChange={(event) =>
+                                  handleOptionChange(question.localId, option.localId, { texto: event.target.value })
+                                }
+                                placeholder="Texto visible"
+                              />
+                              {masOpciones || option.valor ? (
+                              <Input
+                                value={option.valor ?? ''}
+                                maxLength={demographicRole === 'general' ? undefined : 120}
+                                aria-label={
+                                  demographicRole === 'general'
+                                    ? `Valor interno de la opción ${optionIndex + 1} de la pregunta ${questionIndex + 1}`
+                                    : `Valor para informes de la opción ${optionIndex + 1} de la pregunta ${questionIndex + 1}`
+                                }
+                                aria-required={demographicRole !== 'general'}
+                                onChange={(event) =>
+                                  handleOptionChange(question.localId, option.localId, { valor: event.target.value })
+                                }
+                                placeholder={
+                                  demographicRole === 'general'
+                                    ? 'Valor interno (opcional)'
+                                    : 'Valor para informes (obligatorio)'
+                                }
+                              />
+                              ) : null}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={removeOptionLabel(option.texto, optionIndex, question.texto, questionIndex)}
+                                disabled={structureLocked}
+                                onClick={() => handleRemoveOption(question.localId, option.localId)}
+                              >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </Button>
+                            </div>
+                          ))}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="inline-flex items-center gap-2 self-start"
+                            disabled={structureLocked}
+                            onClick={() => handleAddOption(question.localId)}
+                          >
+                            <Plus className="h-4 w-4" /> Agregar opción
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                    <details open={masOpciones} className="rounded-xl border border-border/70 px-3"
+                      onToggle={(event) => { const abierta = event.currentTarget.open; setConMasOpciones((prev) => { if (prev.has(question.localId) === abierta) return prev; const next = new Set(prev); if (abierta) next.add(question.localId); else next.delete(question.localId); return next; }); }}>
+                      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-semibold">Más opciones<span className="text-sm font-normal text-muted-foreground">Informes{questionIndex > 0 ? ' y cuándo aparece' : ''}</span></summary>
+                      <div className="space-y-3 pb-3">
+                      <div className="space-y-2">
                         <Label htmlFor={`demographic-role-${question.localId}`}>
                           Uso en segmentación e informes
                         </Label>
@@ -1395,54 +1537,21 @@ export const SurveyEditor = ({
                           {demographicRoleDescription}
                           {demographicRoleLocked && question.id !== undefined
                             ? ' Para conservar el historial, el uso de una pregunta ya guardada no puede cambiarse; creá una nueva pregunta si necesitás otro.'
-                            : ' La asignación es explícita: JUNI no la deduce del enunciado.'}
+                            : ' Se elige acá: no se deduce del enunciado.'}
                         </p>
                       </div>
-                      {question.tipo === 'multiple' && (
-                        <>
-                          <div className="space-y-2">
-                            <Label htmlFor={`${fieldIds}-question-${question.localId}-min`}>Mínimo de selecciones</Label>
-                            <Input
-                              id={`${fieldIds}-question-${question.localId}-min`}
-                              type="number"
-                              min={0}
-                              value={question.min_selecciones ?? 0}
-                              onChange={(event) =>
-                                handleQuestionChange(question.localId, {
-                                  min_selecciones: Number(event.target.value),
-                                })
-                              }
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor={`${fieldIds}-question-${question.localId}-max`}>Máximo de selecciones</Label>
-                            <Input
-                              id={`${fieldIds}-question-${question.localId}-max`}
-                              type="number"
-                              min={0}
-                              value={question.max_selecciones ?? 0}
-                              onChange={(event) =>
-                                handleQuestionChange(question.localId, {
-                                  max_selecciones: Number(event.target.value),
-                                })
-                              }
-                            />
-                          </div>
-                        </>
-                      )}
-                    </div>
                     {questionIndex > 0 ? (
                       <div className="space-y-3 rounded-md border border-dashed border-primary/30 bg-primary/5 p-3">
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <Label htmlFor={`conditional-rule-${question.localId}`}>Ruta adaptativa</Label>
+                            <Label htmlFor={`conditional-rule-${question.localId}`}>Mostrar solo según otra respuesta</Label>
                             <p className="text-xs text-muted-foreground">
-                              Mostrar esta pregunta solo cuando una respuesta previa coincida.
+                              Aparece únicamente a quien haya elegido lo que indiques.
                             </p>
                           </div>
                           <Switch
                             id={`conditional-rule-${question.localId}`}
-                            aria-label={`Activar ruta adaptativa para pregunta ${questionIndex + 1}`}
+                            aria-label={`Mostrar la pregunta ${questionIndex + 1} solo según otra respuesta`}
                             checked={Boolean(
                               question.conditionalRule || question.conditionalLogicV2 || question.conditionalLogicInvalid,
                             )}
@@ -1484,7 +1593,7 @@ export const SurveyEditor = ({
                               <div className="space-y-1">
                                 <Label htmlFor={`conditional-operator-${question.localId}`}>Combinar condiciones</Label>
                                 <p className="text-xs text-muted-foreground">
-                                  AND exige todas; OR muestra la pregunta cuando coincide al menos una.
+                                  «Todas»: se cumplen juntas. «Alguna»: alcanza con una.
                                 </p>
                               </div>
                               <Select
@@ -1496,8 +1605,8 @@ export const SurveyEditor = ({
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="and">AND</SelectItem>
-                                  <SelectItem value="or">OR</SelectItem>
+                                  <SelectItem value="and">Todas</SelectItem>
+                                  <SelectItem value="or">Alguna</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
@@ -1514,7 +1623,7 @@ export const SurveyEditor = ({
                                   >
                                     <div className="space-y-2">
                                       <Label htmlFor={`conditional-v2-source-${question.localId}-${leafIndex}`}>
-                                        Condicion {leafIndex + 1}: pregunta
+                                        Condición {leafIndex + 1}: pregunta
                                       </Label>
                                       <Select
                                         value={leaf.question_ref}
@@ -1592,7 +1701,7 @@ export const SurveyEditor = ({
                               }
                               onClick={() => handleAddV2Condition(question.localId)}
                             >
-                              <Plus className="h-4 w-4" /> Agregar condicion
+                              <Plus className="h-4 w-4" /> Agregar condición
                             </Button>
                           </div>
                         ) : question.conditionalRule && selectedSource ? (
@@ -1664,139 +1773,43 @@ export const SurveyEditor = ({
                               disabled={structureLocked}
                               onClick={() => handleUpgradeConditionalRule(question.localId)}
                             >
-                              <Plus className="h-4 w-4" /> Combinar con AND/OR
+                              <Plus className="h-4 w-4" /> Sumar otra condición
                             </Button>
                           </div>
                         ) : compatibleSources.length === 0 ? (
                           <p className="text-xs text-muted-foreground">
-                            Agrega una pregunta previa con opciones para habilitar esta ruta.
+                            Primero agregá antes una pregunta con opciones.
                           </p>
                         ) : null}
                         {question.conditionalLogicInvalid ? (
                           <p className="text-xs font-medium text-destructive" role="alert">
-                            La ruta referencia una pregunta u opción inexistente, posterior o no seleccionable.
+                            La pregunta o la respuesta de la que depende ya no está, o quedó después.
                           </p>
                         ) : null}
                       </div>
                     ) : null}
-                    {question.tipo !== 'abierta' && (
-                      <div className="space-y-2">
-                        <Label>Opciones</Label>
-                        {demographicRole !== 'general' && (
-                          <p className="text-xs text-muted-foreground">
-                            El valor para informes es obligatorio y debe ser único. Ejemplos: ushuaia, rio-grande.
-                          </p>
-                        )}
-                        <div className="flex flex-col gap-2">
-                          {(Array.isArray(question.opciones) ? question.opciones : []).map((option, optionIndex) => (
-                            <div key={option.localId} className="flex items-center gap-2">
-                              <Input aria-label={`Texto de la opción ${optionIndex + 1}`}
-                                value={option.texto}
-                                onChange={(event) =>
-                                  handleOptionChange(question.localId, option.localId, { texto: event.target.value })
-                                }
-                                placeholder="Texto visible"
-                              />
-                              <Input
-                                value={option.valor ?? ''}
-                                maxLength={demographicRole === 'general' ? undefined : 120}
-                                aria-label={
-                                  demographicRole === 'general'
-                                    ? `Valor interno de la opción ${optionIndex + 1} de la pregunta ${questionIndex + 1}`
-                                    : `Valor para informes de la opción ${optionIndex + 1} de la pregunta ${questionIndex + 1}`
-                                }
-                                aria-required={demographicRole !== 'general'}
-                                onChange={(event) =>
-                                  handleOptionChange(question.localId, option.localId, { valor: event.target.value })
-                                }
-                                placeholder={
-                                  demographicRole === 'general'
-                                    ? 'Valor interno (opcional)'
-                                    : 'Valor para informes (obligatorio)'
-                                }
-                              />
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={removeOptionLabel(option.texto, optionIndex, question.texto, questionIndex)}
-                                disabled={structureLocked}
-                                onClick={() => handleRemoveOption(question.localId, option.localId)}
-                              >
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                            </div>
-                          ))}
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="inline-flex items-center gap-2 self-start"
-                            disabled={structureLocked}
-                            onClick={() => handleAddOption(question.localId)}
-                          >
-                            <Plus className="h-4 w-4" /> Agregar opción
-                          </Button>
-                        </div>
                       </div>
-                    )}
+                    </details>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={removeQuestionLabel(question.texto, questionIndex)}
-                    disabled={structureLocked}
-                    onClick={() => handleRemoveQuestion(question.localId)}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-5 w-5" aria-hidden="true" />
-                  </Button>
+                  {questions.length > 1 ? <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-11 sm:min-h-9" aria-expanded onClick={() => alternar(question.localId)}><ChevronUp className="h-4 w-4" aria-hidden="true" />Listo, cerrar</Button> : null}
                 </div>
               </Reorder.Item>
               );
             })}
           </Reorder.Group>
-          <Button type="button" variant="outline" onClick={handleAddQuestion} disabled={structureLocked} className="inline-flex items-center gap-2">
-            <Plus className="h-4 w-4" /> Agregar pregunta
+          <Button type="button" variant="outline" onClick={handleAddQuestion} disabled={structureLocked} className="min-h-12 w-full border-dashed">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Agregar pregunta
           </Button>
-        </CardContent>
-      </Card>
-
-      <SurveyLogicMap questions={preparedPayload.preguntas} />
-
-      <SurveyPreviewTester draft={preparedPayload} />
-
-      <div className="flex flex-wrap gap-3">
-        <Button type="button" onClick={handleSave} disabled={isSubmissionPending} className="inline-flex min-h-[44px] items-center gap-2">
-          <UploadCloud className="h-4 w-4" aria-hidden="true" />{' '}
-          {submissionAction === 'save' || (isSaving && submissionAction !== 'publish')
-            ? 'Guardando...'
-            : 'Guardar cambios'}
-        </Button>
-        {onPublish && (
-          <Button type="button" variant="secondary" onClick={handlePublish} disabled={isSubmissionPending} className="min-h-[44px]">
-            {submissionAction === 'publish'
-              ? 'Guardando y publicando...'
-              : isPublishing
-                ? 'Publicando...'
-                : 'Publicar'}
-          </Button>
-        )}
       </div>
 
-      {submissionError && (
-        <p role="alert" className="text-sm text-destructive">
-          {submissionError}
-        </p>
-      )}
+      <div hidden={parte !== 'probar'} className={cn('grid items-start gap-4 lg:grid-cols-2', parte !== 'probar' && 'hidden')}>
+        <SurveyPreviewTester draft={preparedPayload} />
+        <SurveyLogicMap questions={preparedPayload.preguntas} />
+      </div>
 
       {survey?.estado === 'publicada' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Compartir encuesta</CardTitle>
-            <CardDescription>Distribuí el enlace y el QR para sumar participación ciudadana.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <section hidden={parte !== 'compartir'} aria-label="Compartir encuesta" className="rounded-2xl border border-border/70 bg-card p-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <CalendarDays className="h-4 w-4" />
@@ -1841,9 +1854,38 @@ export const SurveyEditor = ({
             {qrUrl && (
               <img src={qrUrl} alt="Código QR de la encuesta" className="h-48 w-48 rounded-md border border-border" />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
+      </div>
+
+      {/* Always within reach: nobody has to go to the end of the questionnaire to save it. */}
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-t-2xl border-t border-border/70 bg-card/95 px-1 py-3 backdrop-blur">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" onClick={handleSave} disabled={isSubmissionPending} className="inline-flex min-h-[44px] items-center gap-2">
+          <UploadCloud className="h-4 w-4" aria-hidden="true" />{' '}
+          {submissionAction === 'save' || (isSaving && submissionAction !== 'publish')
+            ? 'Guardando...'
+            : 'Guardar cambios'}
+        </Button>
+        {onPublish && (
+          <Button type="button" variant="secondary" onClick={handlePublish} disabled={isSubmissionPending} className="min-h-[44px]">
+            {submissionAction === 'publish'
+              ? 'Guardando y publicando...'
+              : isPublishing
+                ? 'Publicando...'
+                : 'Publicar'}
+          </Button>
+        )}
+      </div>
+
+      {submissionError && (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {submissionError}
+        </p>
+      )}
+
+      </div>
     </fieldset>
   );
 };

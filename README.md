@@ -1,76 +1,44 @@
-# Welcome to your Lovable project
+# Chatboc — frontend
 
-## Project info
+Panel de trabajo, portales públicos y asistente embebible de [Chatboc](https://chatboc.ar) para gobiernos, municipios, comunidades, colegios y comercios.
 
-**URL**: https://lovable.dev/projects/a97ee1e3-5a88-429f-8969-dcd039ee2482
+Antes de tocar código leé [`AGENTS.md`](./AGENTS.md) (o [`CLAUDE.md`](./CLAUDE.md)): ahí está el estándar obligatorio de producto, UX/UI y aislamiento entre organizaciones.
 
-## How can I edit this code?
+## Empezar
 
-There are several ways of editing your application.
-
-echo "// redeploy trigger" >> README.md
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/a97ee1e3-5a88-429f-8969-dcd039ee2482) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Hace falta Node.js y npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-
-# Step 5: Create a production build.
-npm run build
-
-# If `npm run dev` or `npm run build` fails with `vite: not found`,
-# make sure you've run `npm install` (or `npm ci`) to install dependencies.
+npm install        # dependencias (también prepara el archivo .env local)
+npm run dev        # servidor de desarrollo
+npm run typecheck  # tipos
+npm test           # pruebas (vitest)
+npm run build      # versión de producción
 ```
 
-**Edit a file directly in GitHub**
+Si `npm run dev` o `npm run build` dicen `vite: not found`, falta correr `npm install`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Tecnologías
 
-**Use GitHub Codespaces**
+Vite, React 18, TypeScript, Tailwind CSS, shadcn/ui, lucide-react y framer-motion.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Dónde está cada cosa
 
-## What technologies are used for this project?
+- `src/pages` — pantallas del panel y páginas públicas.
+- `src/components` — piezas reutilizables (`ui`, `admin`, `surveys`, `chat`…).
+- `src/features` — funciones completas por dominio (`crm`, `analytics`, `demo`…).
+- `public` — imágenes, íconos y archivos que se sirven tal cual.
+- `widget.js` y `cdn/` — el asistente que se incrusta en otros sitios.
+- `tests` — pruebas generales y de punta a punta.
 
-This project is built with:
+## Publicación
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Cada cambio que entra a `main` se publica solo en Vercel. Las ramas generan una vista previa.
 
-## Configuration
+## Configuración
 
-The chat interface defaults to the "municipio" style. To switch to the
-"pyme" variant, set `VITE_APP_TARGET=pyme` in your environment or `.env`
-file before running `npm run dev`.
+El chat arranca con el estilo «municipio». Para la variante de comercios, definí
+`VITE_APP_TARGET=pyme` en el archivo `.env` antes de `npm run dev`.
 
 ### Cloudflare Turnstile
 
@@ -99,18 +67,6 @@ VITE_LOCALE=es-CL
 
 The `DateSettingsProvider` also reads any `timezone` or `locale` stored in
 `localStorage`, so user preferences persist across sessions.
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/a97ee1e3-5a88-429f-8969-dcd039ee2482) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
 
 ## E2E smoke tests (Playwright)
 

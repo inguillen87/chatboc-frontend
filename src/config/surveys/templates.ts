@@ -209,7 +209,7 @@ const MUNICIPAL_SURVEY_TEMPLATES: SurveyTemplateDefinition[] = [
   },
   {
     slug: 'agenda-cultural-2025',
-    titulo: 'Agenda cultural y turística 2025 para {{municipality}}',
+    titulo: 'Agenda cultural y turística para {{municipality}}',
     descripcion:
       'Priorizamos actividades, festivales y experiencias turísticas locales que potencien la identidad regional.',
     tipo: 'opinion',
@@ -255,7 +255,7 @@ const MUNICIPAL_SURVEY_TEMPLATES: SurveyTemplateDefinition[] = [
   },
   {
     slug: 'ciudad-sustentable-2025',
-    titulo: 'Encuesta 2025 de ciudad sustentable para {{municipality}}',
+    titulo: 'Encuesta de ciudad sustentable para {{municipality}}',
     descripcion:
       'Priorizamos acciones sobre energía, agua, residuos y economía circular con foco educativo.',
     tipo: 'planificacion',
@@ -314,7 +314,7 @@ const MUNICIPAL_SURVEY_TEMPLATES: SurveyTemplateDefinition[] = [
   },
   {
     slug: 'obras-publicas-2025',
-    titulo: 'Prioridades 2025 de obras públicas en {{municipality}}',
+    titulo: 'Prioridades de obras públicas en {{municipality}}',
     descripcion: 'Identificamos intervenciones clave en pavimentación, plazas y seguridad vial.',
     tipo: 'planificacion',
     politica_unicidad: 'por_phone',
@@ -371,7 +371,7 @@ const MUNICIPAL_SURVEY_TEMPLATES: SurveyTemplateDefinition[] = [
   },
   {
     slug: 'intencion-voto-municipal-2025',
-    titulo: 'Sondeo 2025 de intención de voto municipal en {{municipality}}',
+    titulo: 'Sondeo de intención de voto municipal en {{municipality}}',
     descripcion:
       'Evaluamos preferencias electorales, firmeza de decisión y temas prioritarios para la agenda local.',
     tipo: 'votacion',
@@ -423,7 +423,7 @@ const MUNICIPAL_SURVEY_TEMPLATES: SurveyTemplateDefinition[] = [
   },
   {
     slug: 'inflacion-hogar-2025',
-    titulo: 'Termómetro 2025 del costo de vida en {{municipality}}',
+    titulo: 'Termómetro del costo de vida en {{municipality}}',
     descripcion:
       'Medimos cómo impactan los precios en los hogares y qué apoyos permitirían equilibrar el presupuesto familiar.',
     tipo: 'opinion',
@@ -468,7 +468,7 @@ const MUNICIPAL_SURVEY_TEMPLATES: SurveyTemplateDefinition[] = [
   },
   {
     slug: 'agenda-hidrica-2026',
-    titulo: 'Consulta 2026 sobre agua y sequía en {{municipality}}',
+    titulo: 'Consulta sobre agua y sequía en {{municipality}}',
     descripcion: 'Definimos acciones prioritarias frente a la escasez hídrica y el uso eficiente del recurso.',
     tipo: 'sondeo',
     politica_unicidad: 'por_ip',
@@ -521,10 +521,9 @@ const slugify = (value: string) =>
     .replace(/^-+|-+$/g, '')
     .replace(/-{2,}/g, '-');
 
-const replaceMunicipality = (text: string, municipality?: string) => {
-  if (!municipality) return text;
-  return text.replace(/\{\{municipality\}\}/g, municipality);
-};
+/** Without a place the texts say «tu ciudad»: the mark of the template never reaches a survey. */
+const replaceMunicipality = (text: string, municipality?: string) =>
+  text.replace(/\{\{municipality\}\}/g, municipality || 'tu ciudad');
 
 export interface BuildSurveyDraftOptions {
   municipality?: string;

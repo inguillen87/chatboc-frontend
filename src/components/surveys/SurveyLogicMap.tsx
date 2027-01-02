@@ -342,10 +342,10 @@ export const SurveyLogicMap = ({ questions, className }: SurveyLogicMapProps) =>
     >
       <div className="space-y-1">
         <h2 id={headingId} className="text-lg font-semibold">
-          Mapa de lógica
+          Recorrido de las preguntas
         </h2>
         <p className="text-sm text-muted-foreground">
-          Cada nodo explica cuándo entra una pregunta en la ruta de participación.
+          Qué preguntas ve cada persona, según lo que va respondiendo.
         </p>
       </div>
 
