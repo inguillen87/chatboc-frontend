@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Send, PanelLeft, MessageSquare, PanelLeftClose, MessageCircle, Mic, MicOff, X, FileText, ChevronDown, Info, Loader2, Sparkles, CheckCircle2, AlertTriangle, MoreHorizontal, MapPin, ClipboardList, Headphones } from 'lucide-react';
@@ -85,6 +85,7 @@ import { isTenantTicketCollectionInvalidation } from '@/utils/tenantTicketInvali
 import { buildTenantPath } from '@/utils/tenantPaths';
 import type { ResponseTemplateTicketSourceModel } from '@/features/tickets/responseTemplatesApi';
 import TicketClaimButton from './TicketClaimButton';
+import { CasosParecidos } from './CasosParecidos';
 import useTicketPresentationCategory from '@/hooks/useTicketPresentationCategory';
 import {
   buildSaasActionPayload,
@@ -1495,6 +1496,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
   operationalWorkspace = false,
 }) => {
   const { selectedTicket, updateTicket, refreshTickets } = useTickets();
+  const [, setDeskParams] = useSearchParams();
   const presentationCategory = useTicketPresentationCategory(selectedTicket);
   const queryClient = useQueryClient();
   const [message, setMessage] = useState('');
@@ -3284,6 +3286,14 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
                   {conversationTitle}
                 </Badge>
                 <TicketSlaClocks sla={composerSlaSource} compact className="h-6" />
+                {operationalWorkspace && !['resuelto', 'cerrado'].includes(String(selectedTicket.estado)) ? (
+                  <CasosParecidos caso={selectedTicket} tenantSlug={responseTemplateTenantSlug} onCambio={updateTicket}
+                    onAbrir={(otro) => setDeskParams((actuales) => {
+                      const nuevos = new URLSearchParams(actuales);
+                      nuevos.set('ticket_id', String(otro.id)); nuevos.set('source_model', otro.source_model);
+                      return nuevos;
+                    })} />
+                ) : null}
               </div>
             </div>
           </div>

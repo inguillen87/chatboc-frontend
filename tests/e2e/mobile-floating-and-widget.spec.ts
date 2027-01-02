@@ -573,7 +573,7 @@ test.describe('Corte 16 · Floating elements safe-zone coordination (360, 390, 4
       await checkFloatingGeometry(page, `reclamos-chat-${viewport.name}`, viewport);
 
       // 3. Reclamos · Ficha (details + fixed mobile-ticket-action-bar)
-      await actionBar.getByRole('button', { name: 'Ficha' }).click();
+      await actionBar.getByRole('tab', { name: 'Ficha' }).click();
       await expect(page.getByTestId('ticket-details-panel')).toBeVisible();
       await checkFloatingGeometry(page, `reclamos-ficha-${viewport.name}`, viewport);
 

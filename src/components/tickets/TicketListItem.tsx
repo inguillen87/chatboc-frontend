@@ -9,7 +9,7 @@ import {
   normalizeTicketStatus,
 } from '@/utils/ticketStatus';
 import { shiftDateByHours } from '@/utils/date';
-import { AlertTriangle, CheckCircle2, Clock, MapPin, Sparkles, UserRound } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Clock, MapPin, Sparkles, UserRound } from 'lucide-react';
 import { IdentityAvatar } from '@/components/identity/IdentityAvatar';
 import { resolveConsentedAvatar } from '@/utils/avatarConsent';
 import { motion } from 'framer-motion';
@@ -26,6 +26,8 @@ interface TicketListItemProps {
   tabIndex?: number;
   ariaDescribedBy?: string;
   onKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
+  /** While several cases are being chosen, the row works as a checkbox. */
+  elegido?: boolean;
 }
 
 const getCategoryColor = (category?: string) => {
@@ -81,7 +83,9 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
   tabIndex,
   ariaDescribedBy,
   onKeyDown,
+  elegido,
 }) => {
+  const eligiendo = elegido !== undefined;
   const normalizeText = (value: unknown): string => {
     if (value === null || value === undefined) return '';
     return String(value).trim();
@@ -165,7 +169,7 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
         className={cn(
           'relative w-full p-2.5 text-left transition-all rounded-xl border-l-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           categoryColors.border,
-          isSelected
+          (eligiendo ? elegido : isSelected)
             ? 'bg-primary/10 shadow-sm border border-primary/35'
             : 'bg-card/80 hover:bg-muted/60 border-t border-r border-b border-border/60',
           hasUnread && !isSelected && 'bg-primary/[0.04]',
@@ -174,18 +178,22 @@ const TicketListItem: React.FC<TicketListItemProps> = ({
         onKeyDown={onKeyDown}
         tabIndex={tabIndex}
         data-ticket-queue-index={queueIndex}
-        aria-pressed={isSelected}
+        {...(eligiendo ? { role: 'checkbox', 'aria-checked': elegido } : { 'aria-pressed': isSelected })}
         aria-describedby={[ariaDescribedBy, slaSource ? slaDescriptionId : undefined].filter(Boolean).join(' ') || undefined}
-        aria-label={`Abrir caso ${ticket.nro_ticket || ticket.id}`}
+        aria-label={`${eligiendo ? 'Elegir' : 'Abrir'} caso ${ticket.nro_ticket || ticket.id}${eligiendo ? `, ${subject}` : ''}`}
       >
         <div className="flex min-w-0 items-start gap-2.5">
-          <IdentityAvatar
+          {eligiendo ? (
+            <span aria-hidden="true" className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 transition-colors', elegido ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50 bg-background text-transparent')}>
+              <Check className="h-4 w-4" strokeWidth={3} />
+            </span>
+          ) : <IdentityAvatar
             name={displayName}
             avatarUrl={avatarUrl}
             source={avatarSource}
             consented={avatar.consented}
             size="sm"
-          />
+          />}
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-start justify-between gap-2">
               <div className="min-w-0">

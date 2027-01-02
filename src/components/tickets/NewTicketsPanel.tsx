@@ -42,7 +42,7 @@ import {
   normalizeTicketStatus,
   replaceTicketVocabulary,
 } from '@/utils/ticketStatus';
-import { getNextOperationalTicket, isUnassignedQueueTicket } from '@/utils/ticketOperationalQueue';
+import { getNextOperationalTicket, isUnassignedQueueTicket, sortTicketsByOperationalPriority } from '@/utils/ticketOperationalQueue';
 import { useTenant } from '@/context/TenantContext';
 import { useUser } from '@/hooks/useUser';
 import { backofficeService, type BackofficeInboxSummaryResponse } from '@/services/backofficeService';
@@ -1358,8 +1358,10 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
     window.requestAnimationFrame(() => workspaceRef.current?.querySelector<HTMLElement>('[data-atajo="r"]')?.focus());
   };
 
-  const casoActual = selectedTicket ? filteredTickets.findIndex((ticket) => String(ticket.id) === String(selectedTicket.id)) : -1;
-  const casoVecino = (paso: 1 | -1) => (casoActual < 0 ? undefined : filteredTickets[casoActual + paso]);
+  // The same order the list shows, so «siguiente» is always the one right below.
+  const enOrden = sortTicketsByOperationalPriority(filteredTickets);
+  const casoActual = selectedTicket ? enOrden.findIndex((ticket) => String(ticket.id) === String(selectedTicket.id)) : -1;
+  const casoVecino = (paso: 1 | -1) => (casoActual < 0 ? undefined : enOrden[casoActual + paso]);
 
   const handleToggleDesktopDetails = () => {
     if (conversationFocusMode) {
@@ -1550,6 +1552,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
                 {realtimeActivity.pending.toLocaleString('es-AR')} novedades
               </Button>
             ) : null}
+            {isMobile && selectedTicket && (!nextPriorityTicket || isNextPrioritySelected) ? null : (
             <Button
               data-testid="tickets-primary-operational-action"
               type="button"
@@ -1572,6 +1575,7 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
                     : 'Actualizar'}
               </span>
             </Button>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -1768,62 +1772,6 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
       </div>
       {isMobile ? (
         <div className="flex h-full min-h-0 w-full max-w-full flex-1 flex-col overflow-hidden" data-testid="tickets-mobile-layout">
-          <div className="shrink-0 border-b border-border/70 bg-card/80 px-2 py-1.5 shadow-sm">
-            <div
-              className="grid grid-cols-3 gap-1.5"
-              role="tablist"
-              aria-label="Vistas del centro de casos"
-              aria-orientation="horizontal"
-            >
-              <button
-                ref={(node) => { mobileTabRefs.current.tickets = node; }}
-                type="button"
-                role="tab"
-                id={getMobileTabId('tickets')}
-                onClick={() => setActiveMobileView('tickets')}
-                onKeyDown={(event) => handleMobileTabKeyDown(event, 'tickets')}
-                className={mobileNavButtonClass('tickets')}
-                aria-selected={mobileView === 'tickets'}
-                aria-controls={getMobilePanelId('tickets')}
-                tabIndex={mobileView === 'tickets' ? 0 : -1}
-              >
-                <PanelLeft className="h-4 w-4" />
-                <span>Casos</span>
-              </button>
-              <button
-                ref={(node) => { mobileTabRefs.current.chat = node; }}
-                type="button"
-                role="tab"
-                id={getMobileTabId('chat')}
-                onClick={() => setActiveMobileView('chat')}
-                onKeyDown={(event) => handleMobileTabKeyDown(event, 'chat')}
-                className={mobileNavButtonClass('chat', !selectedTicket)}
-                aria-selected={mobileView === 'chat'}
-                aria-controls={getMobilePanelId('chat')}
-                tabIndex={mobileView === 'chat' ? 0 : -1}
-                disabled={!selectedTicket}
-              >
-                <MessageSquare className="h-4 w-4" />
-                <span>Conversación</span>
-              </button>
-              <button
-                ref={(node) => { mobileTabRefs.current.details = node; }}
-                type="button"
-                role="tab"
-                id={getMobileTabId('details')}
-                onClick={() => setActiveMobileView('details')}
-                onKeyDown={(event) => handleMobileTabKeyDown(event, 'details')}
-                className={mobileNavButtonClass('details', !selectedTicket)}
-                aria-selected={mobileView === 'details'}
-                aria-controls={getMobilePanelId('details')}
-                tabIndex={mobileView === 'details' ? 0 : -1}
-                disabled={!selectedTicket}
-              >
-                <Info className="h-4 w-4" />
-                <span>Resolver</span>
-              </button>
-            </div>
-          </div>
           <div className="relative min-h-0 flex-1 overflow-hidden" data-testid="tickets-mobile-viewport">
             <AnimatePresence
               initial={false}
@@ -1900,54 +1848,63 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
               )}
             </AnimatePresence>
           </div>
-          {selectedTicket && (mobileView === 'chat' || mobileView === 'details') ? (
-            <nav
-              data-testid="mobile-ticket-action-bar"
-              aria-label="Acciones rápidas del caso"
-              className="shrink-0 border-t border-border bg-card/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_hsl(var(--foreground)/0.06)] backdrop-blur"
+          {/* One single way to move between the list, the conversation and the case, where the thumb reaches. */}
+          <div data-testid="mobile-ticket-action-bar" className="shrink-0 border-t border-border/80 bg-card/95 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur">
+            <div
+              className="grid grid-cols-3 gap-1.5"
+              role="tablist"
+              aria-label="Vistas del centro de casos"
+              aria-orientation="horizontal"
             >
-              <div className="grid grid-cols-3 gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-[44px] gap-1.5 px-2 text-xs font-semibold"
-                  onClick={() => setActiveMobileView('tickets')}
-                >
-                  <PanelLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Bandeja</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  className="min-h-[44px] gap-1.5 px-2 text-xs font-semibold"
-                  onClick={() => {
-                    if (mobileView !== 'chat') {
-                      setActiveMobileView('chat');
-                    }
-                    window.requestAnimationFrame(() => {
-                      const composer = workspaceRef.current?.querySelector<HTMLElement>(
-                        'textarea[aria-label="Responder el caso"], textarea, input[placeholder*="Responder"]',
-                      );
-                      composer?.focus();
-                    });
-                  }}
-                >
-                  <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Responder</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant={mobileView === 'details' ? 'secondary' : 'outline'}
-                  className="min-h-[44px] gap-1.5 px-2 text-xs font-semibold"
-                  aria-pressed={mobileView === 'details'}
-                  onClick={() => setActiveMobileView(mobileView === 'details' ? 'chat' : 'details')}
-                >
-                  <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{mobileView === 'details' ? 'Chat' : 'Ficha'}</span>
-                </Button>
-              </div>
-            </nav>
-          ) : null}
+              <button
+                ref={(node) => { mobileTabRefs.current.tickets = node; }}
+                type="button"
+                role="tab"
+                id={getMobileTabId('tickets')}
+                onClick={() => setActiveMobileView('tickets')}
+                onKeyDown={(event) => handleMobileTabKeyDown(event, 'tickets')}
+                className={mobileNavButtonClass('tickets')}
+                aria-selected={mobileView === 'tickets'}
+                aria-controls={getMobilePanelId('tickets')}
+                tabIndex={mobileView === 'tickets' ? 0 : -1}
+              >
+                <PanelLeft className="h-4 w-4" />
+                <span>Casos</span>
+              </button>
+              <button
+                ref={(node) => { mobileTabRefs.current.chat = node; }}
+                type="button"
+                role="tab"
+                id={getMobileTabId('chat')}
+                onClick={() => setActiveMobileView('chat')}
+                onKeyDown={(event) => handleMobileTabKeyDown(event, 'chat')}
+                className={mobileNavButtonClass('chat', !selectedTicket)}
+                aria-selected={mobileView === 'chat'}
+                aria-controls={getMobilePanelId('chat')}
+                tabIndex={mobileView === 'chat' ? 0 : -1}
+                disabled={!selectedTicket}
+              >
+                <MessageSquare className="h-4 w-4" />
+                <span>Conversación</span>
+              </button>
+              <button
+                ref={(node) => { mobileTabRefs.current.details = node; }}
+                type="button"
+                role="tab"
+                id={getMobileTabId('details')}
+                onClick={() => setActiveMobileView('details')}
+                onKeyDown={(event) => handleMobileTabKeyDown(event, 'details')}
+                className={mobileNavButtonClass('details', !selectedTicket)}
+                aria-selected={mobileView === 'details'}
+                aria-controls={getMobilePanelId('details')}
+                tabIndex={mobileView === 'details' ? 0 : -1}
+                disabled={!selectedTicket}
+              >
+                <Info className="h-4 w-4" />
+                <span>Ficha</span>
+              </button>
+            </div>
+          </div>
         </div>
       ) : (
         <div

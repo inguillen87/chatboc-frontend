@@ -1204,9 +1204,9 @@ test.describe('Panel mobile responsiveness and WCAG 2.1 AA', () => {
           await expect(actionBar).toBeVisible();
           await expectPrimaryActionTargets(
             [
-              actionBar.getByRole('button', { name: 'Bandeja' }),
-              actionBar.getByRole('button', { name: 'Responder' }),
-              actionBar.getByRole('button', { name: 'Ficha' }),
+              actionBar.getByRole('tab', { name: 'Casos' }),
+              actionBar.getByRole('tab', { name: 'Conversación' }),
+              actionBar.getByRole('tab', { name: 'Ficha' }),
             ],
             `tickets-detail-actionbar-${label}`,
             44,
@@ -1217,7 +1217,7 @@ test.describe('Panel mobile responsiveness and WCAG 2.1 AA', () => {
           await maybeCapture(page, `despues-reclamos-chat-${label}.png`);
 
           // Switch to Ficha / Detalles via the fixed mobile bottom bar
-          await actionBar.getByRole('button', { name: 'Ficha' }).click();
+          await actionBar.getByRole('tab', { name: 'Ficha' }).click();
           await expect(page.getByTestId('ticket-details-panel')).toBeVisible();
           await expectNoHorizontalOverflow(page, `tickets-details-${label}`);
           await expectMinimumTouchTargets(page, `tickets-details-${label}`, 24);

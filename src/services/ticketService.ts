@@ -1,5 +1,6 @@
 import { apiFetch, ApiError, isLikelyHtmlErrorBody } from '@/utils/api';
 import { panelReadOptions } from '@/utils/panelReadOptions';
+import { notaDeEstado } from '@/utils/notaDeEstado';
 import { captureChatbocSessionRevision, isChatbocSessionRevisionCurrent } from '@/utils/chatbocSessionRevision';
 import {
   Ticket,
@@ -410,7 +411,7 @@ const normalizeTicketMessages = (rawMsgs: any[] | undefined | null): Message[] =
             readCommentId: normalizeTicketReadCommentId(m.comment_id ?? m.comentario_id ?? m.id),
             author: isAgentMessage ? 'agent' : 'user',
             agentName: m.nombre_agente || m.agentName || m.autor_nombre || m.author_name,
-            content: m.content || m.body || m.texto || m.mensaje || m.comentario || '',
+            content: notaDeEstado(String(m.content || m.body || m.texto || m.mensaje || m.comentario || '')),
             timestamp:
                 typeof m.timestamp === 'number'
                     ? new Date(m.timestamp).toISOString()
@@ -1537,6 +1538,31 @@ export const updateTicketStatus = async (
     }
 };
 
+export interface SimilarTicket {
+    id: number;
+    tipo: 'municipio' | 'pyme';
+    source_model: string;
+    nro_ticket: string;
+    asunto: string;
+    categoria?: string | null;
+    estado: TicketStatus;
+    direccion?: string | null;
+    fecha: string;
+    distance_m: number | null;
+    reason: 'same_address' | 'nearby';
+    workflow?: Ticket['workflow'];
+    next_states?: Ticket['next_states'];
+}
+
+/** Open cases of the same subject in the same place. Nothing when the service cannot tell. */
+export const getSimilarTickets = async (ticket: TicketEndpointContext, tenantSlug?: string | null): Promise<SimilarTicket[]> => {
+    if (!ticket.id || !ticket.tipo || isTenantTicketV2(ticket)) return [];
+    const response = await apiFetch<{ contract_version?: string; items?: SimilarTicket[] }>(
+        ticketApiPath(`/tickets/${ticket.tipo}/${ticket.id}/parecidos`), panelReadOptions(tenantSlug));
+    if (response?.contract_version !== 'tickets.similar.v1' || !Array.isArray(response.items)) return [];
+    return response.items.filter((item) => Number.isSafeInteger(item?.id) && item.id !== ticket.id && Boolean(item.estado));
+};
+
 export const assignTicketToAgent = async (
     ticketId: number,
     tipo: 'municipio' | 'pyme',
@@ -1796,7 +1822,7 @@ export const getTicketTimeline = async (
         id,
         readCommentId: normalizeTicketReadCommentId(raw.comment_id ?? raw.comentario_id ?? raw.id),
         author: isAgent ? 'agent' : 'user',
-        content: normalizedContent,
+        content: notaDeEstado(normalizedContent),
         timestamp,
       };
     };
