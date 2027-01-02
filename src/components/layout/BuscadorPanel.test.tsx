@@ -43,4 +43,27 @@ describe('BuscadorPanel', () => {
     fireEvent.click(screen.getByRole('option'));
     expect(tema).toHaveBeenCalledTimes(1);
   });
+
+  it('offers first what can be done on this screen, and does it after closing', async () => {
+    const responder = vi.fn();
+    render(<MemoryRouter><button data-atajo="r" aria-label="Responder" onClick={responder} /><BuscadorPanel destinos={destinos} /></MemoryRouter>);
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(screen.getByText('En esta pantalla')).toBeTruthy();
+    expect(screen.getAllByRole('option')[0].textContent).toContain('Responder');
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    await vi.waitFor(() => expect(responder).toHaveBeenCalledTimes(1));
+    expect(localStorage.getItem('chatboc.panel.recientes.v1')).toBeNull();
+  });
+  it('brings the cases themselves and never remembers them on the device', async () => {
+    const buscarRegistros = vi.fn(async (q: string) => [{ id: 'caso-1', label: `Portón ${q}`, icon: Users, to: '/casos/1', grupo: 'registro' as const }]);
+    render(<MemoryRouter><BuscadorPanel destinos={destinos} buscarRegistros={buscarRegistros} /><Ruta /></MemoryRouter>);
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const campo = screen.getByRole('combobox');
+    fireEvent.change(campo, { target: { value: 'p' } });
+    fireEvent.change(campo, { target: { value: 'porton' } });
+    fireEvent.click(await screen.findByText('Portón porton'));
+    expect(buscarRegistros.mock.calls).toEqual([['porton']]);
+    expect(screen.getByTestId('ruta').textContent).toBe('/casos/1');
+    expect(localStorage.getItem('chatboc.panel.recientes.v1')).toBeNull();
+  });
 });

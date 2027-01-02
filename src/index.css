@@ -1782,6 +1782,11 @@
   transform: translateY(0);
 }
 
+/* Hidden above the page, its shadow was still falling on the header. */
+.chatboc-skip-link:not(:focus) {
+  box-shadow: none;
+}
+
 :root {
   /* Single unified safe-zone positioning tokens for floating & fixed chrome */
   --chatboc-floating-gap: 0.75rem;
@@ -3364,3 +3369,36 @@ html.a11y-large-text .tenant-accessibility-fab { zoom: 1.12; }
 .mapa-canal-flujo { animation: mapa-canal-flujo 1.1s linear infinite; }
 @keyframes mapa-canal-flujo { to { stroke-dashoffset: -14; } }
 @media (prefers-reduced-motion: reduce) { .mapa-canal-flujo { animation: none; } }
+
+/* ------------------------------------------------------------------------------------------
+   Surfaces, movement and figures of the whole product.
+   Levels are told apart by a fine line and a tone; only what floats casts a shadow.
+   ------------------------------------------------------------------------------------------ */
+:root {
+  --sombra-plana: 0 1px 2px hsl(222 40% 20% / 0.05);
+  --sombra-boton: inset 0 1px 0 hsl(0 0% 100% / 0.16), 0 1px 2px hsl(222 47% 20% / 0.18);
+  --sombra-flotante: 0 0 0 1px hsl(222 40% 20% / 0.03), 0 4px 10px -4px hsl(222 40% 20% / 0.12), 0 18px 44px -12px hsl(222 40% 20% / 0.24);
+  /* A real spring (stiffness 210, damping 24): it arrives quickly and passes its place by 1%. */
+  --resorte: linear(0, 0.028, 0.097, 0.19, 0.293, 0.398, 0.498, 0.59, 0.672, 0.743, 0.803, 0.853, 0.893, 0.925, 0.95, 0.969, 0.983, 0.994, 1.001, 1.005, 1.008, 1.01, 1.01, 1.006, 1);
+}
+.dark {
+  --sombra-plana: 0 1px 2px hsl(222 60% 2% / 0.35);
+  --sombra-boton: inset 0 1px 0 hsl(0 0% 100% / 0.14), 0 1px 2px hsl(222 60% 2% / 0.5);
+  --sombra-flotante: 0 0 0 1px hsl(0 0% 100% / 0.05), 0 6px 14px -6px hsl(222 60% 2% / 0.6), 0 22px 54px -12px hsl(222 60% 2% / 0.75);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timing-function: linear(0, 1)) {
+    [role="dialog"][data-state="open"],
+    [role="alertdialog"][data-state="open"],
+    [data-radix-popper-content-wrapper] > [data-state="open"] {
+      animation-timing-function: var(--resorte);
+      animation-duration: 0.36s;
+    }
+    [data-radix-popper-content-wrapper] > [data-state="open"] { animation-duration: 0.26s; }
+  }
+}
+/* Money, counts, dates and times keep their column and do not jump when they change. */
+td, th, dd, time, output, meter,
+input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], input[inputmode="numeric"], input[inputmode="decimal"] {
+  font-variant-numeric: tabular-nums;
+}
