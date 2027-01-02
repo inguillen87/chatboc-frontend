@@ -8,7 +8,6 @@ import {
   Clock3,
   Lock,
   RefreshCw,
-  Rocket,
 } from 'lucide-react';
 
 import type {
@@ -17,7 +16,6 @@ import type {
 } from '@/api/v2/channelActivation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 const statusPresentation = {
@@ -37,7 +35,7 @@ const statusPresentation = {
     className: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-200',
   },
   blocked: {
-    label: 'Bloqueada',
+    label: 'Espera algo anterior',
     icon: Lock,
     className: 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-200',
   },
@@ -98,6 +96,21 @@ export const buildTenantJourneyHref = (
   }
 };
 
+/** How much is done, read at a glance. */
+const ProgressRing = ({ value, done }: { value: number; done: boolean }) => {
+  const safe = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <span role="progressbar" aria-label="Avance de la puesta en marcha" aria-valuemin={0} aria-valuemax={100} aria-valuenow={safe} className="relative inline-flex h-16 w-16 shrink-0 items-center justify-center">
+      <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" strokeWidth="6" className="stroke-muted" />
+        <circle cx="32" cy="32" r="27" fill="none" strokeWidth="6" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.max(safe, 0.01)} 100`}
+          className={cn('transition-[stroke-dasharray] duration-500 motion-reduce:transition-none', done ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-primary')} />
+      </svg>
+      <span className="text-sm font-bold tabular-nums text-foreground">{safe}%</span>
+    </span>
+  );
+};
+
 interface TenantLaunchJourneyProps {
   tenantSlug: string;
   journey?: TenantImplementationJourneyContract | null;
@@ -135,16 +148,26 @@ const StageDetail: React.FC<{
     id={panelId}
     role="region"
     aria-label={`Detalle de ${stage.label}`}
-    className="border-t border-border/60 px-4 pb-4 pt-3 sm:pl-[4.75rem] sm:pr-5"
+    className="rounded-xl bg-muted/40 p-3 sm:p-4 lg:order-last lg:col-span-5"
   >
-    <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{stage.description}</p>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="min-w-0 flex-1 basis-64 text-sm leading-6 text-foreground">{stage.description}</p>
+    {isCurrent && actionHref ? (
+        <Button asChild className="min-h-11 w-full shrink-0 sm:w-auto">
+          <a href={actionHref}>
+            {actionLabel || 'Continuar implementación'}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </Button>
+      ) : null}
+    </div>
 
-    <details className="group mt-3 rounded-lg border border-border/60 bg-muted/20">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-xs font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        Evidencia y referencias técnicas
+    <details className="group mt-2">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 min-h-9 w-fit rounded-md text-xs font-medium text-muted-foreground hover:text-foreground">
+        Detalle para soporte
         <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="space-y-3 border-t border-border/60 px-3 py-3 text-xs text-muted-foreground">
+      <div className="space-y-3 pt-1 text-xs text-muted-foreground">
         <div>
           <p className="font-semibold text-foreground">Fuentes del contrato</p>
           <p className="mt-1 font-mono [overflow-wrap:anywhere]">{stage.source_ids.join(' · ')}</p>
@@ -162,14 +185,6 @@ const StageDetail: React.FC<{
       </div>
     </details>
 
-    {isCurrent && actionHref ? (
-      <Button asChild className="mt-4 w-full sm:w-auto">
-        <a href={actionHref}>
-          {actionLabel || 'Continuar implementación'}
-          <ArrowRight className="ml-2 h-4 w-4" />
-        </a>
-      </Button>
-    ) : null}
     {isCurrent && stage.primary_action && !actionHref ? (
       <p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-100">
         La próxima acción no se publicó con un enlace interno seguro. Actualizá el estado antes de continuar.
@@ -224,8 +239,8 @@ const TenantLaunchJourney: React.FC<TenantLaunchJourneyProps> = ({
                 {loading
                   ? 'Estamos consultando el estado autorizado de esta organización.'
                   : unavailable
-                    ? 'No pudimos comprobar si la ruta está publicada. No mostramos avances hasta recuperar un contrato autorizado.'
-                    : 'La plataforma todavía no publicó una secuencia validada para este tenant. No se muestran avances inferidos desde canales aislados.'}
+                    ? 'No pudimos comprobar si la ruta está publicada. No mostramos avances hasta poder comprobarlo.'
+                    : 'La plataforma todavía no publicó una secuencia validada para esta organización. No mostramos avances supuestos a partir de un canal suelto.'}
               </p>
               {error ? <p role="alert" className="mt-2 text-sm text-amber-700 dark:text-amber-200">{error}</p> : null}
             </div>
@@ -256,56 +271,26 @@ const TenantLaunchJourney: React.FC<TenantLaunchJourneyProps> = ({
       data-state={currentStage ? 'in-progress' : 'ready'}
       className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm"
     >
-      <div className="grid gap-5 border-b border-border/70 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 p-5 text-white sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(240px,320px)]">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="border-blue-300/30 bg-blue-400/15 text-blue-50" variant="outline">
-              Ruta de salida
-            </Badge>
-            {journey.summary.blocked ? (
-              <Badge className="border-red-300/30 bg-red-400/15 text-red-50" variant="outline">
-                {journey.summary.blocked} bloqueada{journey.summary.blocked === 1 ? '' : 's'}
-              </Badge>
-            ) : null}
-          </div>
-          <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">De la configuración a la operación</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-            Cinco etapas gobernadas por la plataforma. Abrimos sólo el próximo paso para que el equipo avance sin recorrer pantallas interminables.
+      <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
+        <ProgressRing value={journey.summary.progress} done={!currentStage} />
+        <div className="min-w-0 flex-1 basis-36">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            {currentStage ? <>Lo que sigue: {currentStage.label.toLowerCase()}</> : 'Todo listo para atender'}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {journey.summary.ready} de {journey.summary.total} etapas listas
+            {journey.summary.blocked ? <> · {journey.summary.blocked === 1 ? '1 espera' : `${journey.summary.blocked} esperan`} algo anterior</> : null}
           </p>
-          {error ? <p role="alert" className="mt-3 text-sm text-amber-200">{error}</p> : null}
+          {error ? <p role="alert" className="mt-1 text-sm text-amber-800 dark:text-amber-200">{error}</p> : null}
         </div>
-        <div className="rounded-xl border border-white/10 bg-white/[0.08] p-4">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-slate-200">
-              {currentStage ? 'Implementación en curso' : 'Ruta completada'}
-            </span>
-            <span className="text-2xl font-black text-white">{journey.summary.progress}%</span>
-          </div>
-          <Progress
-            value={journey.summary.progress}
-            className="mt-3 h-2 bg-slate-800"
-            aria-label="Progreso de la ruta de salida"
-          />
-          <p className="mt-3 text-sm text-slate-300">
-            {journey.summary.ready} de {journey.summary.total} etapas listas · {journey.summary.published} publicadas
-          </p>
-          {onRefresh ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-4 border-white/20 bg-white/5 text-white hover:bg-white/10"
-              onClick={onRefresh}
-              disabled={loading}
-            >
-              <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
-              Actualizar estado
-            </Button>
-          ) : null}
-        </div>
+        {onRefresh ? (
+          <Button type="button" variant="ghost" size="icon" className="h-11 w-11" onClick={onRefresh} disabled={loading} aria-label="Actualizar estado" title="Actualizar estado">
+            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
 
-      <ol className="space-y-2 p-4 sm:p-5" aria-label="Etapas de implementación">
+      <ol className="grid gap-2 px-4 pb-4 sm:px-5 sm:pb-5 lg:grid-cols-5" aria-label="Etapas de implementación">
         {journey.stages.map((stage, index) => {
           const presentation = statusPresentation[stage.status];
           const StatusIcon = presentation.icon;
@@ -318,43 +303,37 @@ const TenantLaunchJourney: React.FC<TenantLaunchJourneyProps> = ({
               key={stage.id}
               data-stage-id={stage.id}
               data-stage-status={stage.status}
-              className={cn(
-                'overflow-hidden rounded-xl border bg-background/70 transition-colors',
-                expanded ? 'border-blue-500/35 shadow-sm' : 'border-border/70',
-              )}
+              // On a wide screen the steps are a row and the open one shows its detail below all of them.
+              className="lg:contents"
             >
               <button
                 type="button"
                 aria-expanded={expanded}
                 aria-controls={panelId}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5"
+                className={cn(
+                  'group flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-[background-color,border-color,transform] active:scale-[0.99] motion-reduce:transform-none lg:flex-col lg:items-start lg:gap-2',
+                  expanded ? 'border-primary bg-primary/5' : 'border-border/70 bg-background/70 hover:border-primary/40 hover:bg-muted/40',
+                )}
                 onClick={() => setExpandedStageId((current) => current === stage.id ? null : stage.id)}
               >
                 <span className={cn(
-                  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold',
+                  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold tabular-nums',
                   stage.ready
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'
                     : isCurrent
-                      ? 'border-blue-500/40 bg-blue-500/15 text-blue-700 dark:text-blue-200'
+                      ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-muted/50 text-muted-foreground',
                 )}>
-                  {stage.ready ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
+                  {stage.ready ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-foreground">{stage.label}</span>
-                    {isCurrent ? <span className="text-xs font-semibold text-blue-700 dark:text-blue-200">Próximo paso</span> : null}
+                  <span className="block text-sm font-semibold leading-snug text-foreground">{stage.label}</span>
+                  <span className={cn('mt-0.5 inline-flex items-center gap-1 text-xs', isCurrent ? 'font-semibold text-primary' : 'text-muted-foreground')}>
+                    <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {isCurrent ? 'Próximo paso' : presentation.label}
                   </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{presentation.label}</span>
                 </span>
-                <span className={cn(
-                  'hidden items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold sm:inline-flex',
-                  presentation.className,
-                )}>
-                  <StatusIcon className="h-3 w-3" />
-                  {presentation.label}
-                </span>
-                <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
+                <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none lg:hidden', expanded && 'rotate-180')} aria-hidden="true" />
               </button>
               {expanded ? (
                 <StageDetail
@@ -370,12 +349,6 @@ const TenantLaunchJourney: React.FC<TenantLaunchJourneyProps> = ({
         })}
       </ol>
 
-      <div className="border-t border-border/60 bg-muted/20 px-5 py-3 text-xs text-muted-foreground sm:px-6">
-        <span className="inline-flex items-center gap-2">
-          <Rocket className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300" />
-          Los estados y el próximo paso provienen del contrato publicado por la plataforma.
-        </span>
-      </div>
       <JourneyTechnicalDetails>{technicalDetails}</JourneyTechnicalDetails>
     </section>
   );

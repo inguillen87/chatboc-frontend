@@ -14,11 +14,19 @@ const COLOR: Array<[RegExp, string]> = [
 /** The states that arrived, with their count; anything that is not a state with a number is left out. */
 export function leerEstados(filas: unknown): Tramo[] {
   if (!Array.isArray(filas)) return [];
-  return filas.flatMap((fila): Tramo[] => {
+  const tramos = filas.flatMap((fila): Tramo[] => {
     const f = fila as { id?: unknown; label?: unknown; count?: unknown } | null, id = typeof f?.id === 'string' ? f.id.trim() : '', cuantos = f?.count;
     if (!id || typeof cuantos !== 'number' || !Number.isSafeInteger(cuantos) || cuantos <= 0) return [];
     return [{ id, nombre: formatTicketStatusLabel(id), cuantos, color: COLOR.find(([patron]) => patron.test(id.toLowerCase()))?.[1] ?? 'bg-slate-500 dark:bg-slate-400' }];
   });
+  // Two internal states that people read with the same name are one state for them.
+  return tramos.reduce<Tramo[]>((juntos, tramo) => {
+    const igual = juntos.find((otro) => otro.nombre === tramo.nombre);
+    if (!igual) return [...juntos, { ...tramo }];
+    igual.cuantos += tramo.cuantos;
+    if (tramo.id.length > igual.id.length) igual.id = tramo.id;
+    return juntos;
+  }, []);
 }
 
 /** All the cases in one bar. Pointing at a state lights it up; pressing it opens those cases. */

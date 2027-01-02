@@ -714,43 +714,15 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
   const orders = asRecord(tracking.orders);
   const intelligence = experience.conversation_intelligence;
 
+  const number = first(channel, ["number", "phone_number", "sender_id"]);
+  // What is ready and what is missing, told by what it does. Codes and addresses are for support, not for this screen.
   const checks = [
-    {
-      id: "number",
-      label: "Número del canal",
-      ok: Boolean(first(channel, ["number", "phone_number", "sender_id"])),
-      detail: first(channel, ["number", "phone_number", "sender_id"]) || channel.reason_code,
-    },
-    {
-      id: "webhook",
-      label: "Webhook público",
-      ok: Boolean(channel.webhook),
-      detail: channel.webhook,
-    },
-    {
-      id: "enterprise",
-      label: "Reglas enterprise",
-      ok: boolish(rules.configured),
-      detail: first(rules, ["reason_code", "status", "window_policy"]) || "enterprise_rules.configured",
-    },
-    {
-      id: "inputs",
-      label: "Entradas multimodales",
-      ok: Object.values(asRecord(intelligence.inputs)).some((value) => boolish(asRecord(value).enabled)),
-      detail: "conversation_intelligence.inputs",
-    },
-    {
-      id: "content",
-      label: "Módulos de contenido",
-      ok: Object.values(modules).some((value) => boolish(asRecord(value).enabled)),
-      detail: "catálogo, encuestas, novedades o links",
-    },
-    {
-      id: "tracking",
-      label: "Tracking público",
-      ok: Boolean(claims.experience_endpoint || orders.experience_endpoint),
-      detail: claims.experience_endpoint || orders.experience_endpoint,
-    },
+    { id: "number", label: "Número de WhatsApp", ok: Boolean(number), yes: String(number ?? ""), no: "Todavía no hay un número conectado." },
+    { id: "webhook", label: "Recepción de mensajes", ok: Boolean(channel.webhook), yes: "La dirección para recibirlos está lista.", no: "Falta conectar la llegada de mensajes." },
+    { id: "enterprise", label: "Horarios y reglas", ok: boolish(rules.configured), yes: "Definidos.", no: "Falta definir cuándo y cómo se atiende." },
+    { id: "inputs", label: "Audios, fotos y ubicación", ok: Object.values(asRecord(intelligence.inputs)).some((value) => boolish(asRecord(value).enabled)), yes: "El asistente los entiende.", no: "Por ahora solo entiende texto." },
+    { id: "content", label: "Contenido para mostrar", ok: Object.values(modules).some((value) => boolish(asRecord(value).enabled)), yes: "Catálogo, encuestas, novedades o enlaces.", no: "Falta elegir qué puede mostrar." },
+    { id: "tracking", label: "Seguimiento", ok: Boolean(claims.experience_endpoint || orders.experience_endpoint), yes: "La persona consulta su caso o pedido sola.", no: "Falta habilitar la consulta de casos o pedidos." },
   ];
   const completed = checks.filter((check) => check.ok).length;
 
@@ -759,15 +731,15 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base text-amber-950 dark:text-amber-50">
           <AlertTriangle className="h-4 w-4" />
-          Checklist de configuración
+          Qué falta para activar WhatsApp
         </CardTitle>
         <CardDescription className="text-amber-900 dark:text-amber-100">
-          El canal no está activo; se muestra una configuración segura para completar la conexión.
+          Todavía no está activo. Esto es lo que ya está listo y lo que falta.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-amber-900 dark:text-amber-100">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold tabular-nums text-amber-900 dark:text-amber-100">
             <span>Preparación</span>
             <span>
               {completed}/{checks.length}
@@ -777,16 +749,16 @@ const SetupChecklist = ({ experience }: { experience: WhatsappExperienceV2 }) =>
         </div>
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
           {checks.map((check) => (
-            <div key={check.id} className="rounded-2xl border border-amber-200 bg-background/80 p-3 dark:border-amber-400/30">
-              <div className="mb-2 flex items-center justify-between gap-2">
+            <div key={check.id} className="rounded-xl border border-amber-200 bg-background/80 px-3 py-2 dark:border-amber-400/30">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-foreground">{check.label}</p>
                 {check.ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
                 ) : (
                   <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                 )}
               </div>
-              {check.detail ? <p className="break-all text-xs text-muted-foreground">{String(check.detail)}</p> : null}
+              <p className="text-xs leading-5 text-muted-foreground"><span className="sr-only">{check.ok ? "Listo. " : "Falta. "}</span>{check.ok ? check.yes : check.no}</p>
             </div>
           ))}
         </div>

@@ -19,9 +19,7 @@ import {
   type TenantProvisioningNextAction,
   type TenantProvisioningReadiness,
 } from '@/api/v2/tenantProvisioningReadiness';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { captureChatbocSessionRevision, isChatbocSessionRevisionCurrent } from '@/utils/chatbocSessionRevision';
 
@@ -133,7 +131,7 @@ const readinessBlocks = (
     },
     {
       id: 'team',
-      label: 'Equipo y enrutamiento',
+      label: 'Equipo',
       description: 'Responsables y categorías preparados para derivar casos.',
       ready: checks.operator_configuration_complete,
       readyLabel: 'Listo',
@@ -169,7 +167,7 @@ const readinessBlocks = (
     {
       id: 'channels',
       label: 'Canales',
-      description: 'Canales elegidos contrastados con evidencia persistida.',
+      description: 'Los canales que elegiste, comprobados uno por uno.',
       ready: checks.channel_verification_complete,
       readyLabel: 'Verificados',
       pendingLabel: 'Por verificar',
@@ -186,18 +184,18 @@ const readinessBlocks = (
     },
     {
       id: 'certification',
-      label: 'Certificación',
+      label: 'Habilitación',
       description: productionReady
-        ? 'La plataforma publicó la habilitación para la salida productiva.'
-        : 'La configuración no equivale a una salida productiva certificada.',
+        ? 'La organización ya está habilitada para atender.'
+        : 'Tener todo cargado no alcanza: falta la habilitación para atender.',
       ready: productionReady,
-      readyLabel: 'Certificada',
+      readyLabel: 'Habilitada',
       pendingLabel: snapshot.ready ? 'Pendiente de salida' : 'Aún no disponible',
       icon: ShieldCheck,
       evidence: [
         `Configuración operativa: ${snapshot.ready ? 'lista' : 'incompleta'}`,
-        `Evaluación de salida productiva: ${snapshot.safety.production_cutover_assessed ? 'realizada' : 'no publicada'}`,
-        `Estado productivo: ${productionReady ? 'certificado' : 'no certificado'}`,
+        `Revisión para salir a atender: ${snapshot.safety.production_cutover_assessed ? 'hecha' : 'pendiente'}`,
+        `Habilitación: ${productionReady ? 'otorgada' : 'pendiente'}`,
       ],
       action: {
         label: 'Ver controles de salida',
@@ -210,15 +208,13 @@ const readinessBlocks = (
 const ReadinessStatus = ({ ready, readyLabel, pendingLabel }: Pick<ReadinessBlock, 'ready' | 'readyLabel' | 'pendingLabel'>) => (
   <span
     className={cn(
-      'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold',
-      ready
-        ? 'border-blue-500/25 bg-blue-500/10 text-blue-700 dark:text-blue-200'
-        : 'border-border bg-muted/60 text-muted-foreground',
+      'inline-flex items-center gap-1 text-xs',
+      ready ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground',
     )}
   >
     {ready
-      ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-      : <CircleDashed className="h-3 w-3" aria-hidden="true" />}
+      ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+      : <CircleDashed className="h-3.5 w-3.5" aria-hidden="true" />}
     {ready ? readyLabel : pendingLabel}
   </span>
 );
@@ -231,26 +227,18 @@ const ReadinessBlockCard = ({ block }: { block: ReadinessBlock }) => {
       data-readiness-block={block.id}
       data-state={block.ready ? 'ready' : 'pending'}
     >
-      <summary className="flex min-h-[7.25rem] cursor-pointer list-none flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-        <span className="flex items-start justify-between gap-3">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-500/15 bg-blue-500/[0.08] text-blue-700 dark:text-blue-200">
-            <Icon className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <ReadinessStatus
-            ready={block.ready}
-            readyLabel={block.readyLabel}
-            pendingLabel={block.pendingLabel}
-          />
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2.5 px-3 py-2 transition-colors hover:bg-muted/40">
+        <span className={cn('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', block.ready ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' : 'bg-muted text-muted-foreground')}>
+          <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center justify-between gap-2 text-sm font-bold text-foreground">
-            {block.label}
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
-          </span>
-          <span className="mt-1 block text-xs leading-5 text-muted-foreground">{block.description}</span>
+          <span className="block text-sm font-semibold leading-snug text-foreground">{block.label}</span>
+          <ReadinessStatus ready={block.ready} readyLabel={block.readyLabel} pendingLabel={block.pendingLabel} />
         </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
       </summary>
-      <div className="border-t border-border/60 bg-muted/[0.16] px-4 py-3">
+      <div className="border-t border-border/60 bg-muted/[0.16] px-3 py-3">
+        <p className="mb-2 text-xs leading-5 text-foreground">{block.description}</p>
         <ul className="space-y-2 text-xs leading-5 text-muted-foreground">
           {block.evidence.map((item) => (
             <li key={item} className="flex gap-2">
@@ -301,7 +289,7 @@ const TenantProvisioningReadinessPanel = ({ tenantSlug }: TenantProvisioningRead
       .catch(() => {
         if (!isCurrent()) return;
         setSnapshot(null);
-        setError('No pudimos validar el estado de implementación. No se muestra ningún frente como listo hasta recuperar el contrato del servidor.');
+        setError('No pudimos validar el estado de implementación. No mostramos nada como listo hasta poder comprobarlo.');
       })
       .finally(() => {
         if (isCurrent()) setLoading(false);
@@ -330,13 +318,13 @@ const TenantProvisioningReadinessPanel = ({ tenantSlug }: TenantProvisioningRead
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-blue-700 dark:text-blue-200">
-                Implementación institucional
+                Puesta en marcha
               </p>
               <h2 id="tenant-readiness-title" className="mt-1 text-xl font-bold tracking-tight text-foreground">
                 {loading ? 'Validando la configuración' : 'Estado no disponible'}
               </h2>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground" role={error ? 'alert' : undefined}>
-                {error || 'Consultando marca, equipo, contenido, canales y certificación para esta organización.'}
+                {error || 'Consultando marca, equipo, contenido, canales y habilitación de esta organización.'}
               </p>
             </div>
           </div>
@@ -360,7 +348,6 @@ const TenantProvisioningReadinessPanel = ({ tenantSlug }: TenantProvisioningRead
     snapshot.checks.channel_verification_complete,
   ];
   const readyChecks = configurationChecks.filter(Boolean).length;
-  const progress = Math.round((readyChecks / configurationChecks.length) * 100);
   const primaryAction = nextActionPresentation(snapshot.next_action, normalizedTenantSlug);
   const generatedAt = dateFormatter.format(new Date(snapshot.generated_at));
 
@@ -372,86 +359,45 @@ const TenantProvisioningReadinessPanel = ({ tenantSlug }: TenantProvisioningRead
       data-state={snapshot.production_ready ? 'production-ready' : snapshot.ready ? 'configuration-ready' : 'configuration-required'}
       className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm"
     >
-      <div className="grid gap-5 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-5 text-white lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] lg:p-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="border-blue-300/30 bg-blue-400/10 text-blue-100" variant="outline">
-              Estado del servidor
-            </Badge>
-            <Badge className="border-white/15 bg-white/[0.08] text-slate-100" variant="outline">
-              Base institucional: {snapshot.checks.base_configuration_valid ? 'lista' : 'pendiente'}
-            </Badge>
-          </div>
-          <h2 id="tenant-readiness-title" className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
-            Centro de implementación
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-            Una lectura vigente y reutilizable de la organización. Los estados provienen de configuración persistida; consultar este panel no activa proveedores ni modifica datos.
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 sm:px-5">
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 id="tenant-readiness-title" className="text-base font-semibold tracking-tight text-foreground">Qué está cargado y qué falta</h2>
+          <p className="text-sm text-muted-foreground" aria-label="Estado general de implementación">
+            <span className="tabular-nums">{readyChecks} de {configurationChecks.length} controles</span>
+            {' · '}<span>{snapshot.ready ? 'Configuración lista' : 'Falta configurar'}</span>
+            {' · '}<span>{snapshot.production_ready ? 'Salida habilitada' : 'Salida todavía sin habilitar'}</span>
           </p>
-          <div className="mt-4 flex flex-wrap gap-2" aria-label="Estado general de implementación">
-            <Badge className={snapshot.ready
-              ? 'border-blue-300/35 bg-blue-400/15 text-blue-50'
-              : 'border-white/15 bg-white/[0.08] text-slate-100'} variant="outline">
-              {snapshot.ready ? 'Configuración lista' : 'Configuración pendiente'}
-            </Badge>
-            <Badge className={snapshot.production_ready
-              ? 'border-blue-300/35 bg-blue-400/15 text-blue-50'
-              : 'border-white/15 bg-white/[0.08] text-slate-100'} variant="outline">
-              {snapshot.production_ready ? 'Salida productiva certificada' : 'Producción no certificada'}
-            </Badge>
-          </div>
         </div>
-
-        <div className="rounded-xl border border-white/10 bg-white/[0.07] p-4">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">Configuración comprobada</p>
-              <p className="mt-1 text-sm text-slate-200">{readyChecks} de {configurationChecks.length} controles</p>
-            </div>
-            <span className="text-3xl font-black tracking-tight">{progress}%</span>
-          </div>
-          <Progress value={progress} className="mt-3 h-2 bg-slate-800" aria-label="Progreso de configuración comprobada" />
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {primaryAction ? (
-              <Button asChild size="sm" className="h-9">
-                <Link to={primaryAction.href}>
-                  {primaryAction.label}
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-9 border-white/20 bg-white/5 text-white hover:bg-white/10"
-              onClick={() => setRefreshRevision((value) => value + 1)}
-              disabled={loading}
-            >
-              <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
-              Actualizar
-            </Button>
-          </div>
-        </div>
+        {primaryAction ? (
+          <Button asChild variant="outline" size="sm" className="min-h-11">
+            <Link to={primaryAction.href}>
+              {primaryAction.label}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        ) : null}
+        <Button type="button" variant="ghost" size="icon" className="h-11 w-11" onClick={() => setRefreshRevision((value) => value + 1)} disabled={loading} aria-label="Actualizar controles" title="Actualizar controles">
+          <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} aria-hidden="true" />
+        </Button>
       </div>
 
-      <div className="p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Frentes de implementación">
+      <div className="p-4 sm:p-5 sm:pt-3">
+        <div className="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-5" role="group" aria-label="Frentes de implementación">
           {blocks.map((block) => <ReadinessBlockCard key={block.id} block={block} />)}
         </div>
 
-        <details className="group mt-4 rounded-xl border border-border/70 bg-muted/[0.16]">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-            Fuente, vigencia y límites de esta lectura
+        <details className="group mt-2">
+          <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            De dónde sale esta información
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="grid gap-3 border-t border-border/60 px-4 py-4 text-xs leading-5 text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 pt-1 text-xs leading-5 text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <p className="font-semibold text-foreground">Actualizado</p>
               <p className="mt-1">{generatedAt}</p>
             </div>
             <div>
-              <p className="font-semibold text-foreground">Contrato</p>
+              <p className="font-semibold text-foreground">Versión</p>
               <p className="mt-1 break-all font-mono">{snapshot.contract_version}</p>
             </div>
             <div>
@@ -460,7 +406,7 @@ const TenantProvisioningReadinessPanel = ({ tenantSlug }: TenantProvisioningRead
             </div>
             <div>
               <p className="font-semibold text-foreground">Seguridad de la consulta</p>
-              <p className="mt-1">Sin escrituras ni llamadas a proveedores.</p>
+              <p className="mt-1">Consultar este panel no activa proveedores ni modifica datos.</p>
             </div>
           </div>
         </details>

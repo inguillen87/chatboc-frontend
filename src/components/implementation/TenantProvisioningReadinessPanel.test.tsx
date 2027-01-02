@@ -78,9 +78,9 @@ describe('TenantProvisioningReadinessPanel', () => {
     renderPanel();
 
     expect(screen.getByText(/validando la configuración/i)).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: /centro de implementación/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /qué está cargado y qué falta/i })).toBeInTheDocument();
     expect(screen.getByText('Configuración lista')).toBeInTheDocument();
-    expect(screen.getByText('Producción no certificada')).toBeInTheDocument();
+    expect(screen.getByText('Salida todavía sin habilitar')).toBeInTheDocument();
     expect(screen.getByTestId('tenant-provisioning-readiness')).toHaveAttribute('data-state', 'configuration-ready');
     expect(document.querySelectorAll('[data-readiness-block]')).toHaveLength(5);
     expect(screen.getByText('5 de 5 controles')).toBeInTheDocument();
@@ -89,9 +89,9 @@ describe('TenantProvisioningReadinessPanel', () => {
 
   it('routes each operational action to an existing tenant-scoped screen', async () => {
     renderPanel();
-    await screen.findByRole('heading', { name: /centro de implementación/i });
+    await screen.findByRole('heading', { name: /qué está cargado y qué falta/i });
 
-    for (const label of ['Marca', 'Equipo y enrutamiento', 'Contenido', 'Canales', 'Certificación']) {
+    for (const label of ['Marca', 'Equipo', 'Contenido', 'Canales', 'Habilitación']) {
       const summary = screen.getByText(label).closest('summary');
       expect(summary).not.toBeNull();
       fireEvent.click(summary!);
@@ -126,12 +126,12 @@ describe('TenantProvisioningReadinessPanel', () => {
 
     renderPanel();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/no se muestra ningún frente como listo/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no mostramos nada como listo/i);
     expect(screen.getByTestId('tenant-provisioning-readiness')).toHaveAttribute('data-state', 'unavailable');
     expect(document.querySelectorAll('[data-readiness-block]')).toHaveLength(0);
 
     fireEvent.click(screen.getByRole('button', { name: /reintentar/i }));
-    expect(await screen.findByRole('heading', { name: /centro de implementación/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /qué está cargado y qué falta/i })).toBeInTheDocument();
     await waitFor(() => expect(readinessApi.fetch).toHaveBeenCalledTimes(2));
   });
 

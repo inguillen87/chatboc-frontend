@@ -3,7 +3,6 @@ import React from 'react';
 import { AlertCircle, ArrowLeft, BookOpen, Flag, Settings2 } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
-import EnterprisePageHeader from '@/components/enterprise/EnterprisePageHeader';
 import GovernmentJurisdictionReadinessPanel from '@/components/implementation/GovernmentJurisdictionReadinessPanel';
 import GovernmentMesaUnicaLaunchPanel from '@/components/implementation/GovernmentMesaUnicaLaunchPanel';
 import TenantBlueprintProvisioningPanel from '@/components/implementation/TenantBlueprintProvisioningPanel';
@@ -137,29 +136,25 @@ const TenantImplementationCenterPage = () => {
   }
 
   return (
-    <section key={privateReadSessionKey} className="mx-auto w-full max-w-6xl space-y-5 py-6">
-      <EnterprisePageHeader
-        badge="Implementación"
-        title="Preparar la organización para operar"
-        description="Marca, equipo, contenido, canales y controles de salida en un recorrido institucional reutilizable."
-        meta={`Contexto de trabajo: ${tenantLabel || tenantSlug}`}
-        actions={(
-          <Button asChild variant="outline">
-            <Link to={profileHref}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver al centro de control
-            </Link>
-          </Button>
-        )}
-      />
+    <section key={privateReadSessionKey} className="mx-auto w-full max-w-6xl space-y-4 py-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Preparar la organización para operar</h1>
+          <p className="text-sm text-muted-foreground">{tenantLabel || tenantSlug} · qué falta para empezar a atender y cómo resolverlo.</p>
+        </div>
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to={profileHref}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Volver al centro de control
+          </Link>
+        </Button>
+      </header>
 
       <SolapasPanel nombre="Partes de la implementación" panelId="implementacion-parte" activa={parte} onCambiar={setParte} solapas={PARTES} className="sticky top-[4.5rem] z-30" />
 
       {/* Every part stays mounted: changing tabs keeps what was being edited. */}
       <div id="implementacion-parte" role="tabpanel" aria-labelledby={idSolapa('implementacion-parte', parte)}>
-      <div hidden={parte !== 'recorrido'} className="space-y-5">
-      <TenantProvisioningReadinessPanel tenantSlug={tenantSlug} />
-
+      <div hidden={parte !== 'recorrido'} className="space-y-4">
       <div
         id="controles-salida"
         className="scroll-mt-24"
@@ -176,6 +171,7 @@ const TenantImplementationCenterPage = () => {
           returnTo={implementationReturnTo}
         />
       </div>
+      <TenantProvisioningReadinessPanel tenantSlug={tenantSlug} />
       </div>
       <div hidden={parte !== 'contenido'}>
       <InstitutionalAssistant tenantSlug={tenantSlug} sessionKey={!loading&&hasVerifiedSession&&user?.id?String(user.id):undefined} />

@@ -320,7 +320,7 @@ const GestionPlantillasPage: React.FC = () => {
               </Button>
               {canManageWhatsappFlows ? (
                 <Button asChild type="button" variant="outline" className="min-h-11">
-                  <Link to={whatsappOnboardingHref}>Onboarding WhatsApp</Link>
+                  <Link to={whatsappOnboardingHref}>Conectar WhatsApp</Link>
                 </Button>
               ) : null}
             </div>

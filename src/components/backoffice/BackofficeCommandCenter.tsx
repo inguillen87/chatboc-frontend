@@ -32,6 +32,7 @@ import { captureChatbocSessionRevision, isChatbocSessionRevisionCurrent } from '
 import { downloadPrivateBackofficeExport } from '@/services/backofficeExportDownload';
 import { filtrosDeVista, type FiltrosBandeja } from '@/utils/vistaBandeja';
 import EstadosCasos, { leerEstados } from './EstadosCasos';
+import { PrimerosPasos } from './PrimerosPasos';
 
 type Props = {
   tenantSlug?: string | null;
@@ -241,6 +242,7 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
         value: sla?.unknown,
         description: 'Casos abiertos sin un plazo de atención que se pueda comprobar.',
         icon: HelpCircle,
+        ir: { nombre: 'Ver los casos sin un plazo comprobable', abrir: sla?.unknown && abrir.casos ? () => abrir.casos?.({ sla: 'unknown' }) : undefined },
       },
       { id: 'orders', label: 'Pedidos activos', value: readCount(orders?.summary?.active), icon: CheckCircle2, ir: { nombre: 'Ver los pedidos', abrir: abrir.pedidos } },
       { id: 'contacts', label: 'Contactos', value: readCount(contacts?.summary?.total), icon: Users, ir: { nombre: 'Ver los contactos', abrir: abrir.contactos } },
@@ -270,6 +272,7 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
   }, [inboxQuery.data?.recommended_views, teamQuery.data?.assignment_recommendations]);
   const cuantos = (id: string) => readCount(({ sla_risk: summary?.sla_risk, unassigned: summary?.unassigned, unread: summary?.unread } as Record<string, unknown>)[id]);
 
+  const sinCasos = inboxQuery.isSuccess && readCount(summary?.open) === 0 && estados.length === 0;
   const hasAnyData = metrics.some((metric) => metric.value !== undefined && metric.value !== null);
   const isLoading = inboxQuery.isLoading || ordersQuery.isLoading || contactsQuery.isLoading || teamQuery.isLoading;
   const hasError = inboxQuery.isError || ordersQuery.isError || contactsQuery.isError || teamQuery.isError;
@@ -409,6 +412,7 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
               <ul className="mt-1.5 flex flex-wrap gap-1.5">{temas.map((item) => { const tema = String(item.query?.category), clase = 'inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-foreground sm:min-h-9';
                 return <li key={item.id}>{abrir.casos ? <button type="button" aria-label={`Ver los casos de ${tema} sin responsable`} onClick={() => abrir.casos?.(filtrosDeVista(item.query))} className={cn(clase, 'transition-colors hover:border-primary/60 hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary')}>{tema}</button> : <span className={clase}>{tema}</span>}</li>; })}</ul></div> : null}
           </section>
+          {sinCasos && tenantSlug && user?.capabilities?.includes('settings.tenant.write') ? <PrimerosPasos tenantSlug={tenantSlug} lectura={readLifecycle} alcance={readCacheScope} /> : null}
           <EstadosCasos estados={estados} onAbrir={abrir.casos ? (status) => abrir.casos?.({ status }) : undefined} />
         </div>
 

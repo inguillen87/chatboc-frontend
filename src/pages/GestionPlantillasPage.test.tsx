@@ -52,7 +52,7 @@ describe("GestionPlantillasPage WhatsApp permissions", () => {
     await screen.findByText("Sin plantillas rápidas cargadas");
     expect(screen.getByTestId("whatsapp-operations-permission")).toHaveTextContent("read-only");
     expect(screen.getByTestId("notification-template-preview-panel")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Onboarding WhatsApp/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Conectar WhatsApp/i })).not.toBeInTheDocument();
   });
 
   it("shows WhatsApp onboarding to tenant administrators", async () => {
@@ -62,7 +62,7 @@ describe("GestionPlantillasPage WhatsApp permissions", () => {
     await waitFor(() => expect(pageMocks.apiFetch).toHaveBeenCalledWith("/api/ai/templates", expect.any(Object)));
     await screen.findByText("Sin plantillas rápidas cargadas");
     expect(screen.getByTestId("whatsapp-operations-permission")).toHaveTextContent("admin");
-    expect(screen.getByRole("link", { name: /Onboarding WhatsApp/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Conectar WhatsApp/i })).toHaveAttribute(
       "href",
       "/t/junin/integracion?channel=whatsapp&action=twilio-content",
     );
