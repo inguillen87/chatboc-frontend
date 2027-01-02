@@ -530,6 +530,9 @@ const Sidebar: React.FC<SidebarProps> = ({
               <Search className="absolute left-2.5 top-3.5 h-4 w-4 text-muted-foreground" />
               <Input
                 id={searchInputId}
+                data-atajo="/"
+                data-atajo-nombre="Buscar en la lista de casos"
+                aria-keyshortcuts="/"
                 placeholder="Buscar reclamo..."
                 className="h-11 pl-8 text-xs"
                 value={searchTerm}

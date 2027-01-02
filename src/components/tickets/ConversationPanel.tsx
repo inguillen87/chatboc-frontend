@@ -63,6 +63,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   formatTicketDisplayLabel,
+  formatTicketOptionalLabel,
   formatTicketStatusLabel,
   getPublishedTicketTransitions,
 } from '@/utils/ticketStatus';
@@ -3114,6 +3115,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
       conversationScopeEpochRef.current === statusScopeEpoch
     );
     setIsUpdatingStatus(true);
+    // The list and the header show the new status at once; the server confirms behind.
+    updateTicket(ticketSnapshot.id, { estado: newStatus });
     try {
       const updatedTicket = await updateTicketStatus(
         ticketSnapshot.id,
@@ -3124,16 +3127,20 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
           expectedStatus: ticketSnapshot.estado,
         },
       );
-      if (!isStatusScopeCurrent()) return;
       const confirmedStatus = (updatedTicket.estado || newStatus) as TicketStatus;
       updateTicket(ticketSnapshot.id, {
         estado: confirmedStatus,
         next_states: updatedTicket.next_states,
         workflow: updatedTicket.workflow,
       });
-      toast.success(`Estado actualizado a ${formatTicketStatusLabel(confirmedStatus)}`);
+      toast.success(`${isStatusScopeCurrent() ? 'Estado actualizado' : `${ticketSnapshot.nro_ticket || 'El caso anterior'} pasó`} a ${formatTicketStatusLabel(confirmedStatus)}`);
     } catch (error) {
-      if (!isStatusScopeCurrent()) return;
+      // It did not happen: the case goes back to what it was, even if the person already opened another one.
+      updateTicket(ticketSnapshot.id, { estado: ticketSnapshot.estado });
+      if (!isStatusScopeCurrent()) {
+        toast.error(`No se pudo cambiar el estado de ${ticketSnapshot.nro_ticket || 'el caso anterior'}.`);
+        return;
+      }
       console.error('Error updating ticket status:', error);
       const status = error instanceof ApiError ? error.status : (error as { status?: number })?.status;
       if (status === 409) {
@@ -3160,6 +3167,11 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
     presentationCategory?.detail,
     'Sin información adicional sobre la categoría.',
   );
+  // At the desk the heading is the case the person chose in the list; its category stays right below.
+  const caseSubject = formatTicketOptionalLabel(selectedTicket.asunto || selectedTicket.title) || '';
+  const headerTitle = operationalWorkspace && caseSubject && caseSubject.toLowerCase() !== conversationTitle.toLowerCase()
+    ? caseSubject
+    : conversationTitle;
   const conversationSubtitle = operationalWorkspace
     ? selectedTicket.display_name || selectedTicket.name || 'Conversación ciudadana'
     : [
@@ -3251,14 +3263,15 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
               size="md"
             />
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold text-foreground sm:text-base" title={conversationTitle}>
-                {conversationTitle}
+              <h2 className="truncate text-sm font-semibold text-foreground sm:text-base" title={headerTitle}>
+                {headerTitle}
               </h2>
               <p className="mt-0.5 truncate text-xs text-muted-foreground" title={conversationSubtitle}>
                 {conversationSubtitle}
               </p>
               <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
-                <Badge variant="outline" className="capitalize text-xs" role="status" aria-live="polite">
+                {/* The selector on the right already shows it: here it only announces the change. */}
+                <Badge variant="outline" className={cn('capitalize text-xs', operationalWorkspace && !isMobile && 'sr-only')} role="status" aria-live="polite">
                   {formatTicketStatusLabel(selectedTicket.estado)}
                 </Badge>
                 <Badge
@@ -3319,6 +3332,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
                 onClick={onToggleDetails}
                 aria-label={isDetailsVisible ? 'Ocultar detalles del caso' : 'Ver detalles del caso'}
                 aria-pressed={isDetailsVisible}
+                data-atajo="d"
+                aria-keyshortcuts="d"
                 className="min-h-11 gap-2 px-2.5"
               >
                 <Info className="h-4 w-4" />
@@ -3332,6 +3347,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
                   size="sm"
                   className="min-h-11 max-w-[10rem] justify-between capitalize"
                   aria-label={statusOptions.length > 0 ? 'Cambiar estado' : 'Sin transiciones de estado disponibles'}
+                  data-atajo="e"
+                  aria-keyshortcuts="e"
                   disabled={isUpdatingStatus || statusOptions.length === 0}
                 >
                   <span className="truncate">{formatTicketStatusLabel(selectedTicket.estado)}</span>
@@ -3862,6 +3879,9 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({
             onKeyDown={handleComposerKeyDown}
             maxLength={1000}
             aria-label="Responder caso"
+            data-atajo="r"
+            data-atajo-nombre="Responder"
+            aria-keyshortcuts="r"
             aria-describedby={replyBlockReason ? 'ticket-reply-block-reason' : isTenantTicketWhatsApp ? 'whatsapp-service-window' : undefined}
           />
           <div className="flex shrink-0 items-center gap-0.5 rounded-[8px] bg-muted/30 p-0.5 [&_button]:!h-11 [&_button]:!rounded-[7px]">

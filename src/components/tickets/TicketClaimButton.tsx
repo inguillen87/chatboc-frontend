@@ -141,6 +141,9 @@ const TicketClaimButton: React.FC<TicketClaimButtonProps> = ({ onClaimConfirmed 
         title={blockReason || 'Tomar este caso con tus permisos de atención'}
         aria-describedby={blockReason ? 'ticket-claim-block-reason' : undefined}
         data-testid="ticket-claim-action"
+        data-atajo="t"
+        data-atajo-nombre="Tomar este caso"
+        aria-keyshortcuts="t"
       >
         {assigning || (atomicClaim && routingState.loading) ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
         {assigning ? 'Asignando…' : atomicClaim && routingState.loading ? 'Verificando…' : 'Tomar caso'}

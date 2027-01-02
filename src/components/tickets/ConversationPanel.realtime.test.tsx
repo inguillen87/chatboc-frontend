@@ -558,7 +558,12 @@ describe('ConversationPanel tenant invalidation', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Atención en curso' }));
 
     await waitFor(() => expect(harness.refreshTickets).toHaveBeenCalledTimes(1));
-    expect(harness.updateTicket).not.toHaveBeenCalled();
+    // Shown at once, and put back before asking the server what the case looks like now.
+    expect(harness.updateTicket.mock.calls).toEqual([
+      [selectedTicket.id, { estado: 'en_vivo' }],
+      [selectedTicket.id, { estado: harness.selectedTicket.estado }],
+    ]);
+    expect(harness.updateTicket.mock.invocationCallOrder[1]).toBeLessThan(harness.refreshTickets.mock.invocationCallOrder[0]);
   });
 
   it('preserves a final state and renders no selector for impossible transitions', async () => {

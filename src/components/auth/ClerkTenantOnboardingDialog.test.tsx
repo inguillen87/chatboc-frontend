@@ -86,7 +86,7 @@ describe('ClerkTenantOnboardingDialog', () => {
     expect(primary).toHaveClass('min-h-11', 'w-full', 'sm:w-auto');
     expect(panel).toHaveClass('min-h-11', 'w-full', 'sm:w-auto');
     expect(screen.queryByRole('button', { name: /crear organización/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /close/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /cerrar/i })).not.toBeInTheDocument();
     await waitFor(() => expect(title).toHaveFocus());
 
     fireEvent.click(primary);
@@ -174,14 +174,14 @@ describe('ClerkTenantOnboardingDialog', () => {
     renderDialog({ required: true });
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /close/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /cerrar/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /crear organización/i })).toBeInTheDocument();
   });
 
   it('keeps the normal close affordance when onboarding is optional', () => {
     const { onOpenChange } = renderDialog({ required: false });
 
-    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    fireEvent.click(screen.getByRole('button', { name: /cerrar/i }));
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

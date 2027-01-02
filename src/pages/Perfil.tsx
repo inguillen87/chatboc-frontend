@@ -2926,7 +2926,10 @@ export default function Perfil() {
             : "mb-2 max-w-7xl px-2",
         )}
       >
-        {isWorkspaceProfileTab ? (
+        {isWorkspaceProfileTab && activeProfileTab === "tickets" && !isPlatformWorkspace ? (
+          // The header already says whose workspace this is and the desk says what it is: the room goes to the cases.
+          <h1 className="sr-only">{institutionDisplayName}</h1>
+        ) : isWorkspaceProfileTab ? (
           <div className="flex min-h-9 items-center gap-2 rounded-lg border border-border/70 bg-card/90 px-2.5 py-1.5 shadow-sm backdrop-blur sm:px-3">
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-2">

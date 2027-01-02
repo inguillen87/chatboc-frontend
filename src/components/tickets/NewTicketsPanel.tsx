@@ -14,6 +14,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
+  ChevronDown,
+  ChevronUp,
   AlertTriangle,
   CheckCircle2,
   Clock,
@@ -455,13 +457,10 @@ const TicketWorkspaceColumnHeader = ({
   title: string;
   description: string;
 }) => (
-  <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-muted/35 px-3">
-    <div className="min-w-0">
-      <h3 id={id} className="truncate text-xs font-semibold text-foreground">
-        {title}
-      </h3>
-      <p className="sr-only">{description}</p>
-    </div>
+  // What each column is can be seen by looking at it. The name stays for who listens to the page.
+  <div className="sr-only">
+    <h3 id={id}>{title}</h3>
+    <p>{description}</p>
   </div>
 );
 
@@ -1355,7 +1354,12 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
       return;
     }
     if (isMobile) setActiveMobileView('chat');
+    // «Responder» leaves the cursor where the answer is written.
+    window.requestAnimationFrame(() => workspaceRef.current?.querySelector<HTMLElement>('[data-atajo="r"]')?.focus());
   };
+
+  const casoActual = selectedTicket ? filteredTickets.findIndex((ticket) => String(ticket.id) === String(selectedTicket.id)) : -1;
+  const casoVecino = (paso: 1 | -1) => (casoActual < 0 ? undefined : filteredTickets[casoActual + paso]);
 
   const handleToggleDesktopDetails = () => {
     if (conversationFocusMode) {
@@ -1498,6 +1502,20 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {!isMobile && casoActual >= 0 && filteredTickets.length > 1 ? (
+              <div className="flex items-center rounded-lg border border-border/70 bg-background/70" role="group" aria-label="Pasar de un caso a otro">
+                {([[-1, 'k', 'Caso anterior', ChevronUp], [1, 'j', 'Caso siguiente', ChevronDown]] as const).map(([paso, tecla, nombre, Icono]) => {
+                  const destino = casoVecino(paso);
+                  return (
+                    <Button key={tecla} type="button" variant="ghost" size="icon" className="h-11 w-10 rounded-lg" disabled={!destino}
+                      data-atajo={tecla} aria-keyshortcuts={tecla} aria-label={nombre} title={`${nombre} (${tecla.toUpperCase()})`}
+                      onClick={() => { if (destino) selectTicket(destino.id); }}>
+                      <Icono className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  );
+                })}
+              </div>
+            ) : null}
             {!isMobile && selectedTicket ? (
               <Button
                 ref={conversationFocusButtonRef}
@@ -1508,6 +1526,8 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
                 onClick={toggleConversationFocusMode}
                 aria-pressed={conversationFocusMode}
                 aria-controls="tickets-conversation-region"
+                data-atajo="v"
+                aria-keyshortcuts="v"
                 aria-label={conversationFocusMode ? 'Salir de vista ampliada' : 'Ampliar conversación'}
                 title={conversationFocusMode ? 'Volver a la bandeja completa (Escape)' : 'Ocultar cola e inspector para ampliar la conversación'}
               >

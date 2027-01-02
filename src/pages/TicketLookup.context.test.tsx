@@ -345,7 +345,7 @@ describe('manual public ticket context ownership', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Agregar comentario/i })[0]);
     fireEvent.change(screen.getByPlaceholderText(/observación pública/i), { target: { value: 'Borrador durante envío' } });
     fireEvent.click(screen.getByRole('button', { name: /Guardar comentario/i })); await flush();
-    fireEvent.click(screen.getByRole('button', { name: 'Close' })); await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar ventana' })); await flush();
     fireEvent.click(screen.getByRole('button', { name: /Actualizar estado del reclamo/i })); await flush();
     fireEvent.click(screen.getAllByRole('button', { name: /Agregar comentario/i })[0]);
     expect(screen.getByRole('button', { name: /Guardar comentario/i })).toBeEnabled();

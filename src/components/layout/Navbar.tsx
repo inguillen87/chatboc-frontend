@@ -43,7 +43,9 @@ import ChatbocBrandLockup from "@/components/brand/ChatbocBrandLockup";
 import { useClerkRuntime } from "@/components/auth/ClerkRuntimeContext";
 import { setMobileNavigationOpen } from "@/components/app-shell/mobileNavigationOverlay";
 import IdentityAvatar from "@/components/identity/IdentityAvatar";
-import { BuscadorPanel, type DestinoPanel } from "@/components/layout/BuscadorPanel";
+import { BuscadorPanel, type BuscarRegistros, type DestinoPanel } from "@/components/layout/BuscadorPanel";
+import { AtajosDeTeclado } from "@/components/layout/AtajosDeTeclado";
+import { formatTicketStatusLabel } from "@/utils/ticketStatus";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -518,6 +520,21 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
     { id: 'tema', accion: toggleDarkMode, label: isDark ? 'Pasar a modo claro' : 'Pasar a modo oscuro', icon: isDark ? Sun : Moon, palabras: 'tema colores noche dia' },
   ];
 
+  // Typing a name, a number or a subject brings the cases themselves, not only the page where they live.
+  const puedeBuscarCasos = conBuscador && !isPlatformAdmin && Boolean(ordersWorkspaceTenant) && adminLinks.some((link) => link.to === ticketDeskHref);
+  const rutaDePersonas = adminLinks.find((link) => link.to === '/usuarios')?.to ?? null;
+  const buscarRegistros = useMemo<BuscarRegistros | undefined>(() => !puedeBuscarCasos ? undefined : async (consulta) => {
+    const { getTickets } = await import('@/services/ticketService');
+    const { tickets } = await getTickets(ordersWorkspaceTenant, { q: consulta, perPage: 5, quiet: true });
+    const casos: DestinoPanel[] = tickets.slice(0, 5).map((ticket) => ({
+      id: `caso-${ticket.source_model ?? ''}-${ticket.id}`, grupo: 'registro', icon: TicketIcon,
+      label: String(ticket.asunto || ticket.title || 'Caso sin asunto'),
+      detalle: [ticket.nro_ticket || `#${ticket.id}`, formatTicketStatusLabel(ticket.estado)].filter(Boolean).join(' · '),
+      to: `${ticketDeskHref}&${new URLSearchParams({ ticket_id: String(ticket.id), ...(ticket.source_model ? { source_model: String(ticket.source_model) } : {}) })}`,
+    }));
+    return rutaDePersonas ? [...casos, { id: 'personas', grupo: 'registro', icon: Users, label: `Buscar «${consulta}» entre las personas`, to: `${rutaDePersonas}?${new URLSearchParams({ q: consulta })}` }] : casos;
+  }, [puedeBuscarCasos, ordersWorkspaceTenant, ticketDeskHref, rutaDePersonas]);
+
   return (
     <header ref={headerRef} data-private-workspace={privateShell.active ? "active" : undefined} onBlurCapture={(event)=>{if(event.relatedTarget instanceof Node&&!event.currentTarget.contains(event.relatedTarget))setMenuOpen(false);}} className={`${hostBinding || isPublicTenantPage ? 'bg-background/[.94] px-4 py-2' : 'chatboc-brand-navbar'} ${inFlow ? 'relative shrink-0' : 'fixed left-0 right-0 top-0'} z-50 border-b border-border/70 shadow-[0_10px_30px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all`}>
       {privateShell.active&&privateBandColors.length>=2?<span aria-hidden="true" className="private-workspace-band" data-testid="private-workspace-band"
@@ -551,7 +568,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
         ) : null}
 
         <div className="hidden items-center gap-3 md:flex">
-          {conBuscador ? <BuscadorPanel destinos={destinosDelPanel} /> : null}
+          {conBuscador ? <><BuscadorPanel destinos={destinosDelPanel} buscarRegistros={buscarRegistros} /><AtajosDeTeclado /></> : null}
           {!isLanding && !isPlatformAdmin && !privateShell.active && !hostBinding && showCartLink && !isPanelScreenPath(location.pathname) && organizationType !== "Educación" ? (
             <RouterLink
               to={cartPath}
@@ -693,7 +710,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
 
         <div className={`flex shrink-0 items-center md:hidden ${isInstitutionalPublicChrome || conBuscador ? 'pl-2' : 'pl-14'}`}>
           {/* The accessibility button floats in the gap between the two. */}
-          {conBuscador ? <span className={isInstitutionalPublicChrome ? 'mr-2' : 'mr-14'}><BuscadorPanel destinos={destinosDelPanel} compacto /></span> : null}
+          {conBuscador ? <span className={isInstitutionalPublicChrome ? 'mr-2' : 'mr-14'}><BuscadorPanel destinos={destinosDelPanel} buscarRegistros={buscarRegistros} compacto /></span> : null}
           <button
             ref={mobileMenuButtonRef}
             type="button"
