@@ -28,7 +28,6 @@ import { Badge } from '@/components/ui/badge';
 import { useUser } from '@/hooks/useUser';
 import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { displayMarketPrice, formatCurrency } from '@/utils/currency';
 import { getValidStoredToken } from '@/utils/authTokens';
 import { hasPersistedClerkSession } from '@/utils/sessionLogout';
@@ -70,7 +69,6 @@ export default function MarketCartPage() {
   const [showContactDialog, setShowContactDialog] = useState(false);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [showMobileCart, setShowMobileCart] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('todos');
   const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -600,90 +598,15 @@ export default function MarketCartPage() {
         isSubmitting={checkoutMutation.isPending}
       />
 
-      <Sheet open={showMobileCart} onOpenChange={setShowMobileCart}>
-        {itemsCount ? (
-          <div className="fixed bottom-4 left-4 right-24 z-20 sm:hidden">
-            <div className="flex items-center justify-between gap-3 rounded-full border bg-card/95 px-4 py-3 shadow-lg">
-              <div>
-                <p className="text-xs text-muted-foreground">{itemsCount} en el carrito</p>
-                <p className="text-base font-semibold">{formatCurrency(derivedAmount, 'ARS')}</p>
-              </div>
-              <SheetTrigger asChild>
-                <Button size="sm" className="rounded-full">
-                  Ver carrito
-                </Button>
-              </SheetTrigger>
-            </div>
+      {/* With a long list the button of the summary stays below: the total and the next step travel along. */}
+      {cartItems.length > 3 ? (
+        <div className="fixed bottom-4 left-4 right-24 z-20 sm:hidden">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/95 py-2 pl-4 pr-2 shadow-[var(--sombra-flotante)] backdrop-blur">
+            <p className="min-w-0"><span className="block text-xs text-muted-foreground">{itemsCount} en el carrito</span><span className="block truncate text-base font-semibold tabular-nums">{formatCurrency(derivedAmount, 'ARS')}</span></p>
+            <Button className="min-h-11 shrink-0 rounded-xl" onClick={handleCheckout} disabled={checkoutMutation.isPending || Boolean(checkoutBlockedReason)}>{checkoutMutation.isPending ? 'Enviando…' : 'Finalizar'}</Button>
           </div>
-        ) : null}
-
-        <SheetContent side="bottom" className="sm:hidden">
-          <SheetHeader>
-            <SheetTitle>Tu carrito</SheetTitle>
-          </SheetHeader>
-
-          <div className="mt-4 space-y-3 overflow-y-auto">
-            {cartItems.length ? (
-              cartItems.map((item) => (
-                <div key={item.id} className="flex items-start justify-between rounded-lg border p-3">
-                  <div className="space-y-1">
-                    <p className="font-medium leading-snug">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">Cantidad: {item.quantity}</p>
-                    {item.modality ? (
-                      <span className="text-[11px] uppercase text-muted-foreground">{item.modality}</span>
-                    ) : null}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      onClick={() => removeMutation.mutate(item.id)}
-                      disabled={isUpdatingCart}
-                    >
-                      Quitar
-                    </Button>
-                  </div>
-                  <div className="text-right text-sm font-semibold">
-                    {item.price
-                      ? formatCurrency(item.price * item.quantity, item.currency ?? 'ARS')
-                      : item.points
-                        ? `${item.points * item.quantity} pts`
-                        : '—'}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-sm text-muted-foreground">Tu carrito está vacío.</p>
-            )}
-          </div>
-
-          <div className="mt-4 flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3 text-sm">
-            <span className="text-muted-foreground">Total estimado</span>
-            <span className="text-base font-semibold">{formatCurrency(derivedAmount, 'ARS')}</span>
-          </div>
-
-          <Button
-            variant="outline"
-            className="mt-3 w-full"
-            size="sm"
-            onClick={() => clearMutation.mutate()}
-            disabled={!cartItems.length || isUpdatingCart}
-          >
-            Vaciar carrito
-          </Button>
-
-          <Button
-            className="mt-4 w-full"
-            size="lg"
-            onClick={() => {
-              setShowMobileCart(false);
-              handleCheckout();
-            }}
-            disabled={!cartItems.length || checkoutMutation.isPending || Boolean(checkoutBlockedReason)}
-          >
-            {checkoutMutation.isPending ? 'Procesando...' : 'Finalizar pedido'}
-          </Button>
-        </SheetContent>
-      </Sheet>
+        </div>
+      ) : null}
 
       <AlertDialog open={showAuthDialog} onOpenChange={setShowAuthDialog}>
         <AlertDialogContent>

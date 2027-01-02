@@ -19,6 +19,7 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import type { Momento } from '@/features/orders/momentoDelPedido';
 import { cn } from '@/lib/utils';
 import {
   backofficeService,
@@ -47,7 +48,7 @@ type Props = {
   accesos?: React.ReactNode;
 };
 
-export interface AbrirInicio { casos?: (filtros?: FiltrosBandeja) => void; pedidos?: () => void; contactos?: () => void; equipo?: () => void }
+export interface AbrirInicio { casos?: (filtros?: FiltrosBandeja) => void; pedidos?: (momento?: Momento) => void; contactos?: () => void; equipo?: () => void }
 
 type MetricCard = {
   id: string;
@@ -215,6 +216,13 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
     staleTime: 30_000,
   });
 
+  // An order waits too: without these, the home said «nothing is waiting» with purchases to confirm.
+  const resumenPedidos = ordersQuery.data?.summary;
+  const pedidosPendientes = ([
+    { momento: 'nuevos', cuantos: readCount(resumenPedidos?.to_confirm) ?? 0, nombre: 'Pedidos por confirmar', detalle: 'El comprador espera tu respuesta.' },
+    { momento: 'despachar', cuantos: readCount(resumenPedidos?.to_prepare) ?? 0, nombre: 'Pedidos para preparar', detalle: 'Confirmados o pagados, todavía sin enviar.' },
+  ] satisfies Array<{ momento: Momento; cuantos: number; nombre: string; detalle: string }>).filter((pedido) => pedido.cuantos > 0);
+
   const metrics = useMemo<MetricCard[]>(() => {
     const inbox = inboxQuery.data?.summary;
     const orders = ordersQuery.data;
@@ -244,7 +252,7 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
         icon: HelpCircle,
         ir: { nombre: 'Ver los casos sin un plazo comprobable', abrir: sla?.unknown && abrir.casos ? () => abrir.casos?.({ sla: 'unknown' }) : undefined },
       },
-      { id: 'orders', label: 'Pedidos activos', value: readCount(orders?.summary?.active), icon: CheckCircle2, ir: { nombre: 'Ver los pedidos', abrir: abrir.pedidos } },
+      { id: 'orders', label: 'Pedidos activos', value: readCount(orders?.summary?.active), icon: CheckCircle2, ir: { nombre: 'Ver los pedidos', abrir: abrir.pedidos && (() => abrir.pedidos?.()) } },
       { id: 'contacts', label: 'Contactos', value: readCount(contacts?.summary?.total), icon: Users, ir: { nombre: 'Ver los contactos', abrir: abrir.contactos } },
       { id: 'team', label: 'Equipo activo', value: readCount(team?.summary?.active_employees), icon: ShieldCheck, ir: { nombre: 'Ver el equipo', abrir: abrir.equipo } },
       {
@@ -400,13 +408,18 @@ export default function BackofficeCommandCenter({ tenantSlug, tenantId, tenantRe
         <div className="grid min-w-0 gap-3">
           <section aria-label="Para atender ahora" className="rounded-2xl border border-border/70 bg-card p-2 shadow-sm">
             <h3 className="px-2 pb-1 pt-2 text-base font-semibold text-foreground">Para atender ahora</h3>
-            {pendientes.length ? <ul>{pendientes.map((item) => {
+            {pendientes.length || pedidosPendientes.length ? <ul>{pendientes.map((item) => {
               const n = cuantos(item.id), Icono = ICONO_PENDIENTE[item.id] ?? Ticket, filtros = filtrosDeVista(item.query), lleva = Boolean(abrir.casos && Object.keys(filtros).length);
               const contenido = <><span aria-hidden="true" className={cn('inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl px-2 text-base font-bold tabular-nums', item.id === 'sla_risk' ? 'bg-red-600/10 text-red-800 dark:text-red-300' : 'bg-primary/10 text-foreground')}>{n ?? <Icono className="h-5 w-5 text-primary" />}</span>
                 <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{n !== null ? <span className="sr-only">{n} </span> : null}{item.label}</span>{item.description ? <span className="block text-xs text-muted-foreground">{item.description}</span> : null}</span></>;
               return <li key={item.id}>{lleva ? <button type="button" onClick={() => abrir.casos?.(filtros)} className="group flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">{contenido}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transform-none" /></button>
                 : <div className="flex min-h-14 items-center gap-3 px-2 py-1.5">{contenido}</div>}</li>;
-            })}</ul> : temas.length ? null : <p className="flex items-center gap-3 px-2 pb-3 pt-1 text-sm text-muted-foreground">{isLoading ? 'Trayendo los pendientes…' : inboxQuery.isError ? 'No pudimos traer los pendientes.' : <><PartyPopper aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />No hay nada esperando. Buen trabajo.</>}</p>}
+            })}{pedidosPendientes.map(({ momento, cuantos: n, nombre, detalle }) => {
+              const contenido = <><span aria-hidden="true" className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 px-2 text-base font-bold tabular-nums text-foreground">{n}</span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground"><span className="sr-only">{n} </span>{nombre}</span><span className="block text-xs text-muted-foreground">{detalle}</span></span></>;
+              return <li key={momento}>{abrir.pedidos ? <button type="button" onClick={() => abrir.pedidos?.(momento)} className="group flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">{contenido}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transform-none" /></button>
+                : <div className="flex min-h-14 items-center gap-3 px-2 py-1.5">{contenido}</div>}</li>;
+            })}</ul> : temas.length ? null : <p className="flex items-center gap-3 px-2 pb-3 pt-1 text-sm text-muted-foreground">{isLoading ? 'Trayendo los pendientes…' : inboxQuery.isError ? 'No pudimos traer los pendientes.' : <><PartyPopper aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />{ordersQuery.isError ? 'No hay casos esperando.' : 'No hay nada esperando. Buen trabajo.'}</>}</p>}
             {temas.length ? <div className="mx-2 border-t border-border/70 pb-2 pt-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-foreground">Temas con casos y nadie a cargo</p>{abrir.equipo ? <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9" onClick={abrir.equipo}><Users className="mr-1.5 h-4 w-4" aria-hidden="true" />Asignar equipo</Button> : null}</div>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">{temas.map((item) => { const tema = String(item.query?.category), clase = 'inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-foreground sm:min-h-9';

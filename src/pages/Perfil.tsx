@@ -1074,6 +1074,9 @@ export default function Perfil() {
     if (!derivedTenantSlug) return;
     navigate(`/implementacion?tenant_slug=${encodeURIComponent(derivedTenantSlug)}`);
   }, [derivedTenantSlug, navigate]);
+  const openAssistant = useCallback(() => {
+    if (derivedTenantSlug) navigate(`/admin/asistente?tenant_slug=${encodeURIComponent(derivedTenantSlug)}`);
+  }, [derivedTenantSlug, navigate]);
 
   useEffect(() => {
     // URL changes own the restored workspace. A local tab click must not be
@@ -2683,7 +2686,7 @@ export default function Perfil() {
       window.scrollTo({ top: 0 });
     } : undefined,
     pedidos: workspaceCapabilities.operation && canReadOrders && verifiedOrganizationNavigationTenantSlug
-      ? () => navigate(`/pedidos?tenant_slug=${encodeURIComponent(verifiedOrganizationNavigationTenantSlug)}`) : undefined,
+      ? (momento) => navigate(`/pedidos?${new URLSearchParams({ tenant_slug: verifiedOrganizationNavigationTenantSlug, ...(momento ? { momento } : {}) })}`) : undefined,
     contactos: workspaceCapabilities.contacts ? () => updateProfileTab('usuarios') : undefined,
     equipo: workspaceCapabilities.team ? () => updateProfileTab('empleados') : undefined,
   };
@@ -2741,10 +2744,10 @@ export default function Perfil() {
     },
     {
       id: "ai-analytics",
-      title: "Analítica avanzada e IA",
-      description: "Investigación, segmentos, resumen ejecutivo y exportaciones para equipos avanzados.",
+      title: "Estadísticas",
+      description: "Qué pasó en el período, qué pasa ahora y un resumen escrito con IA.",
       icon: Sparkles,
-      actionLabel: "Abrir analítica",
+      actionLabel: "Ver estadísticas",
       tab: "analytics",
       enabled: workspaceCapabilities.analytics,
     },
@@ -2799,6 +2802,7 @@ export default function Perfil() {
       capabilities={{ ...workspaceCapabilities, participation: workspaceCapabilities.participation && Boolean(verifiedOrganizationNavigationTenantSlug) }}
       isMunicipal={esMunicipio}
       onOpenImplementation={openImplementationCenter}
+      onOpenAssistant={openAssistant}
       onOpenInstitutionProfile={openInstitutionProfile}
       onOpenPlan={openPlanAndBilling}
       onOpenSurveys={() => openSurveyWorkspace()}
@@ -4344,7 +4348,7 @@ export default function Perfil() {
           </React.Suspense>
         </WorkspacePanel>
         {workspaceCapabilities.analytics && (
-          <WorkspacePanel active={activeProfileTab === "analytics" && workspaceCapabilities.analytics} label="Analítica avanzada">
+          <WorkspacePanel active={activeProfileTab === "analytics" && workspaceCapabilities.analytics} label="Estadísticas">
             <React.Suspense fallback={<ProfileTabFallback label="Cargando analítica IA..." />}>
               <AnalyticsPage />
             </React.Suspense>

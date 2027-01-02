@@ -103,6 +103,7 @@ describe("ProfileWorkspaceNavigation", () => {
     const onOpenSurveys = vi.fn();
     const onOpenPlan = vi.fn();
     const onOpenImplementation = vi.fn();
+    const onOpenAssistant = vi.fn();
 
     render(
       <ProfileWorkspaceNavigation
@@ -121,6 +122,7 @@ describe("ProfileWorkspaceNavigation", () => {
         }}
         isMunicipal
         onOpenImplementation={onOpenImplementation}
+        onOpenAssistant={onOpenAssistant}
         onOpenPlan={onOpenPlan}
         onOpenSurveys={onOpenSurveys}
         onTabChange={onTabChange}
@@ -146,6 +148,10 @@ describe("ProfileWorkspaceNavigation", () => {
     fireEvent.keyDown(screen.getByRole("button", { name: "Abrir menú Administración" }), { key: "Enter" });
     fireEvent.click(screen.getByRole("menuitem", { name: /Centro de implementación/i }));
     expect(onOpenImplementation).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "Abrir menú Administración" }), { key: "Enter" });
+    fireEvent.click(screen.getByRole("menuitem", { name: /Tu asistente/i }));
+    expect(onOpenAssistant).toHaveBeenCalledTimes(1);
 
     fireEvent.keyDown(screen.getByRole("button", { name: "Abrir menú Administración" }), { key: "Enter" });
     fireEvent.click(screen.getByRole("menuitem", { name: /Planes y facturación/i }));
@@ -186,7 +192,7 @@ describe("ProfileWorkspaceNavigation", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.keyDown(screen.getByRole("button", { name: "Abrir menú Inteligencia" }), { key: "Enter" });
     expect(screen.getByRole("menuitem", { name: /Reportes ejecutivos/i })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: /Analítica avanzada/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /^Estadísticas/i })).not.toBeInTheDocument();
   });
 
   it("does not create a duplicate map target when territory is unavailable", () => {

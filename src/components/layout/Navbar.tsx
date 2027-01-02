@@ -166,7 +166,9 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
         nombre: published.name, logo_url: published.logoUrl }, brandTenantSlug);
     } catch { /* A retained or mismatched public identity must not brand this route. */ }
   }
-  const publicLoginPath = publicIdentity && isPublicTenantPage ? buildTenantPath('/login', publicIdentity.tenantSlug) : null;
+  // In a store the person who signs in is the buyer: their own door, not the platform's.
+  const publicLoginPath = publicIdentity && isPublicTenantPage ? buildTenantPath('/login', publicIdentity.tenantSlug)
+    : storefrontSlug ? buildTenantPath('/user/login', storefrontSlug) : null;
   // Tenant commerce is not a platform upsell; no published type or URL disables it.
   const showTenantCart = !isPublicTenantPage || Boolean(publicIdentity);
   const cartCount = useCartCount(!privateShell.active && !hostBinding && showTenantCart);
@@ -696,7 +698,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                 Iniciar sesión
               </RouterLink> : null}
               {showHostSessionAction ? <button type="button" onClick={handleLogout} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold"><LogOut className="h-4 w-4" />Cerrar sesión</button> : null}
-              {!hostBinding && !isPublicTenantPage ? <RouterLink to="/demo" className="chatboc-cta-primary rounded-[8px] px-3 py-1.5 text-sm font-semibold">
+              {!hostBinding && !brandTenantSlug ? <RouterLink to="/demo" className="chatboc-cta-primary rounded-[8px] px-3 py-1.5 text-sm font-semibold">
                 Ver demo
               </RouterLink> : null}
             </>
@@ -848,7 +850,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                   Iniciar sesión
                 </RouterLink> : null}
                 {showHostSessionAction ? <button type="button" onClick={handleLogout} className={`${mobileItemClass} flex items-center gap-2`}><LogOut className="h-4 w-4" />Cerrar sesión</button> : null}
-                {!hostBinding && !isPublicTenantPage ? <RouterLink
+                {!hostBinding && !brandTenantSlug ? <RouterLink
                   to="/demo"
                   onClick={() => setMenuOpen(false)}
                   className="chatboc-cta-primary mt-1 rounded-[8px] px-4 py-2 text-center text-sm font-semibold"

@@ -208,12 +208,15 @@ describe('Navbar preserved presentation boundaries',()=>{
 });
 
 describe('Navbar tenant storefront identity',()=>{
-  it.each(['/t/institution-a/market','/t/institution-a/market/product/12','/t/institution-a/product/168','/t/institution-a/cart','/t/institution-a/checkout'])(
+  it.each(['/t/institution-a/market','/t/institution-a/market/product/12','/t/institution-a/product/168','/t/institution-a/cart','/t/institution-a/checkout','/t/institution-a/productos','/t/institution-a/checkout-productos','/t/institution-a/pedido/confirmado'])(
     'wears the published identity and keeps the buyer cart on %s',path=>{
       mount(path);
       expect(screen.getByRole('link',{name:'Published institution A'})).toHaveAttribute('data-tenant-id','41');
       expect(within(header()).queryByText('Chatboc.ar')).not.toBeInTheDocument();
       expect(screen.getByRole('link',{name:'Ver carrito'})).toHaveAttribute('href','/t/institution-a/cart');
+      // Whoever is buying is not offered the platform, and signs in through the store's own door.
+      expect(screen.queryByRole('link',{name:'Ver demo'})).not.toBeInTheDocument();
+      expect(screen.getByRole('link',{name:'Iniciar sesión'})).toHaveAttribute('href','/t/institution-a/user/login');
     });
   it('keeps a signed-in buyer account on the store',()=>{
     fixtures.user={user:{id:9,name:'Buyer',email:'buyer@example.test',rol:'usuario'},loading:false,organizationProfileVerified:false};
