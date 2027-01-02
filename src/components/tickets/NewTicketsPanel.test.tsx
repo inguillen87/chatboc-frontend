@@ -1083,7 +1083,7 @@ describe('NewTicketsPanel CRM layout', () => {
 
     const ticketsTab = screen.getByRole('tab', { name: 'Casos' });
     const chatTab = screen.getByRole('tab', { name: 'Conversación' });
-    const detailsTab = screen.getByRole('tab', { name: 'Resolver' });
+    const detailsTab = screen.getByRole('tab', { name: 'Ficha' });
 
     expect(ticketsTab).toHaveAttribute('aria-selected', 'true');
     expect(ticketsTab).toHaveAttribute('aria-controls', 'tickets-mobile-panel-tickets');
@@ -1106,7 +1106,7 @@ describe('NewTicketsPanel CRM layout', () => {
     fireEvent.keyDown(chatTab, { key: 'ArrowRight' });
 
     expect(detailsTab).toHaveAttribute('aria-selected', 'true');
-      expect(screen.getByRole('tabpanel', { name: 'Resolver' })).toContainElement(
+      expect(screen.getByRole('tabpanel', { name: 'Ficha' })).toContainElement(
         screen.getByTestId('tickets-details'),
       );
     } finally {

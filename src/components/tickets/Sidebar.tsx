@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
+  CheckCheck,
   FileDown,
   FolderOpen,
   List,
@@ -47,6 +48,7 @@ import {
   isUnassignedQueueTicket,
 } from '@/utils/ticketOperationalQueue';
 import { plano } from '@/utils/buscar';
+import { AccionesEnLote } from './AccionesEnLote';
 
 interface SidebarProps {
   className?: string;
@@ -92,7 +94,12 @@ const Sidebar: React.FC<SidebarProps> = ({
     hasMoreTickets,
     loadingMoreTickets,
     loadMoreTickets,
+    updateTicket,
   } = useTickets();
+  // Choosing several cases to act on all of them. `null` while the list works as always.
+  const [elegidos, setElegidos] = React.useState<string[] | null>(null);
+  const [huboCambios, setHuboCambios] = React.useState(false);
+  React.useEffect(() => { if (!elegidos) setHuboCambios(false); }, [elegidos]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const [visibleCounts, setVisibleCounts] = React.useState<{
@@ -216,7 +223,9 @@ const Sidebar: React.FC<SidebarProps> = ({
       return baseCategories;
     }
     const filtered: { [key: string]: any[] } = {};
-    const term = plano(debouncedSearchTerm);
+    // The same rule as the server: every word has to appear somewhere in the case; a phone, by its digits.
+    const words = plano(debouncedSearchTerm).split(/\s+/).filter(Boolean);
+    const digits = /^[\d\s()+.-]+$/.test(debouncedSearchTerm) ? debouncedSearchTerm.replace(/\D/g, '') : '';
 
     // Iterate over merged categories
     for (const category in baseCategories) {
@@ -234,9 +243,14 @@ const Sidebar: React.FC<SidebarProps> = ({
           ticket.informacion_personal_vecino?.email,
           ticket.informacion_personal_vecino?.dni,
           ticket.direccion,
+          ticket.distrito,
+          ticket.categoria,
+          ticket.estado,
         ];
-
-        return fields.some((field) => plano(field).includes(term));
+        const text = plano(fields.filter(Boolean).join(' '));
+        if (words.every((word) => text.includes(word))) return true;
+        return digits.length >= 6 && [ticket.telefono, ticket.informacion_personal_vecino?.telefono]
+          .some((phone) => String(phone ?? '').replace(/\D/g, '').includes(digits));
       });
       if (tickets.length > 0) {
         filtered[category] = tickets;
@@ -460,6 +474,19 @@ const Sidebar: React.FC<SidebarProps> = ({
   const listSummaryTitle = activeFilterSummary.length
     ? activeFilterSummary.join(' | ')
     : 'Sin filtros activos';
+  const casosElegidos = elegidos ? tickets.filter((ticket) => elegidos.includes(String(ticket.id))) : [];
+  const alternar = (id: string | number) => setElegidos((antes) => {
+    const clave = String(id);
+    return antes?.includes(clave) ? antes.filter((x) => x !== clave) : [...(antes ?? []), clave];
+  });
+  const visiblesElegidos = Boolean(elegidos) && visibleQueueEntries.length > 0 && visibleQueueEntries.every(({ ticket }) => elegidos?.includes(String(ticket.id)));
+  const botonVarios = listMode === 'queue' && queueEntries.length > 1 ? (
+    <Button type="button" variant={elegidos ? 'secondary' : 'outline'} size="icon" className="h-11 w-11 shrink-0"
+      aria-pressed={Boolean(elegidos)} aria-label={elegidos ? 'Dejar de elegir varios' : 'Elegir varios casos'} title={elegidos ? 'Dejar de elegir (X)' : 'Elegir varios (X)'}
+      data-atajo="x" aria-keyshortcuts="x" onClick={() => setElegidos((antes) => (antes ? null : []))}>
+      <CheckCheck className="h-4 w-4" aria-hidden="true" />
+    </Button>
+  ) : null;
   const listModeToggle = (
     <div
       className={cn(
@@ -555,6 +582,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 </span>
               ) : null}
               {listModeToggle}
+              {botonVarios}
               {filterControl}
               {hasActiveFilters ? (
                 <Button
@@ -631,6 +659,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 />
               </div>
               {listModeToggle}
+              {botonVarios}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -732,6 +761,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               </div>
               {filterControl}
               {listModeToggle}
+              {botonVarios}
             </div>
           </>
         )}
@@ -898,7 +928,9 @@ const Sidebar: React.FC<SidebarProps> = ({
                     tabIndex={index === queueTabStopIndex ? 0 : -1}
                     ariaDescribedBy="sidebar-queue-keyboard-help"
                     onKeyDown={(event) => handleQueueItemKeyDown(event, index)}
+                    elegido={elegidos ? elegidos.includes(String(ticket.id)) : undefined}
                     onClick={() => {
+                      if (elegidos) { alternar(ticket.id); return; }
                       selectTicket(ticket.id);
                       onTicketSelected?.();
                     }}
@@ -993,7 +1025,24 @@ const Sidebar: React.FC<SidebarProps> = ({
           </>
         ) : null}
       </ScrollArea>
-      {hasMoreTickets ? (
+      {elegidos ? (
+        <div className="shrink-0 space-y-2 border-t border-primary/30 bg-card p-2.5 shadow-[0_-8px_24px_-16px_hsl(222_40%_20%/0.35)]" role="region" aria-label="Acciones para los casos elegidos">
+          <div className="flex items-center justify-between gap-2">
+            <p role="status" className="text-sm font-semibold tabular-nums text-foreground">{casosElegidos.length === 1 ? '1 elegido' : `${casosElegidos.length} elegidos`}</p>
+            <div className="flex items-center">
+              <Button type="button" variant="ghost" size="sm" className="min-h-11 px-2.5 text-xs"
+                onClick={() => setElegidos(visiblesElegidos ? [] : visibleQueueEntries.map(({ ticket }) => String(ticket.id)))}>
+                {visiblesElegidos ? 'Ninguno' : `Los ${visibleQueueEntries.length} de la lista`}
+              </Button>
+              <Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label="Terminar" title="Terminar" onClick={() => setElegidos(null)}><X className="h-4 w-4" aria-hidden="true" /></Button>
+            </div>
+          </div>
+          {casosElegidos.length || huboCambios ? (
+            <AccionesEnLote casos={casosElegidos} onCambio={updateTicket}
+              onListo={({ mal }) => { setHuboCambios(true); setElegidos(mal.map(({ caso }) => String(caso.id))); }} />
+          ) : <p className="pb-1 text-xs text-muted-foreground">Tocá los casos que quieras cambiar juntos.</p>}
+        </div>
+      ) : hasMoreTickets ? (
         <div className="shrink-0 border-t border-border/70 bg-background/90 p-2">
           <Button
             type="button"
