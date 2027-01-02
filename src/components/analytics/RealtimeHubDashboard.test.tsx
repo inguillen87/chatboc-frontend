@@ -1,18 +1,11 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import RealtimeHubDashboard from './RealtimeHubDashboard';
 import type { RealtimeHubResponse } from '@/services/analyticsService';
 
 vi.mock('@/components/LazyMapLibreMap', () => ({
   default: () => <div data-testid="mock-map">mapa realtime</div>,
-}));
-
-vi.mock('@/utils/safeLocalStorage', () => ({
-  safeLocalStorage: {
-    getItem: vi.fn(() => null),
-    setItem: vi.fn(),
-  },
 }));
 
 const realtimeHubFixture = (): RealtimeHubResponse => ({
@@ -63,19 +56,36 @@ const realtimeHubFixture = (): RealtimeHubResponse => ({
 });
 
 describe('RealtimeHubDashboard', () => {
-  it('renders survey operations as a live command center', () => {
-    render(<RealtimeHubDashboard data={realtimeHubFixture()} />);
+  afterEach(cleanup);
 
-    expect(screen.getByText('Encuestas y votaciones en vivo')).toBeInTheDocument();
-    expect(screen.getByText('Actividad en vivo')).toBeInTheDocument();
-    expect(screen.getByText('8 senales de participacion en los ultimos 30 minutos.')).toBeInTheDocument();
-    expect(screen.getByText('Participaciones')).toBeInTheDocument();
-    expect(screen.getByText('Eventos voto')).toBeInTheDocument();
-    expect(screen.getByText('Engagement')).toBeInTheDocument();
-    expect(screen.getByText('Moderar comentarios')).toBeInTheDocument();
-    expect(screen.getByText('Revisar resultados en vivo')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Moderar comentarios/i }).getAttribute('href')).toBe('/admin/encuestas?focus=comments');
-    expect(screen.getByRole('link', { name: /Revisar resultados en vivo/i }).getAttribute('href')).toBe('/admin/encuestas?focus=live');
+  it('shows what is going on now, with the surveys one click away', () => {
+    render(<RealtimeHubDashboard data={realtimeHubFixture()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Hay actividad en los últimos 30 minutos');
+    const figures = screen.getByLabelText('Actividad de ahora');
+    expect(within(figures).getByText('Movimientos').nextElementSibling).toHaveTextContent('9');
+    expect(within(figures).getByText('Respuestas a encuestas').nextElementSibling).toHaveTextContent('4');
     expect(screen.getByText('Queremos mas turnos online')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Moderar comentarios' })).toHaveAttribute('href', '/admin/encuestas?focus=comments');
+    expect(screen.getByRole('link', { name: 'Revisar resultados en vivo' })).toHaveAttribute('href', '/admin/encuestas?focus=live');
+  });
+
+  it('names every movement and adds up, without showing it, what has only an inner code', () => {
+    const data = { ...realtimeHubFixture(), top_events: [{ event: 'catalog_viewed', count: 2, label: 'Miraron el catálogo' }, { event: 'x_interno', count: 5, label: null }, { event: 'y_interno', count: 1, label: null }], hotspots: [{ label: 'sin_dato', count: 8 }] };
+    render(<RealtimeHubDashboard data={data} />);
+    expect(screen.queryByRole('tab', { name: 'Zonas' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Qué hacen' }));
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(expect.arrayContaining(['Miraron el catálogo2', 'Otros movimientos6']));
+    expect(document.body).not.toHaveTextContent(/x_interno|y_interno|sin_dato/);
+  });
+
+  it('says it is quiet, refreshes on request and lets the person stop the automatic refresh', () => {
+    const refresh = vi.fn(), auto = vi.fn();
+    render(<RealtimeHubDashboard data={{ totals: {} }} onRefresh={refresh} autoRefresh onAutoRefresh={auto} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Sin actividad');
+    expect(screen.getByText(/Nadie escribió/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Actualizar solo' }));
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(auto).toHaveBeenCalledWith(false);
   });
 });

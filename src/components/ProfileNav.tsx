@@ -48,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   // Municipio specific items
   { label: 'Trámites', path: '/municipal/tramites', roles: ['admin', 'super_admin'], tipo: 'municipio' },
   { label: 'Estadísticas', path: '/municipal/stats', roles: ['admin', 'super_admin'], tipo: 'municipio' },
-  { label: 'Analytics', path: '/analytics', roles: ['admin', 'empleado', 'super_admin'] },
+  { label: 'Estadísticas', path: '/analytics', roles: ['admin', 'empleado', 'super_admin'] },
   { label: 'Encuestas', path: '/admin/encuestas', roles: ['admin', 'empleado', 'super_admin'] },
   { label: 'Empleados', path: '/municipal/usuarios', roles: ['admin', 'super_admin'], tipo: 'municipio' },
   { label: 'Mapa de Incidentes', path: '/municipal/incidents', roles: ['admin', 'super_admin'], tipo: 'municipio' },

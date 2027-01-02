@@ -1,142 +1,69 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertCircle, BarChart3, ChevronDown, Download, FileText, Gauge, Radio, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
+
+import { ViewState } from '@/components/app-shell/ViewState';
+import EnterpriseAIPanel from '@/components/analytics/EnterpriseAIPanel';
+import RealtimeHubDashboard from '@/components/analytics/RealtimeHubDashboard';
+import SectionErrorBoundary from '@/components/errors/SectionErrorBoundary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { AlertCircle, BarChart3, Brain, Gauge, Loader2, MapPinned, Radio, Vote } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SolapasPanel, idSolapa, type Solapa } from '@/components/ui/solapas-panel';
+import { BASE_API_URL } from '@/config';
+import { OperationsDashboardPanel } from '@/features/analytics/OperationsDashboardPanel';
+import { TableroDelPeriodo } from '@/features/analytics/TableroDelPeriodo';
 import { usePrivateAnalyticsScope } from '@/features/analytics/usePrivateAnalyticsScope';
-import { ViewState } from '@/components/app-shell/ViewState';
-
 import { analyticsService, type AnalyticsContext, type AnalyticsSummary, type RealtimeHubResponse } from '@/services/analyticsService';
 import { enterpriseService, type LeadInteractionItem, type LeadInteractionsResponse } from '@/services/enterpriseService';
-import OverviewDashboard from '@/components/analytics/OverviewDashboard';
-import IdentityCoverageBanner from '@/components/analytics/IdentityCoverageBanner';
-import HeatmapDashboard from '@/components/analytics/HeatmapDashboard';
-import InsightsDashboard from '@/components/analytics/InsightsDashboard';
-import MunicipioDashboard from '@/components/analytics/MunicipioDashboard';
-import PymeDashboard from '@/components/analytics/PymeDashboard';
-import RealtimeHubDashboard from '@/components/analytics/RealtimeHubDashboard';
-import EnterpriseAIPanel from '@/components/analytics/EnterpriseAIPanel';
-import SectionErrorBoundary from '@/components/errors/SectionErrorBoundary';
-import { OperationsDashboardPanel } from '@/features/analytics/OperationsDashboardPanel';
-import { openExportAndTrack } from '@/utils/enterpriseExperience';
 import { ApiError } from '@/utils/api';
-import { getEnterpriseErrorMessage } from '@/utils/enterpriseErrors';
-import { buildTenantPath } from '@/utils/tenantPaths';
-import { BASE_API_URL } from '@/config';
+import { withAsyncTimeout } from '@/utils/asyncTimeout';
 import { withBackendReadTimeout } from '@/utils/backendReadTimeout';
 import { STARTUP_CONTINUITY_BUDGET_MS } from '@/utils/backendRequestContinuity';
-import { withAsyncTimeout } from '@/utils/asyncTimeout';
 import { captureChatbocSessionRevision, isChatbocSessionRevisionCurrent } from '@/utils/chatbocSessionRevision';
+import { getEnterpriseErrorMessage } from '@/utils/enterpriseErrors';
+import { openExportAndTrack } from '@/utils/enterpriseExperience';
 
-type AnalyticsTab = 'overview' | 'municipio' | 'pyme' | 'geo' | 'realtime' | 'operations';
+type AnalyticsTab = 'overview' | 'operations' | 'realtime' | 'ai' | 'leads';
 
-const normalizeAnalyticsRouteValue = (value?: string | null) =>
-  String(value || '').trim().toLowerCase();
-
-const resolveRequestedAnalyticsTab = (searchParams: URLSearchParams): AnalyticsTab | null => {
-  const candidates = [
-    normalizeAnalyticsRouteValue(searchParams.get('focus')),
-    normalizeAnalyticsRouteValue(searchParams.get('section')),
-    normalizeAnalyticsRouteValue(searchParams.get('view')),
-  ].filter(Boolean);
-
-  if (candidates.some((value) => ['operations', 'operaciones', 'heatmap', 'heatmaps', 'mapas', 'maps', 'territorio', 'territory', 'geocoding', 'geocodificacion', 'surveys', 'encuestas', 'votaciones'].includes(value))) {
-    return 'operations';
-  }
-
-  if (candidates.some((value) => ['geo', 'geografia', 'geografia_operativa'].includes(value))) {
-    return 'geo';
-  }
-
-  if (candidates.some((value) => ['realtime', 'tiempo_real', 'live', 'hub'].includes(value))) {
-    return 'realtime';
-  }
-
-  if (candidates.some((value) => ['municipio', 'municipal', 'gobierno'].includes(value))) {
-    return 'municipio';
-  }
-
-  if (candidates.some((value) => ['pyme', 'ventas', 'sales', 'empresa'].includes(value))) {
-    return 'pyme';
-  }
-
-  if (candidates.some((value) => ['overview', 'general', 'estado'].includes(value))) {
-    return 'overview';
-  }
-
-  return null;
+// Older addresses had other names for the same places; they all keep working.
+const NOMBRES: Record<Exclude<AnalyticsTab, 'leads'>, string[]> = {
+  operations: ['operations', 'operaciones', 'heatmap', 'heatmaps', 'mapas', 'maps', 'territorio', 'territory', 'geocoding', 'geocodificacion', 'surveys', 'encuestas', 'votaciones', 'geo', 'geografia', 'geografia_operativa'],
+  realtime: ['realtime', 'tiempo_real', 'live', 'hub'],
+  ai: ['ai', 'ia', 'ayuda'],
+  overview: ['overview', 'general', 'estado', 'municipio', 'municipal', 'gobierno', 'pyme', 'ventas', 'sales', 'empresa'],
 };
-
-const tabMatchesOrganization = (tab: AnalyticsTab, scope: 'municipio' | 'pyme') =>
-  tab !== (scope === 'municipio' ? 'pyme' : 'municipio');
-
-const resolveInitialAnalyticsTab = (searchParams: URLSearchParams, isEmbeddedInProfile: boolean, scope: 'municipio' | 'pyme'): AnalyticsTab => {
-  const requested = resolveRequestedAnalyticsTab(searchParams);
-  return requested && tabMatchesOrganization(requested, scope)
-    ? requested
-    : isEmbeddedInProfile ? 'operations' : 'overview';
+const resolveRequestedAnalyticsTab = (searchParams: URLSearchParams): AnalyticsTab | null => {
+  const pedidos = ['focus', 'section', 'view'].map((clave) => (searchParams.get(clave) ?? '').trim().toLowerCase()).filter(Boolean);
+  return (Object.keys(NOMBRES) as Array<keyof typeof NOMBRES>).find((tab) => pedidos.some((valor) => NOMBRES[tab].includes(valor))) ?? null;
 };
 
 export const ANALYTICS_RESPONSE_TIMEOUT_MS = 15_000;
 // Preserve readiness/recovery budgets, with a deliberate ceiling for the complete attempt.
 export const ANALYTICS_TOTAL_TIMEOUT_MS = 2 * STARTUP_CONTINUITY_BUDGET_MS + 2 * ANALYTICS_RESPONSE_TIMEOUT_MS;
 
-
-const KPI_DICTIONARY: Array<{ key: string; label: string; definition: string }> = [
-  { key: 'frt', label: 'FRT', definition: 'Tiempo promedio hasta la primera respuesta del equipo.' },
-  { key: 'art', label: 'ART', definition: 'Tiempo promedio entre respuestas durante la conversación.' },
-  { key: 'resolucion', label: 'Resolución', definition: 'Porcentaje de casos cerrados/resueltos en el período.' },
-  { key: 'backlog', label: 'Backlog', definition: 'Cantidad de conversaciones/tickets pendientes de resolución.' },
-  { key: 'sla_breach', label: 'SLA breach', definition: 'Casos que superaron el umbral objetivo de SLA.' },
-  { key: 'deflection', label: 'Deflection', definition: 'Interacciones resueltas sin intervención humana.' },
-  { key: 'csat', label: 'CSAT', definition: 'Satisfacción del usuario sobre conversaciones cerradas.' },
-  { key: 'nps', label: 'NPS', definition: 'Lealtad percibida medida por recomendación del servicio.' },
-];
-
-function readPolicyText(policy: Record<string, unknown> | null, key: string, fallback = '--') {
-  const value = policy?.[key];
-  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
-}
-
-function readPolicyOrder(policy: Record<string, unknown> | null) {
-  const order = policy?.provider_order;
-  if (!Array.isArray(order)) return '';
-  return order.map((item) => String(item || '').trim()).filter(Boolean).join(' -> ');
-}
-
-function ModelPolicyBadges({ policy }: { policy: Record<string, unknown> | null }) {
-  if (!policy) return null;
-
-  const primaryProvider = readPolicyText(policy, 'primary_provider');
-  const providerOrder = readPolicyOrder(policy);
-  const openSourceReady = policy.open_source_ready === true;
-  const backofficeOptimized = policy.backoffice_optimized === true;
-
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <Badge variant="secondary">IA: {primaryProvider}</Badge>
-      {openSourceReady ? <Badge variant="outline">open-source listo</Badge> : null}
-      {backofficeOptimized ? <Badge variant="outline">backoffice</Badge> : null}
-      {providerOrder ? <span className="text-muted-foreground">{providerOrder}</span> : null}
-    </div>
-  );
-}
-
+const PERIODOS: Record<string, { nombre: string; horas: number }> = {
+  '24h': { nombre: 'Últimas 24 horas', horas: 24 },
+  '7d': { nombre: 'Últimos 7 días', horas: 7 * 24 },
+  '30d': { nombre: 'Últimos 30 días', horas: 30 * 24 },
+  '90d': { nombre: 'Últimos 90 días', horas: 90 * 24 },
+};
+/** «Now» is the last hour, whatever the period of the summary is. */
+const LIVE_WINDOW_MINUTES = 60;
+const PRIORIDADES: Record<string, string> = { high: 'Alta', medium: 'Media', low: 'Baja' };
 
 const AnalyticsPage = () => {
   const { scope, pending, key } = usePrivateAnalyticsScope();
   if (pending) return <ViewState status="loading" title="Validando acceso" />;
-  if (!scope || !scope.kind) return <ViewState status="empty" title="Seleccioná una organización" description="El análisis requiere un perfil y una organización verificados." />;
+  if (!scope || !scope.kind) return <ViewState status="empty" title="Seleccioná una organización" description="Las estadísticas son de una organización por vez." />;
   return <ScopedAnalyticsPage key={`${key}:${scope.kind}`} currentSlug={scope.tenantSlug} tenantId={scope.tenantId ?? 0} panelUserScope={scope.kind} platformAdmin={scope.platformAdmin} />;
 };
-const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAdmin }: { currentSlug: string; tenantId: number; panelUserScope: 'municipio' | 'pyme'; platformAdmin: boolean }) => {
+
+const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope: scope, platformAdmin }: { currentSlug: string; tenantId: number; panelUserScope: 'municipio' | 'pyme'; platformAdmin: boolean }) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const isEmbeddedInProfile = location.pathname === '/perfil';
+  const isEmbeddedInProfile = useLocation().pathname === '/perfil';
 
   const [data, setData] = useState<AnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -145,16 +72,14 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
   const summaryAbort = useRef<AbortController | null>(null);
   const realtimeRequest = useRef(0);
 
-  const [timeRange, setTimeRange] = useState(searchParams.get('range') || '7d');
+  const [timeRange, setTimeRange] = useState(() => { const pedido = searchParams.get('range') ?? ''; return pedido in PERIODOS ? pedido : '7d'; });
   const [channelFilter, setChannelFilter] = useState(searchParams.get('canal') || '');
   const [categoryFilter, setCategoryFilter] = useState(searchParams.get('categoria') || '');
   const [zoneFilter, setZoneFilter] = useState(searchParams.get('distrito') || '');
   const [genderFilter, setGenderFilter] = useState(searchParams.get('genero') || searchParams.get('sexo') || '');
   const [ageRangeFilter, setAgeRangeFilter] = useState(searchParams.get('rango_edad') || '');
   const [sourceFilter, setSourceFilter] = useState(searchParams.get('source') || searchParams.get('fuente') || '');
-  const scope = panelUserScope;
   const [executiveSummary, setExecutiveSummary] = useState<string>('');
-  const [executiveModelPolicy, setExecutiveModelPolicy] = useState<Record<string, unknown> | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
   const [leadInteractions, setLeadInteractions] = useState<LeadInteractionItem[]>([]);
@@ -162,60 +87,28 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
   const [loadingMoreLeadInteractions, setLoadingMoreLeadInteractions] = useState(false);
   const [leadCursor, setLeadCursor] = useState<string | null>(null);
   const [leadPriorityFilter, setLeadPriorityFilter] = useState<string>('all');
-  const [leadTenantFilter, setLeadTenantFilter] = useState<string>('all');
-  const [hubNavigation, setHubNavigation] = useState<Array<{ key?: string; path?: string; active?: boolean }>>([]);
-  const [hubSections, setHubSections] = useState<Record<string, unknown>>({});
   const [realtimeHub, setRealtimeHub] = useState<RealtimeHubResponse | null>(null);
   const [loadingRealtimeHub, setLoadingRealtimeHub] = useState(false);
   const [autoRefreshRealtimeHub, setAutoRefreshRealtimeHub] = useState(true);
-  const requestedAnalyticsTab = useMemo(() => {
-    const requested = resolveRequestedAnalyticsTab(searchParams);
-    return requested && tabMatchesOrganization(requested, scope) ? requested : null;
-  }, [searchParams, scope]);
-  const [activeTab, setActiveTab] = useState<AnalyticsTab>(() => resolveInitialAnalyticsTab(searchParams, isEmbeddedInProfile, scope));
 
-  const hubEncuestasPath = useMemo(() => {
-    const encuestasEntry = hubNavigation.find((item) => item?.key === 'encuestas' && typeof item?.path === 'string' && item.path);
-    return encuestasEntry?.path || buildTenantPath('/admin/encuestas', currentSlug || undefined);
-  }, [hubNavigation, currentSlug]);
-
-
-  const realtimeUILabels = realtimeHub?.ui?.labels || {};
-
-  const visibleTabs = useMemo(() => {
-    const sectionMap: Record<string, 'overview' | 'municipio' | 'pyme' | 'geo' | 'realtime' | 'operations'> = {
-      general: 'overview',
-      municipio: 'municipio',
-      ventas: 'pyme',
-      mapas: 'geo',
-      realtime_hub: 'realtime',
-      operations: 'operations',
-      operaciones: 'operations',
-    };
-
-    const tabsFromHub = Object.keys(hubSections)
-      .map((key) => sectionMap[key])
-      .filter(Boolean) as AnalyticsTab[];
-
-    if (!tabsFromHub.length) {
-      return ['overview', 'operations', scope, 'realtime'] as AnalyticsTab[];
-    }
-
-    const withOperations: AnalyticsTab[] = tabsFromHub.includes('operations')
-      ? tabsFromHub
-      : [...tabsFromHub.slice(0, 1), 'operations', ...tabsFromHub.slice(1)];
-
-    const withRealtime: AnalyticsTab[] = withOperations.includes('realtime')
-      ? withOperations
-      : [...withOperations, 'realtime'];
-
-    return Array.from(new Set(withRealtime)).filter((tab) =>
-      tabMatchesOrganization(tab, scope) && (!withRealtime.includes('operations') || tab !== 'geo'),
-    );
-  }, [hubSections, scope]);
+  const solapas: Solapa[] = [
+    { id: 'overview', label: 'Resumen', icon: Gauge },
+    { id: 'operations', label: 'Operaciones', icon: BarChart3 },
+    { id: 'realtime', label: 'En vivo', icon: Radio },
+    ...(scope === 'pyme' ? [{ id: 'ai', label: 'Ayuda con IA', icon: Sparkles }] : []),
+    ...(leadInteractions.length ? [{ id: 'leads', label: 'Interesados', icon: Users, aviso: String(leadInteractions.length) }] : []),
+  ];
+  const panelDeFiltros = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { // a click anywhere else puts the filters away
+    const afuera = (event: PointerEvent) => { const panel = panelDeFiltros.current; if (panel?.open && event.target instanceof Node && !panel.contains(event.target)) panel.open = false; };
+    document.addEventListener('pointerdown', afuera);
+    return () => document.removeEventListener('pointerdown', afuera);
+  }, []);
+  const requestedAnalyticsTab = resolveRequestedAnalyticsTab(searchParams);
+  const [chosenTab, setActiveTab] = useState<AnalyticsTab>(() => requestedAnalyticsTab ?? (isEmbeddedInProfile ? 'operations' : 'overview'));
+  const activeTab: AnalyticsTab = solapas.some((solapa) => solapa.id === chosenTab) ? chosenTab : 'overview';
 
   const selectAnalyticsTab = (tab: AnalyticsTab) => {
-    if (!visibleTabs.includes(tab)) return;
     setActiveTab(tab);
     const next = new URLSearchParams(searchParams);
     // One canonical focus keeps a deliberate tab change consistent with deep links.
@@ -223,32 +116,18 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
     next.delete('section');
     next.delete('view');
     navigate({ search: `?${next.toString()}` }, { replace: true });
+    if (tenantId) fireAndForgetTrackEvent({ tenant_profile_id: tenantId, event_name: 'tab_click', payload: { tab }, channel: 'web_widget', session_id: `sess_${Date.now()}` });
   };
 
   useEffect(() => {
-    if (!visibleTabs.includes(activeTab)) {
-      const preferredTab = requestedAnalyticsTab && visibleTabs.includes(requestedAnalyticsTab)
-        ? requestedAnalyticsTab
-        : visibleTabs.includes('operations')
-          ? 'operations'
-          : visibleTabs[0] || 'overview';
-      setActiveTab(preferredTab);
-    }
-  }, [activeTab, requestedAnalyticsTab, visibleTabs]);
-
-  useEffect(() => {
-    if (requestedAnalyticsTab && visibleTabs.includes(requestedAnalyticsTab) && activeTab !== requestedAnalyticsTab) {
-      setActiveTab(requestedAnalyticsTab);
-    }
-  }, [activeTab, requestedAnalyticsTab, visibleTabs]);
+    if (requestedAnalyticsTab) setActiveTab(requestedAnalyticsTab);
+  }, [requestedAnalyticsTab]);
 
   const fireAndForgetTrackEvent = (payload: { tenant_profile_id: number; event_name: string; payload?: Record<string, unknown>; channel?: string; session_id?: string }) => {
     enterpriseService
       .trackEvent(payload, currentSlug || undefined)
       .catch((trackError) => console.warn('[AnalyticsPage] tracking failed', trackError));
   };
-
-
 
   useEffect(() => {
     const next = new URLSearchParams(searchParams.toString());
@@ -270,11 +149,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
 
   const dateRange = useMemo(() => {
     const to = new Date();
-    const from = new Date();
-    if (timeRange === '24h') from.setHours(from.getHours() - 24);
-    if (timeRange === '7d') from.setDate(from.getDate() - 7);
-    if (timeRange === '30d') from.setDate(from.getDate() - 30);
-    return { from: from.toISOString(), to: to.toISOString() };
+    return { from: new Date(to.getTime() - PERIODOS[timeRange].horas * 3_600_000).toISOString(), to: to.toISOString() };
   }, [timeRange]);
 
   const fetchData = async () => {
@@ -292,7 +167,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
         tenantSlug: currentSlug || undefined,
         from: dateRange.from,
         to: dateRange.to,
-        context: (activeTab === 'municipio' || activeTab === 'pyme' ? activeTab : 'overview') as AnalyticsContext,
+        context: 'overview' as AnalyticsContext,
         scope,
         canal: channelFilter || undefined,
         categoria: categoryFilter || undefined,
@@ -310,10 +185,6 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
           isCurrent,
         );
         if (!isCurrent()) throw new DOMException('Analytics read retired', 'AbortError');
-        const primaryNavigation = Array.isArray(hub?.navigation?.primary) ? hub.navigation.primary : [];
-        setHubNavigation(primaryNavigation);
-        setHubSections((hub?.sections && typeof hub.sections === 'object') ? hub.sections as Record<string, unknown> : {});
-
         return withBackendReadTimeout(
           () => analyticsService.getSummary(requestPayload, hub),
           ANALYTICS_RESPONSE_TIMEOUT_MS,
@@ -341,21 +212,17 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
       controller.abort();
       console.error(err);
       setData(null);
-      setHubNavigation([]);
-      setHubSections({});
-      const friendlyMessage = err instanceof ApiError ? getEnterpriseErrorMessage(err.status, 'load_analytics') : 'No se pudo cargar el dashboard.';
-      setError(friendlyMessage || 'No se pudo cargar el dashboard.');
+      const friendlyMessage = err instanceof ApiError ? getEnterpriseErrorMessage(err.status, 'load_analytics') : 'No se pudieron traer las estadísticas.';
+      setError(friendlyMessage || 'No se pudieron traer las estadísticas.');
     } finally {
       if (ownsRequest()) setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (tenantId || currentSlug) {
-        fetchData();
-    }
+    if (tenantId || currentSlug) void fetchData();
     return () => { summaryRequest.current += 1; summaryAbort.current?.abort(); };
-  }, [tenantId, currentSlug, dateRange, activeTab, scope, channelFilter, categoryFilter, zoneFilter, genderFilter, ageRangeFilter, sourceFilter]);
+  }, [tenantId, currentSlug, dateRange, scope, channelFilter, categoryFilter, zoneFilter, genderFilter, ageRangeFilter, sourceFilter]);
 
   const normalizeLeadInteractions = (response: LeadInteractionsResponse | null | undefined) => {
     if (!response) return [] as LeadInteractionItem[];
@@ -413,14 +280,12 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
       const request = ++realtimeRequest.current;
       const sessionRevision = captureChatbocSessionRevision();
       const isCurrent = () => realtimeRequest.current === request && isChatbocSessionRevisionCurrent(sessionRevision);
-      const windowMinutes = timeRange === '24h' ? 60 : timeRange === '7d' ? 30 : 15;
-      setLoadingRealtimeHub(true);
-      setRealtimeHub(null);
+      setLoadingRealtimeHub(true); // what was read stays in view until the new reading arrives
       analyticsService
         .getRealtimeHub({
           tenant_profile_id: tenantId,
           scope,
-          window_minutes: windowMinutes,
+          window_minutes: LIVE_WINDOW_MINUTES,
           tenantSlug: currentSlug || undefined,
         })
         .then((response) => { if (isCurrent()) setRealtimeHub(response || null); })
@@ -431,7 +296,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
         })
         .finally(() => { if (isCurrent()) setLoadingRealtimeHub(false); });
     },
-    [tenantId, timeRange, scope, currentSlug],
+    [tenantId, scope, currentSlug],
   );
 
   useEffect(() => {
@@ -504,16 +369,14 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
       );
       const summaryText = response?.summary || response?.text || '';
       setExecutiveSummary(summaryText);
-      setExecutiveModelPolicy(response?.model_policy && typeof response.model_policy === 'object' ? response.model_policy : null);
       if (response?.reason_code === 'no_operational_data_in_period') {
-        setSummaryError('No hay datos operativos para este periodo.');
+        setSummaryError('No hubo movimiento en este período: no hay nada para resumir.');
       } else if (!summaryText) {
-        setSummaryError('No hay datos suficientes para generar el resumen en este período.');
+        setSummaryError('Todavía no hay datos suficientes para resumir este período.');
       }
     } catch (err) {
       console.error(err);
       setExecutiveSummary('');
-      setExecutiveModelPolicy(null);
       const status = err instanceof ApiError ? err.status : undefined;
       setSummaryError(getEnterpriseErrorMessage(status, 'executive_summary'));
     } finally {
@@ -521,340 +384,115 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
     }
   };
 
-  const activeFilterCount = [channelFilter, categoryFilter, zoneFilter, genderFilter, ageRangeFilter, sourceFilter].filter((value) => value.trim()).length;
-  const filterControls = (
-    <>
-      {[
-        { label: 'Canal', value: channelFilter, setValue: setChannelFilter },
-        { label: 'Categoría', value: categoryFilter, setValue: setCategoryFilter },
-        { label: 'Zona', value: zoneFilter, setValue: setZoneFilter },
-        { label: 'Género', value: genderFilter, setValue: setGenderFilter },
-        { label: 'Rango de edad', value: ageRangeFilter, setValue: setAgeRangeFilter },
-        { label: 'Fuente', value: sourceFilter, setValue: setSourceFilter },
-      ].map(({ label, value, setValue }) => (
-        <label key={label} className="grid gap-1 text-xs font-medium text-muted-foreground">
-          {label}
-          <Input value={value} onChange={(event) => setValue(event.target.value)} placeholder={label} />
-        </label>
-      ))}
-    </>
-  );
-
-  // Keep recovery filters mounted while their edits refetch, until a valid response replaces the error.
-  if (loading && !data && !error) {
-    return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-border/70 bg-card/60 p-8 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="mt-4 text-sm font-semibold text-foreground">Preparando analítica operativa</p>
-        <p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">
-          Cargando métricas, mapas de calor, encuestas y actividad del CRM. Si el backend tarda, mostramos una consola usable en lugar de dejarte esperando.
-        </p>
-      </div>
-    );
-  }
+  const filtros = [
+    { label: 'Canal', value: channelFilter, setValue: setChannelFilter },
+    { label: 'Categoría', value: categoryFilter, setValue: setCategoryFilter },
+    { label: 'Zona', value: zoneFilter, setValue: setZoneFilter },
+    { label: 'Género', value: genderFilter, setValue: setGenderFilter },
+    { label: 'Rango de edad', value: ageRangeFilter, setValue: setAgeRangeFilter },
+    { label: 'Fuente', value: sourceFilter, setValue: setSourceFilter },
+  ];
+  const puestos = filtros.filter(({ value }) => value.trim());
+  const Titulo = isEmbeddedInProfile ? 'h2' : 'h1';
+  const consejos = Array.isArray(realtimeHub?.recommendations) ? realtimeHub.recommendations.filter((texto): texto is string => typeof texto === 'string' && Boolean(texto.trim())) : [];
+  const interesados = leadInteractions.filter((item) => leadPriorityFilter === 'all' || (item.priority || '').toLowerCase() === leadPriorityFilter);
 
   return (
-    <div className={`space-y-6 ${isEmbeddedInProfile ? 'p-0 bg-transparent min-h-0' : 'p-3 sm:p-6 bg-gray-50 dark:bg-slate-950 min-h-screen'}`}>
-      {error ? (
-        <div role="alert" className="p-8 text-center text-red-700 dark:text-red-400">
-          <AlertCircle className="w-12 h-12 mx-auto mb-4" />
-          <p>{error}</p>
-          <Button onClick={fetchData} variant="outline" className="mt-4">Reintentar</Button>
-        </div>
-      ) : null}
-      {!isEmbeddedInProfile ? (
-      <section className="overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              <Brain className="h-3.5 w-3.5" />
-              Inteligencia operativa
+    <div className={isEmbeddedInProfile ? 'space-y-3' : 'mx-auto w-full max-w-7xl space-y-3 py-3'}>
+      <section aria-label="Filtros del resumen" className="flex flex-wrap items-center gap-2">
+        <Titulo className="mr-auto text-2xl font-semibold tracking-tight text-foreground">Estadísticas</Titulo>
+        <Select value={timeRange} onValueChange={setTimeRange}>
+          <SelectTrigger aria-label="Período del resumen" className="h-11 w-[11.5rem] sm:h-10"><SelectValue placeholder="Período" /></SelectTrigger>
+          <SelectContent>{Object.entries(PERIODOS).map(([id, { nombre }]) => <SelectItem key={id} value={id}>{nombre}</SelectItem>)}</SelectContent>
+        </Select>
+        <details ref={panelDeFiltros} className="group relative max-sm:flex-auto" onKeyDown={(event) => { if (event.key === 'Escape' && panelDeFiltros.current?.open) { panelDeFiltros.current.open = false; panelDeFiltros.current.querySelector('summary')?.focus(); } }}>
+          <summary className="inline-flex min-h-11 w-full cursor-pointer justify-center list-none items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/50 sm:min-h-10 [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />Filtrar y descargar<ChevronDown aria-hidden="true" className="hidden h-4 w-4 transition-transform group-open:rotate-180 sm:block" />
+          </summary>
+          <div className="absolute right-0 z-30 mt-2 w-96 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-[var(--sombra-flotante)]">
+            <div className="grid grid-cols-2 gap-3">
+              {filtros.map(({ label, value, setValue }) => (
+                <label key={label} className="grid gap-1 text-xs font-medium text-muted-foreground">{label}<Input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Todos" className="h-10" /></label>
+              ))}
             </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Reportes entendibles para decidir</h1>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
-                Primero estado, prioridades y mapas. La analítica avanzada queda para investigar segmentos, generar
-                resumen IA y exportar PDF/CSV.
-              </p>
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3">
+              <Button variant="outline" className="min-h-11 gap-2 sm:min-h-10" disabled={Boolean(error)} onClick={() => handleExport('csv')}><Download aria-hidden="true" className="h-4 w-4" />Descargar planilla</Button>
+              <Button variant="outline" className="min-h-11 gap-2 sm:min-h-10" disabled={Boolean(error)} onClick={() => handleExport('pdf')}><FileText aria-hidden="true" className="h-4 w-4" />Descargar PDF</Button>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-              <Button type="button" variant="outline" className="justify-start gap-2" onClick={() => selectAnalyticsTab('overview')}>
-                <Gauge className="h-4 w-4" />
-                Estado general
-              </Button>
-              <Button type="button" variant="outline" className="justify-start gap-2" onClick={() => selectAnalyticsTab('operations')}>
-                <BarChart3 className="h-4 w-4" />
-                Operaciones
-              </Button>
-              <Button type="button" variant="outline" className="justify-start gap-2" onClick={() => selectAnalyticsTab(visibleTabs.includes('operations') ? 'operations' : 'geo')}>
-                <MapPinned className="h-4 w-4" />
-                Mapas de calor
-              </Button>
-              <Button type="button" variant="outline" className="justify-start gap-2" onClick={() => selectAnalyticsTab('realtime')}>
-                <Radio className="h-4 w-4" />
-                Tiempo real
-              </Button>
-              <Button type="button" variant="outline" className="justify-start gap-2" onClick={() => navigate(hubEncuestasPath)}>
-                <Vote className="h-4 w-4" />
-                Encuestas
-              </Button>
-            </div>
-          </div>
-          <div className="grid gap-2 rounded-xl border border-border/70 bg-background/70 p-3 text-sm text-muted-foreground xl:max-w-sm">
-            <p className="font-semibold text-foreground">Cómo leer esta sección</p>
-            <p><strong className="text-foreground">Estadísticas:</strong> tablero simple para administración diaria.</p>
-            <p><strong className="text-foreground">Analítica IA:</strong> investigación, segmentos, mapas, resumen ejecutivo y exportaciones.</p>
-          </div>
-        </div>
-      </section>
-      ) : (
-        <section className="rounded-xl border border-border/70 bg-card/80 px-3 py-2 shadow-sm backdrop-blur">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Analítica operativa</p>
-              <h2 className="truncate text-base font-semibold text-foreground">Prioridades, mapas y métricas</h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => selectAnalyticsTab('operations')}>
-                <BarChart3 className="mr-1.5 h-4 w-4" />
-                Operaciones
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => selectAnalyticsTab(visibleTabs.includes('operations') ? 'operations' : 'geo')}>
-                <MapPinned className="mr-1.5 h-4 w-4" />
-                Mapas
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => navigate(hubEncuestasPath)}>
-                <Vote className="mr-1.5 h-4 w-4" />
-                Encuestas
-              </Button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section aria-label="Filtros del resumen" className="rounded-xl border border-border/70 bg-card/80 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger aria-label="Período del resumen" className="w-full sm:w-[190px]">
-              <SelectValue placeholder="Período" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="24h">Últimas 24 horas</SelectItem>
-              <SelectItem value="7d">Últimos 7 días</SelectItem>
-              <SelectItem value="30d">Últimos 30 días</SelectItem>
-            </SelectContent>
-          </Select>
-          <Badge variant="outline">{scope === 'municipio' ? 'Gestión institucional' : 'Gestión comercial'}</Badge>
-          {activeFilterCount ? <Badge variant="secondary">{activeFilterCount} filtros activos</Badge> : null}
-        </div>
-        <details className="mt-2">
-          <summary className="cursor-pointer rounded-md py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Segmentos, exportaciones y resumen IA</summary>
-          <p className="mt-2 text-xs text-muted-foreground">Estos filtros corresponden al resumen y sus exportaciones. Operaciones mantiene sus propios filtros y período.</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{filterControls}</div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" disabled={Boolean(error)} onClick={() => handleExport('csv')}>Export CSV</Button>
-            <Button variant="outline" size="sm" disabled={Boolean(error)} onClick={() => handleExport('pdf')}>Export PDF</Button>
-            <Button size="sm" onClick={handleGenerateExecutiveSummary} disabled={loadingSummary || Boolean(error)}>
-              {loadingSummary ? 'Generando...' : 'Resumen ejecutivo IA'}
-            </Button>
+            <p className="mt-3 text-xs text-muted-foreground">Valen para el resumen y las descargas. «Operaciones» tiene sus propios filtros.</p>
           </div>
         </details>
+        <Button className="min-h-11 gap-2 max-sm:px-3 sm:min-h-10" onClick={handleGenerateExecutiveSummary} disabled={loadingSummary || Boolean(error)}><Sparkles aria-hidden="true" className="h-4 w-4" />{loadingSummary ? 'Escribiendo…' : 'Resumir con IA'}</Button>
       </section>
 
-      {!error ? (
-        <>
-      {summaryError ? <p className="text-sm text-destructive">{summaryError}</p> : null}
-
-      {executiveSummary ? (
-        <div className="rounded-lg border bg-card p-4">
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="font-semibold">Resumen ejecutivo</h2>
-              <p className="text-xs text-muted-foreground">Generado con política de IA operativa para analítica.</p>
-            </div>
-            <ModelPolicyBadges policy={executiveModelPolicy} />
-          </div>
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{executiveSummary}</p>
-        </div>
+      {puestos.length ? (
+        <ul aria-label="Filtros puestos" className="flex flex-wrap gap-1.5">
+          {puestos.map(({ label, value, setValue }) => <li key={label}><button type="button" onClick={() => setValue('')} aria-label={`Quitar ${label}: ${value}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/5 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary/10 sm:min-h-9">{label}: {value}<X aria-hidden="true" className="h-3.5 w-3.5" /></button></li>)}
+        </ul>
       ) : null}
 
-
-      {!isEmbeddedInProfile ? (
-      <details className="rounded-lg border bg-card p-4">
-        <summary className="cursor-pointer font-semibold">Diccionario de KPIs</summary>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Ayuda para equipos avanzados. El tablero principal debe poder leerse sin abrir este bloque.
-        </p>
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
-          {KPI_DICTIONARY.map((item) => (
-            <div key={item.key} className="rounded-md border border-border/60 p-2">
-              <p className="text-sm font-medium">{item.label}</p>
-              <p className="text-xs text-muted-foreground">{item.definition}</p>
-            </div>
-          ))}
+      {error ? (
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center text-foreground">
+          <AlertCircle aria-hidden="true" className="h-8 w-8 text-destructive" />
+          <p>{error}</p>
+          <Button onClick={() => void fetchData()} variant="outline">Reintentar</Button>
         </div>
-      </details>
-      ) : null}
+      ) : <>
+        <SolapasPanel nombre="Secciones de las estadísticas" panelId="estadisticas-panel" solapas={solapas} activa={activeTab} onCambiar={(id) => selectAnalyticsTab(id as AnalyticsTab)} />
 
-      <Tabs value={activeTab} className="w-full" onValueChange={(val) => { const tab = val as AnalyticsTab; selectAnalyticsTab(tab); if (tenantId) { fireAndForgetTrackEvent({ tenant_profile_id: tenantId, event_name: 'tab_click', payload: { tab }, channel: 'web_widget', session_id: `sess_${Date.now()}` }); } }}>
-        <div className="overflow-x-auto pb-1">
-          <TabsList className="inline-flex min-w-max">
-          {visibleTabs.includes('overview') ? <TabsTrigger value="overview">General</TabsTrigger> : null}
-          {visibleTabs.includes('municipio') ? <TabsTrigger value="municipio">Municipio</TabsTrigger> : null}
-          {visibleTabs.includes('pyme') ? <TabsTrigger value="pyme">Ventas</TabsTrigger> : null}
-          {visibleTabs.includes('operations') ? <TabsTrigger value="operations">Operaciones</TabsTrigger> : null}
-          {visibleTabs.includes('geo') ? <TabsTrigger value="geo">Mapas</TabsTrigger> : null}
-          {visibleTabs.includes('realtime') ? <TabsTrigger value="realtime">{realtimeUILabels.tabs_realtime_hub || 'Realtime Hub'}</TabsTrigger> : null}
-          </TabsList>
-        </div>
+        {summaryError ? <p role="status" className="text-sm text-muted-foreground">{summaryError}</p> : null}
+        {executiveSummary ? (
+          <section aria-label="Resumen escrito con IA" className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+            <div className="flex items-start justify-between gap-3"><h2 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />Resumen del período</h2>
+              <Button type="button" variant="ghost" size="icon" className="h-9 w-9" aria-label="Cerrar el resumen" onClick={() => setExecutiveSummary('')}><X aria-hidden="true" className="h-4 w-4" /></Button></div>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{executiveSummary}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Lo escribió la IA con los datos de este período. Revisalo antes de compartirlo.</p>
+          </section>
+        ) : null}
 
-        <div className="mt-6">
-          <TabsContent value="overview">
-            {activeTab === 'overview' && data ? <OverviewDashboard data={data} showSla={scope === 'municipio'} showConversion={scope === 'pyme'} /> : null}
-          </TabsContent>
+        <div id="estadisticas-panel" role="tabpanel" aria-labelledby={idSolapa('estadisticas-panel', activeTab)}>
+          {/* Nothing else is read until the first answer confirms the organization. */}
+          {!data ? <div role="status" aria-label="Cargando las estadísticas" className="grid gap-3"><div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[5.25rem] rounded-2xl" />)}</div><div className="grid gap-3 lg:grid-cols-[minmax(0,1.9fr)_minmax(17rem,1fr)]"><Skeleton className="h-[21rem] rounded-2xl" /><Skeleton className="h-[21rem] rounded-2xl" /></div></div> : null}
 
-          <TabsContent value="municipio">
-            {activeTab === 'municipio' && data ? <MunicipioDashboard data={data} /> : null}
-          </TabsContent>
+          {data && activeTab === 'overview' ? (
+            data.board ? <SectionErrorBoundary title="No pudimos mostrar el resumen" resetKeys={[currentSlug, tenantId, timeRange]}>
+              <TableroDelPeriodo tablero={data.board} consejos={consejos} actualizando={loading}
+                onFiltrar={(filtro, valor) => (filtro === 'canal' ? setChannelFilter : setCategoryFilter)(valor)} />
+            </SectionErrorBoundary>
+              : <ViewState status="error" title="No pudimos calcular el resumen" description="Las demás secciones siguen funcionando." action={<Button variant="outline" onClick={() => void fetchData()}>Reintentar</Button>} />
+          ) : null}
 
-          <TabsContent value="pyme">
-            {activeTab === 'pyme' && data ? <PymeDashboard data={data} /> : null}
-          </TabsContent>
+          {data && activeTab === 'operations' ? <SectionErrorBoundary title="No pudimos cargar operaciones" resetKeys={[currentSlug, tenantId]}><OperationsDashboardPanel /></SectionErrorBoundary> : null}
 
-          <TabsContent value="geo">
-            {activeTab === 'geo' ? (
-              <HeatmapDashboard
-                tenantId={tenantId}
-                dateRange={dateRange}
-                filters={{
-                  canal: channelFilter || undefined,
-                  categoria: categoryFilter || undefined,
-                  distrito: zoneFilter || undefined,
-                  genero: genderFilter || undefined,
-                  rango_edad: ageRangeFilter || undefined,
-                  source: sourceFilter || undefined,
-                }}
-              />
-            ) : null}
-          </TabsContent>
+          {data && activeTab === 'realtime' ? (
+            <RealtimeHubDashboard data={realtimeHub} loading={loadingRealtimeHub} onRefresh={() => void fetchRealtimeHub()} autoRefresh={autoRefreshRealtimeHub} onAutoRefresh={setAutoRefreshRealtimeHub} />
+          ) : null}
 
-          <TabsContent value="operations">
-            {activeTab === 'operations' ? (
-              <SectionErrorBoundary title="No pudimos cargar operaciones" resetKeys={[currentSlug,tenantId]}>
-                <OperationsDashboardPanel />
-              </SectionErrorBoundary>
-            ) : null}
-          </TabsContent>
+          {data && activeTab === 'ai' ? <SectionErrorBoundary title="No pudimos cargar la ayuda con IA" resetKeys={[currentSlug, tenantId, scope]}><EnterpriseAIPanel tenantId={tenantId} tenantSlug={currentSlug || undefined} scope={scope} /></SectionErrorBoundary> : null}
 
-          <TabsContent value="realtime">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => fetchRealtimeHub()} disabled={loadingRealtimeHub}>
-                {loadingRealtimeHub ? (realtimeUILabels.loading || 'Actualizando…') : (realtimeUILabels.actions_refresh || 'Actualizar')}
-              </Button>
-              <Button
-                variant={autoRefreshRealtimeHub ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setAutoRefreshRealtimeHub((prev) => !prev)}
-              >
-                {autoRefreshRealtimeHub ? (realtimeUILabels.actions_auto_refresh_on || 'Auto refresh ON') : (realtimeUILabels.actions_auto_refresh_off || 'Auto refresh OFF')}
-              </Button>
-            </div>
-            <RealtimeHubDashboard data={realtimeHub} loading={loadingRealtimeHub} />
-          </TabsContent>
-        </div>
-      </Tabs>
-
-      {/* Insights Section always visible at bottom or side */}
-      <details open={activeTab !== 'operations'} className="rounded-xl border border-border/70 bg-card/80 p-3">
-        <summary className="cursor-pointer text-sm font-medium">Recomendaciones y análisis complementario</summary>
-        <SectionErrorBoundary title="No pudimos cargar insights" resetKeys={[currentSlug,tenantId]}>
-          <InsightsDashboard tenantProfileId={tenantId} tenantSlug={currentSlug} scope={scope} recommendations={realtimeHub?.recommendations} recommendationsLoading={loadingRealtimeHub} onRefreshRecommendations={fetchRealtimeHub} />
-        </SectionErrorBoundary>
-      </details>
-
-
-      {leadInteractions.length > 0 ? (
-        <div className="mt-8 rounded-lg border bg-card p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">Timeline de interacciones de leads</h2>
-            {loadingLeadInteractions ? <span className="text-xs text-muted-foreground">Actualizando…</span> : null}
-          </div>
-          <div className="mb-3 grid gap-2 md:grid-cols-3">
-            <Select value={leadPriorityFilter} onValueChange={setLeadPriorityFilter}>
-              <SelectTrigger aria-label="Filtrar por prioridad">
-                <SelectValue placeholder="Prioridad" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas las prioridades</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={leadTenantFilter} onValueChange={setLeadTenantFilter}>
-              <SelectTrigger aria-label="Filtrar por organización">
-                <SelectValue placeholder="Tenant" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos los tenants</SelectItem>
-                {Array.from(new Set(leadInteractions.map((item) => item.tenant_slug).filter(Boolean) as string[])).map((slug) => (
-                  <SelectItem key={slug} value={slug}>{slug}</SelectItem>
+          {data && activeTab === 'leads' ? (
+            <section aria-label="Interesados" className="rounded-2xl border border-border/70 bg-card p-4 shadow-[var(--sombra-plana)]">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <h2 className="mr-auto text-base font-semibold">Interesados que escribieron</h2>
+                <Select value={leadPriorityFilter} onValueChange={setLeadPriorityFilter}>
+                  <SelectTrigger aria-label="Filtrar por prioridad" className="w-44"><SelectValue placeholder="Prioridad" /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">Todas las prioridades</SelectItem>{Object.entries(PRIORIDADES).map(([id, nombre]) => <SelectItem key={id} value={id}>{nombre}</SelectItem>)}</SelectContent>
+                </Select>
+                <Button variant="outline" onClick={() => void fetchLeadInteractions()} disabled={loadingLeadInteractions}>{loadingLeadInteractions ? 'Actualizando…' : 'Actualizar'}</Button>
+              </div>
+              <ul className="grid gap-2 md:grid-cols-2">
+                {interesados.map((item, index) => (
+                  <li key={String(item.id || `${item.lead_email || item.lead_phone || index}`)} className="rounded-xl border border-border/60 px-3 py-2 text-sm">
+                    <p className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-medium">{item.lead_name || item.lead_email || item.lead_phone || 'Sin nombre'}</span>{item.priority ? <span className="text-xs text-muted-foreground">Prioridad {(PRIORIDADES[item.priority.toLowerCase()] ?? item.priority).toLowerCase()}</span> : null}</p>
+                    {item.last_message ? <p className="mt-1 text-muted-foreground">{item.last_message}</p> : null}
+                  </li>
                 ))}
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              onClick={() => fetchLeadInteractions()}
-              disabled={loadingLeadInteractions}
-            >
-              Refrescar
-            </Button>
-          </div>
-          <div className="space-y-2">
-            {leadInteractions
-              .filter((item) => leadPriorityFilter === 'all' || (item.priority || '').toLowerCase() === leadPriorityFilter)
-              .filter((item) => leadTenantFilter === 'all' || item.tenant_slug === leadTenantFilter)
-              .map((item, index) => {
-                const leadIdentifier = item.lead_name || item.lead_email || item.lead_phone;
-                const scoreLabel = typeof item.score === 'number' ? String(item.score) : null;
-                const priorityLabel = typeof item.priority === 'string' ? item.priority : null;
-                return (
-                  <div key={String(item.id || `${item.lead_email || item.lead_phone || index}`)} className="rounded-md border px-3 py-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {leadIdentifier ? <p className="text-sm font-medium">{leadIdentifier}</p> : null}
-                      <div className="flex items-center gap-2">
-                        {priorityLabel ? <span className="text-xs text-muted-foreground">{priorityLabel}</span> : null}
-                        {scoreLabel ? <span className="text-xs text-muted-foreground">Score {scoreLabel}</span> : null}
-                      </div>
-                    </div>
-                    {item.tenant_slug ? <p className="text-xs text-muted-foreground">{item.tenant_slug}</p> : null}
-                    {item.intent ? <p className="text-xs text-muted-foreground">{item.intent}</p> : null}
-                    {item.last_message ? <p className="text-sm mt-1">{item.last_message}</p> : null}
-                  </div>
-                );
-              })}
-          </div>
-          {leadCursor ? (
-            <div className="mt-3">
-              <Button
-                variant="outline"
-                onClick={() => fetchLeadInteractions({ cursor: leadCursor, append: true })}
-                disabled={loadingMoreLeadInteractions}
-              >
-                {loadingMoreLeadInteractions ? 'Cargando...' : 'Cargar más'}
-              </Button>
-            </div>
+              </ul>
+              {leadCursor ? <Button variant="outline" className="mt-3" onClick={() => void fetchLeadInteractions({ cursor: leadCursor, append: true })} disabled={loadingMoreLeadInteractions}>{loadingMoreLeadInteractions ? 'Cargando…' : 'Ver más'}</Button> : null}
+            </section>
           ) : null}
         </div>
-      ) : null}
-
-      <div className="mt-8">
-        <SectionErrorBoundary title="No pudimos cargar herramientas IA" resetKeys={[currentSlug,tenantId,scope]}>
-          <EnterpriseAIPanel tenantId={tenantId} tenantSlug={currentSlug || undefined} scope={scope} />
-        </SectionErrorBoundary>
-      </div>
-        </>
-      ) : null}
+      </>}
     </div>
   );
 };

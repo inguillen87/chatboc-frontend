@@ -20,7 +20,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-const manualReviewMessage = 'Revisión manual requerida: no hay borrador editable para descargar.';
+const manualReviewMessage = 'No pudimos leer los productos de este archivo. Cargá el pedido a mano o probá con una foto más nítida.';
 const mockedUploadOrderDraft = vi.mocked(enterpriseService.uploadOrderDraftFromDocument);
 const mockedToastSuccess = vi.mocked(toast.success);
 
@@ -35,7 +35,7 @@ const uploadDraftFile = async (response: any) => {
   const file = new File(['pedido'], 'pedido.pdf', { type: 'application/pdf' });
   fireEvent.change(fileInput, { target: { files: [file] } });
 
-  const uploadButton = screen.getByRole('button', { name: /Generar borrador IA/i });
+  const uploadButton = screen.getByRole('button', { name: 'Leer el pedido' });
   await waitFor(() => expect(uploadButton).not.toBeDisabled());
   fireEvent.click(uploadButton);
 
@@ -61,7 +61,7 @@ describe('EnterpriseAIPanel', () => {
     await uploadDraftFile(response);
 
     expect(await screen.findByText(manualReviewMessage)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Descargar JSON editado/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Descargar planilla' })).not.toBeInTheDocument();
     expect(mockedToastSuccess).not.toHaveBeenCalled();
   });
 
@@ -72,8 +72,8 @@ describe('EnterpriseAIPanel', () => {
     });
 
     expect(await screen.findByDisplayValue('Chapa galvanizada')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Descargar JSON editado/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descargar planilla' })).toBeInTheDocument();
     expect(screen.queryByText(manualReviewMessage)).not.toBeInTheDocument();
-    expect(mockedToastSuccess).toHaveBeenCalledWith('Borrador generado correctamente.');
+    expect(mockedToastSuccess).toHaveBeenCalledWith('Listo: revisá los productos.');
   });
 });

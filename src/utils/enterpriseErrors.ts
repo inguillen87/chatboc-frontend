@@ -12,12 +12,12 @@ const DEFAULT_MESSAGES: Record<EnterpriseErrorContext, string> = {
   load_recommendations: 'No se pudieron cargar recomendaciones.',
   upload_order_draft: 'No se pudo procesar el documento.',
   executive_summary: 'No se pudo generar el resumen ejecutivo.',
-  load_analytics: 'No se pudo cargar el dashboard.',
+  load_analytics: 'No se pudieron traer las estadísticas.',
 };
 
 export const getEnterpriseErrorMessage = (status: number | undefined, context: EnterpriseErrorContext) => {
   if (status === 403) return 'No tenés permisos para esta acción.';
-  if (status === 404) return 'No encontramos información para este tenant o recurso.';
+  if (status === 404) return 'No encontramos esa información.';
 
   if (status === 400) {
     if (context === 'upload_order_draft') return 'Archivo inválido. Verificá tamaño/formato e intentá nuevamente.';

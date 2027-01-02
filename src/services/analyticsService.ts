@@ -152,6 +152,42 @@ export interface AnalyticsSummary {
   volume_by_day: { date: string; count: number }[];
   heatmap_points: { lat: number; lng: number; weight: number }[];
   insights: any[];
+  /** What happened in the period, from the cases and orders the team works with. */
+  board?: PeriodBoard | null;
+}
+
+export type BoardUnit = 'count' | 'money' | 'minutes';
+export interface BoardMeasure {
+  id: string;
+  label: string;
+  help: string;
+  unit: BoardUnit;
+  value: number | null;
+  previous: number | null;
+  change_pct: number | null;
+  /** Whether going up is good news. Without it the change is not coloured. */
+  better: 'up' | 'down' | null;
+  series: Array<number | null>;
+  previous_series: Array<number | null> | null;
+}
+export interface BoardRanking {
+  id: string;
+  label: string;
+  filter: 'categoria' | 'canal' | null;
+  total: number;
+  others: number;
+  items: Array<{ label: string; value: number; share: number; filter: string | null }>;
+}
+export interface PeriodBoard {
+  contract_version: 'analytics.period_board.v1';
+  granularity: 'hour' | 'day';
+  moments: string[];
+  compared_with: string;
+  headline: string;
+  empty: boolean;
+  measures: BoardMeasure[];
+  rankings: BoardRanking[];
+  rhythm: { days: string[]; values: number[][]; peak: { day: string; hour: number; value: number } } | null;
 }
 
 export interface AnalyticsHubResponse {
@@ -230,8 +266,8 @@ export interface RealtimeHubResponse {
     live_signal?: boolean;
     recommended_actions?: Array<{ id?: string; label?: string; route?: string; href?: string }>;
   };
-  top_channels?: Array<{ channel?: string; count?: number }>;
-  top_events?: Array<{ event?: string; count?: number }>;
+  top_channels?: Array<{ channel?: string; count?: number; label?: string | null }>;
+  top_events?: Array<{ event?: string; count?: number; label?: string | null }>;
   sentiment?: Record<string, number>;
   geo_points?: Array<{ lat?: number; lng?: number; count?: number; channel?: string }>;
   geo_layers?: AnalyticsHeatmapResponse['geo_layers'];
@@ -983,6 +1019,11 @@ const buildQuery = (filters: AnalyticsFilters) => {
   return params.toString();
 };
 
+const readPeriodBoard = (value: any): PeriodBoard | null =>
+  value?.contract_version === 'analytics.period_board.v1' && Array.isArray(value.moments) && Array.isArray(value.measures) && value.measures.length > 0
+    && value.measures.every((measure: any) => typeof measure?.id === 'string' && Array.isArray(measure.series) && measure.series.length === value.moments.length)
+    ? { ...value, rankings: Array.isArray(value.rankings) ? value.rankings : [] } : null;
+
 const normalizeAnalyticsSummary = (payload: any): AnalyticsSummary => {
   const totals = payload?.totals ?? {};
   const rawKpis = payload?.kpis ?? {};
@@ -1006,6 +1047,7 @@ const normalizeAnalyticsSummary = (payload: any): AnalyticsSummary => {
     volume_by_day: Array.isArray(payload?.volume_by_day) ? payload.volume_by_day : [],
     heatmap_points: Array.isArray(payload?.heatmap_points) ? payload.heatmap_points : [],
     insights: Array.isArray(payload?.insights) ? payload.insights : [],
+    board: readPeriodBoard(payload?.board),
   };
 };
 
