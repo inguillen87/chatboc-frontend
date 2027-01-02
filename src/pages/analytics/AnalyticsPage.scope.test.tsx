@@ -61,24 +61,22 @@ vi.mock('@/services/analyticsService', () => ({
   },
 }));
 
-vi.mock('@/components/analytics/OverviewDashboard', () => ({ default: ({ data, showSla, showConversion }: any) => <div>overview<span data-testid="overview-count">{data.kpis.total_interactions}</span><span data-testid="overview-kind">{showSla ? 'service' : showConversion ? 'commercial' : 'general'}</span></div> }));
-vi.mock('@/components/analytics/IdentityCoverageBanner', () => ({ default: () => <div>identity</div> }));
-vi.mock('@/components/analytics/HeatmapDashboard', () => ({ default: () => <div>heatmap</div> }));
-vi.mock('@/components/analytics/InsightsDashboard', () => ({ default: ({ recommendations, recommendationsLoading }: any) => <div>insights{!recommendationsLoading ? recommendations?.map((text: string) => <p key={text}>{text}</p>) : null}</div> }));
-vi.mock('@/components/analytics/MunicipioDashboard', () => ({ default: () => <div>municipio</div> }));
-vi.mock('@/components/analytics/PymeDashboard', () => ({ default: () => <div>pyme</div> }));
+vi.mock('@/features/analytics/TableroDelPeriodo', () => ({ TableroDelPeriodo: ({ tablero, consejos }: any) => <div>overview<span data-testid="overview-count">{tablero.measures[0].value}</span>{consejos.map((texto: string) => <p key={texto}>{texto}</p>)}</div> }));
 vi.mock('@/components/analytics/RealtimeHubDashboard', () => ({ default: () => <div>realtime</div> }));
 vi.mock('@/components/analytics/EnterpriseAIPanel', () => ({ default: () => <div>enterprise-ai</div> }));
 vi.mock('@/features/analytics/OperationsDashboardPanel', () => ({
   OperationsDashboardPanel: () => <div>operations</div>,
 }));
 
+const summary = (count: number): any => ({ kpis: { total_interactions: count, active_users: 0, avg_response_time_s: 0 }, top_categories: [], volume_by_day: [], heatmap_points: [], insights: [], board: { measures: [{ value: count }] } });
+const sections = () => screen.getAllByRole('tab').map((tab) => tab.textContent);
+
 describe('AnalyticsPage scope routing', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     readiness.mockReset().mockResolvedValue(undefined);
     vi.mocked(analyticsService.getHub).mockReset().mockResolvedValue({ sections: {}, navigation: { primary: [] } });
-    vi.mocked(analyticsService.getSummary).mockReset().mockResolvedValue({ kpis: { total_interactions: 0, active_users: 0, avg_response_time_s: 0 }, top_categories: [], volume_by_day: [], heatmap_points: [], insights: [] });
+    vi.mocked(analyticsService.getSummary).mockReset().mockResolvedValue(summary(0));
     vi.mocked(analyticsService.getRealtimeHub).mockReset().mockResolvedValue({ ui: { labels: {} }, totals: {} });
     window.localStorage.clear();
     useTenantMock.mockReturnValue({ currentSlug: null, tenant: { id: 333, tipo: 'pyme' } });
@@ -87,43 +85,38 @@ describe('AnalyticsPage scope routing', () => {
 
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-  it('excludes sales from a verified municipal profile even when the hub exposes both kinds', async () => {
-    vi.mocked(analyticsService.getHub).mockResolvedValueOnce({ sections: { general: {}, municipio: {}, ventas: {} } } as any);
+  it('keeps the shop tools out of a verified municipal profile, also through an old sales address', async () => {
     render(<MemoryRouter initialEntries={['/analytics?tenant_profile_id=22&focus=ventas']}><AnalyticsPage /></MemoryRouter>);
-    expect(await screen.findByTestId('overview-kind')).toHaveTextContent('service');
-    expect(screen.queryByRole('tab', { name: 'Ventas' })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Municipio' })).toBeInTheDocument();
-    expect(analyticsService.getHub).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'pyme' }), expect.anything());
+    expect(await screen.findByTestId('overview-count')).toBeInTheDocument();
+    expect(sections()).toEqual(['Resumen', 'Operaciones', 'En vivo']);
+    expect(analyticsService.getHub).toHaveBeenCalledWith(expect.objectContaining({ scope: 'municipio' }), expect.anything());
   });
 
-  it('keeps the no-section fallback specific to a verified commercial organization', async () => {
+  it('offers them to a verified commercial organization', async () => {
     useUserMock.mockReturnValue({ user: { id: 99, rol: 'admin', tipo_chat: 'pyme', tenant_slug: 'bodega', organization_profile: { tenant: { id: 333, slug: 'bodega' } } } });
-    render(<MemoryRouter initialEntries={['/analytics?tenant_profile_id=333&focus=municipio']}><AnalyticsPage /></MemoryRouter>);
-    expect(await screen.findByTestId('overview-kind')).toHaveTextContent('commercial');
-    expect(screen.getByRole('tab', { name: 'Ventas' })).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: 'Municipio' })).not.toBeInTheDocument();
-    expect(analyticsService.getHub).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'municipio' }), expect.anything());
+    render(<MemoryRouter initialEntries={['/analytics?tenant_profile_id=333&focus=ai']}><AnalyticsPage /></MemoryRouter>);
+    expect(await screen.findByText('enterprise-ai')).toBeInTheDocument();
+    expect(sections()).toEqual(['Resumen', 'Operaciones', 'En vivo', 'Ayuda con IA']);
   });
 
-  it('resets incompatible active context after a same-tenant verified organization type refresh', async () => {
-    const initialUser = useUserMock().user;
-    const view = render(<MemoryRouter initialEntries={['/analytics?focus=municipio']}><AnalyticsPage /></MemoryRouter>);
-    await waitFor(() => expect(analyticsService.getHub).toHaveBeenCalledWith(expect.objectContaining({ context: 'municipio', scope: 'municipio' }), expect.anything()));
+  it('reads again with the verified kind after the same organization changes it, and leaves a section it no longer has', async () => {
+    const user = { ...useUserMock().user, tipo_chat: 'pyme' };
+    useUserMock.mockReturnValue({ user });
+    const view = render(<MemoryRouter initialEntries={['/analytics?focus=ai']}><AnalyticsPage /></MemoryRouter>);
+    expect(await screen.findByText('enterprise-ai')).toBeInTheDocument();
     vi.mocked(analyticsService.getHub).mockClear();
-    vi.mocked(analyticsService.getSummary).mockClear();
-    useUserMock.mockReturnValue({ user: { ...initialUser, tipo_chat: 'pyme' } });
-    view.rerender(<MemoryRouter initialEntries={['/analytics?focus=municipio']}><AnalyticsPage /></MemoryRouter>);
-    await waitFor(() => expect(analyticsService.getHub).toHaveBeenCalledWith(expect.objectContaining({ context: 'overview', scope: 'pyme' }), expect.anything()));
-    expect(analyticsService.getHub).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'municipio' }), expect.anything());
-    expect(analyticsService.getSummary).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'municipio' }), expect.anything());
-    expect(screen.queryByRole('tab', { name: 'Municipio' })).not.toBeInTheDocument();
+    useUserMock.mockReturnValue({ user: { ...user, tipo_chat: 'municipio' } });
+    view.rerender(<MemoryRouter initialEntries={['/analytics?focus=ai']}><AnalyticsPage /></MemoryRouter>);
+    expect(await screen.findByTestId('overview-count')).toBeInTheDocument();
+    expect(screen.queryByText('enterprise-ai')).not.toBeInTheDocument();
+    expect(vi.mocked(analyticsService.getHub).mock.calls.every(([filters]) => filters.scope === 'municipio')).toBe(true);
   });
 
   it('updates canonical focus after deliberate tab navigation without losing summary filters or tenant scope', async () => {
     const LocationProbe = () => <output data-testid="location">{useLocation().search}</output>;
     render(<MemoryRouter initialEntries={['/perfil?tab=analytics&tenant_slug=junin&focus=overview&view=overview&section=overview&range=30d&categoria=luminarias']}><AnalyticsPage /><LocationProbe /></MemoryRouter>);
     await screen.findByTestId('overview-count');
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Operaciones' }), { button: 0, ctrlKey: false });
+    fireEvent.click(screen.getByRole('tab', { name: 'Operaciones' }));
     expect(await screen.findByText('operations')).toBeInTheDocument();
     const params = new URLSearchParams(screen.getByTestId('location').textContent || '');
     expect(params.get('focus')).toBe('operations');
@@ -132,9 +125,9 @@ describe('AnalyticsPage scope routing', () => {
     expect(params.get('tenant_slug')).toBe('junin');
     expect(params.get('range')).toBe('30d');
     expect(params.get('categoria')).toBe('luminarias');
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'General' }), { button: 0, ctrlKey: false });
+    fireEvent.click(screen.getByRole('tab', { name: 'Resumen' }));
     expect(await screen.findByTestId('overview-count')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Resumen' })).toHaveAttribute('aria-selected', 'true');
     expect(analyticsService.getSummary).toHaveBeenLastCalledWith(expect.objectContaining({ tenant_profile_id: 22, tenantSlug: 'junin', scope: 'municipio', categoria: 'luminarias' }), expect.anything());
   });
 
@@ -147,7 +140,7 @@ describe('AnalyticsPage scope routing', () => {
     expect(vi.mocked(analyticsService.getHub).mock.calls[0][0]).not.toHaveProperty('tenant_id');
     expect(enterpriseService.getLeadInteractions).not.toHaveBeenCalled();
     expect(enterpriseService.trackEvent).toHaveBeenCalledWith(expect.objectContaining({ tenant_profile_id: 22 }), 'junin');
-    fireEvent.click(screen.getByRole('button', { name: 'Resumen ejecutivo IA' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resumir con IA' }));
     await waitFor(() => expect(enterpriseService.getExecutiveSummary).toHaveBeenCalled());
     expect(vi.mocked(enterpriseService.getExecutiveSummary).mock.calls[0][0]).not.toHaveProperty('tenant_id');
     expect(vi.mocked(enterpriseService.getExecutiveSummary).mock.calls[0][1]).toBe('junin');
@@ -347,27 +340,10 @@ describe('AnalyticsPage scope routing', () => {
     });
   });
 
-  it('keeps heatmap navigation on the premium operations cockpit instead of the legacy geo tab', async () => {
-    render(
-      <MemoryRouter initialEntries={['/analytics?tenant_id=22&range=7d']}>
-        <Routes>
-          <Route path="/analytics" element={<AnalyticsPage />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('overview-count')).toBeInTheDocument();
-    });
-
+  it('opens an old map address on the operations panel', async () => {
+    render(<MemoryRouter initialEntries={['/analytics?section=geo&range=7d']}><AnalyticsPage /></MemoryRouter>);
+    expect(await screen.findByText('operations')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Mapas' })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Mapas de calor/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText('operations')).toBeInTheDocument();
-    });
-    expect(screen.queryByText('heatmap')).not.toBeInTheDocument();
   });
 
   const deferred = <T,>() => {
@@ -377,7 +353,6 @@ describe('AnalyticsPage scope routing', () => {
   };
   const flush = () => act(async () => { await vi.advanceTimersByTimeAsync(0); });
   const openAnalytics = () => render(<MemoryRouter initialEntries={['/analytics?tenant_profile_id=22&range=7d']}><AnalyticsPage /></MemoryRouter>);
-  const summary = (count: number) => ({ kpis: { total_interactions: count, active_users: 0, avg_response_time_s: 0 }, top_categories: [], volume_by_day: [], heatmap_points: [], insights: [] });
 
   it('waits for readiness and a hub response beyond the old 3.5s deadline without requiring retry', async () => {
     vi.useFakeTimers();
@@ -511,11 +486,11 @@ describe('AnalyticsPage scope routing', () => {
     vi.mocked(analyticsService.getHub).mockReturnValueOnce(oldHub.promise);
     vi.mocked(analyticsService.getRealtimeHub).mockReturnValueOnce(oldRealtime.promise)
       .mockResolvedValueOnce({ recommendations: ['Acción de bodega'] });
-    const view = render(<MemoryRouter initialEntries={['/perfil?tab=analytics']}><AnalyticsPage /></MemoryRouter>);
+    const view = render(<MemoryRouter initialEntries={['/perfil?tab=analytics&focus=overview']}><AnalyticsPage /></MemoryRouter>);
     await flush();
     const oldOptions = vi.mocked(analyticsService.getHub).mock.calls[0][1]!;
     useUserMock.mockReturnValue({ user: { id: 4, rol: 'admin', tipo_chat: 'pyme', tenant_slug: 'bodega', organization_profile: { tenant: { id: 333, slug: 'bodega' } } } });
-    view.rerender(<MemoryRouter initialEntries={['/perfil?tab=analytics']}><AnalyticsPage /></MemoryRouter>);
+    view.rerender(<MemoryRouter initialEntries={['/perfil?tab=analytics&focus=overview']}><AnalyticsPage /></MemoryRouter>);
     await flush();
     expect(oldOptions.signal?.aborted).toBe(true);
     expect(analyticsService.getHub).toHaveBeenLastCalledWith(expect.objectContaining({ tenant_profile_id: 333, tenantSlug: 'bodega', scope: 'pyme' }), expect.objectContaining({ strictAccess: true }));

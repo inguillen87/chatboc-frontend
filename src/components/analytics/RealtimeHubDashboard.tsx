@@ -1,381 +1,123 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import type { RealtimeHubResponse } from '@/services/analyticsService';
-import { safeLocalStorage } from '@/utils/safeLocalStorage';
-import MapLibreMap from '@/components/LazyMapLibreMap';
-import { MeasuredContainer } from '@/components/analytics/MeasuredContainer';
-import { Activity, BarChart3, MessageCircle, Radio, Vote } from 'lucide-react';
-import { contiene } from '@/utils/buscar';
+import React, { useId, useMemo, useState } from 'react';
+import { ArrowRight, MapPin, MessageCircle, RefreshCw, Search } from 'lucide-react';
 
-interface Props {
-  data: RealtimeHubResponse | null;
-  loading?: boolean;
+import { ViewState } from '@/components/app-shell/ViewState';
+import MapLibreMap from '@/components/LazyMapLibreMap';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { SolapasPanel, idSolapa } from '@/components/ui/solapas-panel';
+import { Switch } from '@/components/ui/switch';
+import { ZonaDesplazable } from '@/components/ui/zona-desplazable';
+import { cn } from '@/lib/utils';
+import type { RealtimeHubResponse } from '@/services/analyticsService';
+import { contiene } from '@/utils/buscar';
+import { hace } from '@/utils/tiempoRelativo';
+
+interface Props { data: RealtimeHubResponse | null; loading?: boolean; onRefresh?: () => void; autoRefresh?: boolean; onAutoRefresh?: (activo: boolean) => void }
+
+const numero = (valor: unknown): number | null => {
+  const n = typeof valor === 'number' ? valor : typeof valor === 'string' && valor.trim() ? Number(valor) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
+const mostrar = (valor: unknown) => (numero(valor) ?? 0).toLocaleString('es-AR');
+const ORIGEN: Record<string, string> = { survey: 'Encuesta', live_chat: 'Chat' };
+const ANIMO: Record<string, string> = { positive: 'Conformes', neutral: 'Neutros', negative: 'Con malestar' };
+const NO_ES_LUGAR = new Set(['', 'sin_dato', 'sin dato', 'unknown', 'none']);
+const tarjeta = 'rounded-2xl border border-border/70 bg-card shadow-[var(--sombra-plana)]';
+
+/** Adds up what has no name of its own, so nobody reads an inner code and nothing is lost from the count. */
+function conNombre(filas: Array<{ label?: string | null; count?: number }>, resto: string) {
+  const suma = new Map<string, number>();
+  filas.forEach(({ label, count }) => { const nombre = label?.trim() || resto; suma.set(nombre, (suma.get(nombre) ?? 0) + (numero(count) ?? 0)); });
+  return [...suma].map(([nombre, valor]) => ({ nombre, valor })).filter((fila) => fila.valor > 0).sort((a, b) => Number(a.nombre === resto) - Number(b.nombre === resto) || b.valor - a.valor);
 }
 
-const toFiniteNumber = (value: unknown): number | null => {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (typeof value === 'string' && value.trim()) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-};
+function Barras({ filas }: { filas: Array<{ nombre: string; valor: number }> }) {
+  const mayor = Math.max(...filas.map((f) => f.valor), 1);
+  return <ol className="space-y-2">{filas.map(({ nombre, valor }) => (
+    <li key={nombre}><span className="flex items-baseline justify-between gap-3 text-sm"><span className="min-w-0 truncate font-medium text-foreground">{nombre}</span><span className="tabular-nums text-foreground">{mostrar(valor)}</span></span>
+      <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.max(3, (valor / mayor) * 100)}%` }} /></span></li>
+  ))}</ol>;
+}
 
-const isFeatureCollection = (value: unknown): value is { type: 'FeatureCollection'; features: unknown[] } => {
-  if (!value || typeof value !== 'object') return false;
-  const record = value as Record<string, unknown>;
-  return record.type === 'FeatureCollection' && Array.isArray(record.features);
-};
+/** What is going on right now, in one screen: how much, where it comes in and what people are writing. */
+const RealtimeHubDashboard: React.FC<Props> = ({ data, loading, onRefresh, autoRefresh, onAutoRefresh }) => {
+  const [buscado, setBuscado] = useState('');
+  const [lista, setLista] = useState('canales');
+  const [vista, setVista] = useState('mensajes');
+  const ids = useId();
 
-const toDisplayNumber = (value: unknown): string => {
-  const number = toFiniteNumber(value);
-  if (number === null) return '0';
-  return new Intl.NumberFormat('es-AR').format(number);
-};
+  const operaciones = data?.survey_operations, totales = data?.totals ?? {};
+  const minutos = numero(operaciones?.window_minutes) ?? 30;
+  const enVivo = Boolean((numero(totales.events) ?? 0) > 0 || operaciones?.live_signal || operaciones?.status === 'live');
+  const comentarios = Array.isArray(data?.comments) ? data.comments : [];
+  const vistos = comentarios.filter((c) => !buscado.trim() || contiene(c.text, buscado));
+  const acciones = Array.isArray(operaciones?.recommended_actions) ? operaciones.recommended_actions : [];
 
-const RealtimeHubDashboard: React.FC<Props> = ({ data, loading }) => {
-  const [selectedChannel, setSelectedChannel] = React.useState<string>('all');
-  const [selectedSentiment, setSelectedSentiment] = React.useState<string>('all');
-  const [search, setSearch] = React.useState('');
+  const puntos = useMemo(() => (Array.isArray(data?.geo_points) ? data.geo_points : []).flatMap((p) => {
+    const lat = numero(p.lat), lng = numero(p.lng);
+    return lat === null || lng === null ? [] : [{ lat, lng, weight: numero(p.count) ?? 1, canal: p.channel }];
+  }), [data?.geo_points]);
+  const fuente = data?.geo_layers?.source as { type?: string; features?: unknown[] } | undefined;
+  const hayMapa = puntos.length > 0 || Boolean(fuente?.type === 'FeatureCollection' && fuente.features?.length);
 
-  React.useEffect(() => {
-    try {
-      const raw = safeLocalStorage.getItem('analytics_realtime_hub_filters');
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (typeof parsed?.channel === 'string') setSelectedChannel(parsed.channel);
-      if (typeof parsed?.sentiment === 'string') setSelectedSentiment(parsed.sentiment);
-      if (typeof parsed?.search === 'string') setSearch(parsed.search);
-    } catch {
-      // no-op
-    }
-  }, []);
-
-  React.useEffect(() => {
-    safeLocalStorage.setItem('analytics_realtime_hub_filters', JSON.stringify({
-      channel: selectedChannel,
-      sentiment: selectedSentiment,
-      search,
-    }));
-  }, [search, selectedChannel, selectedSentiment]);
-
-  const totals = data?.totals || {};
-  const surveyOps = data?.survey_operations;
-  const labels = data?.ui?.labels || {};
-  const topChannels = Array.isArray(data?.top_channels) ? data!.top_channels! : [];
-  const topEvents = Array.isArray(data?.top_events) ? data!.top_events! : [];
-  const recommendations = Array.isArray(data?.recommendations) ? data!.recommendations! : [];
-  const comments = Array.isArray(data?.comments) ? data!.comments! : [];
-  const hotspots = Array.isArray(data?.hotspots) ? data!.hotspots! : [];
-  const geoPoints = Array.isArray(data?.geo_points) ? data!.geo_points! : [];
-  const geoCategories = Array.isArray(data?.geo_layers?.categories) ? data!.geo_layers!.categories! : [];
-  const segments = data?.segments && typeof data.segments === 'object' ? data.segments : {};
-  const sentiment = data?.sentiment || {};
-  const channels = Array.from(new Set(comments.map((item) => item.channel).filter(Boolean))) as string[];
-  const sentiments = Array.from(new Set(comments.map((item) => item.sentiment).filter(Boolean))) as string[];
-  const filteredComments = comments.filter((item) => {
-    if (selectedChannel !== 'all' && item.channel !== selectedChannel) return false;
-    if (selectedSentiment !== 'all' && item.sentiment !== selectedSentiment) return false;
-    if (search.trim() && !contiene(item.text, search)) return false;
-    return true;
-  });
-  const mapPoints = React.useMemo(
-    () =>
-      geoPoints
-        .map((point) => {
-          const lat = toFiniteNumber(point.lat);
-          const lng = toFiniteNumber(point.lng);
-          if (lat === null || lng === null) return null;
-          return {
-            lat,
-            lng,
-            weight: toFiniteNumber(point.count) ?? 1,
-            canal: point.channel,
-          };
-        })
-        .filter((point) => point !== null),
-    [geoPoints],
-  );
-  const geoLayerSource = React.useMemo(
-    () => (isFeatureCollection(data?.geo_layers?.source) ? data?.geo_layers?.source : null),
-    [data?.geo_layers?.source],
-  );
-  const mapBounds = React.useMemo(
-    () =>
-      mapPoints
-        .map((point) => [point.lng, point.lat] as [number, number])
-        .filter(([lng, lat]) => Number.isFinite(lng) && Number.isFinite(lat)),
-    [mapPoints],
-  );
-  const mapCenter = React.useMemo(() => {
-    if (!mapPoints.length) return undefined;
-    const totalWeight = mapPoints.reduce((sum, point) => sum + (point.weight || 1), 0);
-    const divisor = totalWeight > 0 ? totalWeight : mapPoints.length;
-    const avgLat = mapPoints.reduce((sum, point) => sum + point.lat * (point.weight || 1), 0) / divisor;
-    const avgLng = mapPoints.reduce((sum, point) => sum + point.lng * (point.weight || 1), 0) / divisor;
-    if (!Number.isFinite(avgLat) || !Number.isFinite(avgLng)) return undefined;
-    return [avgLng, avgLat] as [number, number];
-  }, [mapPoints]);
-  const segmentGroups = React.useMemo(
-    () =>
-      ['categoria', 'rango_edad', 'sexo', 'barrio', 'distrito', 'canal']
-        .map((key) => ({
-          key,
-          items: Array.isArray(segments[key]) ? segments[key] : [],
-        }))
-        .filter((group) => group.items.length > 0),
-    [segments],
-  );
-  const appliedFilters = React.useMemo(() => {
-    const filters = data?.segments_filters_applied;
-    if (!filters || typeof filters !== 'object') return [];
-    return Object.entries(filters)
-      .filter(([, value]) => value !== null && value !== undefined && value !== '')
-      .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : String(value)}`);
-  }, [data?.segments_filters_applied]);
-
-  if (loading) {
-    return <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">{labels.loading || '…'}</div>;
-  }
-
-  const surveyActions = Array.isArray(surveyOps?.recommended_actions) ? surveyOps.recommended_actions : [];
-  const surveyIsLive = Boolean(surveyOps?.live_signal || surveyOps?.status === 'live');
+  const listas = [
+    { id: 'canales', label: 'Por dónde', filas: conNombre((data?.top_channels ?? []).map(({ channel, label, count }) => ({ count, label: label === undefined ? channel : label })), 'Otros canales') },
+    { id: 'movimientos', label: 'Qué hacen', filas: conNombre((data?.top_events ?? []).map(({ label, count }) => ({ label, count })), 'Otros movimientos') },
+    { id: 'zonas', label: 'Zonas', filas: conNombre((data?.hotspots ?? []).filter((h) => !NO_ES_LUGAR.has((h.label ?? '').trim().toLowerCase())), 'Otras zonas') },
+    { id: 'animo', label: 'Ánimo', filas: conNombre(Object.entries(data?.sentiment ?? {}).map(([clave, count]) => ({ label: ANIMO[clave], count: numero(count) ?? 0 })), 'Sin definir') },
+  ].filter((l) => l.filas.length);
+  const actual = listas.find((l) => l.id === lista) ?? listas[0];
+  const vistas = [{ id: 'mensajes', label: 'Mensajes', icon: MessageCircle }, ...(hayMapa ? [{ id: 'mapa', label: 'Mapa', icon: MapPin }] : [])];
+  const ver = vista === 'mapa' && hayMapa ? 'mapa' : 'mensajes';
 
   return (
-    <div className="space-y-4">
-      <Card className="overflow-hidden border-blue-500/30 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white shadow-lg shadow-blue-950/20">
-        <CardContent className="grid gap-4 p-4 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="min-w-0 space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-200 ring-1 ring-blue-300/30">
-                <Radio className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-200/80">Centro operativo</p>
-                <h2 className="truncate text-xl font-semibold">{labels.survey_ops_title || 'Encuestas y votaciones en vivo'}</h2>
-              </div>
-              <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${surveyIsLive ? 'bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-300/25' : 'bg-slate-700/60 text-slate-200 ring-1 ring-white/10'}`}>
-                <span className={`h-2 w-2 rounded-full ${surveyIsLive ? 'animate-pulse bg-emerald-300' : 'bg-slate-400'}`} />
-                {surveyIsLive ? 'Actividad en vivo' : 'Sin pulso activo'}
-              </span>
+    <div className="grid gap-3" aria-busy={loading || undefined}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p role="status" className="mr-auto inline-flex items-center gap-2 text-sm text-foreground">
+          <span aria-hidden="true" className={cn('h-2.5 w-2.5 rounded-full', enVivo ? 'animate-pulse bg-emerald-500 motion-reduce:animate-none' : 'bg-muted-foreground/50')} />
+          {loading && !data ? 'Consultando…' : enVivo ? `Hay actividad en los últimos ${minutos} minutos` : `Sin actividad en los últimos ${minutos} minutos`}
+        </p>
+        {onAutoRefresh ? <span className="inline-flex min-h-11 items-center gap-2"><Switch id={`${ids}-auto`} checked={Boolean(autoRefresh)} onCheckedChange={onAutoRefresh} /><Label htmlFor={`${ids}-auto`} className="text-sm font-normal">Actualizar solo</Label></span> : null}
+        {onRefresh ? <Button type="button" variant="outline" className="min-h-11 gap-2 sm:min-h-10" onClick={onRefresh} disabled={loading}><RefreshCw aria-hidden="true" className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} />{loading ? 'Actualizando…' : 'Actualizar'}</Button> : null}
+      </div>
+
+      {!data && !loading ? <ViewState status="error" title="No pudimos traer la actividad" action={onRefresh ? <Button variant="outline" onClick={onRefresh}>Reintentar</Button> : undefined} /> : <>
+        <dl aria-label="Actividad de ahora" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {[['Movimientos', totales.events], ['Mensajes del chat', totales.live_chat_comments], ['Respuestas a encuestas', operaciones?.responses ?? totales.survey_responses], ['Comentarios en encuestas', operaciones?.comments ?? totales.survey_comments]].map(([nombre, valor]) => (
+            <div key={String(nombre)} className={cn(tarjeta, 'px-3.5 py-2.5')}><dt className="text-xs font-medium text-muted-foreground">{nombre}</dt><dd className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">{mostrar(valor)}</dd></div>
+          ))}
+        </dl>
+
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.9fr)_minmax(17rem,1fr)]">
+          <section aria-label="Lo que escriben" className={cn(tarjeta, 'flex h-[22rem] min-w-0 flex-col p-4')}>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              {vistas.length > 1 ? <SolapasPanel nombre="Mensajes o mapa" variante="secundaria" panelId={`${ids}-vista`} solapas={vistas} activa={ver} onCambiar={setVista} /> : <h2 className="text-base font-semibold text-foreground">Lo que escriben</h2>}
+              {ver === 'mensajes' && comentarios.length > 4 ? <span className="relative ml-auto w-full sm:w-56"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Buscar en los mensajes" value={buscado} onChange={(e) => setBuscado(e.target.value)} placeholder="Buscar" className="h-10 pl-9" /></span> : null}
             </div>
-            <p className="max-w-3xl text-sm leading-6 text-slate-200">
-              {surveyOps?.headline || labels.survey_ops_quiet || 'Sin actividad de encuestas en este periodo'}
-            </p>
-            <div className="grid gap-2 sm:grid-cols-4">
-              {[
-                { label: 'Participaciones', value: surveyOps?.responses ?? totals.survey_responses, icon: Vote },
-                { label: 'Comentarios', value: surveyOps?.comments ?? totals.survey_comments, icon: MessageCircle },
-                { label: 'Eventos voto', value: surveyOps?.vote_events, icon: Activity },
-                { label: 'Engagement', value: surveyOps?.engagement, icon: BarChart3 },
-              ].map((item) => (
-                <div key={item.label} className="rounded-2xl border border-white/10 bg-white/10 p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2 text-xs text-slate-300">
-                    <span>{item.label}</span>
-                    <item.icon className="h-4 w-4 text-blue-200" aria-hidden="true" />
-                  </div>
-                  <div className="text-2xl font-semibold">{toDisplayNumber(item.value)}</div>
-                </div>
-              ))}
+            <div id={`${ids}-vista`} role={vistas.length > 1 ? 'tabpanel' : undefined} aria-labelledby={vistas.length > 1 ? idSolapa(`${ids}-vista`, ver, 'secundaria') : undefined} className="min-h-0 flex-1">
+              {ver === 'mapa' ? (
+                <div className="h-full overflow-hidden rounded-xl border border-border/60"><MapLibreMap className="h-full w-full" heatmapData={puntos} fitToBounds={puntos.length ? puntos.map((p) => [p.lng, p.lat] as [number, number]) : undefined} initialZoom={puntos.length ? 11 : 4} showHeatmap
+                  geoLayerConfig={{ contract_version: data?.geo_layers?.contract_version, style_url: data?.geo_layers?.style_url, source: data?.geo_layers?.source, source_options: data?.geo_layers?.source_options, interactions: data?.geo_layers?.interactions, layers: data?.geo_layers?.layers, telemetry: data?.geo_layers?.telemetry }}
+                  mapStyleUrl={data?.geo_layers?.style_url} /></div>
+              ) : vistos.length ? (
+                <ZonaDesplazable nombre="Mensajes recientes" className="h-full overflow-y-auto"><ul className="space-y-2">{vistos.slice(0, 40).map((c, i) => (
+                  <li key={`${c.created_at ?? ''}-${i}`} className="rounded-xl bg-muted/40 px-3 py-2"><p className="break-words text-sm text-foreground">{c.text}</p><p className="mt-0.5 text-xs text-muted-foreground">{ORIGEN[c.channel ?? ''] ?? 'Mensaje'}{c.created_at ? `, ${hace(c.created_at)}` : ''}</p></li>
+                ))}</ul></ZonaDesplazable>
+              ) : <div className="flex h-full flex-col items-center justify-center gap-1 rounded-xl bg-muted/40 p-4 text-center text-sm text-muted-foreground"><MessageCircle aria-hidden="true" className="h-6 w-6" /><p>{buscado.trim() ? 'Ningún mensaje tiene esas palabras.' : `Nadie escribió en los últimos ${minutos} minutos.`}</p></div>}
             </div>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-100">Acciones recomendadas</span>
-              <span className="rounded-full bg-white/10 px-2 py-1 text-xs text-slate-300">
-                {surveyOps?.window_minutes || 30} min
-              </span>
-            </div>
-            <div className="space-y-2">
-              {surveyActions.length ? surveyActions.slice(0, 3).map((action) => (
-                <a
-                  key={action.id || action.label}
-                  href={action.href || action.route || '/admin/encuestas'}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm font-medium text-white transition hover:border-blue-300/40 hover:bg-blue-400/15"
-                >
-                  <span>{action.label || 'Abrir encuestas'}</span>
-                  <span className="text-blue-200">Abrir</span>
-                </a>
-              )) : (
-                <div className="rounded-xl border border-white/10 bg-white/10 px-3 py-3 text-sm text-slate-300">
-                  {labels.survey_ops_quiet || 'Sin actividad de encuestas en este periodo'}
-                </div>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-      <div className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Select value={selectedChannel} onValueChange={setSelectedChannel}>
-          <SelectTrigger aria-label={labels.filters_channel || 'Canal'}><SelectValue placeholder={labels.filters_channel || ''} /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{labels.option_all || '—'}</SelectItem>
-            {channels.map((channel) => <SelectItem key={channel} value={channel}>{channel}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={selectedSentiment} onValueChange={setSelectedSentiment}>
-          <SelectTrigger aria-label={labels.filters_sentiment || 'Sentimiento'}><SelectValue placeholder={labels.filters_sentiment || ''} /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{labels.option_all || '—'}</SelectItem>
-            {sentiments.map((sentimentValue) => <SelectItem key={sentimentValue} value={sentimentValue}>{sentimentValue}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Input aria-label={labels.filters_search || 'Buscar'} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={labels.filters_search || ''} className="md:col-span-2" />
-      </div>
+          </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card><CardHeader><CardTitle className="text-sm">{labels.cards_events || '—'}</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{totals.events || 0}</CardContent></Card>
-        <Card><CardHeader><CardTitle className="text-sm">{labels.cards_survey_responses || '—'}</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{totals.survey_responses || 0}</CardContent></Card>
-        <Card><CardHeader><CardTitle className="text-sm">{labels.cards_survey_comments || '—'}</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{totals.survey_comments || 0}</CardContent></Card>
-        <Card><CardHeader><CardTitle className="text-sm">{labels.cards_live_chat_comments || '—'}</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{totals.live_chat_comments || 0}</CardContent></Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_top_channels || '—'}</CardTitle></CardHeader>
-          <CardContent className="space-y-2 text-sm min-w-0">
-            {topChannels.length ? topChannels.map((item, idx) => (
-              <div key={`ch_${idx}`} className="flex items-center justify-between rounded border px-2 py-1">
-                <span>{item.channel || '—'}</span>
-                <span className="font-medium">{item.count || 0}</span>
-              </div>
-            )) : <p className="text-muted-foreground">{labels.empty || '—'}</p>}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_top_events || '—'}</CardTitle></CardHeader>
-          <CardContent className="space-y-2 text-sm min-w-0">
-            {topEvents.length ? topEvents.map((item, idx) => (
-              <div key={`ev_${idx}`} className="flex items-center justify-between rounded border px-2 py-1">
-                <span>{item.event || '—'}</span>
-                <span className="font-medium">{item.count || 0}</span>
-              </div>
-            )) : <p className="text-muted-foreground">{labels.empty || '—'}</p>}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_sentiment || '—'}</CardTitle></CardHeader>
-          <CardContent className="space-y-2 text-sm min-w-0">
-            {Object.keys(sentiment).length ? Object.entries(sentiment).map(([key, value]) => (
-              <div key={key} className="flex items-center justify-between rounded border px-2 py-1">
-                <span>{key}</span>
-                <span className="font-medium">
-                  {typeof value === 'number' || typeof value === 'string' ? value : JSON.stringify(value)}
-                </span>
-              </div>
-            )) : <p className="text-muted-foreground">{labels.empty || '—'}</p>}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_live_comments || '—'}</CardTitle></CardHeader>
-          <CardContent className="space-y-2 text-sm min-w-0">
-            {filteredComments.length ? filteredComments.slice(0, 12).map((item, idx) => (
-              <div key={`cm_${idx}`} className="rounded border px-2 py-1">
-                <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{item.channel || '—'}</span>
-                  <span>{item.sentiment || '—'}</span>
-                </div>
-                <p className="break-words">{item.text || '—'}</p>
-              </div>
-            )) : <p className="text-muted-foreground">{labels.empty_filtered || labels.empty || '—'}</p>}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_hotspots_recommendations || '—'}</CardTitle></CardHeader>
-          <CardContent className="space-y-2 text-sm min-w-0">
-            {hotspots.length ? hotspots.map((item, idx) => (
-              <div key={`hs_${idx}`} className="flex items-center justify-between rounded border px-2 py-1">
-                <span>{item.label || '—'}</span>
-                <span className="font-medium">{item.count || 0}</span>
-              </div>
-            )) : <p className="text-muted-foreground">{labels.empty || '—'}</p>}
-            {recommendations.length ? (
-              <div className="pt-2">
-                {recommendations.map((text, idx) => (
-                  <div key={`rc_${idx}`} className="mb-1 rounded border bg-muted/30 px-2 py-1">{text}</div>
-                ))}
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[1.25fr_0.75fr]">
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_map || 'Mapa en tiempo real'}</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {geoCategories.length ? (
-              <div className="flex flex-wrap gap-2 text-xs">
-                {geoCategories.slice(0, 10).map((item, idx) => (
-                  <span key={`${item.categoria || 'cat'}_${idx}`} className="inline-flex items-center gap-1 rounded-full border px-2 py-1">
-                    {item.color ? <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} /> : null}
-                    {item.categoria || '—'} · {item.event_count ?? item.total_weight ?? 0}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-            <MeasuredContainer className="h-[320px] min-w-0 overflow-hidden rounded-lg border border-border/60 sm:h-[420px]">
-              {mapPoints.length || (geoLayerSource?.features?.length ?? 0) > 0 ? (
-                <MapLibreMap
-                  className="h-full w-full"
-                  heatmapData={mapPoints}
-                  center={mapCenter}
-                  fitToBounds={mapBounds.length ? mapBounds : undefined}
-                  initialZoom={mapBounds.length ? 11 : 4}
-                  showHeatmap
-                  geoLayerConfig={{
-                    contract_version: data?.geo_layers?.contract_version,
-                    style_url: data?.geo_layers?.style_url,
-                    source: geoLayerSource,
-                    source_options: data?.geo_layers?.source_options,
-                    interactions: data?.geo_layers?.interactions,
-                    layers: data?.geo_layers?.layers,
-                    telemetry: data?.geo_layers?.telemetry,
-                  }}
-                  mapStyleUrl={data?.geo_layers?.style_url}
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
-                  {labels.empty_map || labels.empty || '—'}
-                </div>
-              )}
-            </MeasuredContainer>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>{labels.sections_segments || 'Segmentos'}</CardTitle></CardHeader>
-          <CardContent className="space-y-3 text-sm min-w-0">
-            {segmentGroups.length ? segmentGroups.map((group) => (
-              <div key={group.key} className="rounded border px-2 py-2">
-                <div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{group.key}</div>
-                <div className="space-y-1">
-                  {group.items.slice(0, 5).map((item, idx) => (
-                    <div key={`${group.key}_${idx}`} className="flex items-center justify-between gap-2">
-                      <span className="truncate">{item.label || '—'}</span>
-                      <span className="font-medium">{item.count || 0}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )) : <p className="text-muted-foreground">{labels.empty || '—'}</p>}
-            {appliedFilters.length ? (
-              <div className="rounded border bg-muted/30 px-2 py-2 text-xs">
-                <div className="mb-1 font-medium text-muted-foreground">{labels.applied_filters || 'Filtros aplicados'}</div>
-                <div>{appliedFilters.join(' · ')}</div>
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
-      </div>
+          <section aria-label="De dónde viene la actividad" className={cn(tarjeta, 'flex min-w-0 flex-col p-3 lg:h-[22rem]')}>
+            {actual ? <>
+              <SolapasPanel nombre="De dónde viene la actividad" variante="secundaria" panelId={`${ids}-lista`} solapas={listas.map(({ id, label }) => ({ id, label }))} activa={actual.id} onCambiar={setLista} className="mb-2" />
+              <div id={`${ids}-lista`} role="tabpanel" aria-labelledby={idSolapa(`${ids}-lista`, actual.id, 'secundaria')} className="min-h-0 flex-1 overflow-y-auto px-2"><Barras filas={actual.filas} /></div>
+            </> : <p className="m-auto p-4 text-center text-sm text-muted-foreground">Acá se ve por dónde entra la gente apenas haya movimiento.</p>}
+            {acciones.length ? <ul className="mt-3 grid gap-1 border-t border-border/70 pt-3">{acciones.slice(0, 3).map((a) => <li key={a.id || a.label}><a href={a.href || a.route || '/admin/encuestas'} className="group flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/70 sm:min-h-9">{a.label || 'Abrir encuestas'}<ArrowRight aria-hidden="true" className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transform-none" /></a></li>)}</ul> : null}
+          </section>
+        </div>
+      </>}
     </div>
   );
 };

@@ -96,7 +96,7 @@ const OTRAS_PALABRAS: Record<string, string> = {
   Reclamos: "casos tickets pedidos de vecinos bandeja atender responder", Casos: "reclamos tickets consultas bandeja atender responder",
   Pedidos: "ventas compras ordenes envios", Turnos: "agenda citas reservas calendario", Usuarios: "clientes contactos vecinos personas",
   Empleados: "equipo personal permisos roles accesos contraseña", "Fuentes de conocimiento": "respuestas asistente informacion tramites cargar documentos",
-  "Categorías": "rubros tipos de reclamo", "Estadísticas": "metricas reportes graficos numeros analytics mapa", Analytics: "metricas reportes graficos numeros estadisticas",
+  "Categorías": "rubros tipos de reclamo", "Estadísticas": "metricas reportes graficos numeros analytics mapa",
   Comunidades: "consorcios expensas barrios clubes cobranza", "Ver sitio público": "pagina web portal publico", Organizaciones: "clientes altas tenants",
   "CRM comercial": "contactos ventas interesados leads", "Canales y WhatsApp": "numero conexion meta", "Diagnóstico operativo": "estado errores salud sistema",
 };
@@ -363,7 +363,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
 
     links.push({
       to: analyticsPath,
-      label: isMunicipal ? "Estadísticas" : "Analytics",
+      label: "Estadísticas",
       icon: BarChart3,
       requiredAnyCapabilities: ["analytics.read", "dashboard.read", "reports.read"],
     });
