@@ -53,7 +53,7 @@ describe('ChatUserPanel avatar policy', () => {
           avatar_consent: false,
         });
       }
-      if (endpoint.startsWith('/tickets/mis')) return Promise.resolve([]);
+      if (endpoint.startsWith('/tickets/mios')) return Promise.resolve({ tickets: [{ id: 1, nro_ticket: 4821, asunto: 'Luz apagada', estado: 'en_proceso' }] });
       return Promise.resolve({});
     });
   });
@@ -66,14 +66,23 @@ describe('ChatUserPanel avatar policy', () => {
     expect(consent).toHaveAttribute('aria-checked', 'false');
   });
 
+  it('lists what the person asked for, in words, from the address that exists', async () => {
+    render(<ChatUserPanel onClose={vi.fn()} />);
+
+    expect(await screen.findByText('Luz apagada')).toBeInTheDocument();
+    expect(screen.getByText('N.º 4821')).toBeInTheDocument();
+    expect(screen.queryByText('en_proceso')).not.toBeInTheDocument();
+    expect(apiFetchMock.mock.calls.map(([endpoint]) => endpoint)).toContain('/tickets/mios');
+  });
+
   it('shows a safe deterministic fallback instead of implying WhatsApp profile scraping', async () => {
     render(<ChatUserPanel onClose={vi.fn()} />);
 
-    await screen.findByText('Fallback seguro');
+    await screen.findByText('Sin foto');
 
-    expect(screen.getByText('Fallback seguro')).toBeInTheDocument();
-    expect(screen.getByText(/No tomamos fotos de WhatsApp ni usamos scraping/i)).toBeInTheDocument();
-    expect(screen.getByText(/Autorizo usar esta imagen en reclamos, pedidos, encuestas y conversaciones/i)).toBeInTheDocument();
+    expect(screen.getByText('Sin foto')).toBeInTheDocument();
+    expect(screen.getByText(/No tomamos tu foto de WhatsApp/i)).toBeInTheDocument();
+    expect(screen.getByText(/Autorizo usar esta imagen en mis gestiones, pedidos, encuestas y conversaciones/i)).toBeInTheDocument();
     expect(screen.getByText('MG')).toBeInTheDocument();
   });
 
@@ -87,7 +96,7 @@ describe('ChatUserPanel avatar policy', () => {
 
     render(<ChatUserPanel onClose={vi.fn()} />);
 
-    await screen.findByText('Fallback seguro');
+    await screen.findByText('Sin foto');
 
     const input = document.querySelector('#profile-avatar-upload') as HTMLInputElement;
     const file = new File(['avatar'], 'marcelo.webp', { type: 'image/webp' });
@@ -96,6 +105,6 @@ describe('ChatUserPanel avatar policy', () => {
     await waitFor(() => {
       expect(uploadProfileAvatar).toHaveBeenCalledWith(file, { isWidgetRequest: true });
     });
-    expect(await screen.findByText('Imagen real autorizada')).toBeInTheDocument();
+    expect(await screen.findByText('Foto autorizada')).toBeInTheDocument();
   });
 });

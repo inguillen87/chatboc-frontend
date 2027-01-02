@@ -384,6 +384,10 @@ const routes: RouteConfig[] = [
   // Cart & Checkout (Tenant) - Must be before generic tenant home
   ...withTenantPrefixes('/:tenant/cart', { tenantHost: 'public', element: <MarketCartPage />, allowGuest: true }),
   ...withTenantPrefixes('/:tenant/productos', { tenantHost: 'public', element: <ProductCatalog /> }),
+  // Buttons of the chat pointed here for a long time and the links stayed in saved conversations.
+  ...withTenantPrefixes('/:tenant/catalogo', { tenantHost: 'public', element: <LegacyTenantAliasRedirect suffix="/productos" />, allowGuest: true }),
+  ...withTenantPrefixes('/:tenant/orders', { tenantHost: 'public', element: <LegacyTenantAliasRedirect suffix="/portal/pedidos" />, allowGuest: true }),
+  ...withTenantPrefixes('/:tenant/tickets/mis', { tenantHost: 'public', element: <LegacyTenantAliasRedirect suffix="/portal/reclamos" />, allowGuest: true }),
   ...withTenantPrefixes('/:tenant/checkout-productos', { tenantHost: 'public', element: <ProductCheckoutPage /> }),
   ...withTenantPrefixes('/:tenant/pedido/confirmado', { tenantHost: 'public', element: <OrderConfirmationPage /> }),
 
@@ -664,6 +668,8 @@ const routes: RouteConfig[] = [
     element: <TicketDeskRedirect />,
     requiresSession: true,
   },
+  // A name people type or have saved goes to the screen it means.
+  { path: '/chat-en-vivo', tenantHost: 'private', element: <TicketDeskRedirect />, requiresSession: true },
   { path: '/notificaciones', tenantHost: 'private', element: <SmartNotificationsWrapper />, roles: ['tenant_admin', 'employee', 'superadmin'] },
   {
     path: '/tickets/board', tenantHost: 'private',
