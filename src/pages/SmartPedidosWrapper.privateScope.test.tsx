@@ -58,7 +58,7 @@ describe('private order scope after a public tenant visit', () => {
     state.user = { ...state.user, rol: 'admin_pyme', tipo_chat: 'pyme', tenant_slug: 'private-company', tenantSlug: 'private-company' };
     render(tree());
     await waitFor(() => expect(state.summary).toHaveBeenCalledExactlyOnceWith('private-company', { status: 'all', limit: 100 }));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear Pedido' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nuevo pedido' }));
     fireEvent.change(screen.getByPlaceholderText('Juan Pérez'), { target: { value: 'Visitante explícito' } });
     fireEvent.change(screen.getByPlaceholderText('Producto ejemplo'), { target: { value: 'Producto de prueba' } });
     fireEvent.change(screen.getByPlaceholderText('0.00'), { target: { value: '12' } });
@@ -74,7 +74,7 @@ describe('private order scope after a public tenant visit', () => {
     state.update.mockResolvedValue({ ...order, status: 'shipped' });
     render(tree());
     fireEvent.click(await screen.findByLabelText('Abrir pedido order-synthetic'));
-    fireEvent.click(screen.getByRole('button', { name: 'Marcar Despachado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar despachado' }));
     await waitFor(() => expect(state.update).toHaveBeenCalledExactlyOnceWith('private-company', 'order-synthetic', { status: 'shipped' }));
     expect(state.create).not.toHaveBeenCalled();
   });
@@ -97,7 +97,7 @@ describe('private order scope after a public tenant visit', () => {
     render(tree());
     await waitFor(() => expect(state.list).not.toHaveBeenCalled());
     expect(state.summary).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Crear Pedido' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nuevo pedido' })).not.toBeInTheDocument();
   });
   it.each(['/t/public-other/pedidos', '/pedidos?tenant_slug=public-other', '/pedidos?tenant=private-municipality&tenant=public-other'])('rejects an explicit foreign or contradictory private selection: %s', async path => {
     render(tree(path));

@@ -437,6 +437,13 @@ const normalizeIntegrationConnected = (details: any): boolean => {
 const normalizeIntegrationLastSync = (details: any): string | undefined =>
   details?.lastSync ?? details?.last_sync ?? details?.last_sync_at ?? details?.updated_at ?? undefined;
 
+export interface UnfinishedCart {
+  id: number; cliente_nombre: string | null; cliente_telefono: string | null; puede_escribirle: boolean; canal: string;
+  items: Array<{ nombre: string; cantidad: number; precio: number; subtotal: number }>;
+  total: number; actualizado_en: string; minutos_inactivo: number; mensaje_sugerido: string;
+}
+export interface UnfinishedCarts { contract_version: 'market.unfinished_carts.v1'; total_abandonados: number; monto_total: number; carritos: UnfinishedCart[] }
+
 export const apiClient = {
   // Updated endpoints for Commerce module
   // Legacy generic methods for backward compatibility
@@ -663,6 +670,12 @@ export const apiClient = {
     const suffix = params.toString() ? `?${params.toString()}` : '';
     const raw = await apiFetch<unknown>(`/api/admin/tenants/${tenantSlug}/orders${suffix}`, panelReadOptions(tenantSlug));
     return normalizeAdminOrdersEnvelope(raw);
+  },
+
+  adminListUnfinishedCarts: async (tenantSlug: string): Promise<UnfinishedCarts> => {
+    const raw = await apiFetch<UnfinishedCarts>('/carrito/abandonados', panelReadOptions(tenantSlug));
+    if (!raw || raw.contract_version !== 'market.unfinished_carts.v1' || !Array.isArray(raw.carritos)) throw new Error('La respuesta de carritos no pudo validarse.');
+    return raw;
   },
 
   adminGetOrder: async (tenantSlug: string, orderId: string | number): Promise<Order> => {

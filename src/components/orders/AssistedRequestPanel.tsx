@@ -79,7 +79,7 @@ const HUMAN_FIELD_LABELS: Record<string, string> = {
   descripcion: 'Descripción',
   urgencia: 'Urgencia',
   contacto: 'Contacto',
-  cuenta_o_padron: 'Cuenta o padron',
+  cuenta_o_padron: 'Cuenta o padrón',
   periodo: 'Periodo',
   vencimiento: 'Vencimiento',
   importe: 'Importe',
@@ -101,7 +101,7 @@ const HUMAN_FIELD_LABELS: Record<string, string> = {
   email: 'Email',
   source_file: 'Archivo fuente',
   catalog_resolution: 'Resolución de catálogo',
-  triage_data: 'Datos de triage',
+  triage_data: 'Datos de la clasificación',
 };
 
 const TARGET_MODULE_LABELS: Record<string, string> = {
@@ -210,9 +210,9 @@ const reviewReasonLabel = (value: unknown) => {
   const text = valueText(value);
   if (!text) return null;
   const labels: Record<string, string> = {
-    lectura_ia_baja_confianza: 'Lectura IA de baja confianza',
-    items_sin_match_exacto: 'Items sin match exacto',
-    catalogo_sin_match_automatico: 'Sin match automático',
+    lectura_ia_baja_confianza: 'Lectura poco segura',
+    items_sin_match_exacto: 'Productos sin coincidencia exacta',
+    catalogo_sin_match_automatico: 'Sin coincidencia automática',
     contacto_incompleto: 'Contacto incompleto',
     listo_para_confirmar: 'Listo para confirmar',
   };
@@ -233,8 +233,8 @@ const recordLabel = (value: unknown) => {
 
 const crmStateLabel = (state?: string | null) => {
   if (state === 'ready_for_confirmation' || state === 'ready_to_reply') return 'Listo para confirmar';
-  if (state === 'pending_operator_review' || state === 'needs_review') return 'Revision requerida';
-  if (state && MANUAL_REVIEW_STATES.has(state)) return 'Revision manual';
+  if (state === 'pending_operator_review' || state === 'needs_review') return 'Para revisar';
+  if (state && MANUAL_REVIEW_STATES.has(state)) return 'Revisión manual';
   if (state && PROCESSING_STATES.has(state)) return 'Procesando';
   return state ? sentenceCase(state.replace(/_/g, ' ')) || 'Solicitud asistida' : 'Solicitud asistida';
 };
@@ -872,7 +872,7 @@ export function AssistedRequestPanel({
 
   const operatorSummaryText = () =>
     [
-      'Resumen operativo Chatboc',
+      'Resumen del pedido',
       `Pedido/Solicitud: ${order.id}`,
       `Tipo: ${documentLabel}`,
       `Canal: ${sourceChannel}`,
@@ -883,7 +883,7 @@ export function AssistedRequestPanel({
       aiSummary ? `Resumen IA: ${aiSummary}` : null,
       missingFields.length ? `Datos faltantes: ${missingFields.map((field) => humanizeKey(field) || field).join(', ')}` : null,
       lines.length
-        ? `Lineas detectadas:\n${lines
+        ? `Líneas detectadas:\n${lines
             .map((line) => {
               const match = draftLineCatalogName(line);
               return `- ${draftLineQuantity(line)} | ${draftLineName(line)} | ${match || 'Sin coincidencia'} | ${draftLineStatusLabel(line)}`;
@@ -891,7 +891,7 @@ export function AssistedRequestPanel({
             .join('\n')}`
         : 'Líneas detectadas: ninguna',
       catalogCandidateGroups.length
-        ? `Alternativas de catalogo:\n${catalogCandidateGroups
+        ? `Alternativas de catálogo:\n${catalogCandidateGroups
             .map((group) => `- ${group.itemLabel}: ${group.candidates.map(candidateName).join(' / ')}`)
             .join('\n')}`
         : null,
@@ -972,7 +972,7 @@ export function AssistedRequestPanel({
                 <div className="mt-2 flex flex-wrap gap-2">
                   {crmReviewCard ? (
                     <Badge variant="outline" className="bg-background">
-                      Ficha CRM operativa
+                      Ficha del pedido
                     </Badge>
                   ) : null}
                   {intentLabel(documentProfile?.primary_intent || reviewContext?.primary_intent || crmReviewCard?.primary_intent) ? (
@@ -981,7 +981,7 @@ export function AssistedRequestPanel({
                     </Badge>
                   ) : null}
                   <Badge variant="outline" className="bg-background">
-                    {catalogEnabled ? 'Cruce con catálogo' : 'Documento operativo'}
+                    {catalogEnabled ? 'Comparado con tu catálogo' : 'Documento'}
                   </Badge>
                   {operatorQueue ? (
                     <Badge variant="outline" className="bg-background">
@@ -999,7 +999,7 @@ export function AssistedRequestPanel({
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={() => copyText(operatorSummaryText(), 'Resumen operativo copiado', 'No se pudo copiar el resumen')}>
+            <Button type="button" size="sm" variant="outline" onClick={() => copyText(operatorSummaryText(), 'Resumen copiado', 'No se pudo copiar el resumen')}>
               <Copy className="h-4 w-4" aria-hidden="true" />
               Copiar resumen
             </Button>
@@ -1025,7 +1025,7 @@ export function AssistedRequestPanel({
           <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
           <div>
             <p className="font-semibold">Analizando documento</p>
-            <p className="mt-0.5 text-xs opacity-80">Las líneas, coincidencias y faltantes se actualizaran cuando termine la extracción.</p>
+            <p className="mt-0.5 text-xs opacity-80">Los renglones aparecen acá cuando termine de leer.</p>
           </div>
         </div>
       ) : null}
@@ -1053,12 +1053,12 @@ export function AssistedRequestPanel({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <h4 id={nextActionId} className="text-xs font-semibold text-blue-800 dark:text-blue-200">
-              PRÓXIMA ACCIÓN
+              Lo que sigue
             </h4>
             <p className="mt-1 text-base font-semibold text-foreground">
               {primaryAction}
             </p>
-            {operatorObjective ? <p className="mt-1 text-xs text-muted-foreground">Objetivo operativo: {operatorObjective}</p> : null}
+            {operatorObjective ? <p className="mt-1 text-xs text-muted-foreground">Para qué: {operatorObjective}</p> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {missingFields.length ? (
@@ -1080,7 +1080,7 @@ export function AssistedRequestPanel({
           <dt className="text-xs font-medium text-muted-foreground">Líneas detectadas</dt>
           <dd
             className="mt-1 text-xl font-bold"
-            aria-label={`${detectedCount} ${detectedCount === 1 ? 'linea detectada' : 'lineas detectadas'}`}
+            aria-label={`${detectedCount} ${detectedCount === 1 ? 'línea detectada' : 'líneas detectadas'}`}
           >
             {detectedCount}
           </dd>
@@ -1089,7 +1089,7 @@ export function AssistedRequestPanel({
           <dt className="text-xs font-medium text-muted-foreground">Coincidencias</dt>
           <dd
             className="mt-1 text-xl font-bold text-emerald-700 dark:text-emerald-300"
-            aria-label={`${matchedCount} ${matchedCount === 1 ? 'coincidencia' : 'coincidencias'} de catalogo`}
+            aria-label={`${matchedCount} ${matchedCount === 1 ? 'coincidencia' : 'coincidencias'} de catálogo`}
           >
             {matchedCount}
           </dd>
@@ -1098,7 +1098,7 @@ export function AssistedRequestPanel({
           <dt className="text-xs font-medium text-muted-foreground">Sin coincidencia</dt>
           <dd
             className="mt-1 text-xl font-bold text-amber-700 dark:text-amber-300"
-            aria-label={`${unmatchedCount} ${unmatchedCount === 1 ? 'linea' : 'lineas'} sin coincidencia`}
+            aria-label={`${unmatchedCount} ${unmatchedCount === 1 ? 'línea' : 'líneas'} sin coincidencia`}
           >
             {unmatchedCount}
           </dd>
@@ -1122,7 +1122,7 @@ export function AssistedRequestPanel({
                 id={sourceId}
                 icon={FileText}
                 title="Documento original"
-                description="Archivo, texto o vista previa recibida por el canal de origen."
+                description="Tal como lo mandó el cliente."
               />
 
               {sourceAttachmentName || sourceAttachmentId || sourceMimeType || sourceFileSize ? (
@@ -1159,11 +1159,11 @@ export function AssistedRequestPanel({
                   {textPreview}
                 </blockquote>
               ) : sourceAttachmentName || sourceFileUrl ? (
-                <p className="mt-3 text-xs text-muted-foreground">El contrato no incluye una vista previa de texto.</p>
+                <p className="mt-3 text-xs text-muted-foreground">No hay una vista previa del texto.</p>
               ) : (
                 <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground" role="status">
                   <FileQuestion className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  Sin adjunto ni texto original disponible en el contrato.
+                  No llegó un archivo ni el texto original.
                 </div>
               )}
             </article>
@@ -1173,7 +1173,7 @@ export function AssistedRequestPanel({
                 id={summaryId}
                 icon={Sparkles}
                 title="Resumen IA"
-                description={manualExtractionIssue ? 'Resultado disponible con revision manual obligatoria.' : 'Sintesis y campos normalizados recibidos del backend.'}
+                description={manualExtractionIssue ? 'Revisalo antes de usarlo.' : 'Lo que el asistente entendió del pedido.'}
                 aside={
                   structuredExtraction?.confidence ? (
                     <Badge variant="outline" className="bg-background">
@@ -1188,7 +1188,7 @@ export function AssistedRequestPanel({
               ) : (
                 <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground" role="status">
                   <FileQuestion className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  {manualExtractionIssue ? 'Sin resumen IA confiable.' : isProcessing ? 'El resumen IA todavía se esta generando.' : 'Sin resumen IA disponible.'}
+                  {manualExtractionIssue ? 'Sin resumen IA confiable.' : isProcessing ? 'El resumen IA todavía se está generando.' : 'Sin resumen IA disponible.'}
                 </div>
               )}
 
@@ -1215,7 +1215,7 @@ export function AssistedRequestPanel({
               id={linesId}
               icon={ClipboardList}
               title="Líneas detectadas"
-              description="Texto original, cantidad y resultado del cruce de catálogo por renglón."
+              description="Lo que pidió, cuánto, y qué producto tuyo es."
               aside={
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className="bg-background">
@@ -1294,7 +1294,7 @@ export function AssistedRequestPanel({
                       ? 'La lectura sigue en curso.'
                       : manualExtractionIssue
                         ? 'Revisar el documento original y cargar las líneas manualmente.'
-                        : 'El contrato recibido no incluyo líneas estructuradas.'}
+                        : 'El asistente no encontró renglones de productos.'}
                   </p>
                 </div>
               </div>
@@ -1307,7 +1307,7 @@ export function AssistedRequestPanel({
                 id={catalogId}
                 icon={ClipboardCheck}
                 title="Alternativas de catálogo"
-                description="Candidatos reales enviados por el backend para resolver las líneas sin coincidencia."
+                description="Productos de tu catálogo que se parecen. Elegí el correcto y queda vinculado."
                 aside={
                   catalogCandidateGroups.length ? (
                     <Badge variant="outline" className="bg-background">
@@ -1351,7 +1351,7 @@ export function AssistedRequestPanel({
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <p className="font-medium text-foreground">{name}</p>
-                                    {score ? <Badge variant="outline">Score {score}</Badge> : null}
+                                    {score ? <Badge variant="outline">Parecido {score}</Badge> : null}
                                     {confidence ? <Badge variant="outline">Confianza {confidence}</Badge> : null}
                                   </div>
                                   <p className="mt-1 text-xs text-muted-foreground">
@@ -1416,7 +1416,7 @@ export function AssistedRequestPanel({
               ) : unmatchedItems.length || unmatchedCount ? (
                 <div className="mt-3 border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/25 dark:text-amber-100" role="status">
                   <p className="font-semibold">Sin alternativas de catálogo</p>
-                  <p className="mt-1 text-xs opacity-80">El backend marco líneas pendientes, pero no envio candidatos para vincular.</p>
+                  <p className="mt-1 text-xs opacity-80">Hay renglones pendientes, pero ningún producto del catálogo se les parece.</p>
                   {unmatchedItems.length ? (
                     <ul className="mt-2 list-disc space-y-1 pl-4 text-xs">
                       {unmatchedItems.map((item) => (
@@ -1458,18 +1458,18 @@ export function AssistedRequestPanel({
             ) : (
               <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground" role="status">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
-                El contrato no informa campos faltantes.
+                No falta ningún dato.
               </div>
             )}
 
             {customerBlockingReasons.length ? (
               <div className="mt-3 border-t pt-3">
-                <p className="text-xs font-semibold text-muted-foreground">BLOQUEOS DE CONFIRMACIÓN</p>
+                <p className="text-xs font-semibold text-muted-foreground">Antes de confirmar</p>
                 <ul className="mt-2 space-y-2 text-sm">
                   {customerBlockingReasons.map((reason, index) => (
                     <li key={`${reason.code || reason.id || index}-${reason.line_id || reason.source_name || index}`}>
                       <p className="font-medium">{blockerLabel(reason)}</p>
-                      {reason.source_name ? <p className="mt-0.5 text-xs text-muted-foreground">Linea: {reason.source_name}</p> : null}
+                      {reason.source_name ? <p className="mt-0.5 text-xs text-muted-foreground">Renglón: {reason.source_name}</p> : null}
                     </li>
                   ))}
                 </ul>
@@ -1481,25 +1481,16 @@ export function AssistedRequestPanel({
             <SectionHeading id={contactId} icon={User} title="Contacto" description="Datos y canales disponibles para responder." />
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex items-start gap-2">
-                <User className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <div className="min-w-0">
-                  <dt className="sr-only">Nombre</dt>
-                  <dd className="break-words">{contactName || 'Sin nombre'}</dd>
-                </div>
+                <dt><User className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="sr-only">Nombre</span></dt>
+                <dd className="min-w-0 break-words">{contactName || 'Sin nombre'}</dd>
               </div>
               <div className="flex items-start gap-2">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <div className="min-w-0">
-                  <dt className="sr-only">Teléfono</dt>
-                  <dd className="break-all">{contactPhone || 'Sin telefono'}</dd>
-                </div>
+                <dt><Phone className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="sr-only">Teléfono</span></dt>
+                <dd className="min-w-0 break-all">{contactPhone || 'Sin teléfono'}</dd>
               </div>
               <div className="flex items-start gap-2">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <div className="min-w-0">
-                  <dt className="sr-only">Email</dt>
-                  <dd className="break-all">{contactEmail || 'Sin email'}</dd>
-                </div>
+                <dt><Mail className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="sr-only">Email</span></dt>
+                <dd className="min-w-0 break-all">{contactEmail || 'Sin email'}</dd>
               </div>
             </dl>
             {contactNotes ? <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">Nota: {contactNotes}</p> : null}
@@ -1539,7 +1530,7 @@ export function AssistedRequestPanel({
 
           {followUpCode || followUpHref || followUpChannels.length ? (
             <section className={cn('border-b', paddingClassName)} aria-labelledby={`${contactId}-follow-up`}>
-              <SectionHeading id={`${contactId}-follow-up`} icon={ClipboardCheck} title="Seguimiento" description="Continuidad pública recibida en el contrato." />
+              <SectionHeading id={`${contactId}-follow-up`} icon={ClipboardCheck} title="Seguimiento" description="El código y el enlace que tiene el cliente." />
               {followUpCode ? <p className="mt-3 break-all font-mono text-sm font-semibold">{followUpCode}</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
                 {followUpHref ? (
@@ -1574,7 +1565,7 @@ export function AssistedRequestPanel({
 
           <details className={paddingClassName}>
             <summary id={contextId} className="cursor-pointer text-sm font-semibold text-foreground">
-              Contexto operativo adicional
+              Más detalles
             </summary>
             <div className="mt-3 space-y-4 text-sm" aria-labelledby={contextId}>
               {reviewReasons.length ? (

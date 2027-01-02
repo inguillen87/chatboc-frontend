@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -330,15 +330,15 @@ describe('PedidosPage', () => {
 
     expect(await screen.findByTestId('orders-operational-focus')).toBeTruthy();
     expect(screen.getByText('Vista operativa aplicada')).toBeTruthy();
-    expect(screen.getByText('Canal: Marketplace')).toBeTruthy();
-    expect(screen.getByText('Busqueda: clavos')).toBeTruthy();
+    expect(screen.getByText('Canal: Tienda pública')).toBeTruthy();
+    expect(screen.getByText('Búsqueda: clavos')).toBeTruthy();
     expect(screen.getByText('1 visibles')).toBeTruthy();
 
     expect(screen.getByLabelText('Abrir pedido assistida-1')).toBeTruthy();
     expect(screen.queryByLabelText('Abrir pedido regular-2')).toBeNull();
 
     await waitFor(() => expect(screen.getByText('Pedido #assistida-1')).toBeTruthy());
-    expect(screen.getAllByText('Revisar en CRM').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Para revisar').length).toBeGreaterThan(0);
   });
 
   it('searches assisted marketplace requests by extracted text/contact and avoids fake shipping data', async () => {
@@ -347,7 +347,7 @@ describe('PedidosPage', () => {
     expect(await screen.findByLabelText('Abrir pedido assistida-1')).toBeTruthy();
     expect(screen.getByLabelText('Abrir pedido regular-2')).toBeTruthy();
 
-    fireEvent.change(screen.getByPlaceholderText('Buscar por cliente, WhatsApp, item, seguimiento o texto IA...'), {
+    fireEvent.change(screen.getByPlaceholderText('Cliente, producto o número'), {
       target: { value: 'clavos' },
     });
 
@@ -355,32 +355,31 @@ describe('PedidosPage', () => {
     expect(screen.queryByLabelText('Abrir pedido regular-2')).toBeNull();
     expect(screen.getByText(/Foto manuscrita: clavos/)).toBeTruthy();
 
-    fireEvent.change(screen.getByPlaceholderText('Buscar por cliente, WhatsApp, item, seguimiento o texto IA...'), {
+    fireEvent.change(screen.getByPlaceholderText('Cliente, producto o número'), {
       target: { value: '+5492613168608' },
     });
 
     expect(screen.getByLabelText('Abrir pedido assistida-1')).toBeTruthy();
-    expect(screen.getAllByTitle(/Marcelo - Avatar con imagen consentida/i).length).toBeGreaterThan(0);
+    expect(screen.getByText('Marcelo')).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText('Abrir pedido assistida-1'));
 
     await waitFor(() => expect(screen.getByText('Pedido #assistida-1')).toBeTruthy());
-    expect(screen.getAllByTitle(/Marcelo - Avatar con imagen consentida/i).length).toBeGreaterThan(1);
-    expect(screen.getAllByText('Revisar en CRM').length).toBeGreaterThan(0);
+    expect(screen.getAllByTitle(/Marcelo - Avatar con imagen consentida/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Para revisar').length).toBeGreaterThan(0);
     const reviewConfirmButton = screen.getByRole('button', { name: /Revisar y confirmar/i }) as HTMLButtonElement;
     expect(reviewConfirmButton).toBeTruthy();
     expect(reviewConfirmButton.disabled).toBe(true);
     expect(screen.queryByText('Av. Principal 1234, Local 5')).toBeNull();
-    expect(screen.getByText(/No hay dirección ni método confirmado/)).toBeTruthy();
-    expect(screen.getByText('Ficha CRM operativa')).toBeTruthy();
+    expect(screen.getByText(/Falta la dirección o cómo lo retira/)).toBeTruthy();
+    expect(screen.getByText('Ficha del pedido')).toBeTruthy();
     expect(screen.getAllByText('pedido:assistida-1').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Hola Marcelo, recibimos tu nota/).length).toBeGreaterThan(0);
     expect(screen.getByTestId('crm-operator-actions')).toBeTruthy();
     expect(screen.getByText('Acciones operativas')).toBeTruthy();
     expect(screen.getAllByText('Resolver catalogo').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Resolver catalogo').length).toBeGreaterThan(1);
-    expect(screen.getByText('Crea pyme pedido')).toBeTruthy();
-    expect(screen.getByText('Crea market order')).toBeTruthy();
+    expect(screen.getByText('Crea el pedido')).toBeTruthy();
+    expect(screen.getByText('Crea la venta en tu tienda')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Ejecutar acción' }) as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Vincular Chapas con Chapa galvanizada' }));
@@ -395,13 +394,13 @@ describe('PedidosPage', () => {
     renderPedidosPage();
 
     expect(await screen.findByLabelText('Abrir pedido regular-2')).toBeTruthy();
-    expect(screen.getAllByText('Resumen CRM').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Para revisar').length).toBeGreaterThan(0);
     expect(screen.getByText(/Cliente mayorista pide validar stock/i)).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText('Abrir pedido regular-2'));
 
     await waitFor(() => expect(screen.getByText('Pedido #regular-2')).toBeTruthy());
-    expect(screen.getAllByText('Revision requerida').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Para revisar').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Validar stock y responder/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Stock sensible').length).toBeGreaterThan(0);
   });
@@ -420,9 +419,8 @@ describe('PedidosPage', () => {
     const reviewCard = screen.getByRole('button', { name: 'Filtrar solicitudes IA para revisar' });
     expect(within(reviewCard).getByText('1')).toBeTruthy();
 
-    expect(screen.getByText('IA lista')).toBeTruthy();
-    expect(screen.getByText('Revisar')).toBeTruthy();
-    expect(screen.getByText('Revisión manual')).toBeTruthy();
+    expect(within(screen.getByLabelText('Abrir pedido ready-3')).getByText('Listo para confirmar')).toBeTruthy();
+    expect(within(screen.getByLabelText('Abrir pedido manual-4')).getByText('Para revisar')).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText('Abrir pedido ready-3'));
     await waitFor(() => expect(screen.getByText('Pedido #ready-3')).toBeTruthy());
@@ -466,15 +464,11 @@ describe('PedidosPage', () => {
     renderPedidosPage();
 
     const summary = await screen.findByTestId('orders-operational-summary');
-    expect(within(summary).getByText('Operación IA')).toBeTruthy();
-    expect(within(summary).getByText('orders.unified_summary.v1')).toBeTruthy();
-    expect(within(summary).getByText('Crear pedidos desde IA')).toBeTruthy();
-    expect(within(summary).getByText('25')).toBeTruthy();
-    expect(within(summary).getByText('3')).toBeTruthy();
-    expect(within(summary).getByText('2')).toBeTruthy();
-    expect(within(summary).getByText('1')).toBeTruthy();
-    expect(within(summary).getByText(/Canales: WhatsApp, Marketplace/)).toBeTruthy();
-    expect(within(summary).getByText(/Fuentes: PedidoConversacional, MarketOrder/)).toBeTruthy();
+    expect(within(summary).getByText('Crear los pedidos que leyó el asistente')).toBeTruthy();
+    expect(summary).toHaveTextContent('Se muestran los últimos 2 de 25.');
+    expect(summary).toHaveTextContent('1 para responder.');
+    // The name of the contract and of the tables is for whoever programs, not for whoever sells.
+    expect(summary).not.toHaveTextContent(/orders\.unified|PedidoConversacional|MarketOrder/);
 
     expect(within(screen.getByRole('button', { name: 'Filtrar solicitudes IA' })).getByText('6')).toBeTruthy();
     expect(within(screen.getByRole('button', { name: 'Filtrar solicitudes IA para revisar' })).getByText('3')).toBeTruthy();
@@ -488,9 +482,58 @@ describe('PedidosPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Cargar nota con IA/i }));
 
-    expect(screen.getByText('Cargar solicitud asistida')).toBeTruthy();
-    expect(screen.getByText(/la transforme en caso CRM/i)).toBeTruthy();
+    expect(screen.getByText('Cargar una nota con ayuda del asistente')).toBeTruthy();
+    expect(screen.getByText(/la transforma en un pedido/i)).toBeTruthy();
     expect(screen.getByText('Operador autenticado')).toBeTruthy();
     expect(screen.getByTestId('assisted-upload-dropzone')).toBeTruthy();
+  });
+
+  const saleIn = (id: string, status: Order['status'], hour: string): Order => ({ id, total: 900, status, created_at: `2026-06-28T${hour}:00:00.000Z`, items: [{ id: 'p', name: 'Yerba', price: 900, quantity: 1 }] });
+
+  it('shows the step at once and goes back if the server refuses it', async () => {
+    mockAdminListOrdersWithSummary.mockResolvedValueOnce(ordersEnvelope([saleIn('market:7', 'confirmed', '13')]));
+    let refuse: (reason: Error) => void = () => undefined;
+    mockAdminUpdateOrder.mockReturnValueOnce(new Promise((_, reject) => { refuse = reject; }));
+    renderPedidosPage();
+    fireEvent.click(await screen.findByLabelText('Abrir pedido market:7'));
+    const road = screen.getByRole('region', { name: 'Estado del pedido' });
+    expect(screen.getByRole('heading', { name: 'Pedido #7' })).toBeTruthy();
+
+    fireEvent.click(within(road).getByRole('button', { name: 'Marcar despachado' }));
+    expect(road.querySelector('[aria-current="step"]')).toHaveTextContent('Enviado');
+    expect(within(road).getByRole('button', { name: 'Marcar entregado' })).toBeDisabled();
+
+    await act(async () => { refuse(new Error('no')); });
+    expect(road.querySelector('[aria-current="step"]')).toHaveTextContent('Confirmado');
+    expect(within(road).getByRole('button', { name: 'Marcar despachado' })).toBeEnabled();
+  });
+
+  it('asks before cancelling and a paid order can be sent', async () => {
+    mockAdminListOrdersWithSummary.mockResolvedValueOnce(ordersEnvelope([saleIn('market:8', 'paid', '13')]));
+    renderPedidosPage();
+    fireEvent.click(await screen.findByLabelText('Abrir pedido market:8'));
+    expect(screen.getByRole('button', { name: 'Marcar despachado' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar pedido' }));
+    expect(mockAdminUpdateOrder).not.toHaveBeenCalled();
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sí, cancelar' }));
+    await waitFor(() => expect(mockAdminUpdateOrder).toHaveBeenCalledWith('junin', 'market:8', { status: 'cancelled' }));
+  });
+
+  it('starts with what waits today and opens the oldest one', async () => {
+    mockAdminListOrdersWithSummary.mockResolvedValueOnce(ordersEnvelope([saleIn('market:3', 'nuevo', '15'), saleIn('market:2', 'nuevo', '11'), saleIn('market:1', 'delivered', '09')]));
+    renderPedidosPage();
+    fireEvent.click(await screen.findByRole('button', { name: /2 pedidos nuevos por confirmar/ }));
+    expect(screen.getByRole('heading', { name: 'Pedido #2' })).toBeTruthy();
+    expect(screen.queryByLabelText('Abrir pedido market:1')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Nuevos/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it.each(['pending', 'pendiente', 'created', 'pending_payment'])('an order that arrives as %s can be confirmed', async (status) => {
+    mockAdminListOrdersWithSummary.mockResolvedValueOnce(ordersEnvelope([saleIn('market:5', status as Order['status'], '13')]));
+    renderPedidosPage();
+    fireEvent.click(await screen.findByRole('button', { name: /1 pedido nuevo por confirmar/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }));
+    await waitFor(() => expect(mockAdminUpdateOrder).toHaveBeenCalledWith('junin', 'market:5', { status: 'confirmed' }));
+    expect(screen.queryByText(status)).toBeNull();
   });
 });
