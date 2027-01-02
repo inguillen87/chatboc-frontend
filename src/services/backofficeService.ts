@@ -54,6 +54,8 @@ export interface BackofficeOrdersSummaryResponse {
     total?: number;
     active?: number;
     finalized?: number;
+    to_confirm?: number;
+    to_prepare?: number;
     confirmed_revenue?: number;
     pending_revenue?: number;
     unassigned?: number | null;

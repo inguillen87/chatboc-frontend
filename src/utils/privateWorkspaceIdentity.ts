@@ -7,8 +7,8 @@ export interface PrivateWorkspacePresentation { active: boolean; identity: Priva
 interface Input { pathname: string; search: string; user: unknown; hasVerifiedSession: boolean; profileVerified: boolean; loading: boolean; currentSlug?: string | null }
 const record=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 // Organization tools that live under /admin: an organization's own team works there with its identity.
-const PRIVATE_ADMIN_SECTIONS=new Set(['encuestas','knowledge','catalog']);
-const PRIVATE_ROOTS=new Set(['perfil','dashboard','enterprise','implementacion','pedidos','usuarios','tickets','estadisticas','analytics','integracion','surveys','logs','crm','municipal']);
+const PRIVATE_ADMIN_SECTIONS=new Set(['encuestas','knowledge','catalog','turnos','asistente']);
+const PRIVATE_ROOTS=new Set(['perfil','dashboard','enterprise','implementacion','pedidos','usuarios','empleados','notificaciones','tickets','estadisticas','analytics','integracion','surveys','logs','crm','municipal']);
 const control=/[\p{Cc}\p{Cf}\\]/u;
 /** A verified profile's coherent aliases; never ambient public tenant state. */
 export function readAuthenticatedPrivateTenantSlug(value:unknown):string|null {

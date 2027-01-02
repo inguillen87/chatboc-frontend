@@ -515,6 +515,19 @@ describe('BackofficeCommandCenter as the way into the work', () => {
     expect(await screen.findByText('No pudimos traer los pendientes.')).toBeInTheDocument();
     expect(screen.queryByText(/No hay nada esperando/)).not.toBeInTheDocument();
   });
+  it('counts the orders that wait among what is waiting, and opens each moment', async () => {
+    mocks.getInboxSummary.mockResolvedValue({ ...inbox, summary: { open: 0, unassigned: 0, unread: 0 }, filters: {}, recommended_views: [] });
+    mocks.getTeamCoverageSummary.mockResolvedValue({ contract_version: 'backoffice.team_coverage_summary.v1', tenant_slug: 'tenant-a', summary: {} });
+    mocks.getOrdersSummary.mockResolvedValue({ contract_version: 'backoffice.orders_summary.v1', tenant_slug: 'tenant-a', summary: { active: 5, to_confirm: 3, to_prepare: 2 } });
+    const pedidos = vi.fn();
+    const { unmount } = mount({ abrir: { pedidos } });
+    fireEvent.click(await screen.findByRole('button', { name: /^3\s*Pedidos por confirmar/ })); expect(pedidos).toHaveBeenLastCalledWith('nuevos');
+    fireEvent.click(screen.getByRole('button', { name: /^2\s*Pedidos para preparar/ })); expect(pedidos).toHaveBeenLastCalledWith('despachar');
+    expect(screen.queryByText(/No hay nada esperando/)).not.toBeInTheDocument(); unmount();
+    mocks.getOrdersSummary.mockRejectedValue(new Error('403'));
+    mount();
+    expect(await screen.findByText('No hay casos esperando.')).toBeInTheDocument();
+  });
   it('keeps the rest of the home when the figures cannot be asked for', () => {
     mount({ tenantSlug: null, titulo: 'Trabajo de hoy', accesos: <p>Ir a los módulos</p> });
     expect(screen.getByRole('heading', { name: 'Trabajo de hoy' })).toBeInTheDocument();

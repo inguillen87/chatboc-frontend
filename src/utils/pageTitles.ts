@@ -75,7 +75,7 @@ export function isTenantStorefrontPath(pathname: string): boolean {
   const info = extractTenantRouteInfo(normalizePathname(pathname));
   if (!info) return false;
   const rest = info.restPath.toLowerCase();
-  return /^\/(?:market(?:\/(?!blueprint(?:\/|$))[^/]+)*|product\/[^/]+|cart|checkout)\/?$/.test(rest);
+  return /^\/(?:market(?:\/(?!blueprint(?:\/|$))[^/]+)*|product\/[^/]+|productos|cart|checkout|checkout-productos|pedido\/confirmado)\/?$/.test(rest);
 }
 
 /** What a neighbour opens with a personal or shared link: their portal, the council's page, the open accounts, the news. */

@@ -759,7 +759,7 @@ const PedidosPage = ({ tenantSlug: currentSlug }: { tenantSlug: string }) => {
   const [aiFilter, setAiFilter] = useState<string>(() =>
     normalizeAiFocusParam(searchParams.get('focus') || searchParams.get('queue') || searchParams.get('ai')),
   );
-  const [momentoFilter, setMomentoFilter] = useState<Momento | null>(null);
+  const [momentoFilter, setMomentoFilter] = useState<Momento | null>(() => MOMENTOS.find(({ id }) => id === searchParams.get('momento'))?.id ?? null);
   const [selectedOrderState,setSelectedOrderState]=useState<{scope:string;order:Order|null}|null>(null);
   const selectedOrder=selectedOrderState?.scope===readScope?selectedOrderState.order:null;
   const setSelectedOrder=(order:Order|null)=>setSelectedOrderState({scope:readScope,order});

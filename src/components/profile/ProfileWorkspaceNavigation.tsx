@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import {
   BarChart3,
+  Bot,
   Check,
   ChevronDown,
   ClipboardList,
@@ -121,6 +122,7 @@ interface ProfileWorkspaceNavigationProps {
   capabilities: ProfileWorkspaceCapabilities;
   isMunicipal: boolean;
   onOpenImplementation?: () => void;
+  onOpenAssistant?: () => void;
   onOpenInstitutionProfile?: () => void;
   onOpenPlan: () => void;
   onOpenSurveys: () => void;
@@ -178,6 +180,7 @@ export default function ProfileWorkspaceNavigation({
   capabilities,
   isMunicipal,
   onOpenImplementation,
+  onOpenAssistant,
   onOpenInstitutionProfile,
   onOpenPlan,
   onOpenSurveys,
@@ -199,8 +202,8 @@ export default function ProfileWorkspaceNavigation({
     if (capabilities.analytics) {
       intelligenceModules.push({
         id: "analytics",
-        label: "Analítica avanzada",
-        description: "Segmentación, hallazgos y análisis asistido.",
+        label: "Estadísticas",
+        description: "Qué pasó en el período, qué pasa ahora y ayuda con IA.",
         icon: Sparkles,
         tab: "analytics",
       });
@@ -303,6 +306,17 @@ export default function ProfileWorkspaceNavigation({
                 },
               ]
             : []),
+          ...(capabilities.billing && onOpenAssistant
+            ? [
+                {
+                  id: "assistant",
+                  label: "Tu asistente",
+                  description: "Nombre, tono y una prueba antes de guardar.",
+                  icon: Bot,
+                  action: onOpenAssistant,
+                },
+              ]
+            : []),
           ...(capabilities.billing
             ? [
                 {
@@ -365,6 +379,7 @@ export default function ProfileWorkspaceNavigation({
     capabilities.territory,
     isMunicipal,
     onOpenImplementation,
+    onOpenAssistant,
     onOpenInstitutionProfile,
     onOpenPlan,
     onOpenSurveys,
