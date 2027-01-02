@@ -87,7 +87,7 @@ describe("crm.people.directory.v2", () => {
 
     expect(page.items[0]).toMatchObject({
       name: "Contacto protegido",
-      email: "Dato protegido",
+      email: "Dato oculto",
       phone: "",
       pii_masked: true,
       contact_id: null,
@@ -224,7 +224,7 @@ describe("crm.people.directory.v2", () => {
     expect(page.pii).toMatchObject({ masked: true, granted: false });
     expect(page.legacyItems[0]).toMatchObject({
       name: "Contacto protegido",
-      email: "Dato protegido",
+      email: "Dato oculto",
       pii_masked: true,
     });
     expect(page.legacyItems[0]).not.toHaveProperty("name", "Persona heredada");

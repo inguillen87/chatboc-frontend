@@ -83,7 +83,7 @@ const protectDirectoryItem = (item: CrmPeopleDirectoryItem): CrmPeopleDirectoryI
     user_id: null,
     contact_id: null,
     name: contradictedMask ? "Contacto protegido" : item.name,
-    email: contradictedMask ? "Dato protegido" : item.email,
+    email: contradictedMask ? "Dato oculto" : item.email,
     phone: contradictedMask ? "" : item.phone,
     tags: [],
     pii_masked: true,
@@ -93,7 +93,7 @@ const protectDirectoryItem = (item: CrmPeopleDirectoryItem): CrmPeopleDirectoryI
 const sanitizeLegacyDirectoryItem = (_value: Record<string, unknown>, index: number): Record<string, unknown> => ({
   id: `legacy-protected:${index + 1}`,
   name: "Contacto protegido",
-  email: "Dato protegido",
+  email: "Dato oculto",
   phone: "",
   channel: "unknown",
   marketing: false,

@@ -299,15 +299,15 @@ export const resolveCrmNextAction = (usuario: Pick<
   | "interactionCount"
   | "piiMasked"
 >): string => {
-  if (usuario.piiMasked) return "Datos protegidos — requiere permiso";
+  if (usuario.piiMasked) return "Datos ocultos: hace falta permiso";
   const hasPhone = Boolean(usuario.telefono);
   const realEmail = Boolean(normalizeEmail(usuario.email));
 
   if (!usuario.contactId?.trim()) return "Vincular identidad CRM";
   if (!hasPhone && !realEmail) return "Completar canal de contacto";
-  if (!usuario.resumen && !usuario.motivo && !usuario.lastIntent) return "Completar contexto operativo";
+  if (!usuario.resumen && !usuario.motivo && !usuario.lastIntent) return "Completar sus datos";
   if (Number(usuario.interactionCount || 0) === 0) return "Revisar primera interacción";
-  return "Registro operativo disponible";
+  return "Ficha al día";
 };
 
 export const normalizeUsuario = (raw: RawUsuario, index: number): Usuario => {
@@ -469,7 +469,7 @@ export const normalizeDirectoryPerson = (item: CrmPeopleDirectoryItem, index: nu
     id: item.id,
     contactId: null,
     nombre: item.name || "Contacto protegido",
-    email: item.email || "Dato protegido",
+    email: item.email || "Dato oculto",
     emailRaw: item.email || null,
     emailIsPlaceholder: false,
     telefono: item.phone || null,
@@ -483,7 +483,7 @@ export const normalizeDirectoryPerson = (item: CrmPeopleDirectoryItem, index: nu
     piiMasked: true,
     possibleDuplicate: item.possible_duplicate,
     directorySource: item.source,
-    resumen: "Datos protegidos. El detalle requiere un permiso explícito y una identidad resoluble publicada por el backend.",
+    resumen: "Se ve con el permiso para datos completos.",
     interactionCount: null,
   };
 };
@@ -495,7 +495,7 @@ export const normalizeLegacyDirectoryPerson = (raw: RawUsuario, index: number): 
     id: `legacy-protected:${index + 1}`,
     contactId: null,
     nombre: "Contacto protegido",
-    email: "Dato protegido",
+    email: "Dato oculto",
     emailRaw: null,
     emailIsPlaceholder: true,
     telefono: null,
@@ -632,7 +632,13 @@ interface CampaignActivityState {
   loading: boolean;
 }
 
-export default function UsuariosPage({ tenantSlugOverride, embedded = false }: UsuariosPageProps = {}) {
+/** On its own address the screen fills the window and nothing else scrolls; inside the profile, the profile sets the height. */
+export default function UsuariosPage({ embedded = false, ...props }: UsuariosPageProps = {}) {
+  if (embedded) return <PersonasDelCrm {...props} embedded />;
+  return <div className="mx-auto h-[calc(100dvh-5.5rem)] min-h-[34rem] w-full max-w-[1680px] p-2 md:p-4"><PersonasDelCrm {...props} embedded /></div>;
+}
+
+function PersonasDelCrm({ tenantSlugOverride, embedded = false }: UsuariosPageProps = {}) {
   useRequireRole(['tenant_admin', 'employee', 'superadmin'] as Role[]);
   const navigate = useNavigate();
   const { user } = useUser();
@@ -1145,9 +1151,9 @@ export default function UsuariosPage({ tenantSlugOverride, embedded = false }: U
         isConnected={isConnected}
         metrics={[
           { label: "Personas", value: directoryTotal, helper: `${usuarios.length} cargadas` },
-          { label: "Canal WhatsApp", value: whatsappCount, helper: `${loadedDirectoryScopeLabel} · solo evidencia explícita` },
-          { label: "Consentimiento declarado", value: marketingCount, helper: `${loadedDirectoryScopeLabel} · sin historial versionado` },
-          { label: "Calidad de datos", value: `${crmScoreAverage}%`, helper: `${loadedDirectoryScopeLabel} · ${evaluableUsuarios.length} evaluables · ${crmCompleteProfiles} con calidad alta` },
+          { label: "Escriben por WhatsApp", value: whatsappCount, helper: loadedDirectoryScopeLabel },
+          { label: "Aceptan promociones", value: marketingCount, helper: loadedDirectoryScopeLabel },
+          { label: "Datos completos", value: evaluableUsuarios.length ? `${crmScoreAverage}%` : "—", helper: evaluableUsuarios.length ? `${crmCompleteProfiles} fichas completas` : "Datos ocultos por privacidad" },
         ]}
         getPersonKey={getPersonKey}
         hasRealEmail={hasRealEmail}
@@ -1160,18 +1166,17 @@ export default function UsuariosPage({ tenantSlugOverride, embedded = false }: U
           <div className="space-y-4" data-testid="crm-segments-panel">
             <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Segmentos operativos</p>
-                <h2 className="mt-1 text-xl font-bold">Audiencias accionables</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Grupos calculados {loadedDirectoryScopeLabel}; no representan el total hasta completar la carga.</p>
+                <h2 className="text-xl font-bold">Grupos de personas</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Calculado {loadedDirectoryScopeLabel}. Cargá más personas para ver el total.</p>
               </div>
               <Badge variant="outline">{usuarios.length} personas cargadas</Badge>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 { label: "Con teléfono", value: phoneCount, helper: "Canal telefónico general", icon: Phone },
-                { label: "WhatsApp explícito", value: whatsappCount, helper: "No inferido por teléfono", icon: MessageSquare },
-                { label: "Con contexto", value: summaryCount, helper: "Motivo o resumen CRM", icon: Target },
-                { label: "Leads calientes", value: hotLeadCount, helper: "Prioridad comercial", icon: Flame },
+                { label: "WhatsApp", value: whatsappCount, helper: "Confirmado porque escribió", icon: MessageSquare },
+                { label: "Con contexto", value: summaryCount, helper: "Con motivo o resumen", icon: Target },
+                { label: "Interesados", value: hotLeadCount, helper: "Prioridad comercial", icon: Flame },
               ].map(({ label, value, helper, icon: Icon }) => (
                 <Card key={label} className="border-border/70">
                   <CardContent className="p-4">
@@ -1231,7 +1236,7 @@ export default function UsuariosPage({ tenantSlugOverride, embedded = false }: U
               <div className="flex flex-wrap gap-2"><Badge variant={isConnected ? "default" : "outline"}>{transportPresentation.statusLabel}</Badge><Badge variant="secondary">{transportPresentation.signalLabel}</Badge></div>
             </div>
             {campaignActivityLoading ? (
-              <Card><CardContent className="p-5 text-sm text-muted-foreground">Cargando actividad operativa...</CardContent></Card>
+              <Card><CardContent className="p-5 text-sm text-muted-foreground">Cargando actividad…</CardContent></Card>
             ) : (
               <div className="grid gap-3 xl:grid-cols-3">
                 <Card className="border-border/70 xl:col-span-2">

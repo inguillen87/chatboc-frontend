@@ -70,12 +70,12 @@ export const buildCrmOperationalSummary = ({
 
   let casesLabel = "No disponible";
   if (!hasIdentity) {
-    casesLabel = "Sin identidad vinculada";
+    casesLabel = "Sin vincular";
   } else if (isLoading && !history) {
     casesLabel = "Verificando";
   } else if (!error && casesVerified) {
     if (history.casesTotalIsExact && history.casesRejected === 0 && !history.casesTruncated) {
-      casesLabel = `${history.casesTotal} ${history.casesTotal === 1 ? "exacto" : "exactos"}`;
+      casesLabel = `${history.casesTotal} ${history.casesTotal === 1 ? "caso" : "casos"}`;
     } else {
       casesLabel = `${history.cases.length} ${history.cases.length === 1 ? "verificable" : "verificables"}`;
     }
@@ -92,10 +92,10 @@ export const buildCrmOperationalSummary = ({
     latestEventChannel: interaction?.channel || person.canal || null,
     latestEventVerified: Boolean(interaction?.timestamp),
     latestEventSourceLabel: interaction?.timestamp
-      ? "Historial exacto"
+      ? "De su historial"
       : person.lastSeen
         ? "Directorio CRM · No verificado"
-        : "Sin actividad publicada",
+        : "Sin actividad",
     ownerLabel: authoritativeCase?.assigneeName || (
       casesVerified && history.cases.length > 0 ? "No informado" : noCaseLabel
     ),
@@ -107,7 +107,7 @@ export const buildCrmOperationalSummary = ({
           : noCaseLabel
     ),
     slaDueAt: authoritativeCase?.slaDueAt || null,
-    consentLabel: person.marketing ? "Declarado sin trazabilidad" : "Sin evidencia publicada",
+    consentLabel: person.marketing ? "Aceptó, falta el registro" : "Sin dato",
     consentDeclared: person.marketing === true,
   };
 };

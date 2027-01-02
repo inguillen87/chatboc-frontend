@@ -199,7 +199,7 @@ describe("CrmPeopleWorkspace", () => {
     const { container } = render(<Harness />);
 
     expect(screen.getByTestId("crm-person-detail")).toBeInTheDocument();
-    expect(screen.getByText("Transporte conectado")).toBeInTheDocument();
+    expect(screen.getByText("Se actualiza sola")).toBeInTheDocument();
     expect(screen.queryByText("Socket conectado")).not.toBeInTheDocument();
     expect(screen.queryByText("En vivo")).not.toBeInTheDocument();
     expect(container.querySelectorAll("main")).toHaveLength(0);
@@ -225,27 +225,27 @@ describe("CrmPeopleWorkspace", () => {
     expect(screen.getByTestId("crm-area-navigation")).toHaveClass("grid", "grid-cols-4", "overflow-hidden");
     expect(screen.getByTestId("crm-person-tabs")).toHaveClass("overflow-hidden");
     expect(screen.getByTestId("crm-person-scroll")).toHaveClass("min-h-0", "flex-1");
-    expect(screen.getByRole("button", { name: "Sin caso exacto" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sin casos" })).toBeDisabled();
     expect(screen.queryByText("Deslizá la lista desde el selector de persona.")).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "Vista operativa de personas" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Vista de personas" })).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Buscar personas" })).toBeVisible();
 
     const trigger = screen.getByRole("button", { name: "Filtros y vistas de personas" });
     fireEvent.click(trigger);
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Vista operativa de personas" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Vista de personas" }), {
       target: { value: "whatsapp" },
     });
 
     expect(screen.getByRole("heading", { name: "Vecina Junín" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Vista operativa de personas" })).toHaveValue("whatsapp");
+    expect(screen.getByRole("combobox", { name: "Vista de personas" })).toHaveValue("whatsapp");
     fireEvent.keyDown(document, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("combobox", { name: "Vista operativa de personas" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("combobox", { name: "Vista de personas" })).not.toBeInTheDocument());
     expect(screen.getByRole("status", { name: "Filtros activos de personas" })).toHaveTextContent("Vista: WhatsApp");
     expect(trigger).toHaveFocus();
 
     fireEvent.click(trigger);
-    expect(screen.getByRole("combobox", { name: "Vista operativa de personas" })).toHaveValue("whatsapp");
+    expect(screen.getByRole("combobox", { name: "Vista de personas" })).toHaveValue("whatsapp");
   });
 
   it("preserves loaded totals, selection and opt-in filters through the embedded disclosure", async () => {
@@ -257,30 +257,30 @@ describe("CrmPeopleWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Filtros y vistas de personas" }));
     const filters = screen.getByRole("dialog", { name: "Filtros y vistas del directorio" });
     expect(filters).toHaveTextContent("Vistas sobre 2 cargadas");
-    expect(within(filters).getByRole("combobox", { name: /Orden backend por actividad reciente/ })).toBeDisabled();
+    expect(within(filters).getByRole("combobox", { name: /Orden por actividad reciente/ })).toBeDisabled();
 
-    fireEvent.change(within(filters).getByRole("combobox", { name: "Vista operativa de personas" }), { target: { value: "whatsapp" } });
-    fireEvent.click(within(filters).getByRole("checkbox", { name: "Con opt-in" }));
+    fireEvent.change(within(filters).getByRole("combobox", { name: "Vista de personas" }), { target: { value: "whatsapp" } });
+    fireEvent.click(within(filters).getByRole("checkbox", { name: "Acepta promociones" }));
     fireEvent.click(within(filters).getByRole("checkbox", { name: "Seleccionar personas visibles" }));
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Filtros y vistas del directorio" })).not.toBeInTheDocument());
 
     expect(toolbar).toHaveTextContent("1 visibles · 2 cargadas");
-    expect(screen.getByRole("status", { name: "Filtros activos de personas" })).toHaveTextContent("Con opt-in");
+    expect(screen.getByRole("status", { name: "Filtros activos de personas" })).toHaveTextContent("Acepta promociones");
     expect(screen.getByRole("region", { name: "Acciones sobre personas seleccionadas" })).toHaveTextContent("1personas seleccionadas");
     fireEvent.click(screen.getByRole("button", { name: "Cargar más" }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Filtros y vistas de personas, 2 activos" }));
-    expect(screen.getByRole("checkbox", { name: "Con opt-in" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Acepta promociones" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Seleccionar personas visibles" })).toBeChecked();
   });
 
   it("preserves the standalone directory controls outside Perfil", () => {
     render(<Harness />);
 
-    expect(screen.queryByRole("combobox", { name: "Vista operativa de personas" })).not.toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Vistas operativas de personas" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Vista de personas" })).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Vistas de personas" })).toBeInTheDocument();
     expect(screen.getByText("Deslizá la lista desde el selector de persona.")).toBeInTheDocument();
   });
 
@@ -305,7 +305,7 @@ describe("CrmPeopleWorkspace", () => {
 
     expect(screen.getAllByText("Mauricio Alonso").length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: /WhatsApp externo/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sin caso exacto" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sin casos" })).toBeDisabled();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Seleccionar persona" }), {
       target: { value: "42" },
@@ -318,7 +318,7 @@ describe("CrmPeopleWorkspace", () => {
       "/perfil?tab=tickets&source_model=MunicipioTicket&ticket_id=419&tenant_slug=junin&tenant=junin",
     ));
     expect(onOpenTicketDesk.mock.calls[0][0]).not.toContain("q=");
-    expect(screen.getByRole("region", { name: "Estado operacional de la persona" })).toHaveTextContent("Calidad de datos65%");
+    expect(screen.getByRole("region", { name: "Estado operacional de la persona" })).toHaveTextContent("Datos completos65%");
   });
 
   it("routes multiple exact cases to a compact chooser and opens each exact identity", async () => {
@@ -360,7 +360,7 @@ describe("CrmPeopleWorkspace", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Ver 2 casos" }));
 
-    expect(await screen.findByRole("region", { name: "Casos exactos del contacto" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Casos del contacto" })).toBeInTheDocument();
     expect(screen.getByText("Luminaria apagada")).toBeInTheDocument();
     expect(screen.getByText("Bache en calzada")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Casos 2/i })).toHaveAttribute("data-state", "active");
@@ -397,7 +397,7 @@ describe("CrmPeopleWorkspace", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Ver 1+ casos" }));
 
-    expect(await screen.findByRole("region", { name: "Casos exactos del contacto" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Casos del contacto" })).toBeInTheDocument();
     expect(screen.getByText("Luminaria apagada")).toBeInTheDocument();
     expect(screen.getByText("2 informados · 1 verificables")).toBeInTheDocument();
     expect(onOpenTicketDesk).not.toHaveBeenCalled();
@@ -416,8 +416,9 @@ describe("CrmPeopleWorkspace", () => {
     });
     render(<Harness initialSelectedContactId="42" onOpenTicketDesk={onOpenTicketDesk} />);
 
-    expect(await screen.findByText(/Sin caso exacto asociado/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sin caso exacto" })).toBeDisabled();
+    expect((await screen.findAllByText(/^Sin casos/)).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sin casos" })).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Sin casos" })).toBeDisabled();
     expect(onOpenTicketDesk).not.toHaveBeenCalled();
   });
 
@@ -569,19 +570,19 @@ describe("CrmPeopleWorkspace", () => {
     render(<Harness embedded initialSelectedContactId="42" />);
 
     const summary = screen.getByRole("region", { name: "Estado operacional de la persona" });
-    await waitFor(() => expect(summary).toHaveTextContent("1 exacto"));
+    await waitFor(() => expect(summary).toHaveTextContent("1 caso"));
     expect(summary).toHaveTextContent("Equipo de Alumbrado");
     expect(summary).toHaveTextContent("En Riesgo");
-    expect(summary).toHaveTextContent("Declarado sin trazabilidad");
-    expect(screen.getByRole("region", { name: "Actividad y casos exactos de la persona" })).toHaveTextContent("La luminaria continúa apagada.");
+    expect(summary).toHaveTextContent("Aceptó, falta el registro");
+    expect(screen.getByRole("region", { name: "Actividad y casos de la persona" })).toHaveTextContent("La luminaria continúa apagada.");
     expect(screen.queryByRole("complementary", { name: "Panel contextual" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Detalle 360" }));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Contexto operativo" })).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Calidad de datos operativa de la persona" })).toHaveAttribute("aria-valuenow", "65");
-    expect(screen.getAllByText("Declarado sin trazabilidad").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Más datos" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Datos completos de la persona" })).toHaveAttribute("aria-valuenow", "65");
+    expect(screen.getAllByText("Aceptó, falta el registro").length).toBeGreaterThan(0);
   });
 
   it("virtualizes a large directory instead of mounting every desktop row", () => {
@@ -737,12 +738,13 @@ describe("CrmPeopleWorkspace", () => {
 
     expect(screen.getByText("1 de 84")).toBeInTheDocument();
     expect(screen.getByText("Vistas sobre 1 cargadas")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Orden backend por actividad reciente sobre 1 personas cargadas/i })).toBeDisabled();
-    expect(screen.getAllByText("Datos protegidos").length).toBeGreaterThan(0);
+    expect(screen.getByRole("combobox", { name: /Orden por actividad reciente sobre 1 personas cargadas/i })).toBeDisabled();
+    // One notice explains it; the list does not repeat the same label on every person.
+    expect(screen.getByText("Nombres y teléfonos ocultos por privacidad")).toBeInTheDocument();
     expect(screen.getAllByText("Revisar identidad").length).toBeGreaterThan(0);
-    expect(screen.getByText("Calidad no evaluable")).toBeInTheDocument();
+    expect(screen.getAllByText("Datos ocultos").length).toBeGreaterThan(0);
     expect(screen.getByRole("checkbox", { name: "Seleccionar personas visibles" })).toBeDisabled();
-    expect(screen.queryByRole("progressbar", { name: "Calidad de datos operativa de la persona" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar", { name: "Datos completos de la persona" })).not.toBeInTheDocument();
     expect(apiFetchMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Cargar más" }));
@@ -754,7 +756,7 @@ describe("CrmPeopleWorkspace", () => {
       fireEvent.keyDown(actionsTrigger, { key: "ArrowDown" });
     });
     const actionsMenu = await screen.findByRole("menu");
-    expect(within(actionsMenu).getByRole("menuitem", { name: "Sin caso exacto" })).toHaveAttribute("data-disabled");
+    expect(within(actionsMenu).getByRole("menuitem", { name: "Sin casos" })).toHaveAttribute("data-disabled");
     expect(within(actionsMenu).queryByRole("menuitem", { name: "Copiar teléfono" })).not.toBeInTheDocument();
     expect(within(actionsMenu).queryByRole("menuitem", { name: "Copiar email" })).not.toBeInTheDocument();
     expect(within(actionsMenu).queryByRole("menuitem", { name: "WhatsApp externo" })).not.toBeInTheDocument();
@@ -774,7 +776,7 @@ describe("CrmPeopleWorkspace", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo cargar el historial multicanal");
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByText("Sin eventos publicados")).toBeInTheDocument();
+    expect(await screen.findByText("Todavía no hay mensajes")).toBeInTheDocument();
     expect(apiFetchMock).toHaveBeenCalledTimes(2);
   });
 });
