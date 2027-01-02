@@ -224,13 +224,13 @@ describe('AssistedRequestPanel', () => {
 
     const panel = screen.getByRole('region', { name: 'Solicitud asistida por IA' });
     expect(panel.getAttribute('aria-busy')).toBe('false');
-    expect(within(panel).getByRole('heading', { name: 'PRÓXIMA ACCIÓN' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: 'Lo que sigue' })).toBeTruthy();
     expect(within(panel).getByText('Resolver faltantes y responder')).toBeTruthy();
     expect(within(panel).getByText('Confirmar stock, precio y alternativa antes de cotizar.', { exact: false })).toBeTruthy();
 
-    expect(within(panel).getByLabelText('2 lineas detectadas')).toBeTruthy();
-    expect(within(panel).getByLabelText('1 coincidencia de catalogo')).toBeTruthy();
-    expect(within(panel).getByLabelText('1 linea sin coincidencia')).toBeTruthy();
+    expect(within(panel).getByLabelText('2 líneas detectadas')).toBeTruthy();
+    expect(within(panel).getByLabelText('1 coincidencia de catálogo')).toBeTruthy();
+    expect(within(panel).getByLabelText('1 línea sin coincidencia')).toBeTruthy();
     expect(within(panel).getByLabelText('2 datos faltantes')).toBeTruthy();
 
     expect(within(panel).getByRole('heading', { name: 'Documento original' })).toBeTruthy();
@@ -261,7 +261,7 @@ describe('AssistedRequestPanel', () => {
 
     expect(within(panel).getByRole('heading', { name: 'Alternativas de catálogo' })).toBeTruthy();
     expect(within(panel).getByText('Clavos punta paris')).toBeTruthy();
-    expect(within(panel).getByText('Score 88%')).toBeTruthy();
+    expect(within(panel).getByText('Parecido 88%')).toBeTruthy();
     expect(within(panel).getByText('Confianza Alta')).toBeTruthy();
     expect(within(panel).getByText('SKU CL-01 / Precio $3.000')).toBeTruthy();
     expect(within(panel).getByText('Motivo: Nombre similar al texto detectado')).toBeTruthy();
@@ -331,7 +331,7 @@ describe('AssistedRequestPanel', () => {
 
     expect(screen.getByText('No hay líneas detectadas')).toBeTruthy();
     expect(screen.getByText('Sin resumen IA disponible.')).toBeTruthy();
-    expect(screen.getByText('Sin adjunto ni texto original disponible en el contrato.')).toBeTruthy();
+    expect(screen.getByText('No llegó un archivo ni el texto original.')).toBeTruthy();
     expect(screen.getByText('Sin alternativas de catálogo')).toBeTruthy();
     expect(screen.getByText('Chapas para cotizar')).toBeTruthy();
   });
@@ -359,7 +359,7 @@ describe('AssistedRequestPanel', () => {
     expect(panel.getAttribute('aria-busy')).toBe('true');
     expect(within(panel).getByRole('status', { name: 'Analizando documento' })).toBeTruthy();
     expect(within(panel).getByText('Analizando documento')).toBeTruthy();
-    expect(within(panel).getByText('El resumen IA todavía se esta generando.')).toBeTruthy();
+    expect(within(panel).getByText('El resumen IA todavía se está generando.')).toBeTruthy();
     expect(within(panel).getByText('La lectura sigue en curso.')).toBeTruthy();
   });
 

@@ -13,6 +13,13 @@
 .order-lifecycle-attention svg { flex-shrink: 0; margin-top: .2rem; }
 .order-lifecycle.is-compact { padding: .75rem; }
 .order-lifecycle.is-compact .order-lifecycle-signal { padding: .65rem; }
+.order-lifecycle.is-compact dl { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: .25rem; }
+.order-lifecycle.is-compact .order-lifecycle-signal { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem 0; border: 0; border-top: 1px solid hsl(var(--border)); border-radius: 0; background: none; }
+.order-lifecycle.is-compact .order-lifecycle-signal:first-child { border-top: 0; }
+.order-lifecycle.is-compact dt { color: hsl(var(--muted-foreground)); }
+.order-lifecycle.is-compact dd { margin: 0; text-align: right; }
+.order-lifecycle.is-compact dd strong { font-size: .875rem; }
+.order-lifecycle.is-compact .is-warning dd strong, .order-lifecycle.is-compact .is-danger dd strong { text-decoration: underline; text-decoration-color: hsl(var(--destructive)); text-underline-offset: .25em; }
 .order-workspace { overflow-wrap: anywhere; }
 .order-workspace button, .order-workspace-confirm button { min-height: 44px; height: auto; white-space: normal; }
 .order-workspace-notice { border: 1px solid hsl(var(--border)); border-radius: .75rem; padding: 1rem; display: grid; gap: .75rem; background: hsl(var(--muted) / .3); }

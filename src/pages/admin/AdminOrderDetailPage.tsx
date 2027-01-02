@@ -3,15 +3,17 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTenant } from '@/context/TenantContext';
 import { ApiError } from '@/utils/api';
 import { Order } from '@/types/unified';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ViewState } from '@/components/app-shell/ViewState';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRightLeft, Loader2, Package, Truck, CheckCircle, XCircle, Mail, Phone, User } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Loader2, MessageCircle, Package, RefreshCw, Truck, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { OrderAmountBreakdown } from '@/components/orders/OrderAmountBreakdown';
-import { getCommercialStageLabel, getCommercialStageTone, getCommercialToneClassName, normalizeChannelLabel } from '@/utils/orderCommercial';
+import { numeroDePedido } from '@/pages/pyme/pedidos/numeroDePedido';
+import { getCommercialStageLabel, normalizeChannelLabel } from '@/utils/orderCommercial';
 import { AssistedRequestPanel } from '@/components/orders/AssistedRequestPanel';
 import { OrderLifecycleSummary } from '@/components/orders/OrderLifecycleSummary';
+import { colorDelEstado, momentoDe, nombreDelEstado } from '@/features/orders/momentoDelPedido';
 import { useAdminOrderSession } from '@/features/orders/useAdminOrderSession';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '@/components/ui/alert-dialog';
 
@@ -23,16 +25,6 @@ type BlockingReasonView = {
   description?: string | null;
   source_name?: string | null;
   line_id?: string | null;
-};
-
-const STATUS_MAP: Record<string, { label: string; color: string; icon: any }> = {
-  nuevo: { label: 'Nuevo', color: 'bg-blue-100 text-blue-800', icon: Package },
-  pending: { label: 'Pendiente', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/10 dark:text-yellow-200', icon: Package },
-  confirmed: { label: 'Confirmado', color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200', icon: CheckCircle },
-  paid: { label: 'Pagado', color: 'bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-200', icon: CheckCircle },
-  shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-200', icon: Truck },
-  delivered: { label: 'Entregado', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200', icon: CheckCircle },
-  cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-200', icon: XCircle },
 };
 
 const isRecord = (value: unknown): value is Record<string, any> =>
@@ -85,7 +77,7 @@ const assistedCanConfirm = (order: Order | null): boolean => {
 };
 
 const assistedConfirmLabel = (order: Order | null): string => {
-  if (!order?.assisted_request && !order?.crm_review_card) return 'Confirmar Pedido';
+  if (!order?.assisted_request && !order?.crm_review_card) return 'Confirmar pedido';
   const action = Array.isArray(order.crm_review_card?.operator_actions)
     ? order.crm_review_card?.operator_actions?.find((item: any) => item?.id === 'confirm_order_draft')
     : null;
@@ -151,191 +143,101 @@ function AdminOrderDetailSession({ tenantSlug, id }: { tenantSlug: string; id: s
   }
 
   if (!order) {
-      return <div className="p-8 space-y-4 text-center"><p role="alert">{error || 'Pedido no encontrado.'}</p><Button variant="outline" onClick={refreshOrder}>Actualizar pedido</Button><Button variant="link" onClick={() => navigate(-1)}>Volver</Button></div>;
+      return <div className="p-4"><ViewState announce headingLevel={1} status="error" title="No pudimos abrir este pedido" description={error || 'Pedido no encontrado.'}
+        action={<div className="flex flex-wrap justify-center gap-2"><Button className="min-h-11" onClick={refreshOrder}>Actualizar pedido</Button><Button className="min-h-11" variant="outline" onClick={() => navigate(-1)}>Volver</Button></div>} /></div>;
   }
 
-  return (
-    <div className="order-workspace container mx-auto p-4 md:p-8 space-y-6 max-w-5xl">
-      <div className="flex flex-wrap items-center gap-4">
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => navigate(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" /> Volver
-          </Button>
-          <h1 className="text-2xl font-bold">Pedido #{order.id}</h1>
-          <Badge className={STATUS_MAP[order.status]?.color || 'bg-gray-100'}>
-              {STATUS_MAP[order.status]?.label || order.status}
-          </Badge>
-          {getCommercialStageLabel((order as any).commercial_stage || (order as any).commercial_state?.stage) ? (
-            <Badge variant="outline" className={getCommercialToneClassName(getCommercialStageTone((order as any).commercial_stage || (order as any).commercial_state?.stage))}>
-              {getCommercialStageLabel((order as any).commercial_stage || (order as any).commercial_state?.stage)}
-            </Badge>
-          ) : null}
-      </div>
+  const perfil = (order as any).customer_profile || {};
+  const cliente = {
+    nombre: String(perfil.name || (order as any).contact_name || (order as any).customerName || 'Cliente sin nombre'),
+    telefono: String(perfil.phone || (order as any).contact_phone || (order as any).customerPhone || ''),
+    correo: String(perfil.email || (order as any).contact_email || (order as any).customerEmail || ''),
+  };
+  const etapa = getCommercialStageLabel((order as any).commercial_stage || (order as any).commercial_state?.stage);
+  const momento = momentoDe(order.status);
+  const avisos = momento === 'nuevos' ? [...statusBlockers, ...blockingReasonsFrom(order)].slice(0, 4) : statusBlockers.slice(0, 4);
+  const puedeConfirmar = assistedCanConfirm(order);
+  const siguiente = momento === 'nuevos' ? { a: 'confirmed', nombre: puedeConfirmar ? assistedConfirmLabel(order) : 'Resolver pendientes para confirmar', trabado: !puedeConfirmar, Icono: CheckCircle }
+    : momento === 'despachar' ? { a: 'shipped', nombre: 'Marcar enviado', trabado: false, Icono: Truck }
+      : momento === 'camino' ? { a: 'delivered', nombre: 'Marcar entregado', trabado: false, Icono: CheckCircle } : null;
+  const puedeCancelar = ['nuevos', 'despachar', 'camino'].includes(momento);
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Organización: {tenantSlug} · Referencia: {id}</p>
-        <Button variant="outline" onClick={refreshOrder} disabled={busy}>Actualizar pedido</Button>
-      </div>
+  return (
+    <div className="order-workspace mx-auto w-full max-w-5xl space-y-4 p-3 md:p-6">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button variant="ghost" size="icon" className="-ml-2 w-11" aria-label="Volver" disabled={busy} onClick={() => navigate(-1)}><ArrowLeft aria-hidden="true" /></Button>
+        <div className="min-w-0 flex-1">
+          <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">Pedido #{numeroDePedido(order.id)}<Badge className={colorDelEstado(order.status)}>{nombreDelEstado(order.status)}</Badge></h1>
+          <p className="text-sm text-muted-foreground">{order.created_at && Number.isFinite(Date.parse(order.created_at)) ? `Entró el ${new Date(order.created_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Fecha de creación no informada'} · {normalizeChannelLabel((order as any).commercial_state?.channel || order.channel || null)}</p>
+        </div>
+        <Button variant="outline" aria-label="Actualizar pedido" onClick={refreshOrder} disabled={busy}><RefreshCw aria-hidden="true" /><span className="hidden sm:inline">Actualizar</span></Button>
+      </header>
       {error && <div role="alert" className="order-workspace-notice">{error}</div>}
-      <OrderLifecycleSummary order={order} />
-      <div className="grid md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-6">
+
+      {siguiente || puedeCancelar || avisos.length ? (
+        <section aria-label="Qué sigue" className="rounded-xl border border-border/70 bg-card p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {siguiente ? (
+              <Button className="flex-1 sm:flex-none" data-atajo="e" data-atajo-nombre={siguiente.nombre} aria-keyshortcuts="e" disabled={siguiente.trabado || writesBlocked} onClick={() => handleStatusChange(siguiente.a)}>
+                {updatingStatus === siguiente.a ? <Loader2 className="animate-spin" aria-hidden="true" /> : <siguiente.Icono aria-hidden="true" />}{siguiente.nombre}
+              </Button>
+            ) : null}
+            {puedeCancelar ? <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleStatusChange('cancelled')} disabled={writesBlocked}>Cancelar pedido</Button> : null}
+          </div>
+          {avisos.length ? (
+            <div className="mt-3 rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+              <p className="font-semibold">Antes de confirmar</p>
+              <ul className="mt-1 space-y-1">{avisos.map((reason, index) => <li key={`${reason.code || reason.id || index}-${reason.line_id || reason.source_name || index}`}>{blockerLabel(reason)}{reason.source_name ? `: ${reason.source_name}` : ''}</li>)}</ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      <div className="grid gap-4 md:grid-cols-3">
+          <div className="space-y-4 md:col-span-2">
               <AssistedRequestPanel
                 order={order}
                 onResolveCatalogCandidate={writesBlocked ? undefined : handleResolveCatalogCandidate}
                 resolvingCatalogCandidateKey={resolvingCatalogCandidateKey}
               />
 
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Detalle de Productos</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <OrderAmountBreakdown order={order} />
-                  </CardContent>
-              </Card>
-
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Historial y Notas</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-sm text-muted-foreground mb-4">
-                          {order.created_at && Number.isFinite(Date.parse(order.created_at)) ? `Creado el ${new Date(order.created_at).toLocaleString('es-AR')}` : 'Fecha de creación no informada'}
-                      </p>
-                      <div className="bg-muted/30 p-3 rounded text-sm">
-                          {(order as any).notes || "Sin notas adicionales."}
-                      </div>
-                  </CardContent>
-              </Card>
+              <section aria-label="Productos" className="rounded-xl border border-border/70 bg-card p-3 sm:p-4"><OrderAmountBreakdown order={order} /></section>
+              {(order as any).notes ? <section className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm"><h2 className="font-semibold">Notas</h2><p className="mt-1 whitespace-pre-line text-muted-foreground">{(order as any).notes}</p></section> : null}
           </div>
 
-          <div className="space-y-6">
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Cliente</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                      <div className="flex items-center gap-2">
-                          <User className="h-4 w-4 text-muted-foreground" />
-                          <span className="font-medium">{(order as any).customer_profile?.name || (order as any).contact_name || (order as any).customerName || 'Cliente Final'}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                          <Mail className="h-4 w-4 text-muted-foreground" />
-                          <span>{(order as any).customer_profile?.email || (order as any).contact_email || (order as any).customerEmail || '-'}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                          <Phone className="h-4 w-4 text-muted-foreground" />
-                          <span>{(order as any).customer_profile?.phone || (order as any).contact_phone || (order as any).customerPhone || '-'}</span>
-                      </div>
-                      {((order as any).customer_profile?.contact_key || (order as any).customer_profile?.channel_group) ? (
-                        <div className="flex flex-wrap gap-2">
-                          {(order as any).customer_profile?.contact_key ? <Badge variant="outline">{(order as any).customer_profile.contact_key}</Badge> : null}
-                          {(order as any).customer_profile?.channel_group ? <Badge variant="outline">{normalizeChannelLabel((order as any).customer_profile.channel_group)}</Badge> : null}
-                        </div>
-                      ) : null}
-                  </CardContent>
-              </Card>
+          <div className="space-y-4">
+              <section className="rounded-xl border border-border/70 bg-card p-3 text-sm">
+                <h2 className="text-xs font-semibold text-muted-foreground">Cliente</h2>
+                <div className="mt-1.5 flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5"><p className="font-semibold">{cliente.nombre}</p><p className="tabular-nums text-muted-foreground">{cliente.telefono || 'No dejó teléfono'}</p>{cliente.correo ? <p className="text-muted-foreground">{cliente.correo}</p> : null}</div>
+                  {cliente.telefono && cliente.telefono.replace(/\D/g, '').length >= 8 ? <Button asChild variant="outline" size="icon" className="w-11 shrink-0"><a href={`https://wa.me/${cliente.telefono.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label={`Escribirle a ${cliente.nombre} por WhatsApp`}><MessageCircle aria-hidden="true" /></a></Button> : null}
+                </div>
+              </section>
+              <OrderLifecycleSummary order={order} compact />
 
-              {((order as any).commercial_state || (order as any).market_order_id || (order as any).source_model) ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Contexto comercial</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-sm">
-                    {getCommercialStageLabel((order as any).commercial_stage || (order as any).commercial_state?.stage) ? (
-                      <Badge variant="outline" className={getCommercialToneClassName(getCommercialStageTone((order as any).commercial_stage || (order as any).commercial_state?.stage))}>
-                        {getCommercialStageLabel((order as any).commercial_stage || (order as any).commercial_state?.stage)}
-                      </Badge>
-                    ) : null}
-                    <p>Canal: {normalizeChannelLabel((order as any).commercial_state?.channel || order.channel || null)}</p>
-                    {(order as any).market_order_id ? <p>Market order: #{(order as any).market_order_id}</p> : null}
-                    {(order as any).source_model ? <p>Modelo fuente: {(order as any).source_model}</p> : null}
-                    {(order as any).commercial_state?.supports_handoff ? (
-                      <p className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300"><ArrowRightLeft className="h-4 w-4" /> Handoff omnicanal disponible</p>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              ) : null}
-
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Acciones</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                      {['nuevo', 'pending'].includes(order.status) && (
-                          <Button
-                            className="w-full"
-                            onClick={() => handleStatusChange('confirmed')}
-                            disabled={!assistedCanConfirm(order) || writesBlocked}
-                          >
-                            {updatingStatus === 'confirmed' ? (
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : null}
-                            {assistedCanConfirm(order) ? assistedConfirmLabel(order) : 'Resolver pendientes para confirmar'}
-                          </Button>
-                      )}
-                      {order.status === 'confirmed' && (
-                          <Button className="w-full" onClick={() => handleStatusChange('shipped')} disabled={writesBlocked}>
-                            {updatingStatus === 'shipped' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            Marcar Enviado
-                          </Button>
-                      )}
-                      {order.status === 'shipped' && (
-                          <Button className="w-full" onClick={() => handleStatusChange('delivered')} disabled={writesBlocked}>
-                            {updatingStatus === 'delivered' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            Marcar Entregado
-                          </Button>
-                      )}
-                      {['nuevo', 'pending', 'confirmed', 'paid', 'shipped'].includes(order.status) && (
-                          <Button
-                            variant="outline"
-                            className="w-full text-destructive hover:text-destructive"
-                            onClick={() => handleStatusChange('cancelled')}
-                            disabled={writesBlocked}
-                          >
-                            {updatingStatus === 'cancelled' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            Cancelar Pedido
-                          </Button>
-                      )}
-                      {[...statusBlockers, ...blockingReasonsFrom(order)].length > 0 ? (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:border-amber-400/30 dark:text-amber-200">
-                          <p className="font-semibold">Antes de confirmar</p>
-                          <ul className="mt-2 space-y-1">
-                            {[...statusBlockers, ...blockingReasonsFrom(order)].slice(0, 4).map((reason, index) => (
-                              <li key={`${reason.code || reason.id || index}-${reason.line_id || reason.source_name || index}`}>
-                                {blockerLabel(reason)}
-                                {reason.source_name ? `: ${reason.source_name}` : ''}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
-                  </CardContent>
-              </Card>
-
-              {/* Dispatch Info Block */}
               {(dispatchInfo.email || dispatchInfo.phone) && (
-                  <Card className="bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-400/30">
-                      <CardHeader className="pb-2">
-                          <CardTitle className="text-sm text-blue-900 flex items-center gap-2 dark:text-blue-200">
-                              <Truck className="h-4 w-4"/> Datos de Despacho
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent className="text-sm text-blue-800 space-y-1 dark:text-blue-200">
-                          {dispatchInfo.email && <p>Email: {dispatchInfo.email}</p>}
-                          {dispatchInfo.phone && <p>Tel: {dispatchInfo.phone}</p>}
-                          <p className="text-xs text-blue-600 mt-2 italic dark:text-blue-300">
-                              Contactos configurados. Esta pantalla no acredita el envío ni la recepción de notificaciones.
-                          </p>
-                      </CardContent>
-                  </Card>
+                <section className="rounded-xl border border-border/70 bg-card p-3 text-sm">
+                  <h2 className="flex items-center gap-2 font-semibold"><Truck className="h-4 w-4 text-primary" aria-hidden="true" />Datos de despacho</h2>
+                  {dispatchInfo.email && <p className="mt-1">{dispatchInfo.email}</p>}
+                  {dispatchInfo.phone && <p className="tabular-nums">{dispatchInfo.phone}</p>}
+                  <p className="mt-1 text-xs text-muted-foreground">Son los contactos cargados. Esta pantalla no confirma que hayan recibido el aviso.</p>
+                </section>
               )}
+              <details className="rounded-xl border border-border/70 px-3 text-sm">
+                <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground">Detalle para soporte</summary>
+                <dl className="space-y-1 pb-3 text-xs text-muted-foreground">
+                  <div>Organización: {tenantSlug}</div><div>Referencia: {id}</div>
+                  {(order as any).market_order_id ? <div>Pedido en la tienda: #{(order as any).market_order_id}</div> : null}
+                  {(order as any).source_model ? <div>Origen: {(order as any).source_model}</div> : null}
+                  {etapa ? <div>Etapa: {etapa}</div> : null}
+                </dl>
+              </details>
           </div>
       </div>
       <AlertDialog open={Boolean(pendingStatus)} onOpenChange={(open) => { if (!open && !busy && !actionLock.current) setPendingStatus(null); }}>
         <AlertDialogContent className="order-workspace-confirm">
           <AlertDialogHeader><AlertDialogTitle>Revisar cambio de estado</AlertDialogTitle>
-            <AlertDialogDescription className="order-workspace-confirm-description">Organización {tenantSlug}, pedido {id}. Estado actual: {STATUS_MAP[order.status]?.label || order.status}. Nuevo estado: {pendingStatus ? STATUS_MAP[pendingStatus]?.label || pendingStatus : ''}.</AlertDialogDescription>
+            <AlertDialogDescription className="order-workspace-confirm-description">Organización {tenantSlug}, pedido {id}. Estado actual: {nombreDelEstado(order.status)}. Nuevo estado: {pendingStatus ? nombreDelEstado(pendingStatus) : ''}.</AlertDialogDescription>
           </AlertDialogHeader>
           <p className="text-sm">{pendingStatus === 'cancelled' ? 'Cancelar este pedido no confirma una devolución del pago.' : pendingStatus === 'delivered' ? 'Marcá entregado sólo si la entrega ocurrió. Esto no confirma ni cobra el pago.' : 'El cambio modifica el estado operativo. Esta confirmación no acredita un pago ni la entrega de notificaciones.'}</p>
           <AlertDialogFooter><Button variant="outline" onClick={() => setPendingStatus(null)} disabled={busy}>Volver sin cambiar</Button><Button onClick={() => void confirmStatusChange()} disabled={writesBlocked}>{busy ? 'Confirmando…' : 'Confirmar cambio de estado'}</Button></AlertDialogFooter>

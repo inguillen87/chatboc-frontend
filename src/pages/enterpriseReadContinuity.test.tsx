@@ -40,7 +40,7 @@ describe('enterprise read continuity',()=>{
   read.mockRejectedValueOnce(new Error('Synthetic transport failure'));
   render(tree(kind));expect(await screen.findByRole('alert')).toBeInTheDocument();
   expect(screen.queryByText('No se encontraron contactos.')).not.toBeInTheDocument();
-  expect(screen.queryByText('Sin pedidos')).not.toBeInTheDocument();
+  expect(screen.queryByText('Todavía no hay pedidos')).not.toBeInTheDocument();
   expect(screen.queryByText('No tenés pedidos registrados aún.')).not.toBeInTheDocument();
  });
  it('withdraws contacts A synchronously during B and never restores them after B fails',async()=>{
@@ -79,7 +79,7 @@ describe('enterprise read continuity',()=>{
   render(tree(kind));await screen.findByRole('alert');
   read.mockResolvedValueOnce(kind==='contacts'?{contacts:[contact]}:kind==='operator-orders'?{orders:[order],count:1,total:1,sources:[],summary:null}:[order]);
   fireEvent.click(screen.getByRole('button',{name:'Reintentar'}));
-  const visibleText=kind==='contacts'?contact.name:kind==='operator-orders'?'1 items • Cliente pedido A':order.notes; await screen.findByText(visibleText);
+  const visibleText=kind==='contacts'?contact.name:kind==='operator-orders'?'Cliente pedido A':order.notes; await screen.findByText(visibleText);
   if(kind==='customer-orders'){
    // Existing customer page has only explicit retry after an error. A session
    // revision triggers a new scoped read, whose denial must withdraw the row.
@@ -96,12 +96,12 @@ describe('enterprise read continuity',()=>{
   const retry=defer();read.mockReturnValueOnce(retry.promise);const button=screen.getByRole('button',{name:'Reintentar'});fireEvent.click(button);fireEvent.click(button);
   expect(read).toHaveBeenCalledTimes(2);
   await act(async()=>{retry.resolve(kind==='operator-orders'?{orders:[],count:0,total:0,sources:[],summary:null}:[]);await retry.promise;});
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(await screen.findByText(kind==='operator-orders'?'Sin pedidos':'No tenés pedidos registrados aún.')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(await screen.findByText(kind==='operator-orders'?'Todavía no hay pedidos':'No tenés pedidos registrados aún.')).toBeInTheDocument();
  });
  it.each(['contacts','operator-orders','customer-orders'] as const)('does not revive a loaded %s snapshot during A-B-A',async kind=>{
   const read=kind==='contacts'?runtime.contacts:kind==='operator-orders'?runtime.adminOrders:runtime.orders;
   const body=kind==='contacts'?{contacts:[contact]}:kind==='operator-orders'?{orders:[order],count:1,total:1,sources:[],summary:null}:[order];
-  const visible=kind==='contacts'?contact.name:kind==='operator-orders'?'1 items • Cliente pedido A':order.notes;
+  const visible=kind==='contacts'?contact.name:kind==='operator-orders'?'Cliente pedido A':order.notes;
   read.mockResolvedValueOnce(body);const view=render(tree(kind));await screen.findByText(visible);
   const b=defer(),again=defer();read.mockReturnValueOnce(b.promise).mockReturnValueOnce(again.promise);
   runtime.slug='synthetic-b';view.rerender(tree(kind));runtime.slug='synthetic-a';view.rerender(tree(kind));
@@ -120,22 +120,22 @@ describe('enterprise read continuity',()=>{
  it('retires an operator mutation ACK and selection across A-B-A',async()=>{
   runtime.adminOrders.mockResolvedValueOnce({orders:[order],count:1,total:1,sources:[],summary:null});const view=render(tree('operator-orders'));
   await screen.findByRole('button',{name:'Abrir pedido order-a'});fireEvent.click(screen.getByRole('button',{name:'Abrir pedido order-a'}));
-  const update=defer();runtime.update.mockReturnValueOnce(update.promise);fireEvent.click(screen.getByRole('button',{name:'Marcar Despachado'}));
+  const update=defer();runtime.update.mockReturnValueOnce(update.promise);fireEvent.click(screen.getByRole('button',{name:'Marcar despachado'}));
   expect(runtime.update).toHaveBeenCalledOnce();
   const b=defer(),a=defer();runtime.adminOrders.mockReturnValueOnce(b.promise).mockReturnValueOnce(a.promise);
   runtime.slug='synthetic-b';view.rerender(tree('operator-orders'));runtime.slug='synthetic-a';view.rerender(tree('operator-orders'));
   await act(async()=>{update.resolve({...order,status:'shipped'});await update.promise;});
   expect(screen.queryByRole('button',{name:'Marcar Entregado'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Abrir pedido order-a'})).not.toBeInTheDocument();
   await act(async()=>{b.resolve({orders:[],count:0,total:0,sources:[],summary:null});a.resolve({orders:[],count:0,total:0,sources:[],summary:null});await Promise.all([b.promise,a.promise]);});
-  expect(await screen.findByText('Sin pedidos')).toBeInTheDocument();
+  expect(await screen.findByText('Todavía no hay pedidos')).toBeInTheDocument();
  });
  it('withdraws the manual order draft on session authority change',async()=>{
-  render(tree('operator-orders'));await screen.findByText('Sin pedidos');
-  fireEvent.change(screen.getByPlaceholderText('Buscar por cliente, WhatsApp, item, seguimiento o texto IA...'),{target:{value:'Borrador consulta'}});
-  fireEvent.click(screen.getByRole('button',{name:'Crear Pedido'}));fireEvent.change(screen.getByPlaceholderText('Juan Pérez'),{target:{value:'Cliente borrador'}});
+  render(tree('operator-orders'));await screen.findByText('Todavía no hay pedidos');
+  fireEvent.change(screen.getByPlaceholderText('Cliente, producto o número'),{target:{value:'Borrador consulta'}});
+  fireEvent.click(screen.getByRole('button',{name:'Nuevo pedido'}));fireEvent.change(screen.getByPlaceholderText('Juan Pérez'),{target:{value:'Cliente borrador'}});
   expect(screen.getByPlaceholderText('Juan Pérez')).toHaveValue('Cliente borrador');
   act(()=>advanceChatbocSessionRevision());
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'Crear Pedido'}));expect(screen.getByPlaceholderText('Juan Pérez')).toHaveValue('');
+  fireEvent.click(screen.getByRole('button',{name:'Nuevo pedido'}));expect(screen.getByPlaceholderText('Juan Pérez')).toHaveValue('');
  });
 });

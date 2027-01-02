@@ -1,3 +1,4 @@
+import { nombreDelEstado } from '@/features/orders/momentoDelPedido';
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -24,14 +25,8 @@ import {captureChatbocSessionRevision,subscribeChatbocSessionRevision} from '@/u
 import {ApiError,getErrorMessage} from '@/utils/api';
 import {ViewState} from '@/components/app-shell/ViewState';
 
-const STATUS_MAP: Record<string, string> = {
-  nuevo: 'Recibido',
-  confirmed: 'Confirmado',
-  paid: 'Pagado',
-  shipped: 'Enviado',
-  delivered: 'Entregado',
-  cancelled: 'Cancelado',
-};
+/** For whoever bought, a new order is one that the shop already received. */
+const estadoParaQuienCompro = (estado: unknown) => { const nombre = nombreDelEstado(estado); return nombre === 'Nuevo' ? 'Recibido' : nombre; };
 
 const formatDate = (value?: string) => {
   if (!value) return null;
@@ -115,7 +110,7 @@ const LegacyOrderCard = ({ order, currentSlug }: { order: Order; currentSlug: st
             <div className="flex items-center gap-3">
               <span className="font-bold text-lg">#{order.id}</span>
               <Badge variant={anyOrder.status === 'cancelled' ? 'destructive' : 'default'} className="capitalize">
-                {STATUS_MAP[anyOrder.status] || anyOrder.status}
+                {estadoParaQuienCompro(anyOrder.status)}
               </Badge>
               {getCommercialStageLabel(anyOrder.commercial_stage || anyOrder.commercial_state?.stage) ? (
                 <Badge variant="outline" className={getCommercialToneClassName(getCommercialStageTone(anyOrder.commercial_stage || anyOrder.commercial_state?.stage))}>
