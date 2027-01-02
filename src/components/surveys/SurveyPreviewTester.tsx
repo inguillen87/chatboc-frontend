@@ -79,15 +79,15 @@ export const SurveyPreviewTester = ({ draft }: SurveyPreviewTesterProps) => {
         <div className="space-y-1.5">
           <CardTitle className="flex items-center gap-2 text-lg">
             <FlaskConical className="h-5 w-5 text-primary" aria-hidden="true" />
-            Tester de experiencia y rutas
+            Probala como quien responde
           </CardTitle>
           <CardDescription>
-            Recorré el borrador como participante y comprobá qué preguntas aparecen con cada respuesta.
+            Contestá el borrador y mirá qué preguntas aparecen. No se guarda ninguna respuesta.
           </CardDescription>
           <p className="text-xs font-medium text-primary">
             {adaptiveQuestions > 0
-              ? `${adaptiveQuestions} pregunta${adaptiveQuestions === 1 ? '' : 's'} con ruta adaptativa`
-              : 'Sin rutas adaptativas configuradas'}
+              ? adaptiveQuestions === 1 ? '1 pregunta depende de otra respuesta' : `${adaptiveQuestions} preguntas dependen de otra respuesta`
+              : 'Todas las preguntas aparecen siempre'}
           </p>
         </div>
         <Button
@@ -99,7 +99,7 @@ export const SurveyPreviewTester = ({ draft }: SurveyPreviewTesterProps) => {
           onClick={() => setIsOpen((current) => !current)}
         >
           {isOpen ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-          {isOpen ? 'Cerrar tester' : 'Abrir tester'}
+          {isOpen ? 'Cerrar la prueba' : 'Probar la encuesta'}
         </Button>
       </CardHeader>
 

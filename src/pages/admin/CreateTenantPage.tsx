@@ -95,7 +95,7 @@ export default function CreateTenantPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="template">Plantilla Base</Label>
+                <Label htmlFor="template">Plantilla inicial</Label>
                 <Select
                   value={formData.template_key}
                   onValueChange={(val) => handleChange('template_key', val)}
@@ -104,10 +104,9 @@ export default function CreateTenantPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="municipio_default">Municipio Default</SelectItem>
-                    <SelectItem value="municipio_junin_default">Municipio Junín</SelectItem>
-                    <SelectItem value="pyme_default">Pyme Default</SelectItem>
-                    <SelectItem value="colegio_default">Colegio Default</SelectItem>
+                    <SelectItem value="municipio_default">Municipio o gobierno</SelectItem>
+                    <SelectItem value="pyme_default">Comercio o empresa</SelectItem>
+                    <SelectItem value="colegio_default">Colegio</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

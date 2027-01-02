@@ -72,7 +72,7 @@ describe('SurveyPreviewTester', () => {
   it('opens an accessible, isolated preview on demand and can close it', async () => {
     render(<SurveyPreviewTester draft={adaptiveDraft} />);
 
-    const openButton = screen.getByRole('button', { name: /abrir tester/i });
+    const openButton = screen.getByRole('button', { name: /probar la encuesta/i });
     expect(openButton).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByTestId('mock-preview-form')).not.toBeInTheDocument();
 
@@ -82,7 +82,7 @@ describe('SurveyPreviewTester', () => {
     expect(previewForm).toHaveAttribute('data-preview-mode', 'true');
     expect(previewForm).toHaveTextContent('Entrevista vecinal');
     expect(screen.getByText(/no crea votos, no llama APIs, no emite analítica/i)).toBeInTheDocument();
-    const closeButton = screen.getByRole('button', { name: /cerrar tester/i });
+    const closeButton = screen.getByRole('button', { name: /cerrar la prueba/i });
     expect(closeButton).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById(closeButton.getAttribute('aria-controls') ?? '')).toBeInTheDocument();
 

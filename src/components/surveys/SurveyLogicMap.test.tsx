@@ -47,9 +47,9 @@ describe('SurveyLogicMap', () => {
 
     const { container } = render(<SurveyLogicMap className="logic-map-test" questions={questions} />);
 
-    const region = screen.getByRole('region', { name: 'Mapa de lógica' });
+    const region = screen.getByRole('region', { name: 'Recorrido de las preguntas' });
     expect(region).toHaveClass('logic-map-test');
-    expect(screen.getByRole('heading', { level: 2, name: 'Mapa de lógica' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Recorrido de las preguntas' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Preguntas y reglas de visibilidad' })).toBeInTheDocument();
 
     const nodes = [...container.querySelectorAll<HTMLElement>('[data-logic-status]')];
