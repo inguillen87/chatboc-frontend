@@ -9,19 +9,17 @@ import { apiFetch, getErrorMessage } from "@/utils/api";
 import { safeLocalStorage } from "@/utils/safeLocalStorage";
 import { buildTenantNavigationUrl } from "@/utils/tenantPaths";
 import {
-  ExternalLink,
   Image as ImageIcon,
-  ListChecks,
   Mail,
   Phone,
-  ShoppingCart,
   Sparkles,
-  Store,
   Ticket,
   UploadCloud,
   User,
 } from "lucide-react";
 import IdentityAvatar from "@/components/identity/IdentityAvatar";
+import { accesosDelComprador } from "@/components/chat/accesosDelComprador";
+import { formatTicketStatusLabel } from "@/utils/ticketStatus";
 import { resolveConsentedAvatar } from "@/utils/avatarConsent";
 import { uploadProfileAvatar } from "@/services/profileAvatarService";
 
@@ -130,13 +128,14 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
     };
     const fetchTickets = async () => {
       try {
-        let url = "/tickets/mis";
+        let url = "/tickets/mios";
         const params: string[] = [];
         if (statusFilter) params.push(`estado=${encodeURIComponent(statusFilter)}`);
         if (categoryFilter) params.push(`categoria=${encodeURIComponent(categoryFilter)}`);
         if (params.length) url += `?${params.join("&")}`;
-        const data = await apiFetch<TicketSummary[]>(url, { sendEntityToken: true, isWidgetRequest: true });
-        if (Array.isArray(data)) setTickets(data);
+        const data = await apiFetch<TicketSummary[] | { tickets?: TicketSummary[] }>(url, { sendEntityToken: true, isWidgetRequest: true });
+        const lista = Array.isArray(data) ? data : data?.tickets;
+        if (Array.isArray(lista)) setTickets(lista);
       } catch (e) {
         /* ignore */
       }
@@ -250,34 +249,21 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
 
   const quickActions = backendQuickActions.length > 0
     ? backendQuickActions.map((action) => ({ ...action, icon: Sparkles }))
-    : [
-        { label: "Explorar catálogo", icon: Store, path: "/catalogo" },
-        { label: "Mi carrito", icon: ShoppingCart, path: "/cart" },
-        { label: "Mis pedidos", icon: ListChecks, path: "/orders" },
-        { label: "Mis tickets", icon: Ticket, path: "/tickets/mis" },
-      ];
+    : accesosDelComprador(tenantInfo);
 
   return (
     <div className="p-4 flex flex-col gap-4 w-full max-w-md mx-auto animate-fade-in overflow-y-auto">
-      <Card className="bg-gradient-to-r from-primary/10 via-background to-background border-primary/20">
-        <CardHeader className="flex flex-row items-start justify-between gap-2">
-          <div className="space-y-1">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <User className="h-5 w-5 text-primary" />
-              Hola, {name || "invitado"}
-            </CardTitle>
-            <CardDescription>
-              Gestioná tus datos y entrá directo a las secciones clave sin salir del chat.
-            </CardDescription>
-          </div>
-          <Sparkles className="h-6 w-6 text-primary" />
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle level={2} className="text-lg">Hola{name ? `, ${name.split(" ")[0]}` : ""}</CardTitle>
+          <CardDescription>Cada acceso se abre en otra pestaña; esta conversación queda acá.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-2">
           {quickActions.map((action) => (
             <Button
               key={action.label}
               variant="secondary"
-              className="w-full justify-start gap-2"
+              className="min-h-11 w-full min-w-0 justify-start gap-2 px-3"
               type="button"
               onClick={() => {
                 if (action.url) {
@@ -288,22 +274,105 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
                 if (action.path) goTo(action.path);
               }}
             >
-              <action.icon className="h-4 w-4" />
-              {action.label}
-              <ExternalLink className="h-3 w-3 ml-auto opacity-60" />
+              <action.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span className="truncate">{action.label}</span>
             </Button>
           ))}
         </CardContent>
       </Card>
 
       <Card>
+        <CardHeader className="pb-2">
+          <CardTitle level={2} className="flex items-center gap-2 text-base">
+            <Ticket className="h-4 w-4" aria-hidden="true" /> Mis gestiones
+          </CardTitle>
+          <CardDescription>En qué está cada una.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {tickets.length > 5 || statusFilter || categoryFilter ? <div className="grid grid-cols-2 gap-2">
+            <Input aria-label="Estado"
+              placeholder="Estado"
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+            />
+            <Input aria-label="Categoría"
+              placeholder="Categoría"
+              value={categoryFilter}
+              onChange={e => setCategoryFilter(e.target.value)}
+            />
+          </div> : null}
+          {tickets.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{statusFilter || categoryFilter ? "Ninguna coincide con lo que buscás." : "Todavía no tenés gestiones."}</p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {tickets.map(t => (
+                <li key={t.id} className="border rounded-lg p-3 flex items-center justify-between gap-3 bg-muted/40">
+                  <div className="space-y-0.5">
+                    <p className="font-medium">{t.asunto || "Gestión"}</p>
+                    <p className="text-xs tabular-nums text-muted-foreground">N.º {t.nro_ticket}</p>
+                  </div>
+                  <Badge variant="outline">{formatTicketStatusLabel(t.estado)}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="text-base">Mis datos</CardTitle>
-          <CardDescription>Actualizá tu perfil para reconocerte en reclamos, pedidos, encuestas y conversaciones.</CardDescription>
+          <CardTitle level={2} className="text-base">Mis datos</CardTitle>
+          <CardDescription>Con esto te reconocemos y no te los volvemos a pedir.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-3" autoComplete="off" spellCheck={false}>
-            <div className="grid grid-cols-[auto,1fr] items-center gap-3 rounded-lg border p-3 bg-muted/40">
+            <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
+              <User className="h-4 w-4 text-muted-foreground" />
+              <Input aria-label="Nombre y apellido"
+                type="text"
+                placeholder="Nombre y apellido"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                required
+                disabled={saving}
+              />
+            </div>
+            <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
+              <Mail className="h-4 w-4 text-muted-foreground" />
+              <Input aria-label="Correo electrónico"
+                type="email"
+                placeholder="Correo electrónico"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                disabled={saving}
+              />
+            </div>
+            <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
+              <Phone className="h-4 w-4 text-muted-foreground" />
+              <Input aria-label="Teléfono (opcional)"
+                type="tel"
+                placeholder="Teléfono (opcional)"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                disabled={saving}
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/40">
+              <div>
+                <p id={`${consentId}-label`} className="text-sm font-medium">Permitir comunicaciones</p>
+                <p id={`${consentId}-hint`} className="text-xs text-muted-foreground">Avisos de estado, recordatorios y novedades importantes.</p>
+              </div>
+              <Switch
+                checked={marketingOptIn}
+                onCheckedChange={(v) => setMarketingOptIn(Boolean(v))}
+                aria-labelledby={`${consentId}-label`}
+                aria-describedby={`${consentId}-hint`}
+              />
+            </div>
+            <details className="rounded-lg border px-3">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Foto de perfil (opcional)</summary>
+            <div className="grid grid-cols-[auto,1fr] items-start gap-3 pb-3">
               <IdentityAvatar
                 name={name || email || "Usuario"}
                 avatarUrl={avatarConsent ? avatarUrl : ""}
@@ -355,20 +424,19 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
                   />
                   {avatarSource ? (
                     <Badge variant="secondary" className="text-[10px]">
-                      {avatarSource === "profile_upload" ? "Upload consentido" : avatarSource}
+                      {avatarSource === "profile_upload" ? "Foto subida" : "Foto de otra dirección"}
                     </Badge>
                   ) : null}
                   <Badge variant="outline" className="text-[10px]">
-                    {avatarConsent && avatarUrl ? "Imagen real autorizada" : "Fallback seguro"}
+                    {avatarConsent && avatarUrl ? "Foto autorizada" : "Sin foto"}
                   </Badge>
                 </div>
                 <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                  No tomamos fotos de WhatsApp ni usamos scraping. La imagen real solo sale de un archivo subido,
-                  una URL autorizada o inicio de sesión social cuando esté disponible.
+                  No tomamos tu foto de WhatsApp ni de otros sitios. Se usa solo la que subas o la que autorices acá.
                 </p>
                 <div className="mt-2 flex items-center justify-between gap-3 rounded-md bg-background/70 px-3 py-2">
                   <p className="text-xs text-muted-foreground">
-                    Autorizo usar esta imagen en reclamos, pedidos, encuestas y conversaciones.
+                    Autorizo usar esta imagen en mis gestiones, pedidos, encuestas y conversaciones.
                   </p>
                   <Switch
                     checked={avatarConsent}
@@ -379,93 +447,12 @@ const ChatUserPanel: React.FC<Props> = ({ onClose }) => {
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
-              <User className="h-4 w-4 text-muted-foreground" />
-              <Input aria-label="Nombre y apellido"
-                type="text"
-                placeholder="Nombre y apellido"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                required
-                disabled={saving}
-              />
-            </div>
-            <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
-              <Mail className="h-4 w-4 text-muted-foreground" />
-              <Input aria-label="Correo electrónico"
-                type="email"
-                placeholder="Correo electrónico"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                disabled={saving}
-              />
-            </div>
-            <div className="grid grid-cols-[auto,1fr] items-center gap-2 rounded-lg border p-3 bg-muted/40">
-              <Phone className="h-4 w-4 text-muted-foreground" />
-              <Input aria-label="Teléfono (opcional)"
-                type="tel"
-                placeholder="Teléfono (opcional)"
-                value={phone}
-                onChange={e => setPhone(e.target.value)}
-                disabled={saving}
-              />
-            </div>
-            <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/40">
-              <div>
-                <p id={`${consentId}-label`} className="text-sm font-medium">Permitir comunicaciones</p>
-                <p id={`${consentId}-hint`} className="text-xs text-muted-foreground">Avisos de estado, recordatorios y novedades importantes.</p>
-              </div>
-              <Switch
-                checked={marketingOptIn}
-                onCheckedChange={(v) => setMarketingOptIn(Boolean(v))}
-                aria-labelledby={`${consentId}-label`}
-                aria-describedby={`${consentId}-hint`}
-              />
-            </div>
-            {error && <div className="text-destructive text-sm px-2">{error}</div>}
+            </details>
+            {error && <div role="alert" className="text-destructive text-sm px-2">{error}</div>}
             <Button type="submit" className="w-full mt-1" disabled={saving}>
               {saving ? "Guardando..." : "Guardar"}
             </Button>
           </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Ticket className="h-4 w-4" /> Mis tickets
-          </CardTitle>
-          <CardDescription>Seguimiento rápido de tus gestiones recientes.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <Input aria-label="Estado"
-              placeholder="Estado"
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-            />
-            <Input aria-label="Categoría"
-              placeholder="Categoría"
-              value={categoryFilter}
-              onChange={e => setCategoryFilter(e.target.value)}
-            />
-          </div>
-          {tickets.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aún no tenés tickets abiertos.</p>
-          ) : (
-            <ul className="space-y-2 text-sm">
-              {tickets.map(t => (
-                <li key={t.id} className="border rounded-lg p-3 flex items-center justify-between gap-3 bg-muted/40">
-                  <div className="space-y-0.5">
-                    <p className="font-medium">{t.asunto || "Ticket"} #{t.nro_ticket}</p>
-                    <p className="text-xs text-muted-foreground capitalize">Estado: {t.estado}</p>
-                  </div>
-                  <Badge variant="outline" className="capitalize">{t.estado}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
         </CardContent>
       </Card>
     </div>
