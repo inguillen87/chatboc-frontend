@@ -208,7 +208,6 @@ const TenantSurveyDetailPage = () => {
             survey={survey}
             onSubmit={handleSubmit}
             loading={isSubmitting}
-            defaultMetadata={metadata}
             submitErrorMessage={submitError}
             submitErrorStatus={submitStatus}
             submitErrorDetails={submitErrorDetails}

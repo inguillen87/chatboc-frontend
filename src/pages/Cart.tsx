@@ -119,7 +119,7 @@ export default function CartPage() {
     try {
       if (!effectiveTenantSlug) throw new Error('Falta el comercio para actualizar el carrito.');
 
-      const idToUse = productId ?? itemToUpdate.id ?? productName;
+      const idToUse = String(productId ?? itemToUpdate.id ?? productName);
 
       if (newQuantity <= 0) {
         await removeMarketItem(effectiveTenantSlug, idToUse);
@@ -352,7 +352,7 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex items-center gap-1 bg-muted/40 rounded-lg p-1 border border-border/50">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleUpdateQuantity(item.nombre, item.cantidad - 1, item.id)} disabled={item.cantidad <= 1}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleUpdateQuantity(item.nombre, item.cantidad - 1, String(item.id))} disabled={item.cantidad <= 1}>
                         <MinusCircle className="h-4 w-4" />
                         </Button>
                         <Input aria-label={`Cantidad de ${item.nombre}`}
@@ -360,17 +360,17 @@ export default function CartPage() {
                         value={item.cantidad}
                         onChange={(e) => {
                             const val = parseInt(e.target.value);
-                            if (!isNaN(val) && val >= 0) handleUpdateQuantity(item.nombre, val, item.id);
+                            if (!isNaN(val) && val >= 0) handleUpdateQuantity(item.nombre, val, String(item.id));
                         }}
                         className="w-12 h-8 text-center bg-transparent border-none p-0 focus-visible:ring-0"
                         min="0"
                         />
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleUpdateQuantity(item.nombre, item.cantidad + 1, item.id)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleUpdateQuantity(item.nombre, item.cantidad + 1, String(item.id))}>
                         <PlusCircle className="h-4 w-4" />
                         </Button>
                     </div>
 
-                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleUpdateQuantity(item.nombre, 0, item.id)}>
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleUpdateQuantity(item.nombre, 0, String(item.id))}>
                         <Trash2 className="h-4 w-4" />
                     </Button>
                     </CardContent>

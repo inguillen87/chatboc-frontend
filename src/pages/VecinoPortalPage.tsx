@@ -50,6 +50,11 @@ export interface Lugar {
   beneficios?: Beneficio[];
   actividades?: Actividad[];
   canjes?: Canje[];
+  paquetes?: { id: number; descripcion: string; recibida_en?: string | null; codigo: string }[];
+  documentos?: { id: number; titulo: string; emoji?: string; categoria_texto?: string; tipo?: string; tamano_kb?: number }[];
+  eventos?: { id: number; titulo: string; emoji?: string; fecha: string; hora: string; inicio: string; fin: string | null; lugar: string | null }[];
+  calendario?: string | null;
+  obras?: Obra[];
 }
 export interface Participacion {
   total: number;

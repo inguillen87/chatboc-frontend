@@ -428,32 +428,6 @@ export interface FranchiseProfilePayload {
   partner_program?: string;
 }
 
-export interface BotSettingsBranding {
-  logo_url?: string;
-  primary_color?: string;
-  secondary_color?: string;
-}
-
-export interface BotSettingsPayload {
-  tenant_id: number;
-  name?: string;
-  tone?: string;
-  system_prompt?: string;
-  fallback_behavior?: "derivar_humano" | "auto_reply" | "silent";
-  branding?: BotSettingsBranding;
-}
-
-export interface BotSettingsResponse {
-  tenant_id: number;
-  settings: {
-    name?: string;
-    tone?: string;
-    system_prompt?: string;
-    fallback_behavior?: "derivar_humano" | "auto_reply" | "silent";
-    branding?: BotSettingsBranding;
-  };
-}
-
 export interface LeadInteractionItem {
   id?: number | string;
   tenant_id?: number;
@@ -1609,27 +1583,6 @@ export const enterpriseService = {
       body: formData,
       tenantSlug,
       headers: {},
-    });
-  },
-
-  getBotSettings: async (
-    tenantId: number,
-    tenantSlug?: string,
-  ): Promise<BotSettingsResponse> => {
-    return apiFetch<BotSettingsResponse>(
-      `/admin/bot/settings?tenant_id=${tenantId}`,
-      { tenantSlug },
-    );
-  },
-
-  updateBotSettings: async (
-    payload: BotSettingsPayload,
-    tenantSlug?: string,
-  ) => {
-    return apiFetch<any>("/admin/bot/settings", {
-      method: "PUT",
-      body: payload,
-      tenantSlug,
     });
   },
 

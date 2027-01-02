@@ -131,7 +131,8 @@ const nonEmptyUi=(ui:Record<string,string|undefined>|null|undefined,keys:readonl
   return null;
 };
 
-export function resolveInstitutionalShareLabels(ui?:Record<string,string|undefined>|null) {
+export function resolveInstitutionalShareLabels(labels?:object|null) {
+  const ui=labels as Record<string,string|undefined>|null|undefined;
   return {
     whatsapp:nonEmptyUi(ui,['share_whatsapp','whatsapp_share','send_whatsapp'])??DEFAULT_WHATSAPP_SHARE_LABEL,
     print:nonEmptyUi(ui,['print_answer','print','print_or_pdf'])??DEFAULT_PRINT_ANSWER_LABEL,
@@ -266,7 +267,8 @@ export function formatInstitutionalPrintDate(date=new Date()):string {
 export const DEFAULT_OTHER_WAYS_LABEL='Otras formas de seguir';
 export const DEFAULT_REWRITE_QUESTION_LABEL='Escribir la consulta de otra forma';
 
-export function resolveInstitutionalNoAnswerLabels(ui?:Record<string,string|undefined>|null) {
+export function resolveInstitutionalNoAnswerLabels(labels?:object|null) {
+  const ui=labels as Record<string,string|undefined>|null|undefined;
   return {
     otherWays:nonEmptyUi(ui,['other_ways','other_ways_to_continue','no_answer_other_ways','fallback_heading'])??DEFAULT_OTHER_WAYS_LABEL,
     rewriteQuestion:nonEmptyUi(ui,['rewrite_question','rephrase_question','write_another_way','no_answer_rewrite'])??DEFAULT_REWRITE_QUESTION_LABEL,

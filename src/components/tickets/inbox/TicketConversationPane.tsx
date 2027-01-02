@@ -640,7 +640,7 @@ const TicketConversationSession: React.FC<TicketConversationPaneProps> = ({
     assigneeLabel ? { icon: UserRound, label: 'Responsable', value: assigneeLabel } : null,
     locationPoint ? { icon: MapPin, label: 'Ubicación', value: 'Con coordenadas' } : null,
     attachmentCount ? { icon: Paperclip, label: 'Adjuntos', value: String(attachmentCount) } : null,
-  ].filter((tile): tile is { icon: React.ElementType; label: string; value: string } => Boolean(tile));
+  ].filter((tile) => tile !== null);
 
   return (
     <div className="inbox-conversation-content relative flex h-full w-full flex-col bg-background">

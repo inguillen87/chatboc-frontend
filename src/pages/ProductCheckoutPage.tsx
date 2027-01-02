@@ -622,8 +622,10 @@ export default function ProductCheckoutPage() {
                     control={control}
                     render={({ field }) => (
                         <AddressAutocomplete
+                        id="direccion"
                         onSelect={(address) => field.onChange(address)}
-                        initialValue={field.value}
+                        value={field.value ? { label: field.value, value: field.value } : null}
+                        onChange={(option) => field.onChange(option?.value ?? '')}
                         placeholder="Calle, número, localidad..."
                         />
                     )}

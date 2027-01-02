@@ -38,7 +38,7 @@ const buildQuery = (ticket: Ticket, messages: Message[]): string => {
 };
 
 export default function KnowledgeBaseSuggestions({ ticket, messages, language }: Props) {
-  const tenant = useTenant();
+  const { currentSlug } = useTenant();
   const [suggestions, setSuggestions] = useState<KnowledgeBaseSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +56,7 @@ export default function KnowledgeBaseSuggestions({ ticket, messages, language }:
       const remote = await fetchKnowledgeBaseSuggestions({
         ticketId: ticket.id,
         query,
-        tenantSlug: tenant?.slug || null,
+        tenantSlug: currentSlug || null,
         language: language || null,
       });
       setSuggestions(remote);

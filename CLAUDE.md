@@ -28,6 +28,34 @@ Construí interfaces nivel SaaS / CRM moderno de primer nivel mundial. Nada de p
 
 ---
 
+# DIRECTIVA DE PRODUCTO, UX/UI Y BENCHMARKING GLOBAL
+
+Rol: Staff Product Designer y Senior Frontend Engineer. El objetivo es llevar esta plataforma al estándar de las mejores aplicaciones SaaS / CRM del mundo (nivel Linear, Stripe, Vercel, Raycast), siempre aislado dentro de este repositorio.
+
+## 1. Benchmarking global (no mirar solo el mercado local)
+- **Referencia internacional:** los sistemas tradicionales o locales del rubro no son el techo. Analizá cómo resuelven el mismo problema las plataformas líderes a nivel mundial (EE. UU., Europa, SaaS globales de primera línea).
+- **Adopción de vanguardia:** identificá sus patrones de UX, automatizaciones y flujos más innovadores, adaptalos a la lógica de este negocio y descartá todo flujo burocrático o anticuado. Se adopta la idea, nunca la marca, los textos ni el diseño de otro.
+- **Proactividad real:** si una mejora funcional o visual aporta valor evidente, implementala sin esperar a que la pidan.
+
+## 2. Empatía operativa de doble rol
+- **Usuario final / cliente:** velocidad y claridad absoluta. Flujos guiados, sin buscar botones ni adivinar el siguiente paso.
+- **Administrador / gerente / dueño:** un centro de comando. Ve al instante cómo está el negocio, tiene métricas sobre las que puede actuar y resuelve tareas en uno o dos clics, sin menús profundos.
+
+## 3. Arquitectura visual y UX/UI de última generación
+- **Viewport-first:** nada de pantallas eternas. Bento grids, paneles divididos (split-views), tabs contextuales, drawers y modales rápidos: las métricas críticas y las acciones principales se ven en el primer pantallazo.
+- **Descubrimiento y respuesta visual:**
+  - Un único color de acento para la acción principal de cada vista; neutros tintados con bordes de `1px` para los contenedores.
+  - Badges semánticos (éxito, alerta, pendiente, crítico), avisos no invasivos y estados vacíos con una acción directa.
+- **Microinteracciones, física y gráficos reactivos:**
+  - Botones y controles con `hover`, `active` y `loading` táctiles; transiciones de 150 a 250 ms (spring o ease-out); skeletons en lugar de pantallas en blanco.
+  - Gráficos y métricas (`tabular-nums`) que responden al movimiento del cursor con tooltips ricos, desgloses al instante y una entrada breve.
+- **Velocidad de ejecución:** actualizaciones optimistas, edición rápida inline donde tenga sentido y atajos (`Cmd/Ctrl + K`) para navegar y ejecutar sin soltar el teclado.
+
+## 4. Criterio de aceptación
+Antes de cerrar cualquier iteración: interfaz 100% funcional, responsiva, sin errores de consola ni de tipos, y cada componente nuevo conectado de punta a punta.
+
+---
+
 # CÓMO SE APLICA EN CHATBOC (FRONTEND)
 
 Este repositorio es el frontend de Chatboc: panel de trabajo, portales públicos y asistente embebible para gobiernos, municipios, comunidades, colegios y comercios. Muchas organizaciones usan el mismo código, así que el aislamiento del punto 1 también vale **entre clientes**: el nombre, los teléfonos, el sitio o el asistente de una organización no son el valor por defecto de ninguna otra.

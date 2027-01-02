@@ -371,6 +371,10 @@ export interface Ticket {
 
   // Vecino specific fields
   display_name?: string;
+  /** Older records carry these under other names. */
+  name?: string;
+  mensaje?: string;
+  barrio?: string;
   informacion_personal_vecino?: InformacionPersonalVecino;
 
   // Fields that might come from a detailed view, but good to have

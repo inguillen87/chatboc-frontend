@@ -460,7 +460,7 @@ export default function CustomerHistory() {
                 </div>
               )}
               {(selected.latitud || selected.longitud || selected.direccion) && (
-                <TicketMap ticket={selected} />
+                <TicketMap ticket={{ ...selected, tipo: selected.tipo === 'pyme' ? 'pyme' : 'municipio' }} />
               )}
               <pre className="bg-muted p-2 rounded text-xs overflow-x-auto">
                 {JSON.stringify(selected, null, 2)}

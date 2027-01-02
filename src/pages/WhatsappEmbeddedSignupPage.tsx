@@ -157,7 +157,7 @@ export default function WhatsappEmbeddedSignupPage() {
 
 function SignupForm({ tenant, appId, configId, actorId, popupOwner, setPopupOwner }: {
   tenant: string | null; appId: string | null; configId: string | null;
-  actorId: number | null;
+  actorId: number | string | null;
   popupOwner: symbol | null; setPopupOwner: (owner: symbol | null) => void;
 }) {
   const navigate = useNavigate();

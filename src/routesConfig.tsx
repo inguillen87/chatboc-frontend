@@ -85,7 +85,6 @@ const PayLinkPage = React.lazy(() => import('@/pages/PayLinkPage'));
 const OpinarArPage = React.lazy(() => import('@/pages/OpinarArPage'));
 const EstadisticasPage = React.lazy(() => import('@/pages/EstadisticasPage'));
 const AnalyticsPage = React.lazy(() => import('@/pages/analytics/AnalyticsPage'));
-const BotSettingsEnterprise = React.lazy(() => import('@/pages/BotSettingsEnterprise'));
 
 const Iframe = React.lazy(() => import('@/pages/IframePage'));
 const MarketCartPage = React.lazy(() => import('@/pages/market/MarketCartPage'));
@@ -122,6 +121,7 @@ const ClientsPage = React.lazy(() => import('@/pages/pyme/crm/ClientsPage'));
 const ClientDetailPage = React.lazy(() => import('@/pages/pyme/crm/ClientDetailPage'));
 const EnterpriseOpsPage = React.lazy(() => import('@/pages/EnterpriseOpsPage'));
 const KnowledgeSourcesPage = React.lazy(() => import('@/pages/admin/knowledge/KnowledgeSourcesPage').then(module => ({ default: module.KnowledgeSourcesPage })));
+const AsistentePage = React.lazy(() => import('@/pages/admin/AsistentePage').then(module => ({ default: module.AsistentePage })));
 const TurnosAdminPage = React.lazy(() => import('@/pages/admin/TurnosAdminPage').then(module => ({ default: module.TurnosAdminPage })));
 const TenantImplementationCenterPage = React.lazy(
   () => import('@/pages/TenantImplementationCenterPage'),
@@ -622,7 +622,8 @@ const routes: RouteConfig[] = [
     roles: ['tenant_admin', 'superadmin'],
     requiredAllCapabilities: ['settings.tenant.write'],
   },
-  { path: '/bot-settings', tenantHost: 'private', element: <BotSettingsEnterprise />, roles: ['tenant_admin', 'tenant_admin', 'superadmin'] },
+  { path: '/admin/asistente', tenantHost: 'private', element: <AsistentePage />, requiresSession: true, roles: ['tenant_admin', 'superadmin'] },
+  { path: '/bot-settings', tenantHost: 'private', element: <Navigate to="/admin/asistente" replace />, requiresSession: true },
   { path: '/perfil/pedidos', tenantHost: 'private', element: <Navigate to="/pedidos" replace />, requiresSession: true },
   { path: '/chat', element: <ChatPage /> },
   { path: '/chat/:ticketId', tenantHost: 'public', element: <TicketLookup /> },

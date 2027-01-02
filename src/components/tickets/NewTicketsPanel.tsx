@@ -1114,13 +1114,13 @@ const NewTicketsPanel: React.FC<NewTicketsPanelProps> = ({ embedded = false }) =
       errorDetails?.actionHint === 'repair_ticket_scope' ||
       Boolean(errorDetails?.reasonCode?.startsWith('missing_'));
     const currentScope = errorDetails?.currentScope ?? {};
-    const scopeSummary = [
+    const scopeSummary = ([
       ['Organización', currentScope.tenant_slug || currentScope.tenant_id],
       ['Tipo de cuenta', currentScope.tenant_tipo || currentScope.tipo_chat],
       ['Municipio', currentScope.tenant_municipio_id || currentScope.municipio_id || currentScope.empresa_id],
       ['Empresa', currentScope.tenant_pyme_id || currentScope.pyme_id || currentScope.rubro_id],
       ['Perfil', currentScope.canonical_role || currentScope.role],
-    ].filter(([, value]) => value !== undefined && value !== null && String(value).trim().length > 0);
+    ] as Array<[string, unknown]>).filter(([, value]) => value !== undefined && value !== null && String(value).trim().length > 0);
     const copyRequestId = async () => {
       if (!errorDetails?.requestId) return;
       await navigator.clipboard?.writeText(errorDetails.requestId);

@@ -149,7 +149,7 @@ const TenantPublicLanding = () => {
         : null,
       newsTarget ? { label: 'Noticias', to: newsTarget, icon: Newspaper } : null,
       eventsTarget ? { label: 'Eventos', to: eventsTarget, icon: CalendarDays } : null,
-    ].filter((item): item is DirectAccess => Boolean(item)),
+    ].filter((item) => item !== null),
     [eventsTarget, newsTarget, surveysTarget, ticketsTarget],
   );
 

@@ -1640,7 +1640,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
       channelCapabilities.supports_realtime && channelCapabilities.realtime_label
         ? { label: channelCapabilities.realtime_label, icon: Wifi }
         : null,
-    ].filter((item): item is { label: string; icon: React.ElementType } => Boolean(item));
+    ].filter((item) => item !== null);
   }, [channelCapabilities]);
 
   const preferredHandoffChannels = Array.isArray(recommendedExperience?.preferred_handoff_channels)
@@ -2124,6 +2124,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
   }) => {
     const normalizedName = data?.nombre?.trim();
     handleSend({
+      text: "",
       action: "submit_personal_data",
       payload: normalizedName ? { ...data, nombre: normalizedName } : data,
     });
@@ -2438,6 +2439,7 @@ const ChatPanelContent = (props: ChatPanelProps) => {
         : "contact_whatsapp";
 
     handleSend({
+      text: "",
       action: configuredAction,
       payload: { channel: "whatsapp", url: supportChannels?.whatsapp?.url },
     });
@@ -3415,9 +3417,9 @@ const ChatPanelContent = (props: ChatPanelProps) => {
       const next = [
         ...prev,
         {
-          id: latestMessage.id,
+          id: String(latestMessage.id),
           text: latestMessage.text,
-          role: latestMessage.isBot ? "assistant" : "user",
+          role: latestMessage.isBot ? "assistant" as const : "user" as const,
         },
       ];
       return next.slice(-8);

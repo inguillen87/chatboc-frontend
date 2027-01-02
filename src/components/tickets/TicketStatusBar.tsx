@@ -12,7 +12,6 @@ import { shiftDateByHours } from '@/utils/date';
 type StatusHistoryEntry = {
   status?: string | null;
   date?: string | number | Date | null;
-  [key: string]: unknown;
 };
 
 interface TicketStatusBarProps {

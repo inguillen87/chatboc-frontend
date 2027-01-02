@@ -167,7 +167,7 @@ const SurveysPublicIndex = () => {
       const tenantSlug = resolveSurveyTenantScope(survey, requestedTenantSlug);
       return tenantSlug ? { ...survey, tenant_slug: tenantSlug } : null;
     });
-    return resolved.every((survey): survey is SurveyPublic => Boolean(survey)) ? resolved : [];
+    return resolved.every((survey) => survey !== null) ? resolved : [];
   }, [latestSurveys, requestedTenantSlug]);
 
   const primarySurvey = latestSurveys[0];
