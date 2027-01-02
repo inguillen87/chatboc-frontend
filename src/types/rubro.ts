@@ -18,6 +18,9 @@ export interface Rubro {
   id: number;
   nombre: string;
   clave?: string;
+  key?: string;
+  slug?: string;
+  rubro_slug?: string;
   padre_id?: number | null;
   demo?: TenantDemoSummary | null;
   // Subrubros will be populated recursively by the frontend helper

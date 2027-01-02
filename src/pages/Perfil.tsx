@@ -4411,7 +4411,7 @@ export default function Perfil() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 max-h-[70vh] overflow-y-auto px-2">
-            <Tabs value={activeEventTab} onValueChange={setActiveEventTab}>
+            <Tabs value={activeEventTab} onValueChange={(value) => setActiveEventTab(value as typeof activeEventTab)}>
               <TabsList className="mb-4 grid w-full grid-cols-4">
                 <TabsTrigger value="event">Evento</TabsTrigger>
                 <TabsTrigger value="news">Noticia</TabsTrigger>

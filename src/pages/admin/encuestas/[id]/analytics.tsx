@@ -1319,7 +1319,7 @@ export default function SurveyAnalyticsPage() {
         value: String(effectiveAlerts.length),
         subtitle: asSafeText(enterpriseUiConfig?.alerts_title) || 'Eventos críticos detectados por reglas',
         icon: <AlertTriangle className="h-4 w-4" />,
-        tone: effectiveAlerts.length > 0 ? 'warning' : 'success',
+        tone: effectiveAlerts.length > 0 ? ('warning' as const) : ('success' as const),
       },
       {
         id: 'confidence',

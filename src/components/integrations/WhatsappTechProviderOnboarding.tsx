@@ -1968,7 +1968,7 @@ export default function WhatsappTechProviderOnboarding({ tenantSlug, focusAction
                   <div key={String(label)} className="rounded-xl border bg-card/60 p-3">
                     <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                       {React.createElement(Icon as React.ElementType, { className: "h-3.5 w-3.5 text-primary", "aria-hidden": true })}
-                      <span>{label}</span>
+                      <span>{String(label)}</span>
                     </div>
                     <p className="mt-2 break-all font-mono text-xs text-foreground">{readText(value) ?? "pendiente"}</p>
                   </div>

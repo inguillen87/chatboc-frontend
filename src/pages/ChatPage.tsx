@@ -626,7 +626,6 @@ const ChatPage = () => {
                 isTyping={isTyping}
                 onButtonClick={handleSend}
                 tipoChat={tipoChat}
-                query={msg.query}
               />
             ))}
             {isTyping && <TypingIndicator />}
@@ -663,7 +662,7 @@ const ChatPage = () => {
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold mb-4">Historial del Reclamo</h3>
-                  <TicketTimeline history={timelineHistory} messages={timelineMessages} />
+                  <TicketTimeline history={timelineHistory} messages={timelineMessages} ticket={null} />
                 </div>
               </div>
             )}
@@ -683,7 +682,7 @@ const ChatPage = () => {
                   autoFocus
                   placeholder="Ej: Av. Principal 123, Ciudad"
                   value={direccionGuardada ? { label: direccionGuardada, value: direccionGuardada } : undefined}
-                  onChange={(opt) => setDireccionGuardada(opt ? (typeof opt.value === "string" ? opt.value : opt.value?.description ?? null) : null)}
+                  onChange={(opt) => setDireccionGuardada(opt ? opt.value : null)}
                   persistKey="ultima_direccion"
                 />
                 {direccionGuardada && <TicketMap ticket={{ direccion: direccionGuardada }} />}

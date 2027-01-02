@@ -794,8 +794,8 @@ function ChatWidgetInner({
   const CHATBOC_WIDGET_PNG_FALLBACK = CHATBOC_AGENT_MARK;
   const CHATBOC_WIDGET_FALLBACK = CHATBOC_AGENT_AVATAR;
   const DEFAULT_WIDGET_UX = {
-    preset: 'premium',
-    motionLevel: 'balanced',
+    preset: 'premium' as string,
+    motionLevel: 'balanced' as string,
     // Solid by default: a translucent panel over someone else's page is hard to read.
     glassmorphism: false,
     logoRing: true,
@@ -808,7 +808,7 @@ function ChatWidgetInner({
     logoBadgeStyle: 'ring',
     cursorTrail: false,
     ambientParticles: false,
-  } as const;
+  };
 
   const normalizeUxBool = (value: unknown, fallback: boolean) => {
     if (typeof value === 'boolean') return value;

@@ -15,6 +15,7 @@ export interface MunicipioContext {
   };
   historial_conversacion: Array<{ role: 'user' | 'bot'; text: string }>;
   id_ticket_creado: number | null;
+  reclamo_flow_v2?: { state?: string } | null;
 }
 
 // Estado inicial para el contexto de municipio.

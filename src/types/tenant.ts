@@ -32,6 +32,7 @@ export interface TenantPublicInfo {
   publishedIdentity?: PublishedTenantIdentity | null;
   slug: string;
   nombre: string;
+  rubro_slug?: string | null;
   logo_url?: string | null;
   tema?: TenantThemeConfig | Record<string, unknown> | null;
   /** Paleta pública vigente del organismo; null si el backend no la proyecta para este slug exacto. */

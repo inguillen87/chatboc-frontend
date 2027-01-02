@@ -342,7 +342,7 @@ const CatalogUploadWizard: React.FC<CatalogUploadWizardProps> = ({
           <button
             key={option}
             type="button"
-            onClick={() => setMode(option)}
+            onClick={() => setMode(option as CatalogImportMode)}
             className={cn(
               "rounded-lg border p-3 text-left transition",
               mode === option ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-muted/50",

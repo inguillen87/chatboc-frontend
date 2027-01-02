@@ -687,6 +687,7 @@ const ChatCustomizer: React.FC<ChatCustomizerProps> = ({ initialConfig, onSave }
                                     onChange={(e) => handleChange('botName', e.target.value)}
                                     placeholder="Ej: Sofía"
                                 />
+                                <p className="text-xs text-muted-foreground">Es el nombre de la ventana de chat. Cómo se presenta y habla se elige en <a className="font-medium text-primary underline underline-offset-2" href="/admin/asistente">Tu asistente</a>.</p>
                              </div>
                              <div className="space-y-2 w-1/3">
                                      <Label htmlFor={`${controlId}-logo-url`}>Avatar HTTPS</Label>

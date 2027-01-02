@@ -1,7 +1,7 @@
 // src/components/chat/ChatbocLogoAnimated.tsx
 
 import React from "react";
-import { motion, useReducedMotionConfig } from "framer-motion";
+import { motion, useReducedMotionConfig, type MotionStyle } from "framer-motion";
 
 import { CHATBOC_ORBIT_AVATAR } from "@/utils/brandAssets";
 
@@ -53,7 +53,7 @@ const ChatbocLogoAnimated = ({
         display: "inline-grid",
         placeItems: "center",
         borderRadius: "50%",
-        ...style,
+        ...(style as MotionStyle),
       }}
       animate={reducedMotion ? { rotate: 0, y: 0, scale: 1 } : {
         rotate: smiling ? [0, 3, -3, 2, -2, 0] : 0,

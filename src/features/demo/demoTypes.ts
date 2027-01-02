@@ -42,6 +42,7 @@ export interface DemoCatalogPillar {
 }
 
 export interface DemoCatalogResponse {
+  request_id?: string | null;
   contract_version?: string;
   pillar_contract_version?: string;
   sectors?: DemoSector[];
@@ -518,6 +519,7 @@ export interface DemoCatalogResource {
 }
 
 export interface DemoWorkspaceConfig {
+  label?: string | null;
   title?: string | null;
   welcome_message?: string | null;
   rubro?: string | null;

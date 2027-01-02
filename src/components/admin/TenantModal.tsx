@@ -250,7 +250,7 @@ function TenantModalSession({ isOpen, onClose, onSuccess, tenantToEdit, initialT
         </DialogHeader>
 
         {isEditing ? (
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)}>
                 <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="general">General</TabsTrigger>
                     <TabsTrigger value="users">Usuarios</TabsTrigger>

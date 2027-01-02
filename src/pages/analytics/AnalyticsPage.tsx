@@ -9,7 +9,7 @@ import { AlertCircle, BarChart3, Brain, Gauge, Loader2, MapPinned, Radio, Vote }
 import { usePrivateAnalyticsScope } from '@/features/analytics/usePrivateAnalyticsScope';
 import { ViewState } from '@/components/app-shell/ViewState';
 
-import { analyticsService, AnalyticsSummary, RealtimeHubResponse } from '@/services/analyticsService';
+import { analyticsService, type AnalyticsContext, type AnalyticsSummary, type RealtimeHubResponse } from '@/services/analyticsService';
 import { enterpriseService, type LeadInteractionItem, type LeadInteractionsResponse } from '@/services/enterpriseService';
 import OverviewDashboard from '@/components/analytics/OverviewDashboard';
 import IdentityCoverageBanner from '@/components/analytics/IdentityCoverageBanner';
@@ -292,7 +292,7 @@ const ScopedAnalyticsPage = ({ currentSlug, tenantId, panelUserScope, platformAd
         tenantSlug: currentSlug || undefined,
         from: dateRange.from,
         to: dateRange.to,
-        context: activeTab === 'municipio' || activeTab === 'pyme' ? activeTab : 'overview',
+        context: (activeTab === 'municipio' || activeTab === 'pyme' ? activeTab : 'overview') as AnalyticsContext,
         scope,
         canal: channelFilter || undefined,
         categoria: categoryFilter || undefined,

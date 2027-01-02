@@ -244,7 +244,7 @@ export function resolvePlatformRouteTitle(pathname: string, search = ''): string
   if (lower === '/admin/turnos') return formatPlatformTitle('Turnos');
   if (lower === '/admin/comunidades') return formatPlatformTitle('Comunidades');
   if (lower === '/implementacion') return formatPlatformTitle('Implementación');
-  if (lower === '/bot-settings') return formatPlatformTitle('Configuración del agente');
+  if (lower === '/admin/asistente' || lower === '/bot-settings') return formatPlatformTitle('Tu asistente');
   if (
     lower === '/estadisticas' ||
     lower === '/municipal/analytics' ||

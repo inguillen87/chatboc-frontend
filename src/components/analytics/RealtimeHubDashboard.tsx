@@ -95,7 +95,7 @@ const RealtimeHubDashboard: React.FC<Props> = ({ data, loading }) => {
             canal: point.channel,
           };
         })
-        .filter((point): point is { lat: number; lng: number; weight: number; canal?: string } => Boolean(point)),
+        .filter((point) => point !== null),
     [geoPoints],
   );
   const geoLayerSource = React.useMemo(

@@ -74,7 +74,7 @@ export default function TableroEjemplo() {
               <defs><linearGradient id={`${id}-g`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#14b8a6" stopOpacity="0.45" /><stop offset="1" stopColor="#14b8a6" stopOpacity="0" /></linearGradient></defs>
               <motion.path d={`${linea} L292 90 L8 90 Z`} fill={`url(#${id}-g)`} initial={quieto ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.6 }} />
               <motion.path d={linea} fill="none" stroke="#0d9488" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                initial={quieto ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: 'easeOut' }} />
+                {...({ initial: quieto ? false : { pathLength: 0 }, animate: { pathLength: 1 } } as object)} transition={{ duration: 1.1, ease: 'easeOut' }} />
             </svg>
             <div className="flex justify-between text-[11px] text-slate-600 dark:text-slate-400" aria-hidden="true">{MESES.map((m) => <span key={m}>{m}</span>)}</div>
           </figure>

@@ -222,9 +222,9 @@ const heatmapRadiusExpression = (scale: number) => [
 ];
 
 const sourceDataForLayer = (
-  source: { type: "FeatureCollection"; features: unknown[] },
+  source: { type: string; features: readonly unknown[] },
   visible: boolean,
-) => (visible ? source : EMPTY_MAP_FEATURE_COLLECTION);
+) => (visible ? source : EMPTY_MAP_FEATURE_COLLECTION) as GeoJSON.FeatureCollection;
 
 type MapLibreModule = typeof import("maplibre-gl");
 
@@ -2470,7 +2470,7 @@ export default function MapLibreMap({
 
         try {
           map.fitBounds(bounds, {
-            padding: boundsPaddingRef.current ?? 48,
+            padding: (boundsPaddingRef.current ?? 48) as number | import("maplibre-gl").PaddingOptions,
             maxZoom: FILTERED_VIEW_MAX_ZOOM,
             duration: prefersReducedMotionRef.current ? 0 : 700,
           });

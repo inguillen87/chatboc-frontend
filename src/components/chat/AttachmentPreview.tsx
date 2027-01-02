@@ -254,12 +254,6 @@ const AttachmentPreview: React.FC<Props> = ({ message, attachmentInfo, fallbackT
       case 'archive':
         IconComponent = FileArchive;
         break;
-      case 'audio':
-        IconComponent = FileAudio;
-        break;
-      case 'video':
-        IconComponent = FileVideo;
-        break;
       case 'text':
         IconComponent = FileText;
         break;

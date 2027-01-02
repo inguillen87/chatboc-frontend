@@ -15,6 +15,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  Bot,
   Building2,
   CalendarCheck,
   ClipboardList,
@@ -515,6 +516,7 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
       { id: 'wa-estado', to: '/perfil/plantillas-respuesta?vista=mapa', label: 'Estado de WhatsApp', icon: MessageCircle, detalle: 'Mapa del canal y qué falta configurar', palabras: 'numero conexion activo' },
       { id: 'wa-respuestas', to: '/perfil/plantillas-respuesta?vista=respuestas', label: 'Respuestas rápidas', icon: Sparkles, detalle: 'Textos listos para el equipo', palabras: 'plantillas mensajes guardados' },
       { id: 'wa-plantillas', to: '/perfil/plantillas-respuesta?vista=oficiales', label: 'Plantillas de WhatsApp', icon: MessageCircle, detalle: 'Mensajes oficiales por rubro', palabras: 'meta aprobadas avisos' },
+      ...(isTenantOwnerLike ? [{ id: 'asistente', to: '/admin/asistente', label: 'Tu asistente', icon: Bot, detalle: 'Nombre, tono y prueba antes de publicar', palabras: 'bot chatbot ia personalidad responde saludo voz instrucciones' }] : []),
       ...(isTenantOwnerLike ? [{ id: 'plan', to: '/perfil?tab=perfil&section=plan', label: 'Plan y facturación', icon: CreditCard, palabras: 'precio pagar uso limites factura' }] : []),
     ] : []),
     { id: 'tema', accion: toggleDarkMode, label: isDark ? 'Pasar a modo claro' : 'Pasar a modo oscuro', icon: isDark ? Sun : Moon, palabras: 'tema colores noche dia' },
@@ -644,6 +646,12 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                     Perfil y organización
                   </RouterLink>
                 </DropdownMenuItem>
+                {isTenantOwnerLike && !isSelectedPlatformTenant ? <DropdownMenuItem asChild>
+                  <RouterLink to="/admin/asistente" className="flex items-center gap-2 text-sm">
+                    <Bot className="h-4 w-4" />
+                    Tu asistente
+                  </RouterLink>
+                </DropdownMenuItem> : null}
                 <DropdownMenuItem asChild>
                   <RouterLink to={liveChatPath} className="flex items-center gap-2 text-sm">
                     <MessageCircle className="h-4 w-4" />
@@ -788,6 +796,10 @@ const Navbar: React.FC<{ inFlow?: boolean }> = ({ inFlow = false }) => {
                     <Settings className="h-4 w-4" />
                     Perfil y organización
                   </RouterLink>
+                  {isTenantOwnerLike && !isPlatformAdmin && !isSelectedPlatformTenant ? <RouterLink to="/admin/asistente" onClick={() => setMenuOpen(false)} className={`${mobileItemClass} flex items-center gap-2`}>
+                    <Bot className="h-4 w-4 text-primary" />
+                    Tu asistente
+                  </RouterLink> : null}
                   <RouterLink to={liveChatPath} onClick={() => setMenuOpen(false)} className={`${mobileItemClass} flex items-center gap-2`}>
                     <MessageCircle className="h-4 w-4" />
                     Chat

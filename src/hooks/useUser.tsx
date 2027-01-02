@@ -30,8 +30,16 @@ const profileIdentityKey = (session: string | null, revision: number, user: { id
   session && user ? JSON.stringify([session, revision, user.id, user.tenant_slug || user.tenantSlug]) : null;
 
 interface UserData {
-  id?: number;
+  id?: number | string;
   name?: string;
+  nombre?: string;
+  full_name?: string;
+  displayName?: string;
+  phone?: string;
+  telefono?: string;
+  telefono_movil?: string;
+  celular?: string;
+  organization_name?: string;
   email?: string;
   token?: string;
   plan?: string;
@@ -62,7 +70,7 @@ interface UserData {
   scopes?: string[];
   tenantSlug?: string;
   tenant_slug?: string;
-  tenant?: { slug?: string; tenant_slug?: string };
+  tenant?: { slug?: string; tenant_slug?: string; nombre?: string; name?: string };
   publicCartUrl?: string;
   publicCatalogUrl?: string;
   categoria_id?: number;

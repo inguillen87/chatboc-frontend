@@ -1200,8 +1200,8 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
         if (normalized.startsWith('image/')) return 'IMAGEN';
         return null;
       })
-      .filter((label): label is string => Boolean(label));
-    const labels = Array.from(new Set([...extensionLabels, ...mimeLabels]));
+      .filter((label) => label !== null);
+    const labels: string[] = Array.from(new Set<string>([...extensionLabels, ...mimeLabels]));
     const order = ['JPG', 'JPEG', 'PNG', 'WEBP', 'PDF', 'TXT', 'CSV', 'XLS', 'XLSX', 'EXCEL', 'DOC', 'DOCX', 'WORD'];
     const sorted = labels.sort((a, b) => {
       const aIndex = order.indexOf(a);
@@ -1590,12 +1590,10 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
     operationalResult?.tracking_code ??
     trackingAction?.tracking_code ??
     null;
-  const referenceCode = trackingCode ?? compactString(operationalResult?.record_reference) ?? (requestId ? String(requestId) : null);
-  const trackingPath =
-    processedResponse?.public_follow_up?.tracking?.path ??
-    operationalResult?.tracking_path ??
-    trackingAction?.href ??
-    null;
+  const referenceCode = compactString(trackingCode) ?? compactString(operationalResult?.record_reference) ?? (requestId ? String(requestId) : null);
+  const trackingPath = compactString(
+    processedResponse?.public_follow_up?.tracking?.path ?? operationalResult?.tracking_path ?? trackingAction?.href,
+  );
   const trackingHref = makeAbsoluteHref(trackingPath);
   const whatsappHandoffHref =
     whatsappHandoffAction?.href ??
@@ -1622,15 +1620,15 @@ const UploadOrderFromFile: React.FC<UploadOrderFromFileProps> = ({
   const followUpBadgeLabel = hasRealTracking
     ? isClaimFollowUp ? 'Reclamo trazable' : 'Pedido trazable'
     : operationalStatusLabel;
-  const followUpTitle = operationalResult?.customer_headline
-    ? operationalResult.customer_headline
+  const followUpTitle = compactString(operationalResult?.customer_headline)
+    ? compactString(operationalResult?.customer_headline)
     : hasRealTracking
-    ? isClaimFollowUp ? 'Seguimiento de reclamo creado' : 'Seguimiento publico creado'
+    ? isClaimFollowUp ? 'Seguimiento de reclamo creado' : 'Seguimiento público creado'
     : 'Referencia recibida';
-  const followUpDescription = operationalResult?.customer_description
-    ? operationalResult.customer_description
+  const followUpDescription = compactString(operationalResult?.customer_description)
+    ? compactString(operationalResult?.customer_description)
     : !hasRealTracking
-    ? 'La solicitud quedo registrada para el equipo. Si todavía no hay link público, la referencia permite continuar por WhatsApp sin perder el contexto.'
+    ? 'La solicitud quedó registrada para el equipo. Si todavía no hay link público, la referencia permite continuar por WhatsApp sin perder el contexto.'
     : isClaimFollowUp
     ? 'El vecino puede consultar el estado, agregar datos y continuar por WhatsApp sin registrarse. El equipo conserva el archivo o texto original, la lectura y el ticket municipal.'
     : 'El cliente puede consultar el estado y continuar por WhatsApp sin registrarse. El equipo conserva el archivo o texto original y la lectura.';

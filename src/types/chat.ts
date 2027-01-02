@@ -494,6 +494,7 @@ export interface Message {
   query?: string; // La consulta original del usuario que generó esta respuesta (opcional)
   isError?: boolean; // Indica si el mensaje representa un estado de error
   ticketId?: number; // Ticket asociado cuando el backend crea uno
+  ticket_id?: number | string; // El mismo dato, con el nombre que usa el backend
 
   // Campos para contenido multimedia y adjuntos
   mediaUrl?: string; // URL directa a una imagen/video (para compatibilidad o casos simples)

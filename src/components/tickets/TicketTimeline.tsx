@@ -28,9 +28,9 @@ type TimelineEvent =
 
 const TicketTimeline: React.FC<TicketTimelineProps> = ({ history, messages = [], ticket }) => {
   const events: TimelineEvent[] = [
-    ...(history || []).map((h) => ({ type: 'status', ...h })),
+    ...(history || []).map((h) => ({ type: 'status' as const, ...h })),
     ...messages.map((m) => ({
-      type: 'message',
+      type: 'message' as const,
       date: m.timestamp,
       author: m.agentName || (m.author === 'agent' ? 'Agente' : 'Vecino'),
       origin: m.author,

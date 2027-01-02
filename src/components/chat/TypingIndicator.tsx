@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useReducedMotionConfig } from "framer-motion";
+import { motion, useReducedMotionConfig, type MotionStyle } from "framer-motion";
 import ChatbocLogoAnimated from "./ChatbocLogoAnimated";
 
 interface TypingIndicatorProps {
@@ -81,7 +81,7 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ avatar, logoUrl, logo
       </div>
       <motion.div
         className="px-4 py-3 max-w-[320px] shadow-md relative rounded-b-2xl rounded-tr-2xl text-foreground border"
-        style={bubbleStyle}
+        style={bubbleStyle as MotionStyle}
         initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
         animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
@@ -93,7 +93,7 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ avatar, logoUrl, logo
               <motion.span
                 key={i}
                 className={useBars ? "block w-1.5 h-3 rounded-full" : "block w-2 h-2 rounded-full"}
-                style={dotStyle}
+                style={dotStyle as MotionStyle}
                 initial={{ y: 0, opacity: 0.6 }}
                 animate={reducedMotion ? { y: 0, scaleY: 1, opacity: 1 } : {
                   y: useMinimal ? [0, -2, 0] : [0, -5, 0],

@@ -1691,11 +1691,11 @@ const IntegracionesPage = () => {
               <div className="max-w-3xl rounded-2xl border border-border bg-card px-4 pb-4 shadow-sm"><InstitutionalProfileAccess includeDomainSettings /></div>
             </TabsContent>
 
-            <TabsContent value="customization" forceMount={yaAbierta("customization")} className="data-[state=inactive]:hidden">
+            <TabsContent value="customization" forceMount={yaAbierta("customization") || undefined} className="data-[state=inactive]:hidden">
                 <ChatCustomizer />
             </TabsContent>
 
-             <TabsContent value="catalog" forceMount={yaAbierta("catalog")} className="space-y-4 data-[state=inactive]:hidden">
+             <TabsContent value="catalog" forceMount={yaAbierta("catalog") || undefined} className="space-y-4 data-[state=inactive]:hidden">
                 {catalogLoading && statusLabel && (
                   <Card>
                     <CardContent className="p-6 flex items-center gap-3 text-muted-foreground">

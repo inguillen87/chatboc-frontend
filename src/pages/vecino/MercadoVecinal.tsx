@@ -11,7 +11,7 @@ export interface Publicacion {
   precio: string | null; alcance: string; estado: string; fotos: number; interesados: number; me_interesa: boolean;
   comunidad: string; vendedor: string; mia: boolean; publicada: string | null; vence: string; whatsapp?: string;
 }
-interface Mercado { publicaciones: Publicacion[]; mias: Publicacion[]; tipos: Record<string, string>; categorías: Record<string, string>; alcances: Record<string, string> }
+interface Mercado { publicaciones: Publicacion[]; mias: Publicacion[]; tipos: Record<string, string>; categorias: Record<string, string>; alcances: Record<string, string> }
 
 export const COLOR_TIPO: Record<string, string> = {
   vendo: 'bg-emerald-500', compro: 'bg-sky-500', regalo: 'bg-pink-500', canje: 'bg-violet-500', presto: 'bg-amber-700',

@@ -454,7 +454,7 @@ function MarketCatalogContent({ tenantSlug }: { tenantSlug: string }) {
           icon: assistedUseCaseIcon(`${id} ${title} ${description}`),
         };
       })
-      .filter((item): item is AssistedUseCaseCard => Boolean(item))
+      .filter((item) => item !== null)
       .slice(0, 4);
     return normalizedUseCases.length ? normalizedUseCases : FALLBACK_ASSISTED_USE_CASES;
   }, [effectiveAssistedIntake?.use_cases]);

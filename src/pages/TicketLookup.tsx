@@ -571,7 +571,7 @@ export default function TicketLookup() {
   );
 
   const loadConversationData = useCallback(
-    async (resolvedTicket: Ticket, pin: string, silent = false, isCurrent = () => true) => {
+    async (resolvedTicket: Ticket, pin: string, silent = false, isCurrent: () => boolean = () => true) => {
       if (!silent) {
         setRefreshingConversation(true);
       }
@@ -1067,7 +1067,7 @@ export default function TicketLookup() {
         }));
   const ticketCreatedAt = ticket
     ? (
-        ticket.fecha_creacion ||
+        (ticket as Ticket & { fecha_creacion?: string | null }).fecha_creacion ||
         ticket.fecha ||
         (ticket as Ticket & { created_at?: string | null }).created_at ||
         (ticket as Ticket & { timestamp?: string | null }).timestamp ||

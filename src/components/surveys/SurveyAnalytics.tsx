@@ -2134,7 +2134,7 @@ export const SurveyAnalytics = ({
                 {authorizedTerritoryPoints.slice(0, 15).map((point, index) => {
                   const maxVol = Math.max(1, ...authorizedTerritoryPoints.map((p) => p.respuestas || 1));
                   const pct = Math.round(((point.respuestas || 0) / maxVol) * 100);
-                  const zoneName = point.barrio || point.ciudad || `Zona ${index + 1} (${point.lat.toFixed(2)}, ${point.lng.toFixed(2)})`;
+                  const zoneName = String(point.barrio || point.ciudad || '') || `Zona ${index + 1} (${point.lat.toFixed(2)}, ${point.lng.toFixed(2)})`;
                   return (
                     <li key={`zone-card-${point.lat}-${point.lng}-${index}`} className="space-y-1.5 rounded-lg border border-border/60 bg-background p-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
@@ -2173,7 +2173,7 @@ export const SurveyAnalytics = ({
                   {authorizedTerritoryPoints.slice(0, 15).map((point, index) => {
                     const maxVol = Math.max(1, ...authorizedTerritoryPoints.map((p) => p.respuestas || 1));
                     const pct = Math.round(((point.respuestas || 0) / maxVol) * 100);
-                    const zoneName = point.barrio || point.ciudad || `Zona ${index + 1} (${point.lat.toFixed(2)}, ${point.lng.toFixed(2)})`;
+                    const zoneName = String(point.barrio || point.ciudad || '') || `Zona ${index + 1} (${point.lat.toFixed(2)}, ${point.lng.toFixed(2)})`;
                     return (
                       <tr key={`${point.lat}-${point.lng}-${index}`} className="hover:bg-muted/20 transition-colors">
                         <td className="py-2.5 pr-4 font-medium text-foreground">
