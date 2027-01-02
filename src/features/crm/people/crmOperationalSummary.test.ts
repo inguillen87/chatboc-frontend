@@ -58,15 +58,15 @@ describe("buildCrmOperationalSummary", () => {
 
     expect(summary).toEqual(expect.objectContaining({
       identityLabel: "Identidad vinculada",
-      casesLabel: "1 exacto",
+      casesLabel: "1 caso",
       latestEventAt: "2026-08-30T18:00:00Z",
       latestEventChannel: "whatsapp",
       latestEventVerified: true,
-      latestEventSourceLabel: "Historial exacto",
+      latestEventSourceLabel: "De su historial",
       ownerLabel: "Equipo de Alumbrado",
       slaLabel: "En Riesgo",
       slaDueAt: "2026-08-30T22:00:00Z",
-      consentLabel: "Sin evidencia publicada",
+      consentLabel: "Sin dato",
       consentDeclared: false,
     }));
   });
@@ -94,8 +94,8 @@ describe("buildCrmOperationalSummary", () => {
     });
 
     expect(summary.identityLabel).toBe("Identidad pendiente");
-    expect(summary.casesLabel).toBe("Sin identidad vinculada");
-    expect(summary.consentLabel).toBe("Sin evidencia publicada");
+    expect(summary.casesLabel).toBe("Sin vincular");
+    expect(summary.consentLabel).toBe("Sin dato");
     expect(summary.latestEventVerified).toBe(false);
     expect(summary.latestEventSourceLabel).toBe("Directorio CRM · No verificado");
   });
@@ -108,7 +108,7 @@ describe("buildCrmOperationalSummary", () => {
       error: null,
     });
 
-    expect(summary.consentLabel).toBe("Declarado sin trazabilidad");
+    expect(summary.consentLabel).toBe("Aceptó, falta el registro");
     expect(summary.consentDeclared).toBe(true);
   });
 });

@@ -64,18 +64,18 @@ export default function CrmPersonRecordRibbon({
       <div className="overflow-x-auto">
         <div className="flex min-w-max items-stretch">
           <RibbonValue
-            label="Calidad de datos"
+            label="Datos completos"
             value={`${qualityScore}%`}
             helper={summary.identityLabel}
             icon={UserCheck}
           />
           <RibbonValue
-            label="Casos exactos"
+            label="Casos"
             value={summary.casesLabel}
             icon={FileText}
           />
           <RibbonValue
-            label="Último evento"
+            label="Lo último"
             value={formatDate(summary.latestEventAt)}
             helper={summary.latestEventVerified
               ? `${formatChannel(summary.latestEventChannel)} · ${summary.latestEventSourceLabel}`
@@ -89,13 +89,13 @@ export default function CrmPersonRecordRibbon({
             icon={UserCheck}
           />
           <RibbonValue
-            label="SLA"
+            label="Plazo"
             value={summary.slaLabel}
             helper={summary.slaDueAt ? formatDate(summary.slaDueAt) : undefined}
             icon={Clock3}
           />
           <RibbonValue
-            label="Consentimiento"
+            label="Promociones"
             value={summary.consentLabel}
             icon={Shield}
             className="text-muted-foreground"

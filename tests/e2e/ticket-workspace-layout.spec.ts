@@ -607,7 +607,7 @@ test('profile people CRM keeps record actions and summary reachable at 390x844',
     .first();
 
   await expect(workspace).toHaveAttribute('data-layout', 'embedded');
-  await expect(page.getByRole('combobox', { name: 'Vista operativa de personas' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Vista de personas' })).toBeVisible();
   await expect(page.locator('aside[aria-label="Lista de personas"]')).toBeHidden();
   const recordActions = page.getByRole('button', { name: 'Más acciones' });
   await expect(recordActions).toBeVisible();

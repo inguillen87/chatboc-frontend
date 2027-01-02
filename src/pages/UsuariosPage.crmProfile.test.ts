@@ -37,7 +37,7 @@ describe('UsuariosPage CRM profile intelligence', () => {
     expect(getCrmOperationalDataQualityScore(baseContact)).toBe(100);
     expect(canDeepLinkCrmPerson(baseContact)).toBe(true);
     expect(crmProfileTone(100).label).toBe('Calidad alta');
-    expect(resolveCrmNextAction(baseContact)).toBe('Registro operativo disponible');
+    expect(resolveCrmNextAction(baseContact)).toBe('Ficha al día');
 
     const withoutCommercialProfile = {
       ...baseContact,
@@ -48,7 +48,7 @@ describe('UsuariosPage CRM profile intelligence', () => {
     };
 
     expect(getCrmOperationalDataQualityScore(withoutCommercialProfile)).toBe(100);
-    expect(resolveCrmNextAction(withoutCommercialProfile)).toBe('Registro operativo disponible');
+    expect(resolveCrmNextAction(withoutCommercialProfile)).toBe('Ficha al día');
   });
 
   it('prioritizes an exact CRM identity before contact data polish', () => {
@@ -181,7 +181,7 @@ describe('UsuariosPage CRM profile intelligence', () => {
     expect(contact.possibleDuplicate).toBe(true);
     expect(canDeepLinkCrmPerson(contact)).toBe(false);
     expect(getCrmOperationalDataQualityScore(contact)).toBe(0);
-    expect(resolveCrmNextAction(contact)).toBe('Datos protegidos — requiere permiso');
+    expect(resolveCrmNextAction(contact)).toBe('Datos ocultos: hace falta permiso');
   });
 
   it('keeps an uncontracted legacy fallback protected and non-actionable', () => {
@@ -199,7 +199,7 @@ describe('UsuariosPage CRM profile intelligence', () => {
       id: 'legacy-protected:1',
       contactId: null,
       nombre: 'Contacto protegido',
-      email: 'Dato protegido',
+      email: 'Dato oculto',
       telefono: null,
       whatsappExplicit: false,
       marketing: false,

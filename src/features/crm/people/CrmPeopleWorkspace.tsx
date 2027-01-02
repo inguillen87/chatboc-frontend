@@ -1,3 +1,4 @@
+import { ZonaDesplazable } from "@/components/ui/zona-desplazable";
 import * as React from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -252,7 +253,7 @@ const channelLabel = (value?: string | null) => {
 
 const intentLabel = (value?: string | null) => {
   const normalized = (value || "").trim();
-  if (!normalized) return "Sin motivo declarado";
+  if (!normalized) return "Sin motivo cargado";
   const labels: Record<string, string> = {
     lead_hot: "Interés comercial",
     reclamo: "Reclamo",
@@ -293,9 +294,9 @@ const EmptySelection = () => (
     <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
       <UserRound className="h-7 w-7 text-muted-foreground" />
     </div>
-    <h3 className="mt-4 font-semibold">Seleccioná una persona</h3>
+    <h3 className="mt-4 font-semibold">Elegí una persona</h3>
     <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-      El registro 360 concentra identidad, interacciones, casos y consentimiento sin abandonar la bandeja.
+      Acá ves quién es, qué escribió, sus casos y si aceptó recibir promociones.
     </p>
   </div>
 );
@@ -310,28 +311,28 @@ interface ContextPanelProps {
 const ContextPanel = ({ person, qualityScore, operationalSummary, formatDate }: ContextPanelProps) => (
   <div className="space-y-4" data-testid="crm-context-panel">
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Estado Persona 360</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Resumen de la persona</p>
       <p className="mt-2 text-sm font-semibold leading-6">{operationalSummary.identityLabel}</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        Casos e interacciones se muestran únicamente cuando el backend publica relaciones exactas para este tenant.
+        Solo aparecen los casos y mensajes que son de esta persona con seguridad.
       </p>
     </div>
     <div className="rounded-xl border border-border/70 bg-background/50 p-3">
       {person.piiMasked ? (
         <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="font-semibold text-muted-foreground">Calidad de datos operativa</span>
-          <Badge variant="outline">No evaluable · protegida</Badge>
+          <span className="font-semibold text-muted-foreground">Datos completos</span>
+          <Badge variant="outline">Ocultos</Badge>
         </div>
       ) : (
         <>
           <div className="flex items-center justify-between gap-3 text-xs">
-            <span className="font-semibold text-muted-foreground">Calidad de datos operativa</span>
+            <span className="font-semibold text-muted-foreground">Datos completos</span>
             <span className="font-mono font-bold">{qualityScore}%</span>
           </div>
           <div
             className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
             role="progressbar"
-            aria-label="Calidad de datos operativa de la persona"
+            aria-label="Datos completos de la persona"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={qualityScore}
@@ -343,7 +344,7 @@ const ContextPanel = ({ person, qualityScore, operationalSummary, formatDate }: 
     </div>
     <dl className="grid gap-2 text-sm">
       <div className="rounded-xl border border-border/70 p-3">
-        <dt className="text-xs text-muted-foreground">Casos exactos</dt>
+        <dt className="text-xs text-muted-foreground">Casos</dt>
         <dd className="mt-1 font-semibold">{operationalSummary.casesLabel}</dd>
       </div>
       <div className="rounded-xl border border-border/70 p-3">
@@ -356,7 +357,7 @@ const ContextPanel = ({ person, qualityScore, operationalSummary, formatDate }: 
         </dd>
       </div>
       <div className="rounded-xl border border-border/70 p-3">
-        <dt className="text-xs text-muted-foreground">Responsable / SLA</dt>
+        <dt className="text-xs text-muted-foreground">Quién lo atiende y plazo</dt>
         <dd className="mt-1 font-semibold">{operationalSummary.ownerLabel}</dd>
         <dd className="mt-0.5 text-xs text-muted-foreground">
           {operationalSummary.slaLabel}
@@ -370,8 +371,8 @@ const ContextPanel = ({ person, qualityScore, operationalSummary, formatDate }: 
     </dl>
     <div className="rounded-xl border border-dashed border-border/70 p-3 text-xs leading-5 text-muted-foreground">
       {person.marketing
-        ? "El directorio declara consentimiento; alcance, fecha y evidencia requieren un contrato versionado antes de habilitar acciones."
-        : "No se interpreta la ausencia de un booleano como rechazo. Tampoco se habilita marketing sin evidencia publicada."}
+        ? "Figura que aceptó promociones, pero falta registrar cuándo y cómo. Conviene tenerlo antes de una campaña."
+        : "No figura que haya aceptado promociones. No es un rechazo, pero tampoco alcanza para mandárselas."}
     </div>
   </div>
 );
@@ -598,18 +599,18 @@ export default function CrmPeopleWorkspace({
   const caseCountSummary = contactHistory.data?.casesRejected
     ? `${contactHistory.data.casesTotal} informados · ${exactCases.length} verificables`
     : contactHistory.data?.casesTotalIsExact
-      ? `${contactHistory.data.casesTotal} exactos`
+      ? `${contactHistory.data.casesTotal}`
       : contactHistory.data?.casesTruncated
         ? `${exactCases.length} verificables · vista parcial`
         : `${exactCases.length}+ verificables`;
   const caseActionLabel = !selectedPerson?.contactId
-    ? "Sin caso exacto"
+    ? "Sin casos"
     : caseActionLoading || contactHistory.isLoading
       ? "Verificando casos"
       : contactHistory.data && !casesContractVerified
         ? "Casos no disponibles"
         : hasVerifiedZeroCases
-          ? "Sin caso exacto"
+          ? "Sin casos"
           : hasOneAuthoritativeCase
             ? "Abrir caso"
             : casesContractVerified && (exactCases.length > 0 || (contactHistory.data?.casesTotal || 0) > 0)
@@ -727,14 +728,14 @@ export default function CrmPeopleWorkspace({
 
   const activeFilters = [
     queueView !== "all" ? `Vista: ${queueViewItems.find((item) => item.value === queueView)?.label}` : null,
-    marketingOnly ? "Con opt-in" : null,
+    marketingOnly ? "Acepta promociones" : null,
     channelFilter !== "all" ? `Canal: ${channelLabel(channelFilter)}` : null,
   ].filter((label): label is string => Boolean(label));
   const consentAndChannelControls = (
     <>
       <label className={cn("flex items-center gap-2 rounded-lg border border-border/70", embedded ? "min-h-9 px-3 text-sm" : "h-9 px-3 text-sm")}>
         <Checkbox checked={marketingOnly} onCheckedChange={(value) => onMarketingOnlyChange(Boolean(value))} />
-        Con opt-in
+        Acepta promociones
       </label>
       <Select
         value={channelFilter}
@@ -781,12 +782,12 @@ export default function CrmPeopleWorkspace({
     >
       {embedded ? (
         <label className="grid gap-1.5 text-sm font-medium">
-          Vista operativa
+          Vista
           <select
             value={queueView}
             onChange={(event) => onQueueViewChange(event.target.value as CrmPeopleQueueView)}
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            aria-label="Vista operativa de personas"
+            aria-label="Vista de personas"
           >
             {queueViewItems.map((item) => (
               <option key={item.value} value={item.value}>{item.label} ({queueViewCounts[item.value]})</option>
@@ -794,7 +795,7 @@ export default function CrmPeopleWorkspace({
           </select>
         </label>
       ) : (
-        <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="group" aria-label={hasMore ? `Vistas operativas sobre ${people.length} personas cargadas` : "Vistas operativas de personas"}>
+        <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="group" aria-label={hasMore ? `Vistas sobre ${people.length} personas cargadas` : "Vistas de personas"}>
           <span className="mr-1 shrink-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Vista</span>
           {queueViewItems.map((item) => (
             <Button
@@ -826,7 +827,7 @@ export default function CrmPeopleWorkspace({
         <Select value={effectivePeopleSort} onValueChange={(value) => onPeopleSortChange(value as CrmPeopleSort)} disabled={hasMore}>
           <SelectTrigger
             className={cn("bg-background text-xs", embedded ? "h-9 w-full" : "h-8 w-[178px]")}
-            aria-label={hasMore ? `Orden backend por actividad reciente sobre ${people.length} personas cargadas` : "Ordenar personas"}
+            aria-label={hasMore ? `Orden por actividad reciente sobre ${people.length} personas cargadas` : "Ordenar personas"}
             title={hasMore ? "Nombre y calidad se habilitan al completar la carga del directorio." : undefined}
           >
             <SelectValue placeholder="Ordenar" />
@@ -871,16 +872,16 @@ export default function CrmPeopleWorkspace({
               <Badge
                 variant={isConnected ? "default" : "outline"}
                 className={cn("gap-1.5", embedded && "px-1.5 sm:px-2.5")}
-                aria-label={isConnected ? "Transporte de eventos conectado" : "Actualización manual disponible"}
+                aria-label={isConnected ? "La lista se actualiza sola" : "La lista se actualiza con el botón"}
               >
                 <Activity className="h-3 w-3" />
                 <span className={cn(embedded && "sr-only sm:not-sr-only")}>
-                  {isConnected ? "Transporte conectado" : "Actualización manual"}
+                  {isConnected ? "Se actualiza sola" : "Se actualiza con el botón"}
                 </span>
               </Badge>
             </div>
             <h1 className={cn("mt-1 font-bold tracking-tight", embedded ? "text-base sm:text-lg md:text-xl" : "text-xl md:text-2xl")}>Personas y relaciones</h1>
-            <p className={cn("mt-1 text-sm text-muted-foreground", embedded && "hidden")}>Vista operativa compacta para encontrar, entender y actuar sobre cada contacto.</p>
+            <p className={cn("mt-1 text-sm text-muted-foreground", embedded && "hidden")}>Encontrá a cada persona, mirá su historia y respondele.</p>
           </div>
           {embedded ? (
             <MetricSummary
@@ -982,9 +983,9 @@ export default function CrmPeopleWorkspace({
 
       {activeView !== "personas" ? (
         <section className={cn("overflow-hidden rounded-2xl border border-border/70 bg-card", embedded ? "min-h-0 flex-1" : "min-h-[520px]")}>
-          <ScrollArea className={embedded ? "h-full" : "h-[min(72dvh,760px)]"}>
+          <ZonaDesplazable nombre="Contenido de la parte elegida" className={cn("overflow-y-auto", embedded ? "h-full" : "h-[min(72dvh,760px)]")}>
             <div className="p-4 md:p-5">{auxiliaryPanel}</div>
-          </ScrollArea>
+          </ZonaDesplazable>
         </section>
       ) : (
         <section className={cn("overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm", embedded && "flex min-h-0 flex-1 flex-col")}>
@@ -1140,7 +1141,7 @@ export default function CrmPeopleWorkspace({
                               <Checkbox
                                 checked={selectedIds.has(String(person.id))}
                                 onCheckedChange={() => onToggleSelected(person.id)}
-                                aria-label={person.piiMasked ? `Datos protegidos: ${person.nombre} no es seleccionable` : `Seleccionar ${person.nombre}`}
+                                aria-label={person.piiMasked ? `${person.nombre}: no se puede elegir mientras sus datos están ocultos` : `Seleccionar ${person.nombre}`}
                                 disabled={person.piiMasked}
                               />
                             </span>
@@ -1161,9 +1162,7 @@ export default function CrmPeopleWorkspace({
                                 <span className="flex items-center justify-between gap-2">
                                   <span className="truncate text-sm font-semibold">{person.nombre}</span>
                                   {person.piiMasked ? (
-                                    <span className="rounded-full border border-blue-500/30 bg-blue-500/5 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300" aria-label="Calidad de datos no evaluable por protección">
-                                      Protegida
-                                    </span>
+                                    <span className="sr-only">Datos ocultos</span>
                                   ) : (
                                     <span
                                       className={cn("rounded-full border px-1.5 py-0.5 text-[10px] font-bold", selectedTone(personScore))}
@@ -1173,9 +1172,8 @@ export default function CrmPeopleWorkspace({
                                     </span>
                                   )}
                                 </span>
-                                {person.piiMasked || person.possibleDuplicate ? (
+                                {person.possibleDuplicate ? (
                                   <span className="mt-1 flex flex-wrap gap-1">
-                                    {person.piiMasked ? <Badge variant="outline" className="h-5 px-1.5 text-[9px]">Datos protegidos</Badge> : null}
                                     {person.possibleDuplicate ? <Badge variant="outline" className="h-5 border-amber-500/40 px-1.5 text-[9px] text-amber-700 dark:text-amber-300">Revisar identidad</Badge> : null}
                                   </span>
                                 ) : null}
@@ -1222,10 +1220,9 @@ export default function CrmPeopleWorkspace({
                           <div className="flex min-w-0 items-center gap-2">
                             <h2 className={cn("min-w-0 flex-1 truncate font-bold", embedded ? "text-base sm:text-lg" : "text-lg")}>{selectedPerson.nombre}</h2>
                             <Badge variant="outline" className={cn(embedded && "hidden sm:inline-flex")}>{channelLabel(selectedPerson.canal)}</Badge>
-                            {selectedPerson.piiMasked ? <Badge variant="outline">Datos protegidos</Badge> : null}
                             {selectedPerson.possibleDuplicate ? <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300">Revisar identidad</Badge> : null}
                             {selectedPerson.piiMasked ? (
-                              <Badge variant="outline" className="shrink-0 border-blue-500/30 bg-blue-500/5 text-blue-700 dark:text-blue-300">Calidad no evaluable</Badge>
+                              <Badge variant="outline" className="shrink-0 border-blue-500/30 bg-blue-500/5 text-blue-700 dark:text-blue-300">Datos ocultos</Badge>
                             ) : (
                               <Badge
                                 variant="outline"
@@ -1356,14 +1353,14 @@ export default function CrmPeopleWorkspace({
                         <div className="grid gap-3 md:grid-cols-2">
                           {selectedPerson.piiMasked ? (
                             <section className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-4 md:col-span-2" role="status">
-                              <div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Datos protegidos · detalle requiere permiso</div>
+                              <div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Nombres y teléfonos ocultos por privacidad</div>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                El directorio muestra campos enmascarados. No se consulta historial, no se abren casos y no se habilitan acciones usando nombre, teléfono o email aproximados.
+                                Para ver los datos completos hace falta un permiso especial en tu cuenta. Mientras tanto, desde acá no se abren casos ni se escribe a la persona: eso se hace en la bandeja de casos.
                               </p>
                             </section>
                           ) : null}
                           <section className={cn("rounded-xl border border-border/70 bg-card", embedded ? "p-3 sm:p-4" : "p-4")}>
-                            <div className="flex items-center gap-2 text-sm font-semibold"><Target className="h-4 w-4 text-primary" />Resumen operativo</div>
+                            <div className="flex items-center gap-2 text-sm font-semibold"><Target className="h-4 w-4 text-primary" />Resumen</div>
                             <p className="mt-3 text-sm leading-6 text-muted-foreground">
                               {selectedPerson.resumen || selectedPerson.lastMessageExcerpt || selectedPerson.profileExcerpt || "Todavía no hay un resumen disponible. Se completa con actividad real del contacto."}
                             </p>
@@ -1372,13 +1369,13 @@ export default function CrmPeopleWorkspace({
                             <div className="flex items-center gap-2 text-sm font-semibold"><Phone className="h-4 w-4 text-primary" />Datos de contacto</div>
                             <dl className="mt-3 space-y-3 text-sm">
                               <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Teléfono</dt><dd className="font-medium">{selectedPerson.telefono || "Sin teléfono"}</dd></div>
-                              <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Email</dt><dd className="max-w-[65%] truncate font-medium">{selectedPerson.piiMasked ? selectedPerson.email : hasRealEmail(selectedPerson) ? selectedPerson.email : "Sin email real"}</dd></div>
-                              <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">WhatsApp</dt><dd className="font-medium">{selectedPerson.piiMasked ? "Dato protegido" : hasExplicitWhatsApp(selectedPerson) ? "Canal explícito" : "No verificado"}</dd></div>
+                              <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Email</dt><dd className="max-w-[65%] truncate font-medium">{selectedPerson.piiMasked ? selectedPerson.email : hasRealEmail(selectedPerson) ? selectedPerson.email : "Sin email"}</dd></div>
+                              <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">WhatsApp</dt><dd className="font-medium">{selectedPerson.piiMasked ? "Dato oculto" : hasExplicitWhatsApp(selectedPerson) ? "Sí" : "Sin confirmar"}</dd></div>
                             </dl>
                           </section>
                           <section
                             className={cn("rounded-xl border border-border/70 bg-card md:col-span-2", embedded ? "p-3 sm:p-4" : "p-4")}
-                            aria-label="Actividad y casos exactos de la persona"
+                            aria-label="Actividad y casos de la persona"
                             aria-busy={contactHistory.isLoading || contactHistory.isFetching}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1388,7 +1385,7 @@ export default function CrmPeopleWorkspace({
                               </div>
                               <Badge variant="outline">
                                 {!selectedPerson.contactId
-                                  ? "Identidad pendiente"
+                                  ? "Sin vincular"
                                   : contactHistory.isLoading
                                     ? "Verificando"
                                     : operationalSummary?.casesLabel || "No disponible"}
@@ -1398,17 +1395,17 @@ export default function CrmPeopleWorkspace({
                             {!selectedPerson.contactId ? (
                               <p className="mt-3 text-sm text-muted-foreground" role="status">
                                 {selectedPerson.piiMasked
-                                  ? "Datos protegidos: el directorio no publicó una identidad resoluble. El detalle requiere permiso."
-                                  : "El registro no tiene una identidad persistida. No se buscan casos por nombre, teléfono ni email."}
+                                  ? "Su actividad se ve con el permiso para datos completos."
+                                  : "Este registro todavía no está vinculado con una persona. No se buscan casos por parecido de nombre o teléfono, para no mezclar gente."}
                               </p>
                             ) : contactHistory.isLoading ? (
-                              <div className="mt-3 grid gap-3 md:grid-cols-2" aria-label="Cargando Persona 360">
+                              <div className="mt-3 grid gap-3 md:grid-cols-2" aria-label="Cargando la actividad de la persona">
                                 <Skeleton className="h-24 w-full" />
                                 <Skeleton className="h-24 w-full" />
                               </div>
                             ) : contactHistory.error ? (
                               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3" role="alert">
-                                <p className="text-sm text-muted-foreground">No se pudo verificar el historial exacto.</p>
+                                <p className="text-sm text-muted-foreground">No pudimos cargar el historial.</p>
                                 <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => void contactHistory.refetch()}>
                                   <RefreshCw className="h-3.5 w-3.5" />
                                   Reintentar
@@ -1417,7 +1414,7 @@ export default function CrmPeopleWorkspace({
                             ) : (
                               <div className="mt-3 grid gap-3 md:grid-cols-2">
                                 <div className="min-w-0 rounded-lg border border-border/60 bg-background/40 p-3">
-                                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Últimos eventos</h3>
+                                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Lo último</h3>
                                   {recentInteractions.length ? (
                                     <ol className="mt-2 divide-y divide-border/60">
                                       {recentInteractions.map((interaction, index) => (
@@ -1431,13 +1428,13 @@ export default function CrmPeopleWorkspace({
                                       ))}
                                     </ol>
                                   ) : (
-                                    <p className="mt-2 text-xs text-muted-foreground">Sin eventos publicados para esta identidad.</p>
+                                    <p className="mt-2 text-xs text-muted-foreground">Todavía no hay actividad.</p>
                                   )}
                                 </div>
                                 <div className="min-w-0 rounded-lg border border-border/60 bg-background/40 p-3">
-                                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Casos exactos recientes</h3>
+                                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Casos recientes</h3>
                                   {contactHistory.data?.casesContractStatus !== "verified" ? (
-                                    <p className="mt-2 text-xs text-muted-foreground">El backend no publicó un contrato exacto compatible.</p>
+                                    <p className="mt-2 text-xs text-muted-foreground">Los casos no están disponibles por ahora.</p>
                                   ) : recentExactCases.length ? (
                                     <ul className="mt-2 divide-y divide-border/60">
                                       {recentExactCases.map((caseItem) => (
@@ -1463,7 +1460,7 @@ export default function CrmPeopleWorkspace({
                                       ))}
                                     </ul>
                                   ) : (
-                                    <p className="mt-2 text-xs text-muted-foreground">Sin caso exacto asociado.</p>
+                                    <p className="mt-2 text-xs text-muted-foreground">Sin casos.</p>
                                   )}
                                 </div>
                               </div>
@@ -1501,11 +1498,11 @@ export default function CrmPeopleWorkspace({
 
                           {!selectedPerson.contactId ? (
                             <div className="mt-4 rounded-xl border border-dashed border-border/70 p-4" role="status">
-                              <p className="text-sm font-semibold">{selectedPerson.piiMasked ? "Datos protegidos" : "Historial detallado no disponible"}</p>
+                              <p className="text-sm font-semibold">{selectedPerson.piiMasked ? "Datos ocultos" : "Historial detallado no disponible"}</p>
                               <p className="mt-1 text-sm leading-6 text-muted-foreground">
                                 {selectedPerson.piiMasked
-                                  ? "El detalle requiere permiso y una identidad resoluble publicada por el backend. No se inventan eventos para completar la vista."
-                                  : "Este registro heredado todavía no tiene una identidad de contacto vinculada. No se inventan eventos para completar la vista."}
+                                  ? "El historial se ve con el permiso para datos completos."
+                                  : "Este registro es anterior y todavía no está vinculado con una persona. No se inventan eventos para completar la vista."}
                               </p>
                             </div>
                           ) : contactHistory.isLoading ? (
@@ -1562,9 +1559,9 @@ export default function CrmPeopleWorkspace({
                             </ol>
                           ) : (
                             <div className="mt-4 rounded-xl border border-dashed border-border/70 p-4" role="status">
-                              <p className="text-sm font-semibold">Sin eventos publicados</p>
+                              <p className="text-sm font-semibold">Todavía no hay mensajes</p>
                               <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                                El backend no devolvió interacciones para esta persona. La fecha de alta y el resumen permanecen disponibles en la ficha.
+                                Cuando esta persona escriba, la conversación aparece acá.
                               </p>
                             </div>
                           )}
@@ -1574,7 +1571,7 @@ export default function CrmPeopleWorkspace({
                         <section
                           className="rounded-xl border border-border/70 bg-card p-4"
                           aria-busy={contactHistory.isLoading || contactHistory.isFetching}
-                          aria-label="Casos exactos del contacto"
+                          aria-label="Casos del contacto"
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
@@ -1583,7 +1580,7 @@ export default function CrmPeopleWorkspace({
                                 Casos y solicitudes
                               </div>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                Solo relaciones exactas publicadas por el backend para este tenant.
+                                Solo los que son de esta persona con seguridad.
                               </p>
                             </div>
                             {casesContractVerified ? (
@@ -1595,11 +1592,11 @@ export default function CrmPeopleWorkspace({
 
                           {!selectedPerson.contactId ? (
                             <div className="mt-4 rounded-xl border border-dashed border-border/70 p-4">
-                              <p className="text-sm font-semibold">{selectedPerson.piiMasked ? "Datos protegidos" : "Sin identidad CRM verificable"}</p>
+                              <p className="text-sm font-semibold">{selectedPerson.piiMasked ? "Datos ocultos" : "Registro sin vincular"}</p>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">
                                 {selectedPerson.piiMasked
-                                  ? "El detalle requiere permiso. No se buscan casos por nombre, teléfono ni email enmascarados."
-                                  : "No se buscan casos por nombre, teléfono ni email. Este registro necesita una identidad de contacto persistida."}
+                                  ? "Sus casos se ven con el permiso para datos completos."
+                                  : "No se buscan casos por parecido de nombre o teléfono, para no mezclar gente."}
                               </p>
                             </div>
                           ) : contactHistory.isLoading ? (
@@ -1617,26 +1614,26 @@ export default function CrmPeopleWorkspace({
                               </Button>
                             </div>
                           ) : !contactHistory.data ? (
-                            <p className="mt-4 text-sm text-muted-foreground">Verificando relaciones exactas...</p>
+                            <p className="mt-4 text-sm text-muted-foreground">Buscando sus casos…</p>
                           ) : contactHistory.data.casesContractStatus !== "verified" ? (
                             <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-                              <p className="text-sm font-semibold">Casos exactos no disponibles</p>
+                              <p className="text-sm font-semibold">Los casos no están disponibles</p>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                El backend no publicó el contrato crm.contact_cases.v1. No se realiza ninguna búsqueda aproximada.
+                                Probá de nuevo en un rato. No se muestran casos parecidos, para no mezclar gente.
                               </p>
                             </div>
                           ) : hasVerifiedZeroCases ? (
                             <div className="mt-4 rounded-xl border border-dashed border-border/70 p-4">
-                              <p className="text-sm font-semibold">Sin caso exacto asociado</p>
+                              <p className="text-sm font-semibold">Sin casos</p>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                No existe una relación persistida por identidad de ticket para este contacto.
+                                Esta persona todavía no tiene casos ni pedidos.
                               </p>
                             </div>
                           ) : exactCases.length === 0 ? (
                             <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-                              <p className="text-sm font-semibold">Vínculos parciales sin apertura segura</p>
+                              <p className="text-sm font-semibold">Hay casos sin confirmar</p>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                El backend informó referencias truncadas, inexactas o inválidas. No se abre ningún caso hasta contar con una identidad verificable.
+                                Puede que sean de esta persona, pero no es seguro. Buscalos en la bandeja de casos.
                               </p>
                             </div>
                           ) : (
@@ -1688,7 +1685,7 @@ export default function CrmPeopleWorkspace({
                           ) : null}
                           {contactHistory.data?.casesTruncated ? (
                             <p className="mt-3 text-xs text-muted-foreground">
-                              La vista está limitada por el backend. Abrí el centro de reclamos para consultar el resto.
+                              Se muestran los más recientes. El resto está en la bandeja de casos.
                             </p>
                           ) : null}
                         </section>
@@ -1698,24 +1695,24 @@ export default function CrmPeopleWorkspace({
                           <div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Privacidad y permisos</div>
                           {selectedPerson.piiMasked ? (
                             <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-blue-500/30 bg-blue-500/5 p-3">
-                              <div><p className="text-sm font-semibold">Datos personales</p><p className="text-xs text-muted-foreground">El directorio aplicó enmascaramiento por defecto; esta vista no solicitó PII completa.</p></div>
-                              <Badge variant="outline">Protegidos</Badge>
+                              <div><p className="text-sm font-semibold">Datos personales</p><p className="text-xs text-muted-foreground">Nombre, teléfono y email se muestran ocultos.</p></div>
+                              <Badge variant="outline">Ocultos</Badge>
                             </div>
                           ) : null}
                           <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-border/70 p-3">
                             <div>
-                              <p className="text-sm font-semibold">Marketing</p>
+                              <p className="text-sm font-semibold">Promociones</p>
                               <p className="text-xs text-muted-foreground">
                                 {selectedPerson.marketing
-                                  ? "El directorio declara consentimiento; alcance, fecha y evidencia no están publicados en este contrato."
-                                  : "No se publicó evidencia de consentimiento ni de rechazo."}
+                                  ? "Figura que aceptó, pero falta registrar cuándo y cómo."
+                                  : "No figura si aceptó o no."}
                               </p>
                             </div>
                             <Badge variant={selectedPerson.marketing ? "default" : "outline"}>
-                              {selectedPerson.marketing ? "Declarado sin trazabilidad" : "Sin evidencia publicada"}
+                              {selectedPerson.marketing ? "Aceptó, falta el registro" : "Sin dato"}
                             </Badge>
                           </div>
-                          <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border border-border/70 p-3"><div><p className="text-sm font-semibold">Canal WhatsApp</p><p className="text-xs text-muted-foreground">No se infiere a partir de un teléfono genérico.</p></div><Badge variant={hasExplicitWhatsApp(selectedPerson) ? "default" : "outline"}>{hasExplicitWhatsApp(selectedPerson) ? "Explícito" : "No verificado"}</Badge></div>
+                          <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border border-border/70 p-3"><div><p className="text-sm font-semibold">Canal WhatsApp</p><p className="text-xs text-muted-foreground">Tener teléfono no alcanza: se confirma cuando escribe por ahí.</p></div><Badge variant={hasExplicitWhatsApp(selectedPerson) ? "default" : "outline"}>{hasExplicitWhatsApp(selectedPerson) ? "Explícito" : "No verificado"}</Badge></div>
                         </section>
                       </TabsContent>
                     </ScrollArea>
@@ -1754,8 +1751,8 @@ export default function CrmPeopleWorkspace({
       <Sheet open={mobileContextOpen} onOpenChange={setMobileContextOpen}>
         <SheetContent side="right" className="w-[92vw] overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>Contexto operativo</SheetTitle>
-            <SheetDescription>Identidad, casos exactos, actividad, SLA y evidencia disponible.</SheetDescription>
+            <SheetTitle>Más datos</SheetTitle>
+            <SheetDescription>Quién es, sus casos, lo último que pasó y los plazos.</SheetDescription>
           </SheetHeader>
           {selectedPerson && operationalSummary ? (
             <div className="mt-6">
